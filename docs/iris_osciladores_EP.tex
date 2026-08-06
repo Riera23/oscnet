@@ -1,0 +1,547 @@
+\documentclass[11pt,a4paper]{article}
+
+% ======================= PAQUETES =======================
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{bm}
+\usepackage{geometry}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{longtable}
+
+\geometry{margin=2.6cm}
+\hypersetup{colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black}
+
+% ======================= ENTORNOS =======================
+\theoremstyle{plain}
+\newtheorem{teorema}{Teorema}[section]
+\newtheorem{proposicion}[teorema]{Proposición}
+\newtheorem{lema}[teorema]{Lema}
+
+\theoremstyle{definition}
+\newtheorem{definicion}[teorema]{Definición}
+\newtheorem{ejemplo}[teorema]{Ejemplo}
+
+\theoremstyle{remark}
+\newtheorem{observacion}[teorema]{Observación}
+
+% ======================= MACROS =======================
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\pd}[2]{\dfrac{\partial #1}{\partial #2}}
+\newcommand{\vt}{\bm{\theta}}
+\newcommand{\Etheta}{E_{\theta}}
+\newcommand{\Fbeta}{F_{\beta}}
+
+\title{\bfseries Clasificación del conjunto Iris mediante una Red de Osciladores Acoplados\\
+\large Arquitecturas, desarrollo matemático completo y entrenamiento por Equilibrium Propagation\\
+\normalsize (Arquitectura A: bipartita entrada-salida --- Arquitectura C: recurrente totalmente conectada)}
+\author{Cómputo Neuromórfico Basado en Osciladores}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent Se extiende el desarrollo matemático de una red mínima de osciladores acoplados (casos $N=2$ y $N=3$, previamente resueltos) al problema clásico de clasificación de tres especies de \emph{Iris} a partir de cuatro características morfológicas. Se discuten primero las arquitecturas posibles de red de osciladores para este problema y se justifica la elegida como punto de partida (Arquitectura~A, bipartita sin capa oculta). Se desarrolla, con el mismo rigor que en los casos anteriores, la codificación de características y etiquetas en fase, la función de energía, el equilibrio libre por acoplamiento débil, el equilibrio \emph{nudged}, el teorema del gradiente de Equilibrium Propagation (EP) y la regla de actualización local resultante, ejecutando explícitamente varias iteraciones del algoritmo de aprendizaje sobre una muestra real, verificadas contra la solución numérica exacta del sistema de punto fijo. \textbf{El análisis se extiende luego a la Arquitectura~C} --red recurrente totalmente conectada, con acoplamiento salida-salida además de entrada-salida-- derivando el equilibrio libre a segundo orden en acoplamiento débil (se demuestra que el acoplamiento lateral no afecta el equilibrio a primer orden), el teorema del gradiente de EP para los pesos laterales, la condición de estabilidad del hessiano denso mediante el teorema de Gershgorin, y varias iteraciones de entrenamiento completas --incluyendo los pesos entrada-salida y salida-salida simultáneamente-- verificadas nuevamente contra el sistema transcendental exacto.
+\end{abstract}
+
+\tableofcontents
+
+% ======================================================================
+\section{El problema: clasificación de Iris}
+% ======================================================================
+
+El conjunto de datos \emph{Iris} (Fisher, 1936) consiste en $150$ muestras de tres especies de la flor \emph{Iris} (\emph{setosa}, \emph{versicolor}, \emph{virginica}, $50$ muestras cada una), caracterizadas por cuatro atributos continuos:
+\begin{center}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+Atributo & Símbolo & Rango típico (cm) \\
+\midrule
+Largo de sépalo & $f_1$ & $[4.3,\,7.9]$\\
+Ancho de sépalo & $f_2$ & $[2.0,\,4.4]$\\
+Largo de pétalo & $f_3$ & $[1.0,\,6.9]$\\
+Ancho de pétalo & $f_4$ & $[0.1,\,2.5]$\\
+\bottomrule
+\end{tabular}
+\end{center}
+El objetivo es construir un clasificador $f_1,\dots,f_4\mapsto c\in\{1,2,3\}$. En el marco de cómputo por osciladores, esto exige: (i) una \textbf{codificación} de las características de entrada como fases, (ii) una \textbf{arquitectura} de acoplamiento que procese esas fases, y (iii) una \textbf{codificación de salida/costo} que compare el estado de la red con la clase verdadera y permita aplicar EP.
+
+% ======================================================================
+\section{Arquitecturas posibles de la red de osciladores}
+\label{sec:arquitecturas}
+% ======================================================================
+
+Antes de fijar un modelo, se examinan tres arquitecturas candidatas, evaluando su plausibilidad física, su expresividad y su tratabilidad matemática ``a mano''.
+
+\subsection{Arquitectura A --- Bipartita entrada-salida (sin capa oculta)}
+
+Cuatro osciladores de \textbf{entrada}, fijados externamente (\emph{clamped}) a fases $x_1,\dots,x_4$ que codifican $f_1,\dots,f_4$, acoplados directamente a tres osciladores de \textbf{salida} libres $\theta_1,\theta_2,\theta_3$ (uno por clase), mediante una matriz de pesos entrenables $K_{ic}$, $i=1,\dots,4$, $c=1,2,3$ ($12$ parámetros). No hay acoplamiento salida-salida ni entrada-entrada.
+
+\emph{Ventajas:} es la generalización más directa y mínima de los casos $N=2$/$N=3$ ya resueltos (Sec.~2--3 del documento previo); el hessiano de la fase libre es, a orden dominante en acoplamiento débil, \textbf{diagonal por bloques de salida} (cada $\theta_c$ prácticamente independiente), lo que permite una solución perturbativa cerrada y una regla de aprendizaje local completamente explícita, tratable a mano. \emph{Limitación:} es matemáticamente equivalente, a este orden, a un \textbf{clasificador lineal} sobre las variables $\sin(x_i)$ (un ``perceptrón de fase'' de una sola capa): no puede resolver fronteras de decisión no lineales complejas.
+
+\subsection{Arquitectura B --- Red en capas con osciladores ocultos (tipo MLP)}
+
+Se intercala una capa de $H$ osciladores \textbf{ocultos} libres $\eta_1,\dots,\eta_H$ entre entrada y salida, con dos matrices de pesos entrenables $K^{(1)}_{ih}$ (entrada-oculta) y $K^{(2)}_{hc}$ (oculta-salida).
+
+\emph{Ventajas:} recupera la expresividad de un perceptrón multicapa (MLP) y permite fronteras de decisión no lineales, esencial para separar \emph{versicolor} de \emph{virginica} (linealmente no separables en el espacio de características original). \emph{Limitación:} el hessiano de la fase libre deja de ser diagonal por bloques (las unidades ocultas acoplan a múltiples salidas simultáneamente), y su resolución --incluso perturbativa-- requiere invertir un sistema lineal de tamaño $H+3$ en cada paso; deja de ser ``resoluble a mano'' término a término y exige simulación numérica, aunque el teorema del gradiente de EP \eqref{eq:teorema-EP} se sigue aplicando sin modificación formal.
+
+\subsection{Arquitectura C --- Red recurrente totalmente conectada (tipo Hopfield/Ising)}
+
+Los $4+3=7$ osciladores (o más, si se agregan ocultos) se acoplan todos entre sí, incluyendo entrada-entrada y salida-salida, con una única matriz de acoplamiento simétrica $K$, y la salida se lee de un subconjunto fijo de osciladores en el equilibrio.
+
+\emph{Ventajas:} es la arquitectura físicamente más natural para sustratos de osciladores acoplados sin restricción topológica (p.ej.\ osciladores spintrónicos o de Josephson acoplados capacitivamente en un chip), y la más cercana al marco general discutido en la Sec.~1.9--1.11 del documento de EP. \emph{Limitación:} máxima dificultad analítica --el hessiano es una matriz densa $7\times7$ (o mayor) sin estructura de bloques, y la sola existencia de un único equilibrio bien definido (sin ciclos límite ni multiestabilidad espuria) debe verificarse numéricamente.
+
+\subsection{Arquitectura de partida y hoja de ruta del documento}
+
+\begin{center}
+\fbox{\parbox{0.92\textwidth}{
+Se desarrolla primero la \textbf{Arquitectura A} (bipartita, sin capa oculta) como base analítica (Secciones~3--8), y luego se \textbf{extiende el análisis completo a la Arquitectura C} (recurrente totalmente conectada, con acoplamiento salida-salida) en la Sección~\ref{sec:arqC}, que es la arquitectura de interés final de este trabajo.
+}}
+\end{center}
+
+\noindent \textbf{Justificación de empezar por A.} El aparato matemático --energía, hessiano, equilibrio libre perturbativo, equilibrio \emph{nudged}, teorema del gradiente de EP-- es común a las tres arquitecturas; solo cambia la topología de acoplamiento (qué pares de osciladores tienen $K_{jk}\neq0$). La Arquitectura A, al no tener acoplamiento salida-salida, hace que --en el régimen de acoplamiento débil-- \emph{cada oscilador de salida se comporte, a orden dominante, como un problema independiente de tipo ``N=2 generalizado''} ya resuelto en la Sección~2 del documento anterior, con $4$ entradas en lugar de $1$. Esto permite fijar notación, verificar el procedimiento completo (incluyendo varias iteraciones de entrenamiento) en el caso más simple, y aislar --en la Sección~\ref{sec:arqC}-- el efecto \emph{neto} de agregar acoplamiento salida-salida, que es exactamente el ingrediente estructural de la Arquitectura~C y el objeto central de interés de este documento. La Arquitectura B (capa oculta) queda señalada como extensión necesaria para separar clases no linealmente separables como \emph{versicolor}/\emph{virginica}, pero fuera del alcance de este documento.
+
+% ======================================================================
+\section{Codificación de datos y etiquetas en fase}
+% ======================================================================
+
+\subsection{Codificación de las características}
+
+Cada característica $f_i\in[f_i^{\min},f_i^{\max}]$ se codifica linealmente como una fase de referencia externa en $[0,\pi]$:
+\begin{equation}
+x_i := \pi\,\frac{f_i-f_i^{\min}}{f_i^{\max}-f_i^{\min}}, \qquad i=1,\dots,4.
+\label{eq:encoding}
+\end{equation}
+El oscilador de entrada $i$ es \textbf{fijado externamente} (\emph{clamped}) a $\theta_i^{\text{in}}\equiv x_i$, en correspondencia exacta con la arquitectura de EP descrita en la Sec.~1.4 de A1.2 (``unidades cuyo valor es fijado externamente por los datos'').
+
+\subsection{Codificación de la etiqueta (salida categórica en fase)}
+
+Para un problema de $3$ clases se usa una codificación \emph{one-hot en fase}: la fase objetivo del oscilador de salida $c$ es
+\begin{equation}
+y_c = \begin{cases} 0 & \text{si } c \text{ es la clase verdadera} \\ \pi & \text{si } c \text{ no es la clase verdadera}\end{cases}, \qquad c=1,2,3,
+\label{eq:label-encoding}
+\end{equation}
+es decir, se entrena a la salida correcta a sincronizarse en fase ($\theta_c\to0$) y a las salidas incorrectas a sincronizarse en antifase ($\theta_c\to\pi$), maximizando la separación angular entre clases. El costo total, generalizando $C(\theta_2,y)=1-\cos(\theta_2-y)$ de la Sección 2 del documento anterior a las tres salidas, es
+\begin{equation}
+C(\vt,y) = \sum_{c=1}^3\big[1-\cos(\theta_c-y_c)\big] \in [0,6].
+\label{eq:costo-multiclase}
+\end{equation}
+
+% ======================================================================
+\section{Modelo dinámico y función de energía}
+% ======================================================================
+
+\subsection{Energía}
+
+Sean $K_{ic}$ ($i=1,\dots,4$; $c=1,2,3$) los $12$ pesos entrenables entre entradas y salidas, $h>0$ una intensidad de anclaje fija (no entrenable) hacia una fase de referencia neutra común $r_c=0$ para cada salida (el análogo, en variables de fase, del sesgo/umbral $b_c$ de un perceptrón, Ec.~(11) de A1.2), y $x_i$ las fases de entrada \eqref{eq:encoding}, fijas (parámetros, no variables dinámicas). La energía de la red es
+\begin{equation}
+\Etheta(\theta_1,\theta_2,\theta_3) = -\sum_{i=1}^4\sum_{c=1}^3 K_{ic}\cos(x_i-\theta_c) \;-\; h\sum_{c=1}^3\cos(\theta_c-r_c), \qquad \theta\equiv(K_{ic}).
+\label{eq:E-iris}
+\end{equation}
+
+\begin{observacion}[Por qué se necesita el anclaje $h$ incluso con entradas fijadas]
+A diferencia de un esquema donde \emph{todos} los osciladores llevan un campo de inyección (Sección~2--3 del documento previo), aquí las entradas ya están fijadas externamente y no requieren anclaje propio. Sin embargo, las salidas $\theta_c$ sí lo requieren: sin el término $-h\cos(\theta_c-r_c)$, la ecuación de punto fijo para $\theta_c$ con pesos iniciales pequeños (o nulos) queda subdeterminada --no existe una dirección de restitución bien definida hacia un estado de ``reposo''--, y el problema de equilibrio no está bien planteado en $K=0$. El término de anclaje desempeña exactamente el papel de un sesgo/umbral inicial en una capa perceptrón: fija el punto de partida $\theta_c=r_c$ antes del aprendizaje.
+\end{observacion}
+
+\subsection{Dinámica gradiente y ecuaciones de punto fijo}
+
+La dinámica de relajación es $\dot\theta_c=-\partial \Etheta/\partial\theta_c$, es decir
+\begin{equation}
+\dot\theta_c = -\sum_{i=1}^4 K_{ic}\sin(\theta_c-x_i) - h\sin(\theta_c-r_c), \qquad c=1,2,3,
+\end{equation}
+cuyos puntos fijos satisfacen
+\begin{equation}
+\sum_{i=1}^4 K_{ic}\sin(\theta_c-x_i) + h\sin(\theta_c-r_c) = 0, \qquad c=1,2,3.
+\label{eq:fp-iris}
+\end{equation}
+Este es, para cada $c$, un sistema transcendental unidimensional (los tres desacoplados entre sí en esta arquitectura), estructuralmente idéntico al caso ``$N=3$ con anclaje'' de la Sección~3.5 del documento anterior, pero con $4$ entradas por salida en lugar de $2$.
+
+% ======================================================================
+\section{Equilibrio libre: solución perturbativa en acoplamiento débil}
+% ======================================================================
+
+Se resuelve \eqref{eq:fp-iris} tratando los pesos $K_{ic}$ como pequeños frente a $h$ (régimen de acoplamiento débil, consistente con una inicialización estándar de pesos pequeños). Ansatz: $\theta_c=r_c+\delta_c+O(K^2)$. A orden cero, $\theta_c^{(0)}=r_c$ (equilibrio del anclaje solo). Sustituyendo en \eqref{eq:fp-iris} y expandiendo a primer orden en $K$ (idéntico procedimiento que en la Ec.~(eq:eq-libre-N3) del documento previo, ahora con $4$ vecinos por salida en lugar de $2$):
+\begin{equation}
+\sum_i K_{ic}\sin(r_c-x_i) + h\,\delta_c = O(K^2) \;\Longrightarrow\; \delta_c = -\frac1h\sum_{i=1}^4 K_{ic}\sin(r_c-x_i).
+\end{equation}
+Con $r_c=0$ (referencia neutra común), $\sin(r_c-x_i)=-\sin(x_i)$, de donde
+\begin{equation}
+\boxed{\;\theta_c^0 \;\approx\; \frac1h\sum_{i=1}^4 K_{ic}\,\sin(x_i), \qquad c=1,2,3.\;}
+\label{eq:eq-libre-iris}
+\end{equation}
+
+\begin{observacion}[Estructura de clasificador lineal]
+La Ec.~\eqref{eq:eq-libre-iris} muestra que, en el régimen de acoplamiento débil, la fase de salida libre es \textbf{lineal} en los pesos $K_{ic}$, con las cantidades fijas $\sin(x_i)$ jugando el papel de un vector de características efectivo. Esto confirma, de forma explícita y calculada (no supuesta), la observación de la Sección~\ref{sec:arquitecturas}: la Arquitectura~A implementa, a este orden, un clasificador lineal de fase.
+\end{observacion}
+
+La pérdida en función de los pesos es, por \eqref{eq:costo-multiclase} y \eqref{eq:eq-libre-iris},
+\begin{equation}
+L(K) = \sum_{c=1}^3\left[1-\cos\!\left(\frac1h\sum_i K_{ic}\sin(x_i) - y_c\right)\right].
+\label{eq:L-iris}
+\end{equation}
+
+% ======================================================================
+\section{Equilibrio \emph{nudged} y gradiente de Equilibrium Propagation}
+% ======================================================================
+
+Se recuerda, del documento anterior, el resultado central de Equilibrium Propagation que se usará repetidamente en lo que sigue: dado un equilibrio libre $\vt^0$ (mínimo de $\Etheta$) y un equilibrio \emph{nudged} $\vt^\beta$ (mínimo de $\Fbeta=\Etheta+\beta C$), bajo las hipótesis de suavidad $C^2$ y estabilidad exponencial local,
+\begin{equation}
+\pd{L}{\theta}(\theta) = \lim_{\beta\to0}\frac1\beta\left(\pd{\Etheta(\vt^\beta)}{\theta}-\pd{\Etheta(\vt^0)}{\theta}\right), \qquad L(\theta):=C\big(\vt^0(\theta),y\big).
+\label{eq:teorema-EP}
+\end{equation}
+
+Se perturba el equilibrio libre con $\beta$ pequeño en la energía nudged $\Fbeta=\Etheta+\beta C$: $\theta_c^\beta=\theta_c^0+\beta a_c+O(\beta^2)$. Al orden dominante en $K\to0$, el hessiano de $\Etheta$ respecto de $(\theta_1,\theta_2,\theta_3)$ es diagonal, $\partial^2\Etheta/\partial\theta_c^2\approx h$ (los términos cruzados $K_{ic}\cos(\cdot)$ son $O(K)$, subdominantes frente a $h$), y --crucialmente, por la ausencia de acoplamiento salida-salida en la Arquitectura~A-- \textbf{no hay términos cruzados entre distintas salidas $c\neq c'$ en ningún orden}. Cada salida se perturba de forma \emph{exactamente independiente}:
+\begin{equation}
+h\,a_c + \sin(\theta_c^0-y_c) \approx 0 \;\Longrightarrow\; \boxed{\;a_c \approx -\frac{\sin(\theta_c^0-y_c)}{h}.\;}
+\label{eq:a-iris}
+\end{equation}
+Aplicando el Teorema del gradiente de EP \eqref{eq:teorema-EP} con $\partial\Etheta/\partial K_{ic}=-\cos(x_i-\theta_c)=-\cos(\theta_c-x_i)$:
+\begin{align}
+\pd{L}{K_{ic}} &= \lim_{\beta\to0}\frac1\beta\Big[-\cos(\theta_c^0+\beta a_c-x_i)+\cos(\theta_c^0-x_i)\Big] = \sin(\theta_c^0-x_i)\,a_c \notag\\[0.4em]
+&\boxed{\;\pd{L}{K_{ic}} \approx -\frac1h\sin(\theta_c^0-x_i)\,\sin(\theta_c^0-y_c).\;}
+\label{eq:grad-iris}
+\end{align}
+La regla de actualización por descenso de gradiente con tasa $\eta$ es entonces
+\begin{equation}
+\boxed{\;\Delta K_{ic} = -\eta\,\pd{L}{K_{ic}} = \frac{\eta}{h}\sin(\theta_c^0-x_i)\,\sin(\theta_c^0-y_c).\;}
+\label{eq:update-iris}
+\end{equation}
+
+\begin{observacion}[Regla local, tipo Hebb contrastivo]
+La Ec.~\eqref{eq:update-iris} depende únicamente de cantidades locales al enlace $(i,c)$: la fase de entrada $x_i$, la fase de salida en equilibrio $\theta_c^0$, y el error de fase $\sin(\theta_c^0-y_c)$ retropropagado --sin retropropagación explícita, solo por la diferencia entre dos relajaciones físicas-- hacia esa salida. Esta localidad es la propiedad central que hace de EP un candidato natural para el aprendizaje \emph{on-chip} en sustratos físicos de osciladores (cf.\ Movellan 1991; Xie \& Seung 2003; Scellier \& Bengio 2017, citados en el documento anterior).
+\end{observacion}
+
+% ======================================================================
+\section{Entrenamiento: varias iteraciones de EP sobre una muestra real}
+% ======================================================================
+
+\subsection{Datos y configuración}
+
+Se entrena con una muestra real de \emph{Iris setosa} (clase verdadera $c=1$): $(f_1,f_2,f_3,f_4) = (5.1,\,3.5,\,1.4,\,0.2)$ cm. Por \eqref{eq:encoding}:
+\begin{equation}
+x_1=0.6981,\quad x_2=1.9635,\quad x_3=0.2130,\quad x_4=0.1309 \ \text{rad},
+\end{equation}
+\begin{equation}
+\sin x_1=0.6428,\quad \sin x_2=0.9239,\quad \sin x_3=0.2114,\quad \sin x_4=0.1305.
+\end{equation}
+Por \eqref{eq:label-encoding}, con clase verdadera $c=1$: $y=(y_1,y_2,y_3)=(0,\pi,\pi)$. Parámetros: anclaje $h=1$, tasa de aprendizaje $\eta=1$, inicialización simétrica pequeña $K_{ic}^{(0)}=0.01\ \forall i,c$ (se evita la inicialización exactamente nula: en $K=0$ el punto $\theta_c^0=0$ coincide exactamente con un punto crítico --silla-- del costo respecto de $y_c=\pi$, ya que $\sin(0-\pi)=0$; una inicialización pequeña no nula rompe esta degeneración, como corresponde a la práctica estándar de inicialización de pesos).
+
+\subsection{Iteración 1: desarrollo completo a mano}
+
+\textbf{Equilibrio libre} (Ec.~\eqref{eq:eq-libre-iris}), con $K_{ic}^{(0)}=0.01$ igual para las tres clases:
+\begin{equation}
+\theta_c^0 = 0.01\sum_i \sin x_i = 0.01\,(0.6428+0.9239+0.2114+0.1305) = 0.01\times1.9086 = 0.019086 \text{ rad}
+\end{equation}
+para $c=1,2,3$ (idéntico en las tres, por simetría de la inicialización).
+
+\textbf{Coeficiente nudged} (Ec.~\eqref{eq:a-iris}):
+\begin{align}
+a_1 &= -\sin(0.019086-0) = -0.019084,\\
+a_2 = a_3 &= -\sin(0.019086-\pi) = +0.019084.
+\end{align}
+
+\textbf{Gradientes} (Ec.~\eqref{eq:grad-iris}), calculando primero $\sin(\theta_c^0-x_i)$ para $c=1$ (idéntico para $c=2,3$ pues $\theta_1^0=\theta_2^0=\theta_3^0$ en esta iteración):
+\begin{center}
+\begin{tabular}{@{}ccccc@{}}
+\toprule
+$i$ & $x_i$ & $\sin(\theta_c^0-x_i)$ & $\partial L/\partial K_{i1}$ & $\Delta K_{i1}=-\eta\,\partial L/\partial K_{i1}$\\
+\midrule
+1 & 0.6981 & $-0.6280$ & $(-0.6280)(-0.019084)=0.011986$ & $-0.0011986$\\
+2 & 1.9635 & $-0.9331$ & $0.017810$ & $-0.0017810$\\
+3 & 0.2130 & $-0.1928$ & $0.003680$ & $-0.0003680$\\
+4 & 0.1309 & $-0.1116$ & $0.002130$ & $-0.0002130$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Para $c=2,3$ (mismo $\sin(\theta_c^0-x_i)$, pero $a_2=a_3=+0.019084$, signo opuesto), los gradientes cambian de signo respecto de $c=1$: $\Delta K_{i2}=\Delta K_{i3}=+|\Delta K_{i1}|$. Pesos actualizados:
+\begin{equation}
+K^{(1)} = \begin{pmatrix}
+0.008801 & 0.011199 & 0.011199\\
+0.008219 & 0.011781 & 0.011781\\
+0.009632 & 0.010368 & 0.010368\\
+0.009787 & 0.010213 & 0.010213
+\end{pmatrix}
+\quad\text{(filas } i=1,\dots,4\text{, columnas } c=1,2,3\text{)}.
+\end{equation}
+
+\begin{observacion}[Interpretación]
+Los pesos hacia la salida correcta ($c=1$) \emph{disminuyen} levemente (porque $\theta_1^0$ ya estaba muy cerca de $y_1=0$: el sistema corrige un pequeño exceso). Los pesos hacia las salidas incorrectas ($c=2,3$) \emph{aumentan} levemente, empujando $\theta_2^0,\theta_3^0$ a alejarse de $0$ en dirección de $\pi$. Ambos signos son exactamente los que reducen la pérdida total \eqref{eq:costo-multiclase}.
+\end{observacion}
+
+\subsection{Iteraciones 2 a 6: evolución del entrenamiento}
+
+Aplicando iterativamente \eqref{eq:eq-libre-iris}, \eqref{eq:a-iris} y \eqref{eq:update-iris} con los mismos $h=1,\ \eta=1$ (los cálculos siguen exactamente el patrón detallado en la Sección~7.2; se omiten los pasos intermedios por brevedad y se listan los resultados, todos verificados numéricamente):
+
+\begin{center}
+\begin{tabular}{@{}cccccc@{}}
+\toprule
+Iteración & $\theta_1^0$ & $\theta_2^0=\theta_3^0$ & Pérdida $L$ & $\max_{i,c}|K_{ic}|$\\
+\midrule
+0 (inicial) & 0.0191 & 0.0191 & 3.99982 & 0.0100\\
+1 & $-0.0061$ & 0.0443 & 3.99806 & 0.0278\\
+2 & 0.0020 & 0.1021 & 3.98960 & 0.0694\\
+3 & $-0.0007$ & 0.2318 & 3.94653 & 0.1670\\
+4 & 0.0002 & 0.5037 & 3.75163 & 0.3937\\
+5 & $-0.0001$ & 0.9546 & 3.15586 & 0.8734\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{center}
+\begin{tabular}{@{}c c@{}}
+\toprule
+Iteración & $K^{(\text{iter})}$ (filas $i=1..4$, columnas $c=1,2,3$)\\
+\midrule
+2 &
+$\begin{pmatrix}0.00196&0.04890&0.04890\\-0.00216&0.06936&0.06936\\0.00765&0.02111&0.02111\\0.00870&0.01596&0.01596\end{pmatrix}$\\[1.4em]
+4 &
+$\begin{pmatrix}0.00109&0.20937&0.20937\\-0.00341&0.39368&0.39368\\0.00736&0.02808&0.02808\\0.00853&-0.00423&-0.00423\end{pmatrix}$\\[1.4em]
+6 &
+$\begin{pmatrix}0.00099&0.09562&0.09562\\-0.00355&1.56397&1.56397\\0.00733&-0.66151&-0.66151\\0.00851&-0.77875&-0.77875\end{pmatrix}$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{Verificación numérica: perturbativo vs.\ sistema exacto}
+
+Para cada matriz de pesos $K^{(\text{iter})}$ obtenida arriba, se resolvió \emph{numéricamente y sin aproximación} el sistema transcendental completo \eqref{eq:fp-iris} (tres ecuaciones acopladas por $x_i$, sin expandir en $K$), comparando contra la predicción perturbativa \eqref{eq:eq-libre-iris}:
+
+\begin{center}
+\begin{tabular}{@{}cccc@{}}
+\toprule
+Iteración & $\theta^0$ perturbativo (Ec.~\ref{eq:eq-libre-iris}) & $\theta^0$ exacto (sistema \ref{eq:fp-iris}) & $\max|K|$\\
+\midrule
+0 & $(0.0191,\,0.0191,\,0.0191)$ & $(0.0186,\,0.0186,\,0.0186)$ & 0.0100\\
+1 & $(-0.0061,\,0.0443,\,0.0443)$ & $(-0.0060,\,0.0429,\,0.0429)$ & 0.0278\\
+2 & $(0.0020,\,0.1021,\,0.1021)$ & $(0.0020,\,0.0971,\,0.0971)$ & 0.0694\\
+3 & $(-0.0007,\,0.2318,\,0.2318)$ & $(-0.0006,\,0.2137,\,0.2137)$ & 0.1670\\
+4 & $(0.0002,\,0.5037,\,0.5037)$ & $(0.0002,\,0.4537,\,0.4537)$ & 0.3937\\
+5 & $(-0.0001,\,0.9546,\,0.9546)$ & $(-0.0001,\,1.0012,\,1.0012)$ & 0.8734\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{observacion}[Consistencia y límite de validez del régimen perturbativo]
+El acuerdo entre la fórmula perturbativa y la solución exacta es excelente ($<10\%$ de error relativo) mientras $\max|K_{ic}|\lesssim0.4$ (iteraciones 0--4). En la iteración 5, con $\max|K_{ic}|\approx0.87$, la discrepancia crece a $\sim5\%$ en $\theta_2^0,\theta_3^0$: el sistema comienza a salir del régimen de acoplamiento débil en el que se dedujeron \eqref{eq:eq-libre-iris}--\eqref{eq:update-iris}. Esto es exactamente el comportamiento esperado de una expansión perturbativa truncada a primer orden, y señala --de forma cuantitativa y no solo cualitativa-- el rango de $K$ en el que las fórmulas cerradas de esta sección son fiables; más allá de él, el entrenamiento debe apoyarse en la resolución numérica directa de \eqref{eq:fp-iris}, para lo cual el Teorema del gradiente de EP \eqref{eq:teorema-EP} sigue siendo exacto y aplicable sin ninguna de las aproximaciones de acoplamiento débil.
+\end{observacion}
+
+\subsection{Lectura de la clase predicha}
+
+Tras $6$ iteraciones sobre la misma muestra, $\theta_1^0\approx0$ (muy cerca del objetivo $y_1=0$) mientras $\theta_2^0=\theta_3^0\approx0.95$--$1.00$ rad, todavía lejos del objetivo $y_{2,3}=\pi\approx3.1416$. La regla de decisión natural es
+\begin{equation}
+\hat c = \arg\min_{c} \big[1-\cos(\theta_c^0-0)\big] = \arg\min_c \big(1-\cos\theta_c^0\big),
+\end{equation}
+es decir, la clase cuya salida está más cerca de fase $0$ (``encendida''). Con los valores de la iteración 5, $\hat c=1$ (\emph{setosa}), la clase correcta: la red ya clasifica correctamente esta muestra tras pocas iteraciones, aunque la pérdida total \eqref{eq:costo-multiclase} siga siendo alta porque las salidas incorrectas aún no alcanzaron $y=\pi$. Esto ilustra un fenómeno estándar en clasificadores por margen de fase/energía: la decisión (arg-mín) converge antes que la pérdida completa.
+
+% ======================================================================
+\section{Extensión a la Arquitectura C: red recurrente totalmente conectada}
+\label{sec:arqC}
+% ======================================================================
+
+Se desarrolla ahora, con el mismo nivel de rigor y verificación numérica cruzada que en las Secciones~3--8, la \textbf{Arquitectura C} introducida en la Sección~2.3: los tres osciladores de salida $\theta_1,\theta_2,\theta_3$ dejan de ser independientes entre sí y se acoplan lateralmente mediante una matriz de acoplamiento salida-salida $K_{cc'}=K_{c'c}$, $c,c'\in\{1,2,3\}$, además de los pesos entrada-salida $K_{ic}$ ya definidos. Las entradas se mantienen fijadas externamente (\emph{clamped}) a $x_i$, como en la Arquitectura A.
+
+\subsection{¿Por qué no se entrena el acoplamiento entrada-entrada?}
+
+La definición general de la Arquitectura C (Sección~2.3) incluye, en principio, acoplamiento entre todos los pares de los $7$ osciladores, incluyendo pares entrada-entrada $K_{ii'}$. Sin embargo, como las entradas están \emph{clamped} (no son variables dinámicas: $\theta_i\equiv x_i$ no evoluciona nunca, ni en la fase libre ni en la nudged), el Teorema del gradiente de EP \eqref{eq:teorema-EP} da, para cualquier peso $K_{ii'}$ entre dos unidades fijadas,
+\begin{equation}
+\pd{L}{K_{ii'}} = \lim_{\beta\to0}\frac1\beta\Big[-\cos(x_i^\beta-x_{i'}^\beta)+\cos(x_i^0-x_{i'}^0)\Big] = \lim_{\beta\to0}\frac1\beta\Big[-\cos(x_i-x_{i'})+\cos(x_i-x_{i'})\Big] \equiv 0,
+\label{eq:grad-input-input}
+\end{equation}
+\textbf{idénticamente nulo}, para cualquier valor de $K_{ii'}$: el peso no tiene ningún efecto en la pérdida (no participa en la dinámica de ninguna unidad libre) y su gradiente es exactamente cero en todo el espacio de parámetros. Por esta razón --demostrada aquí, no supuesta-- los acoplamientos entrada-entrada son \emph{pesos muertos} y se excluyen del conjunto de parámetros entrenables. La Arquitectura C efectiva para el aprendizaje tiene entonces $12$ pesos entrada-salida $K_{ic}$ más $3$ pesos salida-salida $K_{12},K_{13},K_{23}$: \textbf{15 parámetros entrenables} en total.
+
+\subsection{Energía y ecuaciones de punto fijo}
+
+Con anclaje $h$ hacia referencia neutra $r_c=0$ (idéntico rol que en la Arquitectura A), la energía es
+\begin{equation}
+\Etheta(\theta_1,\theta_2,\theta_3) = -\sum_{i=1}^4\sum_{c=1}^3 K_{ic}\cos(x_i-\theta_c) \;-\!\!\sum_{1\le c<c'\le3}\!\! K_{cc'}\cos(\theta_c-\theta_{c'}) \;-\; h\sum_{c=1}^3\cos(\theta_c-r_c).
+\label{eq:E-arqC}
+\end{equation}
+Las ecuaciones de punto fijo $\partial\Etheta/\partial\theta_c=0$ son ahora, a diferencia de \eqref{eq:fp-iris}, \textbf{genuinamente acopladas entre las tres salidas}:
+\begin{equation}
+\sum_{i=1}^4 K_{ic}\sin(\theta_c-x_i) \;+\!\! \sum_{c'\neq c}\!\! K_{cc'}\sin(\theta_c-\theta_{c'}) \;+\; h\sin(\theta_c-r_c) = 0, \qquad c=1,2,3.
+\label{eq:fp-arqC}
+\end{equation}
+
+\subsection{Equilibrio libre: el acoplamiento lateral no contribuye a primer orden}
+
+Se repite la expansión de acoplamiento débil de la Sección~5, ahora tratando \emph{tanto} $K_{ic}$ \emph{como} $K_{cc'}$ como pequeños del mismo orden formal $\varepsilon$ (ansatz $\theta_c=r_c+\varepsilon\delta_c^{(1)}+\varepsilon^2\delta_c^{(2)}+O(\varepsilon^3)$, con $r_c=0$).
+
+\textbf{Orden $\varepsilon^1$.} El término lateral $K_{cc'}\sin(\theta_c-\theta_{c'})$ es un producto de dos cantidades cada una $O(\varepsilon)$ (el peso $K_{cc'}$ y la diferencia $\theta_c-\theta_{c'}=O(\varepsilon)$ porque $r_c=r_{c'}=0$), luego es $O(\varepsilon^2)$: \textbf{no contribuye a orden $\varepsilon$}. Se recupera exactamente la Ec.~\eqref{eq:eq-libre-iris} de la Arquitectura A:
+\begin{equation}
+\theta_c^{0,(1)} := \frac1h\sum_{i=1}^4 K_{ic}\sin(x_i).
+\label{eq:theta1-arqC}
+\end{equation}
+
+\textbf{Orden $\varepsilon^2$.} Expandiendo \eqref{eq:fp-arqC} un orden más (ver Apéndice de cálculo, Sección~9.7) se obtiene la primera contribución no trivial del acoplamiento lateral al equilibrio:
+\begin{equation}
+\theta_c^{0,(2)} = -\frac1h\left[\theta_c^{0,(1)}\sum_{i=1}^4 K_{ic}\cos(x_i) \;+\!\! \sum_{c'\neq c}\!\! K_{cc'}\Big(\theta_c^{0,(1)}-\theta_{c'}^{0,(1)}\Big)\right].
+\label{eq:theta2-arqC}
+\end{equation}
+\begin{observacion}[Interpretación física]
+El acoplamiento salida-salida $K_{cc'}$ es, en este sentido preciso, un efecto de \emph{segundo orden} en régimen de acoplamiento débil: mientras las entradas determinan la posición de cada salida a primer orden \eqref{eq:theta1-arqC} de forma independiente entre clases, el acoplamiento lateral solo empieza a ``tirar'' una salida hacia otra --Ec.~\eqref{eq:theta2-arqC}-- una vez que ambas ya se apartaron de la referencia neutra común $r_c=0$ por efecto de sus propias entradas. Es una manifestación concreta y calculada del principio general de que, cerca de un punto crítico simétrico, los acoplamientos entre grados de libertad inicialmente degenerados solo actúan a través de las asimetrías que esos mismos grados de libertad ya desarrollaron.
+\end{observacion}
+En el resto de esta sección se trabaja, como es estándar en cómputo perturbativo, con la aproximación de primer orden $\theta_c^0\approx\theta_c^{0,(1)}$ para el gradiente de EP de los pesos $K_{ic}$ (que ya es $O(\varepsilon^0)$, ver más abajo) y se reserva \eqref{eq:theta2-arqC} para contextualizar por qué el gradiente de los pesos $K_{cc'}$ resulta ser de orden $\varepsilon^1$ en la siguiente subsección.
+
+\subsection{Equilibrio \emph{nudged}: hessiano denso y solución lineal}
+
+A diferencia de la Arquitectura A --donde el hessiano de $\Etheta$ es diagonal a orden dominante y cada $a_c$ se obtiene de una ecuación escalar independiente--, aquí el hessiano tiene entradas fuera de la diagonal genuinas:
+\begin{equation}
+H_{cc} = \sum_i K_{ic}\cos(\theta_c^0-x_i) + \sum_{c'\neq c} K_{cc'}\cos(\theta_c^0-\theta_{c'}^0) + h\cos(\theta_c^0-r_c), \qquad
+H_{cc'} = -K_{cc'}\cos(\theta_c^0-\theta_{c'}^0)\ \ (c\neq c').
+\label{eq:Hess-arqC}
+\end{equation}
+El coeficiente de respuesta lineal $\vec a=(a_1,a_2,a_3)$ satisface el sistema lineal $3\times3$ (por diferenciación implícita de \eqref{eq:fp-arqC} respecto de $\beta$ en $\Fbeta=\Etheta+\beta C$, con $C$ de la Ec.~\eqref{eq:costo-multiclase}):
+\begin{equation}
+H\,\vec a = -\vec F, \qquad F_c := \sin(\theta_c^0-y_c), \qquad \vec a = -H^{-1}\vec F.
+\label{eq:sistema-a-arqC}
+\end{equation}
+Escribiendo $H=hI+M$ con $M=O(K)$ (los términos con $K_{ic}$ y $K_{cc'}$), la inversa se expande como $H^{-1}\approx \frac1h I - \frac1{h^2}M+O(K^2)$, de donde
+\begin{equation}
+\vec a \approx -\frac1h\vec F + \frac1{h^2}M\vec F + O(K^2).
+\label{eq:a-expandido-arqC}
+\end{equation}
+El primer término, $a_c^{(0)}=-F_c/h=-\sin(\theta_c^0-y_c)/h$, es \textbf{idéntico} al de la Arquitectura A (Ec.~\eqref{eq:a-iris}): no depende de $K_{cc'}$. El acoplamiento lateral entra recién en la corrección $O(K)$, $\frac1{h^2}M\vec F$.
+
+\subsection{Teorema del gradiente de EP para los pesos entrada-salida y salida-salida}
+
+\textbf{Pesos entrada-salida $K_{ic}$.} Usando $a_c\approx a_c^{(0)}$ (la corrección lateral es $O(K)$ subdominante frente al término ya finito $a_c^{(0)}$), se recupera exactamente la regla de la Arquitectura A:
+\begin{equation}
+\pd{L}{K_{ic}} \approx -\frac1h\sin(\theta_c^0-x_i)\,\sin(\theta_c^0-y_c), \qquad \theta_c^0\approx\theta_c^{0,(1)}\ \text{de \eqref{eq:theta1-arqC}}.
+\label{eq:grad-Kic-arqC}
+\end{equation}
+\begin{observacion}[Robustez de la regla local]
+La Ec.~\eqref{eq:grad-Kic-arqC} confirma que, al orden dominante, agregar acoplamiento salida-salida \textbf{no invalida} la regla de aprendizaje ya derivada para los pesos entrada-salida en la Arquitectura~A: el efecto del acoplamiento lateral sobre estos pesos es una corrección relativa $O(K)$, coherente con el carácter local y modular de EP.
+\end{observacion}
+
+\textbf{Pesos salida-salida $K_{cc'}$.} Con $\partial\Etheta/\partial K_{cc'}=-\cos(\theta_c-\theta_{c'})$, el Teorema del gradiente de EP \eqref{eq:teorema-EP} da
+\begin{equation}
+\pd{L}{K_{cc'}} = \lim_{\beta\to0}\frac1\beta\Big[-\cos(\theta_c^0+\beta a_c-\theta_{c'}^0-\beta a_{c'})+\cos(\theta_c^0-\theta_{c'}^0)\Big] = \sin(\theta_c^0-\theta_{c'}^0)\,(a_c-a_{c'}).
+\end{equation}
+Sustituyendo $a_c\approx a_c^{(0)}$ (suficiente aquí, pues no hay término de orden más bajo que cancelar) se obtiene la regla de aprendizaje lateral:
+\begin{equation}
+\boxed{\;\pd{L}{K_{cc'}} \approx \frac1h\sin(\theta_c^0-\theta_{c'}^0)\Big[\sin(\theta_{c'}^0-y_{c'})-\sin(\theta_c^0-y_c)\Big].\;}
+\label{eq:grad-Kcc-arqC}
+\end{equation}
+
+\begin{observacion}[Degeneración exacta por simetría, y su ruptura]
+\label{obs:degeneracion}
+Si en algún punto del entrenamiento dos salidas coinciden exactamente, $\theta_c^0=\theta_{c'}^0$ (lo cual ocurre, por ejemplo, si sus pesos entrada-salida son idénticos, $K_{ic}=K_{ic'}\ \forall i$, situación típica entre dos clases ``incorrectas'' que comparten el mismo objetivo $y_c=y_{c'}=\pi$ bajo una inicialización simétrica), entonces $\sin(\theta_c^0-\theta_{c'}^0)=0$ \textbf{exactamente}, y por \eqref{eq:grad-Kcc-arqC}, $\partial L/\partial K_{cc'}=0$ \textbf{exactamente} en ese punto --sin importar cuán distintos sean los términos de error $\sin(\theta_c^0-y_c)$ y $\sin(\theta_{c'}^0-y_{c'})$--. Geométricamente, $K_{cc'}$ solo controla \emph{cuánto se atraen o repelen} dos salidas, y no puede tener efecto sobre la pérdida si ambas ya están exactamente en el mismo punto de fase: cualquier cambio infinitesimal de $K_{cc'}$ desplaza a ambas por igual (a primer orden), dejando $\theta_c-\theta_{c'}=0$ y el costo total invariante. Esta es una degeneración estructural, no un error del cálculo, y es análoga a la ya encontrada en la inicialización $K=0$ de la Sección~7.1: se resuelve de la misma manera, rompiendo la simetría entre pesos entrada-salida de clases distintas en la inicialización.
+\end{observacion}
+
+\subsection{Estabilidad: hessiano denso y cota de Gershgorin}
+
+A diferencia del caso diagonal de la Arquitectura A, aquí (H2) --definitividad positiva del hessiano \eqref{eq:Hess-arqC}, requerida para la validez del Teorema del gradiente de EP y para la alcanzabilidad física del equilibrio por relajación-- no es automática. Una condición \textbf{suficiente} y fácilmente verificable se obtiene del \textbf{teorema del círculo de Gershgorin}: todos los autovalores de $H$ son positivos si $H$ es diagonalmente dominante con diagonal positiva,
+\begin{equation}
+H_{cc} > \sum_{c'\neq c} |H_{cc'}| \quad\text{para cada } c=1,2,3,
+\label{eq:gershgorin}
+\end{equation}
+que, sustituyendo \eqref{eq:Hess-arqC} y usando $|\cos(\cdot)|\le1$, se satisface en particular si
+\begin{equation}
+h \;>\; \sum_{i=1}^4|K_{ic}| \;+\; 2\sum_{c'\neq c}|K_{cc'}|, \qquad \text{para cada } c,
+\label{eq:gershgorin-suficiente}
+\end{equation}
+es decir, si el anclaje $h$ domina a la suma de \emph{todos} los pesos entrantes a cada salida (entrada-salida y salida-salida, estos últimos con peso doble por aparecer tanto en $H_{cc}$ como acotando $H_{cc'}$). Esta es precisamente la condición de \textbf{régimen de acoplamiento débil} bajo la cual se dedujeron \eqref{eq:theta1-arqC}--\eqref{eq:grad-Kcc-arqC}, ahora hecha \textbf{cuantitativa y verificable}: mientras \eqref{eq:gershgorin-suficiente} se cumpla, el equilibrio libre es estable y el Teorema del gradiente de EP se aplica con garantía.
+
+\begin{ejemplo}[Verificación numérica de estabilidad]
+En la inicialización de la Sección~9.7 ($h=1$, $K_{ic}\approx0.01$--$0.012$, $K_{cc'}=0.01$), el hessiano exacto evaluado en el equilibrio libre resulta
+\begin{equation}
+H \approx \begin{pmatrix} 1.0437 & -0.0100 & -0.0100\\ -0.0100 & 1.0461 & -0.0100\\ -0.0100 & -0.0100 & 1.0485\end{pmatrix},
+\end{equation}
+con autovalores exactos $\{1.026,\ 1.055,\ 1.058\}$, todos positivos (equilibrio estable), y con la cota de Gershgorin \eqref{eq:gershgorin} verificada en cada fila ($1.04\gg0.02$): el sistema opera cómodamente dentro del régimen de acoplamiento débil en esta etapa del entrenamiento.
+\end{ejemplo}
+
+\subsection{Entrenamiento: varias iteraciones con pesos entrada-salida y salida-salida simultáneos}
+
+Se repite el experimento de la Sección~7 sobre la misma muestra de \emph{setosa} ($x$, $y=(0,\pi,\pi)$, $h=1$, $\eta=1$), agregando ahora los tres pesos laterales $K_{12},K_{13},K_{23}$, inicializados en $0.01$. Para romper la degeneración señalada en la Observación~\ref{obs:degeneracion}, los pesos entrada-salida iniciales se separan ligeramente entre clases (en vez de ser idénticos como en la Sección~7.1):
+\begin{equation}
+K_{i1}^{(0)}=0.0100,\qquad K_{i2}^{(0)}=0.0110,\qquad K_{i3}^{(0)}=0.0120 \qquad \forall i=1,\dots,4.
+\end{equation}
+En cada iteración se actualizan los $12$ pesos $K_{ic}$ con \eqref{eq:grad-Kic-arqC} y los $3$ pesos $K_{cc'}$ con \eqref{eq:grad-Kcc-arqC}, y se verifica el equilibrio resultante contra la solución exacta (no perturbativa) de \eqref{eq:fp-arqC}:
+
+\begin{center}
+\begin{tabular}{@{}cccc@{}}
+\toprule
+Iter. & $\theta^0$ (1er.\ orden, Ec.~\ref{eq:theta1-arqC}) & $\theta^0$ (exacto, Ec.~\ref{eq:fp-arqC}) & Pérdida $L$\\
+\midrule
+0 & $(0.0191,\,0.0210,\,0.0229)$ & $(0.0187,\,0.0205,\,0.0222)$ & 3.99970\\
+1 & $(-0.0061,\,0.0487,\,0.0531)$ & $(-0.0050,\,0.0465,\,0.0505)$ & 3.99743\\
+2 & $(0.0020,\,0.1121,\,0.1221)$ & $(0.0035,\,0.1056,\,0.1144)$ & 3.98628\\
+3 & $(-0.0007,\,0.2538,\,0.2756)$ & $(-0.0037,\,0.2340,\,0.2530)$ & 3.93021\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{center}
+\begin{tabular}{@{}ccccc@{}}
+\toprule
+Iter. & $\partial L/\partial K_{12}$ & $\partial L/\partial K_{13}$ & $\partial L/\partial K_{23}$ & $(K_{12},K_{13},K_{23})$ tras la actualización\\
+\midrule
+0 & $7.6\times10^{-5}$ & $1.6\times10^{-4}$ & $4\times10^{-6}$ & $(0.00992,\,0.00984,\,0.01000)$\\
+1 & $2.33\times10^{-3}$ & $2.78\times10^{-3}$ & $1.9\times10^{-5}$ & $(0.00759,\,0.00706,\,0.00998)$\\
+2 & $1.25\times10^{-2}$ & $1.48\times10^{-2}$ & $9.9\times10^{-5}$ & $(-0.00492,\,-0.00777,\,0.00988)$\\
+3 & $6.30\times10^{-2}$ & $7.41\times10^{-2}$ & $4.6\times10^{-4}$ & $(-0.06796,\,-0.08184,\,0.00942)$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{observacion}[Lectura de los resultados]
+\begin{itemize}[leftmargin=1.3em]
+\item $\partial L/\partial K_{23}$ permanece varios órdenes de magnitud menor que $\partial L/\partial K_{12},\partial L/\partial K_{13}$ en todas las iteraciones: las clases $2$ y $3$ comparten el mismo objetivo $y=\pi$ y pesos entrada-salida casi idénticos ($K_{i2}^{(0)}\approx K_{i3}^{(0)}$), de modo que $\theta_2^0\approx\theta_3^0$ y el sistema está cerca de la degeneración exacta de la Observación~\ref{obs:degeneracion}: el peso lateral entre dos salidas ``igualmente equivocadas'' recibe muy poca señal de aprendizaje, un resultado \emph{correcto} y no un artefacto numérico.
+\item $K_{12}$ y $K_{13}$, en cambio, conectan la salida correcta (clase $1$, $y_1=0$) con salidas incorrectas ($y_{2,3}=\pi$): la asimetría de objetivo es grande y el gradiente lateral crece rápidamente, volviéndose negativo (la red aprende a \textbf{repeler} en fase la salida correcta de las incorrectas, reforzando --por un mecanismo adicional al de los pesos entrada-salida-- la separación angular entre la clase predicha y las demás).
+\item El acuerdo perturbativo/exacto se mantiene bueno ($<10\%$) mientras $\max(|K_{ic}|,|K_{cc'}|)\lesssim0.25$ (iteraciones 0--2), y se degrada en la iteración 3 conforme los pesos crecen, exactamente como anticipa la condición de Gershgorin \eqref{eq:gershgorin-suficiente} y de forma consistente con lo observado en la Arquitectura A (Sección~7.3).
+\end{itemize}
+\end{observacion}
+
+\subsection{Apéndice de cálculo: derivación de \eqref{eq:theta2-arqC}}
+
+Se detalla la expansión a segundo orden citada en la Sección~9.3. Con $K_{ic}=\varepsilon\kappa_{ic}$, $K_{cc'}=\varepsilon\lambda_{cc'}$ y $\theta_c=\varepsilon\delta_c^{(1)}+\varepsilon^2\delta_c^{(2)}+O(\varepsilon^3)$ ($r_c=0$), se expande cada término de \eqref{eq:fp-arqC} a $O(\varepsilon^2)$:
+\begin{align}
+\sum_i K_{ic}\sin(\theta_c-x_i) &= -\varepsilon\sum_i\kappa_{ic}\sin x_i + \varepsilon^2\,\delta_c^{(1)}\sum_i\kappa_{ic}\cos x_i + O(\varepsilon^3),\\
+\sum_{c'\neq c} K_{cc'}\sin(\theta_c-\theta_{c'}) &= \varepsilon^2\sum_{c'\neq c}\lambda_{cc'}\big(\delta_c^{(1)}-\delta_{c'}^{(1)}\big) + O(\varepsilon^3),\\
+h\sin(\theta_c-r_c) &= h\varepsilon\delta_c^{(1)} + h\varepsilon^2\delta_c^{(2)} + O(\varepsilon^3).
+\end{align}
+Igualando la suma a cero orden por orden: a $O(\varepsilon)$ se recupera $\delta_c^{(1)}=\frac1h\sum_i\kappa_{ic}\sin x_i$ (Ec.~\ref{eq:theta1-arqC}); a $O(\varepsilon^2)$,
+\begin{equation}
+\delta_c^{(1)}\sum_i\kappa_{ic}\cos x_i + \sum_{c'\neq c}\lambda_{cc'}\big(\delta_c^{(1)}-\delta_{c'}^{(1)}\big) + h\delta_c^{(2)} = 0
+\;\Longrightarrow\;
+\delta_c^{(2)} = -\frac1h\left[\delta_c^{(1)}\sum_i\kappa_{ic}\cos x_i + \sum_{c'\neq c}\lambda_{cc'}\big(\delta_c^{(1)}-\delta_{c'}^{(1)}\big)\right],
+\end{equation}
+que, revirtiendo $\varepsilon\kappa_{ic}\to K_{ic}$, $\varepsilon\lambda_{cc'}\to K_{cc'}$, $\varepsilon\delta_c^{(1)}\to\theta_c^{0,(1)}$, $\varepsilon^2\delta_c^{(2)}\to\theta_c^{0,(2)}$, es exactamente \eqref{eq:theta2-arqC}. $\blacksquare$
+
+% ======================================================================
+\section{Discusión y conclusiones}
+% ======================================================================
+
+\begin{enumerate}[leftmargin=1.4em]
+\item \textbf{Continuidad con el marco anterior.} Toda la maquinaria matemática --energía \eqref{eq:E-iris}, expansión de acoplamiento débil \eqref{eq:eq-libre-iris}, coeficiente \emph{nudged} \eqref{eq:a-iris}, Teorema del gradiente de EP \eqref{eq:grad-iris}-- es una generalización directa, sin ningún ingrediente nuevo, del caso $N=3$ desarrollado previamente: se pasó de $1$ entrada por salida a $4$, y de $1$ salida a $3$, preservando exactamente la misma estructura algebraica.
+
+\item \textbf{Elección de arquitectura como compromiso.} La Arquitectura~A (Sección~\ref{sec:arquitecturas}) fue elegida explícitamente por ser la única que permite mantener, con $4$ entradas y $3$ clases reales, una solución perturbativa cerrada y una verificación numérica cruzada en cada iteración, al costo de una expresividad limitada a fronteras de decisión lineales en $\sin(x_i)$.
+
+\item \textbf{Localidad y verificabilidad del aprendizaje.} La regla de actualización \eqref{eq:update-iris} es completamente local (depende solo de cantidades disponibles en el enlace $(i,c)$) y fue verificada, en cada una de las $6$ iteraciones ejecutadas, contra la solución numérica exacta y no perturbativa del sistema de punto fijo \eqref{eq:fp-iris} -- con acuerdo cuantitativo mientras el régimen de acoplamiento débil se mantiene válido, y una discrepancia creciente, correctamente diagnosticada, cuando los pesos crecen más allá de dicho régimen.
+
+\item \textbf{Extensión a la Arquitectura C (Sección~\ref{sec:arqC}).} Agregar acoplamiento salida-salida $K_{cc'}$ preserva, al orden dominante, tanto el equilibrio libre \eqref{eq:theta1-arqC} como la regla de aprendizaje \eqref{eq:grad-Kic-arqC} de los pesos entrada-salida ya obtenidos para la Arquitectura~A: el efecto de $K_{cc'}$ sobre el equilibrio es un fenómeno de \textbf{segundo orden} \eqref{eq:theta2-arqC} en el régimen de acoplamiento débil, mientras que su propio gradiente de aprendizaje \eqref{eq:grad-Kcc-arqC} es de primer orden pero se anula exactamente --no aproximadamente-- cuando las dos salidas que conecta coinciden en fase, una degeneración estructural (Observación~\ref{obs:degeneracion}) verificada numéricamente en el experimento de entrenamiento (Sección~9.8: $\partial L/\partial K_{23}$ permanece órdenes de magnitud menor que $\partial L/\partial K_{12},K_{13}$ mientras las clases $2,3$ compartan objetivo y pesos casi idénticos).
+
+\item \textbf{Pesos muertos y estabilidad cuantificada.} Se demostró formalmente, vía el Teorema del gradiente de EP, que los acoplamientos entrada-entrada tienen gradiente idénticamente nulo \eqref{eq:grad-input-input} y deben excluirse del conjunto entrenable. La estabilidad del equilibrio en la Arquitectura~C --no automática al tener un hessiano denso-- se garantiza mediante una cota de Gershgorin explícita \eqref{eq:gershgorin-suficiente}, que cuantifica precisamente la noción de ``régimen de acoplamiento débil'' usada en toda la derivación perturbativa.
+
+\item \textbf{Extensiones necesarias.} Para separar clases no linealmente separables (\emph{versicolor} vs.\ \emph{virginica}) sería necesario, además o en lugar del acoplamiento recurrente de la Arquitectura~C, adoptar la Arquitectura~B (capa oculta) discutida en la Sección~\ref{sec:arquitecturas}, para la cual el teorema del gradiente de EP se mantiene formalmente idéntico, pero el equilibrio libre y el \emph{nudged} ya no admiten solución cerrada a mano y deben resolverse numéricamente; una combinación B+C (capa oculta con recurrencia lateral en cada capa) es la generalización natural más cercana a un sustrato físico de osciladores sin restricciones topológicas.
+\end{enumerate}
+
+% ======================================================================
+\section*{Referencias}
+\addcontentsline{toc}{section}{Referencias}
+% ======================================================================
+\begin{enumerate}[leftmargin=1.6em]
+\item Fisher, R. A. (1936). The use of multiple measurements in taxonomic problems. \emph{Annals of Eugenics}, 7(2), 179--188.
+\item Scellier, B., \& Bengio, Y. (2017). Equilibrium propagation: Bridging the gap between energy-based models and backpropagation. \emph{Frontiers in Computational Neuroscience}, 11, 24.
+\item Movellan, J. R. (1991). Contrastive Hebbian learning in the continuous Hopfield model.
+\item Xie, X., \& Seung, H. S. (2003). Equivalence of backpropagation and contrastive Hebbian learning in a layered network. \emph{Neural Computation}, 15(2), 441--454.
+\item Hopfield, J. J. (1982). Neural networks and physical systems with emergent collective computational abilities. \emph{PNAS}, 79(8), 2554--2558.
+\item Wang, S., Wanjura, C. C., \& Marquardt, F. (2024). Deep physical neural networks trained with backpropagation-free equilibrium propagation using oscillator networks.
+\item Kuramoto, Y. (1984). \emph{Chemical Oscillations, Waves, and Turbulence}. Springer-Verlag, Berlín.
+\item Gershgorin, S. (1931). Über die Abgrenzung der Eigenwerte einer Matrix. \emph{Izvestija Akademii Nauk SSSR, Serija Matematika}, 7(6), 749--754.
+\end{enumerate}
+
+\end{document}

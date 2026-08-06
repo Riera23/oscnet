@@ -1,0 +1,210 @@
+{
+  "wall_time": [
+    {
+      "N": 10,
+      "backend": "casadi",
+      "wall_time_s": 0.05490909982472658
+    },
+    {
+      "N": 10,
+      "backend": "scipy:RK45",
+      "wall_time_s": 0.09708069986663759
+    },
+    {
+      "N": 10,
+      "backend": "scipy:Radau",
+      "wall_time_s": 0.21044140006415546
+    },
+    {
+      "N": 10,
+      "backend": "scipy:LSODA",
+      "wall_time_s": 0.02700489992275834
+    },
+    {
+      "N": 10,
+      "backend": "diffrax",
+      "wall_time_s": 10.965488699963316
+    },
+    {
+      "N": 50,
+      "backend": "casadi",
+      "wall_time_s": 0.523375199874863
+    },
+    {
+      "N": 50,
+      "backend": "scipy:RK45",
+      "wall_time_s": 0.6325413999147713
+    },
+    {
+      "N": 50,
+      "backend": "scipy:Radau",
+      "wall_time_s": 5.185651199892163
+    },
+    {
+      "N": 50,
+      "backend": "scipy:LSODA",
+      "wall_time_s": 0.6188366999849677
+    },
+    {
+      "N": 50,
+      "backend": "diffrax",
+      "wall_time_s": 2.9554227001499385
+    },
+    {
+      "N": 100,
+      "backend": "casadi",
+      "wall_time_s": 3.1604669999796897
+    },
+    {
+      "N": 100,
+      "backend": "scipy:RK45",
+      "wall_time_s": 2.1747019002214074
+    },
+    {
+      "N": 100,
+      "backend": "scipy:Radau",
+      "wall_time_s": 41.9978205000516
+    },
+    {
+      "N": 100,
+      "backend": "scipy:LSODA",
+      "wall_time_s": 4.561980600003153
+    },
+    {
+      "N": 100,
+      "backend": "diffrax",
+      "wall_time_s": 3.401725299889222
+    },
+    {
+      "N": 500,
+      "backend": "casadi",
+      "wall_time_s": 405.0851900000125
+    },
+    {
+      "N": 500,
+      "backend": "scipy:RK45",
+      "wall_time_s": 68.88831210019998
+    },
+    {
+      "N": 500,
+      "backend": "diffrax",
+      "wall_time_s": 4.703979899873957
+    },
+    {
+      "N": 2000,
+      "backend": "scipy:RK45 (numpy RHS)",
+      "wall_time_s": 58.292332200100645
+    },
+    {
+      "N": 2000,
+      "backend": "diffrax",
+      "wall_time_s": 8.751528699882329
+    }
+  ],
+  "error_vs_reference": [
+    {
+      "N": 10,
+      "backend": "casadi",
+      "max_error_vs_ref": 1.3468666306692967e-06
+    },
+    {
+      "N": 10,
+      "backend": "scipy:RK45",
+      "max_error_vs_ref": 5.39227039020318e-07
+    },
+    {
+      "N": 10,
+      "backend": "scipy:Radau",
+      "max_error_vs_ref": 8.924171623903021e-09
+    },
+    {
+      "N": 10,
+      "backend": "scipy:LSODA",
+      "max_error_vs_ref": 1.7905532168072114e-07
+    },
+    {
+      "N": 10,
+      "backend": "diffrax",
+      "max_error_vs_ref": 2.705965615135142e-05
+    },
+    {
+      "N": 50,
+      "backend": "casadi",
+      "max_error_vs_ref": 3.229582716812729e-07
+    },
+    {
+      "N": 50,
+      "backend": "scipy:RK45",
+      "max_error_vs_ref": 1.4670848145215132e-06
+    },
+    {
+      "N": 50,
+      "backend": "scipy:Radau",
+      "max_error_vs_ref": 1.6488407084125356e-08
+    },
+    {
+      "N": 50,
+      "backend": "scipy:LSODA",
+      "max_error_vs_ref": 8.055499733927718e-08
+    },
+    {
+      "N": 50,
+      "backend": "diffrax",
+      "max_error_vs_ref": 4.9096669496151435e-05
+    },
+    {
+      "N": 100,
+      "backend": "casadi",
+      "max_error_vs_ref": 3.133107895791909e-06
+    },
+    {
+      "N": 100,
+      "backend": "scipy:RK45",
+      "max_error_vs_ref": 1.18009647920303e-06
+    },
+    {
+      "N": 100,
+      "backend": "scipy:Radau",
+      "max_error_vs_ref": 2.9741663354343473e-08
+    },
+    {
+      "N": 100,
+      "backend": "scipy:LSODA",
+      "max_error_vs_ref": 1.0114458248722258e-07
+    },
+    {
+      "N": 100,
+      "backend": "diffrax",
+      "max_error_vs_ref": 4.0370646338772076e-05
+    }
+  ],
+  "cross_check": {
+    "N": 10,
+    "scipy_radau_vs_casadi_cvodes_1e-12": 9.292797642501682e-10
+  },
+  "invariants": [
+    {
+      "backend": "casadi",
+      "phase_centroid_drift": 2.886579864025407e-14
+    },
+    {
+      "backend": "scipy:RK45",
+      "phase_centroid_drift": 7.105427357601002e-15
+    }
+  ],
+  "stiffness": [
+    {
+      "regime": "weak (K=0.2)",
+      "casadi_nsteps": 190,
+      "scipy_nfev": 218
+    },
+    {
+      "regime": "strong/near-sync (K=8.0)",
+      "casadi_nsteps": 289,
+      "scipy_nfev": 752
+    }
+  ],
+  "notes": {
+    "autodiff": "CasADi: exact symbolic Jacobian/gradient available for free via casadi.jacobian/casadi.gradient on the same graph used for integration (used throughout core.step_analysis and observables.energy). diffrax/JAX: differentiable via jax.grad/jax.jacfwd through the independent JAX implementation in experiments/jax_models.py, including backprop through the ODE solve itself (not exercised numerically in this benchmark -- qualitative note only, per report decision #1)."
+  }
+}

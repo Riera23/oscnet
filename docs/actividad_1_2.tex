@@ -1,0 +1,486 @@
+\documentclass[11pt,a4paper]{article}
+
+% ===================== PAQUETES =====================
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-tabla]{babel}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{graphicx}
+\usepackage{geometry}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{caption}
+\usepackage{pgfgantt}
+\usepackage{titlesec}
+\usepackage{parskip}
+
+\geometry{margin=2.7cm}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue!50!black,
+    citecolor=blue!50!black,
+    urlcolor=blue!50!black
+}
+
+\setlength{\parskip}{0.5em}
+\setlength{\parindent}{0pt}
+
+\titleformat{\section}{\large\bfseries}{\thesection.}{0.5em}{}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection.}{0.5em}{}
+
+% ===================== DATOS =====================
+\title{}
+\author{}
+\date{}
+
+\begin{document}
+
+\section{Descripción Matemática de Equilibrium Propagation como Algoritmo de Aprendizaje Basado en Relajación Dinámica}
+
+\subsection{Planteamiento del Problema y Motivación}
+
+El algoritmo de retropropagación del error (\emph{backpropagation}, BP), pieza central del paradigma de aprendizaje profundo contemporáneo \cite{lecun2015}, calcula el gradiente de una función de costo respecto de los parámetros de una red mediante la aplicación explícita de la regla de la cadena sobre el grafo computacional que define el mapeo de propagación hacia adelante. Esta construcción presupone que el cómputo de la red es una secuencia finita y dirigida de transformaciones (capas), y que existe un mecanismo computacional adicional --la pasada hacia atrás-- estructuralmente distinto del mecanismo de inferencia, que requiere almacenar el historial completo de activaciones y operar con las matrices de pesos transpuestas.
+
+Esta estructura es difícilmente compatible con sistemas físicos analógicos cuya dinámica de cómputo no es una secuencia discreta de capas, sino la evolución continua de un sistema dinámico hacia un atractor (un estado de equilibrio). En sustratos de este tipo --redes neuronales analógicas, circuitos de resistencias no lineales, y en particular redes de osciladores acoplados-- no existe una noción natural de ``grafo computacional dirigido'' sobre el cual aplicar la regla de la cadena, ni un mecanismo físico directo para propagar señales de error en sentido inverso al de la propagación de la información.
+
+\emph{Equilibrium Propagation} (EP), introducido por Scellier y Bengio \cite{scellier2017}, resuelve este problema reformulando el aprendizaje como una comparación entre dos estados de equilibrio de \emph{la misma} dinámica física de relajación, evitando así la necesidad de un circuito de retropropagación distinto del circuito de inferencia. El objetivo de esta sección es derivar formalmente este algoritmo, estableciendo con precisión matemática cómo la diferencia entre dos configuraciones estacionarias de un sistema basado en energía permite obtener el gradiente exacto (en un límite bien definido) de una función de pérdida respecto de los parámetros del sistema.
+
+EP no surge de manera aislada: se inscribe en un linaje de algoritmos que buscan reemplazar la propagación explícita de gradientes por una comparación entre fases de relajación de un mismo sistema recurrente. El primer antecedente relevante es la retropropagación recurrente de Almeida y Pineda \cite{almeida1987,pineda1987}, que extiende BP a redes recurrentes de conexión arbitraria (no necesariamente simétrica) mediante la resolución de un sistema lineal adjunto en el punto fijo; a diferencia de EP, este método requiere calcular explícitamente dicho sistema adjunto y no se obtiene por comparación de dos equilibrios. El segundo antecedente es el aprendizaje hebbiano contrastivo (\emph{Contrastive Hebbian Learning}, CHL), introducido por Movellan para el modelo de Hopfield continuo \cite{movellan1991} y relacionado formalmente con BP por Xie y Seung, quienes probaron su equivalencia exacta en redes en capas bajo el supuesto de retroalimentación infinitesimal \cite{xie2003}. Bengio y Fischer mostraron, además, que los primeros pasos transitorios de una inferencia por relajación desde el equilibrio libre aproximan la propagación de gradientes de error hacia capas internas \cite{bengiofischer2015}. EP generaliza y unifica estos resultados: obtiene, en el límite $\beta\to 0$, una expresión exacta (no aproximada ni condicionada a retroalimentación infinitesimal) del gradiente de la pérdida, válida para cualquier sistema basado en energía, como se demuestra rigurosamente en la Sección 1.7.
+
+\subsection{Modelos Basados en Energía y Dinámica de Relajación}
+
+\textbf{Definición 1 (Sistema basado en energía).} Sea $s \in \mathbb{R}^n$ el vector de estado de un sistema físico o neuronal, y sea $\theta \in \mathbb{R}^p$ el vector de parámetros entrenables. Un \emph{modelo basado en energía} está definido por una función
+\begin{equation}
+E_\theta : \mathbb{R}^n \to \mathbb{R}, \qquad s \mapsto E_\theta(s),
+\label{eq:energia}
+\end{equation}
+de clase $C^2$ en $(s,\theta)$, denominada función de energía. El sistema evoluciona de acuerdo con la \emph{dinámica de relajación} (flujo de gradiente descendente sobre $E_\theta$):
+\begin{equation}
+\frac{ds}{dt} = -\frac{\partial E_\theta}{\partial s}(s(t)).
+\label{eq:relajacion}
+\end{equation}
+
+Un punto $s^{*}$ se denomina \emph{estado estacionario} (o \emph{equilibrio}) de la dinámica \eqref{eq:relajacion} si
+\begin{equation}
+\frac{\partial E_\theta}{\partial s}(s^{*}) = 0.
+\label{eq:estacionario}
+\end{equation}
+Si además la matriz hessiana $\dfrac{\partial^2 E_\theta}{\partial s^2}(s^{*})$ es semidefinida positiva, $s^{*}$ corresponde a un mínimo local de $E_\theta$; los mínimos locales aislados y localmente estables de la dinámica \eqref{eq:relajacion} constituyen los \emph{atractores} del sistema.
+
+\textbf{Proposición 1 (Descenso energético monótono).} Sea $s(t)$ una trayectoria de la dinámica \eqref{eq:relajacion}. Entonces la función escalar $E(t) := E_\theta(s(t))$ satisface
+\begin{equation}
+\frac{dE}{dt} \leq 0 \qquad \text{para todo } t,
+\label{eq:descenso}
+\end{equation}
+con igualdad si y solo si $s(t)$ es un estado estacionario.
+
+\emph{Demostración.} Como $E_\theta \in C^1$, la regla de la cadena para funciones de varias variables da
+\begin{equation}
+\frac{dE}{dt} = \sum_{i=1}^{n} \frac{\partial E_\theta}{\partial s_i}\big(s(t)\big)\,\frac{ds_i}{dt}(t).
+\label{eq:cadena1}
+\end{equation}
+Sustituyendo la dinámica \eqref{eq:relajacion} término a término, $\dfrac{ds_i}{dt} = -\dfrac{\partial E_\theta}{\partial s_i}(s(t))$, se obtiene
+\begin{equation}
+\frac{dE}{dt} = \sum_{i=1}^{n} \frac{\partial E_\theta}{\partial s_i}\big(s(t)\big)\left(-\frac{\partial E_\theta}{\partial s_i}\big(s(t)\big)\right) = -\sum_{i=1}^{n}\left(\frac{\partial E_\theta}{\partial s_i}\big(s(t)\big)\right)^2 = -\left\lVert \nabla_s E_\theta(s(t)) \right\rVert^2.
+\label{eq:cadena2}
+\end{equation}
+Dado que la norma euclídea al cuadrado es no negativa, $\dfrac{dE}{dt} \leq 0$ para todo $t$, y la igualdad se alcanza exactamente cuando $\nabla_s E_\theta(s(t)) = 0$, es decir, cuando $s(t)$ satisface \eqref{eq:estacionario}. $\blacksquare$
+
+La Proposición 1 establece que $E_\theta$ actúa como una función de Lyapunov para la dinámica \eqref{eq:relajacion}: el sistema disipa energía monótonamente hasta alcanzar un conjunto de puntos críticos. Esta propiedad por sí sola no garantiza, sin embargo, que la trayectoria $s(t)$ posea efectivamente un punto límite: en un dominio no acotado como $\mathbb{R}^n$, $E_\theta(s(t))$ podría permanecer acotada inferiormente sin que $s(t)$ converja, si la trayectoria escapa a lo largo de una dirección en la que $E_\theta$ no crece. Es necesario, por tanto, precisar bajo qué hipótesis adicionales dicha convergencia está garantizada.
+
+\textbf{Hipótesis (H0) (Coercividad).} $E_\theta$ es coerciva: $E_\theta(s)\to+\infty$ cuando $\lVert s\rVert\to\infty$; equivalentemente, para todo $c\in\mathbb{R}$ el conjunto de subnivel
+\begin{equation}
+\Omega_c := \{s\in\mathbb{R}^n : E_\theta(s)\leq c\}
+\label{eq:subnivel}
+\end{equation}
+es acotado.
+
+Bajo (H0), $\Omega_c$ es además cerrado (por continuidad de $E_\theta$, que es $C^2$) y, por el teorema de Heine--Borel, compacto. Por el teorema de Weierstrass (toda función continua sobre un compacto alcanza su mínimo), $E_\theta$ alcanza un mínimo global sobre $\Omega_c$: (H0) garantiza así la existencia de al menos un punto estacionario de \eqref{eq:relajacion} en $\Omega_c$, existencia que la sola Proposición 1 no provee. Además, por la Proposición 1, $E_\theta(s(t))\leq E_\theta(s(0))$ para todo $t\geq0$, de modo que $\Omega_{E_\theta(s(0))}$ es un conjunto positivamente invariante bajo \eqref{eq:relajacion}; bajo (H0) dicho conjunto es, en particular, compacto.
+
+\textbf{Corolario 1 (Principio de invariancia de LaSalle).} Bajo (H0), sea $s(t)$ una trayectoria de \eqref{eq:relajacion} con dato inicial $s(0)$, y sea $\Omega:=\Omega_{E_\theta(s(0))}$, compacto y positivamente invariante. Entonces $s(t)$ converge, cuando $t\to\infty$, al mayor conjunto invariante $M$ contenido en
+\begin{equation}
+\{s\in\Omega : dE_\theta/dt = 0\} = \{s\in\Omega : \nabla_s E_\theta(s)=0\},
+\end{equation}
+es decir, al conjunto de puntos estacionarios de \eqref{eq:relajacion} contenidos en $\Omega$. Si, adicionalmente, los puntos críticos de $E_\theta$ en $\Omega$ son aislados, $M$ es discreto y $s(t)$ converge a un único punto estacionario.
+
+El Corolario 1 es una aplicación directa del principio de invariancia de LaSalle \cite{khalil2002}, con $E_\theta$ como función de Lyapunov de la dinámica \eqref{eq:relajacion} (no estrictamente decreciente en general, sino solo $dE_\theta/dt\leq0$, por la Proposición 1) y $\Omega$ como el conjunto compacto positivamente invariante provisto por (H0). Es (H0) --y no la Proposición 1 aisladamente-- la hipótesis que hace aplicable este principio en el dominio no acotado $\mathbb{R}^n$; en el resto de este documento, la existencia de los equilibrios $s^{0}$ y $s^{\beta}$ postulada informalmente en (H2) (Sección 1.7) debe entenderse sustentada por (H0) y el Corolario 1. Esta propiedad es la base física de todo lo que sigue: el proceso de inferencia y el proceso de aprendizaje en EP se definen enteramente en términos de a qué atractor converge el sistema \eqref{eq:relajacion} bajo distintas energías.
+
+\subsection{Estabilidad Local de los Equilibrios}
+
+La Proposición 1 garantiza que $E_\theta$ decrece monótonamente, pero no precisa bajo qué condiciones un punto crítico aislado es efectivamente un atractor \emph{alcanzable} por la dinámica, ni con qué velocidad se alcanza. Esta precisión es indispensable, tanto porque el algoritmo de EP se define enteramente en términos de los equilibrios efectivamente alcanzados por relajación (Secciones 1.5 y 1.6), como porque, según se mostrará en la Sección 1.7, la misma condición matemática que garantiza la estabilidad dinámica es la que garantiza la aplicabilidad del teorema de la función implícita.
+
+\textbf{Definición 2 (Estabilidad asintótica local).} Un equilibrio $s^{*}$ de \eqref{eq:relajacion} es \emph{localmente asintóticamente estable} si existe un entorno $U\ni s^{*}$ tal que toda trayectoria $s(t)$ de \eqref{eq:relajacion} con $s(0)\in U$ satisface $s(t)\to s^{*}$ cuando $t\to\infty$. Es \emph{exponencialmente estable} si, además, existen constantes $c,\lambda>0$ tales que $\lVert s(t)-s^{*}\rVert \leq c\,e^{-\lambda t}\lVert s(0)-s^{*}\rVert$ para todo $t\geq 0$.
+
+\textbf{Proposición 2 (Criterio espectral de estabilidad).} Sea $s^{*}$ un equilibrio de \eqref{eq:relajacion}, es decir, $\nabla_s E_\theta(s^{*})=0$, y sea $H:=\dfrac{\partial^2 E_\theta}{\partial s^2}(s^{*})$ la matriz hessiana (simétrica, por la igualdad de las derivadas cruzadas de $E_\theta\in C^2$) evaluada en $s^{*}$. Entonces:
+\begin{enumerate}[label=(\alph*)]
+\item Si $H\succ 0$ (definida positiva), $s^{*}$ es un mínimo local estricto de $E_\theta$ y un equilibrio localmente exponencialmente estable de \eqref{eq:relajacion}.
+\item Si $H$ tiene al menos un autovalor negativo, $s^{*}$ es un equilibrio inestable: existe al menos una dirección a lo largo de la cual las trayectorias se alejan de $s^{*}$.
+\item Si $H\succeq 0$ pero singular (autovalores nulos sin autovalores negativos), el criterio lineal es inconcluso y la estabilidad depende de los términos de orden superior del desarrollo de Taylor de $E_\theta$ en torno a $s^{*}$.
+\end{enumerate}
+
+\emph{Demostración.} Sea $u(t):=s(t)-s^{*}$. Como $\nabla_s E_\theta(s^{*})=0$, el desarrollo de Taylor de segundo orden de $\nabla_s E_\theta$ alrededor de $s^{*}$ da
+\begin{equation}
+\nabla_s E_\theta(s^{*}+u) = H u + o(\lVert u\rVert), \qquad \lVert u\rVert\to 0,
+\label{eq:taylor_grad}
+\end{equation}
+de modo que la dinámica \eqref{eq:relajacion} linealizada en torno a $s^{*}$ es
+\begin{equation}
+\frac{du}{dt} = -Hu + o(\lVert u\rVert).
+\label{eq:linealizacion}
+\end{equation}
+Como $H$ es simétrica, admite una base ortonormal de autovectores $\{v_k\}_{k=1}^n$ con autovalores reales $\lambda_1,\dots,\lambda_n$. Escribiendo $u(t)=\sum_k u_k(t)\,v_k$, el sistema lineal $\dot u = -Hu$ se desacopla en $n$ ecuaciones escalares independientes $\dot u_k = -\lambda_k u_k$, cuya solución es $u_k(t)=u_k(0)\,e^{-\lambda_k t}$.
+
+Si $H\succ 0$, todos los $\lambda_k>0$, luego cada modo decae exponencialmente y $\lVert u(t)\rVert \leq e^{-\lambda_{\min} t}\lVert u(0)\rVert$ para el sistema linealizado, con $\lambda_{\min}:=\min_k\lambda_k>0$. Por el teorema de linealización de Lyapunov para equilibrios hiperbólicos (si todos los autovalores de la linealización tienen parte real negativa, el equilibrio del sistema no lineal es localmente exponencialmente estable) \cite{khalil2002}, la conclusión se traslada a la dinámica no lineal \eqref{eq:relajacion} en un entorno de $s^{*}$, probando (a). Alternativamente, (a) se obtiene por el método directo de Lyapunov \cite{khalil2002}: la función $V(s):=E_\theta(s)-E_\theta(s^{*})$ satisface $V(s^{*})=0$ y, por $H\succ 0$, $V(s)>0$ para $s\neq s^{*}$ en un entorno suficientemente pequeño (Taylor de segundo orden); además $\dot V = dE/dt \leq 0$ por la Proposición 1, con igualdad solo en $s^{*}$ (que es aislado, por invertibilidad de $H$ y el teorema de la función inversa \cite{rudin1976} aplicado a $\nabla_s E_\theta$); luego $V$ es una función de Lyapunov estricta y $s^{*}$ es asintóticamente estable.
+
+Si $H$ tiene un autovalor $\lambda_j<0$, la componente $u_j(t)=u_j(0)e^{-\lambda_j t}=u_j(0)e^{|\lambda_j|t}$ del sistema linealizado crece sin cota para $u_j(0)\neq 0$; por el mismo teorema de linealización (con al menos un autovalor de parte real positiva), $s^{*}$ es inestable, probando (b). El caso (c) queda indeterminado precisamente porque el término lineal de \eqref{eq:linealizacion} se anula en la dirección del autovalor nulo, y el signo de $\dot V$ en esa dirección queda gobernado por los términos de orden superior omitidos en \eqref{eq:taylor_grad}. $\blacksquare$
+
+\textbf{Observación (doble función de la no degeneración de $H$).} La Proposición 2 muestra que la condición $H\succ 0$ cumple simultáneamente dos papeles: (i) es la condición dinámica que garantiza que $s^{*}$ sea efectivamente un atractor físicamente alcanzable por relajación, y (ii) es, en particular, una condición de invertibilidad ($\det H\neq 0$) que --como se verá en la Sección 1.7-- es exactamente la hipótesis requerida por el teorema de la función implícita para garantizar que el equilibrio dependa suavemente de los parámetros $\theta$ y del nivel de perturbación $\beta$. Ambas propiedades no son coincidencias independientes: se derivan de la misma matriz. Por ello, en el resto de este documento la hipótesis de no degeneración de la hessiana en los equilibrios de interés se interpreta, salvo indicación contraria, en el sentido más fuerte y físicamente significativo de definitud positiva (Proposición 2(a)), y no meramente en el sentido de invertibilidad (que admitiría puntos de silla matemáticamente válidos para el teorema de la función implícita pero dinámicamente inalcanzables por relajación desde una condición inicial genérica).
+
+\subsection{Redes Neuronales como Sistemas Dinámicos Energéticos}
+
+Para instanciar el formalismo anterior en una red neuronal, se particiona el vector de estado en unidades cuyo valor es fijado externamente por los datos (entrada $x$) y unidades cuyo valor evoluciona según \eqref{eq:relajacion} (unidades internas y de salida, denotadas colectivamente $s$). El vector de parámetros $\theta$ agrupa los pesos sinápticos $W_{ij}$ y los sesgos $b_i$. Una energía canónica de tipo Hopfield continuo \cite{hopfield1982} es
+\begin{equation}
+E_\theta(s) = \frac{1}{2}\sum_{i} s_i^2 \;-\; \sum_{i<j} W_{ij}\,\rho(s_i)\rho(s_j) \;-\; \sum_i b_i \,\rho(s_i),
+\label{eq:energia_hopfield}
+\end{equation}
+donde $\rho:\mathbb{R}\to\mathbb{R}$ es una no linealidad acotada (función de activación) y $\theta = (W,b)$, con la condición de simetría
+\begin{equation}
+W_{ij} = W_{ji}, \qquad \forall i \ne j.
+\label{eq:simetria}
+\end{equation}
+La condición \eqref{eq:simetria} no es una elección arbitraria de conveniencia notacional: es la condición \emph{necesaria} para que el campo vectorial $-\partial E_\theta/\partial s$ sea conservativo, es decir, para que exista una función potencial escalar $E_\theta$ cuyo gradiente genere la dinámica. En una red recurrente con pesos asimétricos $W_{ij}\ne W_{ji}$ no existe, en general, tal función de energía, y la Proposición 1 no es aplicable: el sistema puede no converger a un punto fijo y exhibir órbitas límite o comportamiento no estacionario \cite{hopfield1982}.
+
+Derivando \eqref{eq:energia_hopfield} respecto de $s_k$,
+\begin{equation}
+\frac{\partial E_\theta}{\partial s_k}(s) = s_k - \rho'(s_k)\left(\sum_{j\ne k} W_{kj}\,\rho(s_j) + b_k\right),
+\label{eq:grad_hopfield}
+\end{equation}
+la dinámica de relajación \eqref{eq:relajacion} adopta la forma de un integrador con fuga (\emph{leaky integrator}):
+\begin{equation}
+\frac{ds_k}{dt} = -s_k + \rho'(s_k)\left(\sum_{j\ne k} W_{kj}\,\rho(s_j) + b_k\right).
+\label{eq:dinamica_hopfield}
+\end{equation}
+
+Esta formulación pone de manifiesto la distinción conceptual central que motiva a EP. En el paradigma de propagación explícita de gradientes (BP), el cómputo de la red es un mapeo determinístico hacia adelante $s = f_\theta(x)$, y el aprendizaje requiere calcular $\partial \mathcal{L}/\partial\theta$ invirtiendo analíticamente ese mapeo mediante diferenciación automática en modo inverso. En el paradigma de EP, el cómputo de la red \emph{es} la convergencia de \eqref{eq:dinamica_hopfield} hacia un atractor; no existe un mapeo explícito $f_\theta$ sino un proceso físico de relajación, y el aprendizaje --como se mostrará en la Sección 1.6-- se obtiene comparando dos atractores de esa misma dinámica, sin requerir en ningún momento la construcción ni la inversión de un grafo computacional.
+
+\subsection{Objetivo de Aprendizaje y Energía Perturbada}
+
+Sea $y \in \mathbb{R}^m$ una salida objetivo (etiqueta) asociada a la entrada $x$, y sea
+\begin{equation}
+C : \mathbb{R}^n \times \mathbb{R}^m \to \mathbb{R}, \qquad (s,y)\mapsto C(s,y),
+\label{eq:costo}
+\end{equation}
+una función de costo de clase $C^2$ en $s$, que \emph{no depende explícitamente de $\theta$} (hipótesis (H1), utilizada en la Sección 1.6). Típicamente $C$ penaliza la discrepancia entre el estado de las unidades de salida $\mathcal{O}\subset\{1,\dots,n\}$ y el objetivo, por ejemplo $C(s,y) = \tfrac12\sum_{i\in\mathcal{O}}(s_i-y_i)^2$.
+
+Para incorporar la señal de error \emph{dentro de la propia dinámica física} --sin introducir un canal de cómputo adicional-- se define la \emph{energía total perturbada}:
+\begin{equation}
+F_\beta(s,\theta) = E_\theta(s) + \beta\, C(s,y),
+\label{eq:energia_perturbada}
+\end{equation}
+donde $\beta \in \mathbb{R}$ es un parámetro escalar de \emph{nudging} (forzado débil). El parámetro $\beta$ cuantifica la intensidad con la que la función de costo perturba el paisaje energético original $E_\theta$:
+\begin{itemize}
+\item Si $\beta = 0$, $F_0 = E_\theta$ y el sistema evoluciona exclusivamente bajo su dinámica intrínseca, sin ninguna influencia del objetivo $y$. Esta condición define la \emph{fase libre}.
+\item Si $\beta \ne 0$ (típicamente $|\beta|$ pequeño), el término $\beta C(s,y)$ añade una fuerza adicional $-\beta\,\partial C/\partial s$ que sesga la relajación hacia estados que reducen el costo. Esta condición define la \emph{fase nudged} o de enseñanza.
+\end{itemize}
+La magnitud $|\beta|$ controla el compromiso entre la fidelidad de la aproximación del gradiente (Sección 1.6) y la perturbación del estado del sistema respecto de su comportamiento natural; el límite $\beta\to 0$ es el que permite recuperar información exacta sobre la sensibilidad de la pérdida sin desplazar significativamente el equilibrio del sistema.
+
+\subsection{Fase Libre}
+
+En la fase libre, el sistema evoluciona bajo la dinámica de relajación no perturbada \eqref{eq:relajacion}:
+\begin{equation}
+\frac{ds}{dt} = -\frac{\partial E_\theta}{\partial s}(s(t)),
+\label{eq:fase_libre_dinamica}
+\end{equation}
+hasta alcanzar, en virtud de (H0) y el Corolario 1, un estado estacionario $s^{0} \equiv s^{0}(\theta)$ que satisface
+\begin{equation}
+\frac{\partial E_\theta}{\partial s}(s^{0}) = 0.
+\label{eq:eq_libre}
+\end{equation}
+Físicamente, $s^{0}$ representa la \emph{respuesta natural} del sistema a la entrada $x$ (codificada en $E_\theta$ a través de $\theta$ y, eventualmente, de un término externo asociado a $x$), en ausencia de cualquier información sobre el objetivo $y$. Es el atractor al cual convergería el sistema si se lo dejara evolucionar libremente: el estado de inferencia del modelo. La pérdida de la red se define evaluando el costo en este equilibrio:
+\begin{equation}
+\mathcal{L}(\theta) := C\big(s^{0}(\theta), y\big).
+\label{eq:perdida}
+\end{equation}
+Es necesario precisar el sentido exacto en que $s^{0}(\theta)$ está definido como función de $\theta$: dado que $E_\theta$ es, en general, no convexa (Sección 1.12), la ecuación \eqref{eq:eq_libre} puede admitir múltiples soluciones aisladas para un mismo $\theta$, y $s^{0}(\theta)$ debe entenderse como una \emph{rama local} de equilibrios, no como una función globalmente unívoca sobre todo $\mathbb{R}^p$. Concretamente, fijada una condición inicial $s(0)$, $s^{0}(\theta)$ denota el equilibrio efectivamente seleccionado por la dinámica \eqref{eq:fase_libre_dinamica} partiendo de $s(0)$ (garantizado por el Corolario 1); la dependencia de $s^{0}$ respecto de $\theta$ se entiende por continuación a lo largo de esa misma rama --típicamente, partiendo en cada paso de entrenamiento del equilibrio alcanzado en el paso anterior--, y es válida en tanto la trayectoria de $\theta$ durante el entrenamiento no la saque de la cuenca de atracción en la que dicha rama está definida (véase la discusión de multiplicidad de atractores en la Sección 1.12). Bajo esta lectura, $\mathcal{L}(\theta)$ en \eqref{eq:perdida} queda bien definida a lo largo de la rama considerada, y es sobre ella que se plantea el objetivo de aprendizaje: minimizar $\mathcal{L}(\theta)$ respecto de $\theta$, es decir, ajustar los parámetros para que el atractor natural del sistema se acerque al objetivo $y$.
+
+\subsection{Fase Nudged}
+
+En la fase nudged, el sistema evoluciona bajo la dinámica de relajación asociada a la energía perturbada \eqref{eq:energia_perturbada}:
+\begin{equation}
+\frac{ds}{dt} = -\frac{\partial F_\beta}{\partial s}(s(t),\theta) = -\frac{\partial E_\theta}{\partial s}(s(t)) - \beta\,\frac{\partial C}{\partial s}(s(t),y),
+\label{eq:fase_nudged_dinamica}
+\end{equation}
+hasta alcanzar un nuevo estado estacionario $s^{\beta}\equiv s^{\beta}(\theta)$ que satisface
+\begin{equation}
+\frac{\partial E_\theta}{\partial s}(s^{\beta}) + \beta\,\frac{\partial C}{\partial s}(s^{\beta},y) = 0.
+\label{eq:eq_nudged}
+\end{equation}
+Formalmente, el término $\beta\,\partial C/\partial s$ actúa como una fuerza externa adicional que desplaza el equilibrio de $s^{0}$ (mínimo de $E_\theta$) a $s^{\beta}$ (mínimo de $F_\beta$). Para $\beta$ suficientemente pequeño, $s^{\beta}$ es una perturbación continua de $s^{0}$: el sistema sigue relajando hacia un atractor de \emph{la misma naturaleza física} que en la fase libre --no se introduce ninguna dinámica cualitativamente distinta--, pero el atractor se desplaza en la dirección que reduce el costo $C$. Este desplazamiento $s^{\beta}-s^{0}$ es, como se muestra a continuación, la cantidad que codifica la información de gradiente necesaria para el aprendizaje.
+
+\subsection{Teorema del Gradiente de Equilibrium Propagation}
+
+Esta sección desarrolla la derivación central del algoritmo: la obtención de $\partial \mathcal{L}/\partial\theta$ a partir exclusivamente de los dos equilibrios $s^{0}$ y $s^{\beta}$.
+
+\textbf{Hipótesis.}
+\begin{itemize}
+\item[(H1)] $E_\theta \in C^2(\mathbb{R}^n\times\mathbb{R}^p)$; $C\in C^2(\mathbb{R}^n\times\mathbb{R}^m)$ y no depende explícitamente de $\theta$.
+\item[(H2)] Para $\theta$ en un entorno abierto $U$ y $\beta$ en un entorno $I$ de $0$, la dinámica de relajación asociada a $F_\beta(\cdot,\theta)$ converge a un punto estacionario aislado $s^{\beta}(\theta)$ con hessiana definida positiva,
+\begin{equation}
+\frac{\partial^2 F_\beta}{\partial s^2}(s^\beta,\theta) \succ 0.
+\label{eq:H2_definida_positiva}
+\end{equation}
+\end{itemize}
+Por la Proposición 2(a), (H2) equivale a exigir que $s^{\beta}(\theta)$ sea un equilibrio localmente exponencialmente estable de la dinámica de relajación nudged --es decir, un equilibrio que la relajación física efectivamente alcanza-- y, en particular, implica $\det\big(\partial^2 F_\beta/\partial s^2(s^\beta,\theta)\big)\neq 0$, la condición de invertibilidad requerida por el teorema de la función implícita en el Lema 1.
+
+\textbf{Lema 1 (Existencia y regularidad de $s^{\beta}(\theta)$ vía el teorema de la función implícita).} Sea $G(s,\theta,\beta) := \dfrac{\partial F_\beta}{\partial s}(s,\theta) = \dfrac{\partial E_\theta}{\partial s}(s) + \beta\dfrac{\partial C}{\partial s}(s,y)$. Por (H1), $G$ es de clase $C^1$ conjuntamente en $(s,\theta,\beta)$ --al ser la primera derivada parcial de funciones $C^2$, $G$ pierde exactamente un orden de diferenciabilidad respecto de $E_\theta$ y $C$--. En $(s^{0}(\theta),\theta,0)$ se tiene $G=0$ por \eqref{eq:eq_libre}, y por (H2) la jacobiana $\partial G/\partial s = \partial^2 E_\theta/\partial s^2(s^{0})$ es invertible. Por el teorema de la función implícita \cite{rudin1976}, existe un entorno de $\beta=0$ en el cual $s^{\beta}(\theta)$ está unívocamente definido y es de clase $C^1$ conjuntamente en $(\theta,\beta)$ --la misma clase de regularidad que $G$, ya que el teorema de la función implícita no permite ganar más regularidad que la del propio $G$--. No se dispone, bajo (H1), de una hipótesis que garantice $s^{\beta}(\theta)\in C^2$: eso exigiría $E_\theta,C\in C^3$, hipótesis que (H1) no postula y que no será necesaria en lo que sigue.
+
+El Lema 1 es la garantía formal de que la ``curva de equilibrios'' $\beta \mapsto s^\beta(\theta)$ es una trayectoria \emph{diferenciable} en el espacio de parámetros $\beta$, lo cual es indispensable para poder tomar el límite $\beta\to 0$ que se define más abajo. Nótese la diferencia esencial con una diferenciación directa de la trayectoria \emph{temporal} $s(t)$ de \eqref{eq:fase_nudged_dinamica}: aquí no se diferencia el flujo transitorio respecto del tiempo, sino la familia de \emph{puntos fijos} respecto del parámetro de perturbación $\beta$, una vez que la relajación ya alcanzó el equilibrio.
+
+Definamos la función auxiliar
+\begin{equation}
+\Phi(\theta,\beta) := F_\beta\big(s^{\beta}(\theta),\theta\big).
+\label{eq:phi_aux}
+\end{equation}
+
+\textbf{Lema 2 (Teorema de la envolvente, derivada respecto de $\theta$).} Para $\beta$ fijo,
+\begin{equation}
+\frac{\partial \Phi}{\partial \theta}(\theta,\beta) = \frac{\partial E_\theta}{\partial \theta}\big(s^{\beta}(\theta)\big).
+\label{eq:envolvente_theta}
+\end{equation}
+
+\emph{Demostración.} Por la regla de la cadena aplicada a \eqref{eq:phi_aux},
+\begin{equation}
+\frac{\partial \Phi}{\partial \theta} = \underbrace{\frac{\partial F_\beta}{\partial s}\big(s^{\beta}(\theta),\theta\big)}_{=\,0 \text{ por \eqref{eq:eq_nudged}}} \cdot\, \frac{\partial s^{\beta}}{\partial \theta}(\theta) \;+\; \frac{\partial F_\beta}{\partial \theta}\big(s^{\beta}(\theta),\theta\big).
+\label{eq:envolvente_theta_demo}
+\end{equation}
+El primer término se anula idénticamente porque $s^{\beta}(\theta)$ es, por definición, un punto estacionario de $F_\beta(\cdot,\theta)$ (condición \eqref{eq:eq_nudged}). El segundo término, usando $F_\beta = E_\theta + \beta C$ y (H1) ($C$ no depende de $\theta$), es exactamente $\partial E_\theta/\partial \theta(s^{\beta}(\theta))$. $\blacksquare$
+
+\textbf{Lema 3 (Teorema de la envolvente, derivada respecto de $\beta$).} Para $\theta$ fijo,
+\begin{equation}
+\frac{\partial \Phi}{\partial \beta}(\theta,\beta) = C\big(s^{\beta}(\theta),y\big).
+\label{eq:envolvente_beta}
+\end{equation}
+
+\emph{Demostración.} Análogamente,
+\begin{equation}
+\frac{\partial \Phi}{\partial \beta} = \underbrace{\frac{\partial F_\beta}{\partial s}\big(s^{\beta}(\theta),\theta\big)}_{=\,0} \cdot\, \frac{\partial s^{\beta}}{\partial \beta}(\theta) \;+\; \frac{\partial F_\beta}{\partial \beta}\big(s^{\beta}(\theta),\theta\big),
+\end{equation}
+donde nuevamente el primer término se anula por estacionariedad, y $\partial F_\beta/\partial\beta = C(s,y)$ evaluado en $s^\beta(\theta)$ da el resultado. $\blacksquare$
+
+Los Lemas 2 y 3 son la clave estructural de EP: en ambos casos, la contribución de $\partial s^{\beta}/\partial(\cdot)$ --que en general requeriría resolver un sistema lineal mediante diferenciación implícita de \eqref{eq:eq_nudged}-- se cancela exactamente gracias a que se deriva $\Phi$ en un punto donde $s^\beta$ es estacionario respecto de $s$. Esto evita por completo la necesidad de invertir la hessiana $\partial^2 E_\theta/\partial s^2$, que es precisamente el cálculo costoso e implícito que reemplaza, en sistemas recurrentes de punto fijo, al mecanismo explícito de propagación hacia atrás de BP.
+
+\textbf{Teorema (Gradiente de Equilibrium Propagation).} Bajo (H1)-(H2),
+\begin{equation}
+\frac{\partial \mathcal{L}}{\partial \theta}(\theta) = \lim_{\beta \to 0} \frac{1}{\beta}\left(\frac{\partial E_\theta(s^{\beta})}{\partial \theta} - \frac{\partial E_\theta(s^{0})}{\partial \theta}\right).
+\label{eq:teorema_EP}
+\end{equation}
+
+\emph{Demostración.} Por el Lema 1, $s^{\beta}(\theta)$ es de clase $C^1$ en un entorno de $(\theta,0)$; en particular, la condición de estacionariedad $G\big(s^{\beta}(\theta),\theta,\beta\big)=0$ puede diferenciarse implícitamente respecto de $\theta$ y de $\beta$ por separado, ya que hacerlo solo involucra derivadas segundas de $E_\theta$ y de $C$, garantizadas por (H1) sin necesidad de regularidad adicional de $s^{\beta}$.
+
+Diferenciando $G(s^{\beta}(\theta),\theta,\beta)=0$ respecto de $\theta$ (regla de la cadena, componente a componente en $\theta_k$, $k=1,\dots,p$):
+\begin{equation}
+\frac{\partial^2 F_\beta}{\partial s^2}(s^{\beta},\theta)\,\frac{\partial s^{\beta}}{\partial \theta_k} + \frac{\partial^2 E_\theta}{\partial s\,\partial \theta_k}(s^{\beta}) = 0
+\;\;\Longrightarrow\;\;
+\frac{\partial s^{\beta}}{\partial \theta_k} = -\left[\frac{\partial^2 F_\beta}{\partial s^2}(s^{\beta},\theta)\right]^{-1}\frac{\partial^2 E_\theta}{\partial s\,\partial \theta_k}(s^{\beta}),
+\label{eq:ds_dtheta}
+\end{equation}
+donde se usó $\partial G/\partial \theta_k = \partial^2 E_\theta/\partial s\,\partial\theta_k$ (pues $C$ no depende de $\theta$, por (H1)) y la invertibilidad de $\partial^2F_\beta/\partial s^2$, garantizada por (H2). Diferenciando análogamente $G(s^{\beta}(\theta),\theta,\beta)=0$ respecto de $\beta$:
+\begin{equation}
+\frac{\partial^2 F_\beta}{\partial s^2}(s^{\beta},\theta)\,\frac{\partial s^{\beta}}{\partial \beta} + \frac{\partial C}{\partial s}(s^{\beta},y) = 0
+\;\;\Longrightarrow\;\;
+\frac{\partial s^{\beta}}{\partial \beta} = -\left[\frac{\partial^2 F_\beta}{\partial s^2}(s^{\beta},\theta)\right]^{-1}\frac{\partial C}{\partial s}(s^{\beta},y),
+\label{eq:ds_dbeta}
+\end{equation}
+donde se usó $\partial G/\partial\beta=\partial C/\partial s$. Ambas identidades \eqref{eq:ds_dtheta}-\eqref{eq:ds_dbeta} son válidas exclusivamente bajo (H1)-(H2), sin requerir $s^{\beta}\in C^2$.
+
+Sustituyendo \eqref{eq:ds_dbeta} en la expresión del Lema 2 (derivando ahora $\partial\Phi/\partial\theta_k=\partial E_\theta/\partial\theta_k(s^{\beta}(\theta))$ respecto de $\beta$ mediante la regla de la cadena, lo que solo exige la existencia de $\partial^2E_\theta/\partial\theta_k\partial s$, garantizada por (H1)):
+\begin{equation}
+\frac{\partial}{\partial \beta}\left[\frac{\partial E_\theta}{\partial \theta_k}(s^{\beta})\right]
+= \sum_{a} \frac{\partial^2 E_\theta}{\partial \theta_k \partial s_a}(s^{\beta})\,\frac{\partial s^{\beta}_a}{\partial \beta}
+= -\sum_{a,b} \frac{\partial^2 E_\theta}{\partial \theta_k \partial s_a}(s^{\beta})\left[\frac{\partial^2 F_\beta}{\partial s^2}\right]^{-1}_{ab}\frac{\partial C}{\partial s_b}(s^{\beta},y).
+\label{eq:ladoA}
+\end{equation}
+Análogamente, sustituyendo \eqref{eq:ds_dtheta} en la expresión del Lema 3 (derivando $\partial\Phi/\partial\beta=C(s^{\beta}(\theta),y)$ respecto de $\theta_k$):
+\begin{equation}
+\frac{\partial}{\partial \theta_k}\Big[C(s^{\beta},y)\Big]
+= \sum_{a} \frac{\partial C}{\partial s_a}(s^{\beta},y)\,\frac{\partial s^{\beta}_a}{\partial \theta_k}
+= -\sum_{a,b} \frac{\partial C}{\partial s_a}(s^{\beta},y)\left[\frac{\partial^2 F_\beta}{\partial s^2}\right]^{-1}_{ab}\frac{\partial^2 E_\theta}{\partial s_b \partial \theta_k}(s^{\beta}).
+\label{eq:ladoB}
+\end{equation}
+Como $E_\theta\in C^2$ (H1), sus derivadas cruzadas conmutan por el teorema de Schwarz aplicado directamente a $E_\theta$ (no a $\Phi$): $\partial^2E_\theta/\partial\theta_k\partial s_a=\partial^2E_\theta/\partial s_a\partial\theta_k$. Además, $\partial^2F_\beta/\partial s^2$ es simétrica (Schwarz aplicado a $F_\beta\in C^2$), por lo que su inversa también lo es: $\big[\partial^2F_\beta/\partial s^2\big]^{-1}_{ab}=\big[\partial^2F_\beta/\partial s^2\big]^{-1}_{ba}$. Reindexando \eqref{eq:ladoB} mediante el intercambio $a\leftrightarrow b$ y usando esta simetría,
+\begin{equation}
+\frac{\partial}{\partial \theta_k}\Big[C(s^{\beta},y)\Big] = -\sum_{a,b} \frac{\partial^2 E_\theta}{\partial s_a \partial \theta_k}(s^{\beta})\left[\frac{\partial^2 F_\beta}{\partial s^2}\right]^{-1}_{ab}\frac{\partial C}{\partial s_b}(s^{\beta},y),
+\end{equation}
+expresión idéntica, término a término, a \eqref{eq:ladoA}. Se concluye, para cada $k=1,\dots,p$,
+\begin{equation}
+\frac{\partial}{\partial \beta}\left[\frac{\partial E_\theta\big(s^{\beta}(\theta)\big)}{\partial \theta_k}\right] \;=\; \frac{\partial}{\partial \theta_k}\left[C\big(s^{\beta}(\theta),y\big)\right],
+\label{eq:igualdad_cruzada}
+\end{equation}
+sin haber invocado en ningún paso la regularidad $\Phi\in C^2$ ni el teorema de Schwarz sobre $\Phi$, sino únicamente (H1)-(H2) aplicadas a $E_\theta$, $C$ y $F_\beta$. Evaluando \eqref{eq:igualdad_cruzada} en $\beta=0$, y usando que $s^{0}(\theta)=s^{\beta}(\theta)\big|_{\beta=0}$ junto con la definición \eqref{eq:perdida} de $\mathcal{L}(\theta)$, el lado derecho es
+\begin{equation}
+\frac{\partial}{\partial \theta}\left[C\big(s^{\beta}(\theta),y\big)\right]_{\beta=0} = \frac{\partial}{\partial \theta}\Big[C\big(s^{0}(\theta),y\big)\Big] = \frac{\partial \mathcal{L}}{\partial \theta}(\theta).
+\label{eq:lado_derecho}
+\end{equation}
+El lado izquierdo, por definición de derivada parcial respecto de $\beta$ en $\beta=0$, es
+\begin{equation}
+\frac{\partial}{\partial \beta}\left[\frac{\partial E_\theta(s^{\beta})}{\partial \theta}\right]_{\beta=0} = \lim_{\beta\to 0}\frac{1}{\beta}\left(\frac{\partial E_\theta(s^{\beta})}{\partial \theta} - \frac{\partial E_\theta(s^{0})}{\partial \theta}\right).
+\label{eq:lado_izquierdo}
+\end{equation}
+Igualando \eqref{eq:lado_derecho} y \eqref{eq:lado_izquierdo} se obtiene \eqref{eq:teorema_EP}. $\blacksquare$
+
+\textbf{Observación (naturaleza de la derivación).} El resultado \eqref{eq:teorema_EP} no se obtiene diferenciando la trayectoria temporal completa $s(t)$ de la dinámica de relajación --lo cual exigiría, como en \emph{backpropagation through time}, propagar sensibilidades a lo largo de toda la evolución transitoria y almacenar dicha evolución--, sino comparando \emph{dos puntos estacionarios} de la misma familia de energías, obtenidos de forma independiente mediante dos relajaciones físicas completas. La información de gradiente reside enteramente en la diferencia $s^{\beta}-s^{0}$ entre atractores, y no requiere el cálculo ni el almacenamiento de $\partial s^{0}/\partial\theta$, que de otro modo debería obtenerse por diferenciación implícita de \eqref{eq:eq_libre} —$\partial s^0/\partial\theta = -\left(\partial^2 E_\theta/\partial s^2\right)^{-1}\partial^2 E_\theta/\partial s\,\partial\theta$ (por el teorema de la función implícita aplicado directamente a \eqref{eq:eq_libre})—, cálculo que involucra la inversión explícita de la hessiana del sistema y que es, en esencia, el problema de asignación de crédito que EP evita mediante el argumento de la envolvente presentado en los Lemas 2 y 3.
+
+\subsection{Regla de Actualización de Parámetros}
+
+En la práctica, el límite $\beta\to 0$ de \eqref{eq:teorema_EP} no es computable ni físicamente implementable de manera exacta: se emplea un valor de $\beta$ pequeño pero finito, lo cual introduce una aproximación de primer orden,
+\begin{equation}
+\frac{\partial \mathcal{L}}{\partial \theta}(\theta) = \frac{1}{\beta}\left(\frac{\partial E_\theta(s^{\beta})}{\partial \theta} - \frac{\partial E_\theta(s^{0})}{\partial \theta}\right) + \mathcal{O}(\beta).
+\label{eq:aprox_finita}
+\end{equation}
+La actualización de los parámetros, por descenso de gradiente sobre $\mathcal{L}$, resulta entonces
+\begin{equation}
+\Delta \theta = -\eta\,\frac{\partial \mathcal{L}}{\partial \theta} \;\approx\; -\frac{\eta}{\beta}\left(\frac{\partial E_\theta(s^{\beta})}{\partial \theta} - \frac{\partial E_\theta(s^{0})}{\partial \theta}\right),
+\label{eq:regla_actualizacion}
+\end{equation}
+donde $\eta>0$ es la tasa de aprendizaje, que fija la escala del desplazamiento en el espacio de parámetros por cada iteración. Nótese que \eqref{eq:regla_actualizacion} depende \emph{únicamente} de los dos estados estacionarios $s^{0}$ y $s^{\beta}$: no se requiere ninguna otra información de la trayectoria de relajación ni ningún cálculo adicional distinto de evaluar el gradiente paramétrico de $E_\theta$ en dos configuraciones de equilibrio.
+
+Para la energía de Hopfield \eqref{eq:energia_hopfield}, usando $\partial E_\theta/\partial W_{ij} = -\rho(s_i)\rho(s_j)$ y $\partial E_\theta/\partial b_i = -\rho(s_i)$, la regla \eqref{eq:regla_actualizacion} se instancia como
+\begin{equation}
+\Delta W_{ij} \approx \frac{\eta}{\beta}\Big[\rho(s_i^{\beta})\rho(s_j^{\beta}) - \rho(s_i^{0})\rho(s_j^{0})\Big], \qquad
+\Delta b_i \approx \frac{\eta}{\beta}\Big[\rho(s_i^{\beta}) - \rho(s_i^{0})\Big].
+\label{eq:regla_hopfield}
+\end{equation}
+La expresión \eqref{eq:regla_hopfield} es de tipo hebbiano y estrictamente \emph{local}: la actualización del peso $W_{ij}$ depende exclusivamente de los estados de las dos unidades $i,j$ directamente conectadas por dicho peso, evaluados en los dos equilibrios. Esta localidad es la propiedad que hace a EP especialmente adecuado para su implementación en sustratos físicos distribuidos, en los que no existe un canal global de comunicación análogo al requerido por la pasada hacia atrás de BP.
+
+\subsection{Comparación Formal con Backpropagation}
+
+\textbf{Mecanismo de cómputo del gradiente.} BP calcula $\partial\mathcal{L}/\partial\theta$ mediante la aplicación explícita y exacta de la regla de la cadena sobre el grafo computacional dirigido de la propagación hacia adelante, propagando variables adjuntas capa por capa en sentido inverso. EP obtiene una \emph{aproximación} de $\partial \mathcal{L}/\partial \theta$ evaluando el mismo funcional $\partial E_\theta/\partial\theta$ en dos equilibrios de una única ley dinámica, sin requerir la construcción de un grafo inverso.
+
+\textbf{Exactitud.} El gradiente de BP es exacto (hasta error de redondeo numérico) para cualquier grafo computacional diferenciable. El gradiente de EP, en cambio, es exacto solo en el límite $\beta\to 0$ (Teorema 1); para $\beta$ finito arrastra un error sistemático $\mathcal{O}(\beta)$, al que se suma, en una implementación física o numérica real, el error asociado a una relajación de duración finita que no alcanza exactamente el punto fijo teórico $s^{0}$ o $s^{\beta}$.
+
+\textbf{Restricciones estructurales.} BP es aplicable a cualquier grafo computacional acíclico dirigido, con pesos no necesariamente simétricos. EP exige que el sistema admita una función de energía bien definida, lo cual --como se mostró en \eqref{eq:simetria}-- requiere conexiones simétricas $W_{ij}=W_{ji}$; esta restricción reduce la clase de arquitecturas expresables respecto de las redes feedforward o recurrentes generales entrenables por BP.
+
+\textbf{Requerimientos de memoria y cómputo.} BP requiere almacenar las activaciones de todas las capas (o, en BPTT, de todos los pasos temporales) para ejecutar la pasada hacia atrás, con un costo de memoria del orden de la profundidad de la red. EP no requiere almacenar la trayectoria transitoria de ninguna de las dos fases: solo se necesitan los dos equilibrios finales, a costa de requerir que ambas relajaciones converjan efectivamente, lo cual depende de la tasa de convergencia de la dinámica (relacionada con el espectro de la hessiana de $E_\theta$ en el equilibrio).
+
+\textbf{Localidad.} La pasada hacia atrás de BP no es, en general, local: requiere una sincronización global entre capas y el uso de las matrices de pesos transpuestas. La regla de EP, como se mostró en \eqref{eq:regla_hopfield}, es local en el sentido de que la actualización de cada parámetro solo involucra variables físicamente accesibles en su vecindad inmediata: los estados de las dos unidades que dicho parámetro conecta, evaluados en los dos equilibrios.
+
+\textbf{Dónde interviene la regla de la cadena.} En BP, la regla de la cadena se aplica explícita y recursivamente sobre el grafo computacional: en cada capa se calcula un vector de sensibilidades (variables adjuntas) que se multiplica por la jacobiana local de la transformación de esa capa, propagando el producto hacia atrás en un número de pasos igual a la profundidad de la red; es, en sentido estricto, el algoritmo el que ejecuta la regla de la cadena en tiempo de cómputo. En EP, la regla de la cadena aparece únicamente en la \emph{demostración} del Teorema del Gradiente (Sección 1.7, ecuación \eqref{eq:envolvente_theta_demo}), para establecer que la contribución de $\partial s^{\beta}/\partial\theta$ se anula por estacionariedad; no interviene en el algoritmo de aprendizaje en sí, que en tiempo de ejecución solo evalúa $\partial E_\theta/\partial\theta$ en dos estados y no propaga explícitamente ninguna cantidad de una unidad a otra siguiendo un orden prescrito.
+
+\textbf{Hipótesis adicionales requeridas por EP.} Mientras que BP solo exige que el mapeo hacia adelante $f_\theta$ sea diferenciable, EP requiere, en conjunto: (i) la existencia de una función de energía $E_\theta$ bien definida, lo cual --como se estableció en \eqref{eq:simetria}-- impone simetría de las conexiones; (ii) que los equilibrios $s^{0}(\theta)$ y $s^{\beta}(\theta)$ existan, sean aislados y localmente exponencialmente estables en el sentido de la Proposición 2, lo que exige operar lejos de bifurcaciones de la dinámica; (iii) suavidad conjunta $C^2$ de $E_\theta$ y $C$ (H1); y (iv) la posibilidad de relajar el sistema hasta un entorno del equilibrio en tiempo finito con error controlado --condición ausente en BP, que calcula el gradiente exacto en un único pase hacia adelante y otro hacia atrás, sin iterar hasta convergencia--.
+
+Ninguna de estas propiedades permite afirmar de manera absoluta la superioridad de un método sobre el otro, ni que EP reemplace a BP como procedimiento general de cómputo de gradientes: la elección depende del sustrato de implementación y de la arquitectura disponible. BP es óptimo en hardware digital síncrono donde el almacenamiento y la inversión exacta de operaciones son económicos; EP es ventajoso en sustratos físicos analógicos donde la propia dinámica de relajación es la única operación físicamente disponible, a costa de introducir un error controlado por $\beta$ y de requerir arquitecturas con acoplamiento simétrico. Esta distinción, sin embargo, admite una matización importante: Ernoult et al. \cite{ernoult2019} demostraron que, para redes recurrentes con entrada estática y bajo una formulación en tiempo discreto de EP, las actualizaciones de parámetros producidas por EP coinciden \emph{exactamente} (no solo en el límite $\beta\to0$) con las producidas por \emph{Backpropagation Through Time} (BPTT) sobre la misma red, bajo condiciones específicas de simetría y de esquema de discretización. Este resultado establece que, en el régimen en que ambas hipótesis se satisfacen, EP y BP/BPTT no son procedimientos alternativos que aproximan el mismo gradiente, sino dos formas de calcular el \emph{mismo} gradiente exacto por caminos algorítmicos distintos; fuera de ese régimen específico, subsiste la comparación general anterior.
+
+\subsection{Extensión a Redes de Osciladores Acoplados}
+
+El marco de EP se extiende de manera directa al contexto de redes de osciladores de fase estudiado en la Actividad 1.1. Sea $\varphi = (\varphi_1,\dots,\varphi_N) \in (S^1)^N$ el vector de fases de $N$ osciladores acoplados, y sea $K = (K_{ij})$, con $K_{ij}=K_{ji}$, la matriz de acoplamiento. La energía
+\begin{equation}
+E_\theta(\varphi) = -\frac{1}{2}\sum_{i,j} K_{ij}\cos(\varphi_i-\varphi_j), \qquad \theta \equiv K,
+\label{eq:energia_osciladores}
+\end{equation}
+juega aquí el papel de $E_\theta(s)$ en \eqref{eq:energia}: el \emph{estado} dinámico del sistema es la configuración de fases $\varphi$ (análogo de $s$), y el \emph{parámetro entrenable} es la matriz de acoplamiento $K$ (análogo de $\theta$). Se enfatiza esta identificación porque la notación de la ecuación \eqref{eq:energia_osciladores}, tal como suele presentarse, escribe la energía como función de $\theta$; formalmente corresponde a $E_\theta(\varphi)$ con $\theta=K$ fijo, evaluada sobre el estado dinámico $\varphi$.
+
+La dinámica de relajación asociada, $\dot\varphi_i = -\partial E_\theta/\partial\varphi_i = -\sum_j K_{ij}\sin(\varphi_i-\varphi_j)$, reproduce exactamente el acoplamiento de tipo Kuramoto ya caracterizado en la Actividad 1.1; no se rederiva aquí su análisis de sincronización, pero se retiene el resultado central: los equilibrios de esta dinámica son las configuraciones de bloqueo de fase (\emph{phase-locked states}), y su existencia como atractores aislados --condición (H2) necesaria para aplicar el Teorema 1-- está garantizada únicamente en el régimen de acoplamiento supercrítico ($K$ por encima del umbral de sincronización $K_c$ identificado en la Actividad 1.1). Esta formulación es, además, la que se ha explorado más recientemente como plataforma neuromórfica concreta: Wang, Wanjura y Marquardt \cite{wang2024} implementaron y entrenaron numéricamente redes de osciladores de fase acoplados mediante EP, confirmando la viabilidad práctica del esquema aquí derivado.
+
+\textbf{Cálculo explícito de la hessiana en un equilibrio bloqueado.} A partir de $\partial E_\theta/\partial\varphi_k(\varphi)=\sum_j K_{kj}\sin(\varphi_k-\varphi_j)$ (obtenida arriba de \eqref{eq:energia_osciladores} usando $K_{ij}=K_{ji}$), derivando una segunda vez se obtiene, para un equilibrio $\varphi^{*}$ (es decir, $\partial E_\theta/\partial\varphi(\varphi^{*})=0$) y para $l\neq k$,
+\begin{equation}
+H_{kl} := \frac{\partial^2 E_\theta}{\partial\varphi_k\partial\varphi_l}(\varphi^{*}) = -K_{kl}\cos(\varphi_k^{*}-\varphi_l^{*}),
+\label{eq:hessiana_osc_offdiag}
+\end{equation}
+mientras que la diagonal resulta
+\begin{equation}
+H_{kk} = \sum_{j} K_{kj}\cos(\varphi_k^{*}-\varphi_j^{*}) = -\sum_{l\neq k} H_{kl}.
+\label{eq:hessiana_osc_diag}
+\end{equation}
+La identidad \eqref{eq:hessiana_osc_diag} muestra que $H$ tiene la estructura algebraica exacta de un \emph{Laplaciano pesado generalizado}, $H=D-A$, con matriz de adyacencia efectiva $A_{kl}:=K_{kl}\cos(\varphi_k^{*}-\varphi_l^{*})$ ($k\neq l$) y matriz de grados $D:=\mathrm{diag}\big(\sum_jA_{kj}\big)$; en particular, cada fila de $H$ suma cero, $\sum_l H_{kl}=0$, lo cual reconstruye algebraicamente --sin apelar al argumento de invarianza-- la anulación $H\mathbf{1}=0$ obtenida a continuación por un argumento independiente. A diferencia de un Laplaciano de grafo estándar, los pesos efectivos $A_{kl}$ pueden ser negativos si $|\varphi_k^{*}-\varphi_l^{*}|>\pi/2$; la definitud positiva de $H$ sobre el cociente $(S^1)^N/\mathrm{U}(1)$ que se discute a continuación --requerida por (H2)-- exige, en particular, que los pesos efectivos de los enlaces activos sean predominantemente positivos, condición satisfecha en el régimen de bloqueo de fase con diferencias $|\varphi_i^{*}-\varphi_j^{*}|$ acotadas lejos de $\pi/2$.
+
+\textbf{Observación (simetría global de fase y degeneración de la hessiana).} La energía \eqref{eq:energia_osciladores} es invariante bajo el corrimiento global $\varphi\mapsto\varphi+c\mathbf{1}$ para todo $c\in\mathbb{R}$, con $\mathbf{1}=(1,\dots,1)$, pues las diferencias de fase $\varphi_i-\varphi_j$ --únicos argumentos de $E_\theta$-- no cambian: $E_\theta(\varphi+c\mathbf{1})=E_\theta(\varphi)$. Derivando esta identidad dos veces respecto de $c$ en $c=0$ se obtiene $\mathbf{1}^{\!\top} H\, \mathbf{1} = 0$ para $H=\partial^2E_\theta/\partial\varphi^2(\varphi^{*})$ evaluada en cualquier equilibrio $\varphi^{*}$, y de hecho $H\mathbf{1}=0$: la dirección $\mathbf 1$ es siempre un autovector de $H$ con autovalor nulo. En consecuencia, \emph{ningún} equilibrio de \eqref{eq:energia_osciladores} sobre $(S^1)^N$ es estrictamente definido positivo en el sentido de la Proposición 2, y la hipótesis (H2) --tal como fue formulada sobre $\mathbb{R}^n$-- no puede satisfacerse literalmente sobre el espacio de fases completo. La resolución estándar es trabajar sobre el espacio cociente $(S^1)^N/\mathrm{U}(1)$, fijando una fase de referencia (por ejemplo $\varphi_1\equiv 0$, lo que elimina la fila y columna correspondientes de $H$); sobre dicho cociente, y en el régimen sincronizado $K>K_c$, los equilibrios de bloqueo de fase sí resultan localmente definidos positivos en las $N-1$ direcciones restantes, y el Teorema del Gradiente de EP (Sección 1.7) se aplica sin modificaciones adicionales al bloque reducido de coordenadas.
+
+Para instanciar EP en este contexto se define una función de costo compatible con la topología circular del espacio de estados, por ejemplo
+\begin{equation}
+C(\varphi,y) = \sum_{i\in\mathcal{O}}\big[1-\cos(\varphi_i - y_i)\big],
+\label{eq:costo_osciladores}
+\end{equation}
+sobre un subconjunto $\mathcal{O}$ de osciladores de salida, evitando el uso de una métrica euclídea (inadecuada en $S^1$). Las fases libre y nudged se definen exactamente como en \eqref{eq:fase_libre_dinamica} y \eqref{eq:fase_nudged_dinamica}, produciendo los equilibrios $\varphi^{0}$ y $\varphi^{\beta}$. Derivando \eqref{eq:energia_osciladores} respecto del parámetro independiente $K_{ij}$ ($i<j$), $\partial E_\theta/\partial K_{ij} = -\cos(\varphi_i-\varphi_j)$, y aplicando la regla \eqref{eq:regla_actualizacion} se obtiene la regla de aprendizaje del acoplamiento:
+\begin{equation}
+\Delta K_{ij} \approx \frac{\eta}{\beta}\Big[\cos(\varphi_i^{\beta}-\varphi_j^{\beta}) - \cos(\varphi_i^{0}-\varphi_j^{0})\Big].
+\label{eq:regla_osciladores}
+\end{equation}
+Esta expresión es formalmente idéntica en estructura a \eqref{eq:regla_hopfield}, con el producto de activaciones $\rho(s_i)\rho(s_j)$ reemplazado por la coherencia de fase $\cos(\varphi_i-\varphi_j)$: el acoplamiento entre dos osciladores se refuerza o debilita según el cambio, entre la fase libre y la fase nudged, de su grado de sincronización relativa. Al depender únicamente de las fases de los dos osciladores conectados por el enlace $K_{ij}$, la regla \eqref{eq:regla_osciladores} constituye un mecanismo de aprendizaje de topología completamente local y físicamente implementable en el propio sustrato oscilatorio, sin requerir un canal de retropropagación externo: la matriz de acoplamiento --y por lo tanto la estructura de atractores y el patrón de sincronización de la red-- se ajusta usando exclusivamente diferencias entre dos estados de equilibrio físicamente alcanzables por relajación. En la medida en que $K$ define simultáneamente la energía \eqref{eq:energia_osciladores} y, como se discutió en la Actividad 1.1, un funcional de tipo Ising/Max-Cut sobre el grafo de acoplamiento, la regla \eqref{eq:regla_osciladores} puede leerse como un mecanismo de \emph{aprendizaje de la propia función objetivo combinatoria} que la relajación física resuelve: entrenar $K$ por EP equivale a moldear, mediante ejemplos $(x,y)$, el paisaje energético --y por lo tanto los atractores de sincronización-- que el sustrato oscilatorio evalúa en tiempo de inferencia.
+
+\subsection{Dependencia de los Resultados Respecto de las Hipótesis Estructurales}
+
+Los resultados anteriores no son válidos en abstracto: dependen de un conjunto preciso de hipótesis estructurales, cuya necesidad se explicita a continuación.
+
+\textbf{Acoplamientos simétricos.} La condición $W_{ij}=W_{ji}$ (o $K_{ij}=K_{ji}$ en el caso oscilatorio) es la que garantiza que el campo $-\partial E_\theta/\partial s$ sea conservativo y que exista, por lo tanto, la función de energía $E_\theta$ de la Definición 1. Si se rompe la simetría, la dinámica $\dot s = f_\theta(s)$ con $f_\theta$ arbitrario puede seguir teniendo puntos fijos, pero en general no admite una función de Lyapunov de la forma $E_\theta$, la Proposición 1 deja de ser aplicable, y el sistema puede exhibir ciclos límite o comportamiento no convergente \cite{hopfield1982}. En ese régimen más general, el aprendizaje por comparación de dos equilibrios (EP) dejaría de estar mate\-máticamente justificado por el argumento de la envolvente de la Sección 1.7 (que se apoya explícitamente en que $s^\beta$ minimiza $F_\beta(\cdot,\theta)$, no meramente en que es un cero de $f_\theta$); el análogo aplicable en ese caso general es la retropropagación recurrente de Almeida y Pineda \cite{almeida1987,pineda1987}, que sí admite conexiones asimétricas pero requiere resolver explícitamente un sistema lineal adjunto en el punto fijo --precisamente el cálculo que la simetría y el argumento de la envolvente permiten evitar en EP--.
+
+\textbf{Existencia de función de energía.} Es la hipótesis que permite reformular el aprendizaje como comparación de mínimos de una energía perturbada, en lugar de como diferenciación de un mapeo. Scellier et al. \cite{scellier2018vf} mostraron que una versión del argumento de EP puede extenderse a dinámicas de campo vectorial más generales que no derivan estrictamente de un potencial escalar, bajo condiciones adicionales sobre la estructura del campo; este resultado matiza la aparente rigidez del requisito de simetría, pero no lo elimina: la extensión exige hipótesis estructurales propias, distintas de --y no estrictamente más débiles que-- la existencia de $E_\theta$, y no se desarrolla en este documento.
+
+\textbf{Dinámica gradiente.} La igualdad $\dot s = -\nabla_s E_\theta(s)$ (y no, por ejemplo, $\dot s = -\nabla_s E_\theta(s) + \Omega(s)$ con $\Omega$ un campo rotacional no nulo) es lo que hace válida la Proposición 1 en la forma exacta $dE/dt=-\lVert\nabla_s E_\theta\rVert^2$. Esta condición conecta directamente con la Actividad 1.1: en el modelo de Sakaguchi--Kuramoto, la introducción de un desfase de acoplamiento $\alpha\neq 0$ agrega a la dinámica de fase una componente que ya no deriva de un potencial de la forma \eqref{eq:energia_osciladores} (la energía asociada deja de ser monótonamente decreciente para $\alpha$ alejado de $0$), de modo que, fuera del caso puramente gradiente $\alpha=0$ estudiado aquí, ni la Proposición 1 ni, por lo tanto, el Teorema del Gradiente de EP son directamente aplicables sin una reformulación adicional.
+
+\textbf{Estabilidad de los equilibrios.} Como se estableció en la Observación posterior a (H2), la definitud positiva de la hessiana en $s^0$ y $s^\beta$ no es solo una condición técnica para el teorema de la función implícita: es la condición sin la cual ninguno de los dos equilibrios sería efectivamente alcanzable por la propia dinámica de relajación que define al algoritmo. Un punto estacionario que sea silla (hessiana indefinida pero invertible) satisface formalmente la hipótesis de invertibilidad del Lema 1, pero no sería jamás observado como resultado de relajar el sistema desde una condición inicial genérica, por lo que el Teorema del Gradiente, aunque matemáticamente válido en ese punto, sería físicamente inaplicable como algoritmo de aprendizaje basado en relajación.
+
+\subsection{Limitaciones y Problemas Abiertos}
+
+La formalización precedente identifica, además, un conjunto de limitaciones intrínsecas al esquema, algunas resueltas parcialmente en la literatura y otras que permanecen como problemas abiertos en el contexto específico de redes de osciladores acoplados.
+
+\textbf{Convergencia y velocidad de relajación.} Por la Proposición 2, la tasa de convergencia local a un equilibrio está gobernada por $\lambda_{\min}$, el menor autovalor de la hessiana en ese punto ($u(t)\sim e^{-\lambda_{\min}t}$). Para la red de osciladores, el cálculo explícito \eqref{eq:hessiana_osc_offdiag}-\eqref{eq:hessiana_osc_diag} de la Sección 1.10 mostró que $H=D-A$ es, precisamente, un Laplaciano pesado generalizado, cuyo autovalor nulo $\lambda_1=0$ (con autovector $\mathbf{1}$) corresponde exactamente al modo de simetría global identificado en la Observación de esa sección. Sobre el cociente $(S^1)^N/\mathrm{U}(1)$ que remueve dicho modo, la tasa de convergencia local queda gobernada por $\lambda_2$, el segundo autovalor de $H$ --la \emph{brecha espectral} del Laplaciano pesado--, de modo que las perturbaciones al equilibrio decaen como $e^{-\lambda_2 t}$ en las direcciones transversales al modo de fase global. Al aproximarse al umbral crítico $K\to K_c^{+}$ identificado en la Actividad 1.1, es característico de las transiciones de sincronización de campo medio que $\lambda_2\to 0$ (\emph{critical slowing down}) --sin rederivar aquí el análisis de bifurcación correspondiente, que es objeto de la Actividad 1.1--, y el tiempo de relajación necesario para alcanzar $s^0$ o $s^\beta$ diverge en consecuencia, lo cual limita en la práctica el rango de acoplamientos en el que las dos fases de EP pueden ejecutarse en tiempo finito con error acotado.
+
+\textbf{Multiplicidad de atractores.} $E_\theta$ es, en general, no convexa --tanto en la formulación de Hopfield \eqref{eq:energia_hopfield} como en la oscilatoria \eqref{eq:energia_osciladores}, cuyo número de mínimos locales crece con $N$, como se discutió en la Actividad 1.1--. Si la fase libre y la fase nudged convergen a cuencas de atracción distintas (por ejemplo, por una perturbación $\beta$ no suficientemente pequeña, o por ruido en la relajación), $s^\beta$ deja de ser una perturbación continua de $s^0$ en el sentido del Lema 1, y la aproximación de diferencias finitas \eqref{eq:aprox_finita} puede incurrir en un error no controlado por $\beta$, independiente del orden $\mathcal{O}(\beta)$ previsto por la teoría. Este es un problema práctico no resuelto de manera general: requiere, como mínimo, inicializar ambas fases desde el mismo estado y verificar la persistencia de la cuenca de atracción bajo la perturbación.
+
+\textbf{Escalabilidad y sesgo del estimador.} Laborieux et al. \cite{laborieux2021} mostraron, para redes convolucionales profundas entrenadas con EP, que el sesgo $\mathcal{O}(\beta)$ de \eqref{eq:aprox_finita} se vuelve una fuente dominante de error de entrenamiento a medida que crece la profundidad/tamaño de la red, y propusieron un esquema de \emph{nudging} simétrico (evaluando $s^{\beta}$ y $s^{-\beta}$ y tomando una diferencia centrada) que reduce el sesgo a $\mathcal{O}(\beta^2)$. La extensión de este resultado a redes de osciladores de gran escala --donde, además, el número de atractores compite con la escalabilidad, según el punto anterior-- no ha sido establecida en este documento y constituye una dirección de trabajo futura de la Actividad 1.2.
+
+\textbf{Sensibilidad a perturbaciones y compromiso sesgo--varianza en $\beta$.} La regla de actualización \eqref{eq:regla_actualizacion} divide por $\beta$; en una implementación física o numérica con ruido (térmico, de discretización, o de convergencia incompleta a $s^0$/$s^\beta$), dicho ruido se amplifica en un factor $1/\beta$. Existe entonces un compromiso explícito: valores pequeños de $\beta$ reducen el sesgo sistemático $\mathcal{O}(\beta)$ de \eqref{eq:aprox_finita} pero aumentan la varianza del estimador del gradiente frente al ruido del sustrato físico; la elección óptima de $\beta$ depende de la relación señal-ruido del sistema y no se deriva de la teoría presentada aquí, que es determinista.
+
+\textbf{Implementación física.} La condición de simetría $K_{ij}=K_{ji}$, exacta en la formulación matemática, es difícil de garantizar con precisión arbitraria en un sustrato físico real (asimetrías de fabricación, no linealidades no modeladas, retardos de propagación entre osciladores). La combinación de estos efectos con el fenómeno de \emph{critical slowing down} cerca de $K_c$ y con la posible coexistencia de múltiples atractores de sincronización constituye, en conjunto, el principal obstáculo abierto para escalar la implementación física de EP en redes de osciladores acoplados más allá de los prototipos de pequeña escala reportados hasta la fecha \cite{wang2024}.
+
+\begin{thebibliography}{99}
+
+\bibitem{khalil2002}
+Khalil, H. K. (2002). \textit{Nonlinear Systems} (3.\textsuperscript{a} ed.). Prentice Hall, Upper Saddle River, NJ.
+
+\bibitem{rudin1976}
+Rudin, W. (1976). \textit{Principles of Mathematical Analysis} (3.\textsuperscript{a} ed.). McGraw-Hill, Nueva York.
+
+\bibitem{scellier2017}
+Scellier, B., \& Bengio, Y. (2017). Equilibrium Propagation: Bridging the gap between energy-based models and backpropagation. \textit{Frontiers in Computational Neuroscience}, 11, 24.
+
+\bibitem{wang2024}
+Wang, Q., Wanjura, C. C., \& Marquardt, F. (2024). Training coupled phase oscillators as a neuromorphic platform using Equilibrium Propagation. \textit{Neuromorphic Computing and Engineering}, 4, 034014.
+
+\bibitem{hopfield1982}
+Hopfield, J. J. (1982). Neural networks and physical systems with emergent collective computational abilities. \textit{Proceedings of the National Academy of Sciences}, 79(8), 2554--2558.
+
+\bibitem{lecun2015}
+LeCun, Y., Bengio, Y., \& Hinton, G. (2015). Deep learning. \textit{Nature}, 521(7553), 436--444.
+
+\bibitem{almeida1987}
+Almeida, L. B. (1987). A learning rule for asynchronous perceptrons with feedback in a combinatorial environment. In \textit{Proceedings of the IEEE 1st International Conference on Neural Networks}, Vol.\ 2, pp.\ 609--618.
+
+\bibitem{pineda1987}
+Pineda, F. J. (1987). Generalization of back-propagation to recurrent neural networks. \textit{Physical Review Letters}, 59(19), 2229--2232.
+
+\bibitem{movellan1991}
+Movellan, J. R. (1991). Contrastive Hebbian learning in the continuous Hopfield model. In \textit{Connectionist Models: Proceedings of the 1990 Summer School}, pp.\ 10--17. San Mateo, CA: Morgan Kaufmann.
+
+\bibitem{xie2003}
+Xie, X., \& Seung, H. S. (2003). Equivalence of backpropagation and contrastive Hebbian learning in a layered network. \textit{Neural Computation}, 15(2), 441--454.
+
+\bibitem{bengiofischer2015}
+Bengio, Y., \& Fischer, A. (2015). Early inference in energy-based models approximates back-propagation. \textit{arXiv preprint} arXiv:1510.02777.
+
+\bibitem{scellier2018vf}
+Scellier, B., Goyal, A., Binas, J., Mesnard, T., \& Bengio, Y. (2018). Generalization of Equilibrium Propagation to vector field dynamics. \textit{arXiv preprint} arXiv:1808.04873.
+
+\bibitem{ernoult2019}
+Ernoult, M., Grollier, J., Querlioz, D., Bengio, Y., \& Scellier, B. (2019). Updates of Equilibrium Prop match gradients of backprop through time in an RNN with static input. In \textit{Advances in Neural Information Processing Systems}, Vol.\ 32.
+
+\bibitem{laborieux2021}
+Laborieux, A., Ernoult, M., Scellier, B., Bengio, Y., Grollier, J., \& Querlioz, D. (2021). Scaling Equilibrium Propagation to deep convnets by drastically reducing its gradient estimator bias. \textit{Frontiers in Neuroscience}, 15, 633674.
+
+\end{thebibliography}
+
+\end{document}

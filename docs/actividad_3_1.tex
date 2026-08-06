@@ -1,0 +1,530 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish]{babel}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{mathtools}
+\usepackage{geometry}
+\usepackage{hyperref}
+\usepackage{enumitem}
+\usepackage{bm}
+\geometry{margin=2.5cm}
+
+\newtheorem{definicion}{Definición}[section]
+\newtheorem{proposicion}[definicion]{Proposición}
+\newtheorem{teorema}[definicion]{Teorema}
+\newtheorem{corolario}[definicion]{Corolario}
+\newtheorem{hipotesis}[definicion]{Hipótesis}
+\newtheorem{observacion}[definicion]{Observación}
+\newtheorem{ejemplo}[definicion]{Ejemplo}
+
+\title{Actividad A3.1\\[4pt]
+\large Desarrollo matemático del problema XOR como tarea de sincronización de fase:\\
+formulación energética, regla de aprendizaje Hebbiana y análisis de convergencia}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent
+Se desarrolla el formalismo matemático necesario para representar el problema lógico XOR (OR exclusivo) como un problema de sincronización de fase en una red de osciladores acoplados de tipo Kuramoto/Sakaguchi--Kuramoto, en continuidad directa con el marco introducido en la Actividad A1.1, y utilizando la caracterización de los sistemas basados en energía y su dinámica de relajación desarrollada en la Actividad A1.2. Se define la codificación de fase de variables binarias, se demuestra —por un argumento de separabilidad análogo al de Minsky y Papert para el perceptrón— que la solución de XOR requiere al menos una unidad oscilatoria oculta, se deriva la regla de aprendizaje Hebbiana de dos fases (libre/anidada) como caso particular de \emph{Equilibrium Propagation} en el límite $\beta\to 0$ aplicado a una energía de acoplamiento tipo Kuramoto, y se establecen las condiciones bajo las cuales la dinámica de relajación converge a los atractores de fase que codifican correctamente la tabla de verdad de XOR.
+
+\textbf{Nota sobre esta revisión.} La verificación numérica (notebook de simulación asociada) reveló que la demostración constructiva original de la Proposición de existencia de una solución exacta era incompleta y su conclusión, falsa: comparaba la energía únicamente en los cuatro puntos candidato $\{0,\pi\}^2$ sin establecer que fueran mínimos globales del toro continuo, y en efecto no lo eran para los patrones mixtos. Peor aún, se demuestra aquí (Teorema de imposibilidad, Sección \ref{sec:existencia_solucion}) que \emph{ninguna} energía de acoplamiento puramente relativo —con cualquier número de osciladores ocultos— puede resolver XOR, por una simetría exacta de inversión global de fase ($\bm\theta\mapsto\bm\theta+\pi\mathbf 1$) que fuerza salidas opuestas en los patrones $(0,0)$ y $(1,1)$, los cuales requieren la misma salida. La corrección exige reincorporar el término de sesgo local $b_i$ de la energía general de Hopfield de A1.2 (silenciosamente omitido al especializar a la energía de Kuramoto), instanciado como acoplamiento a un oscilador de referencia fijo $\theta_0\equiv0$; con este término se exhibe una solución explícita con margen de energía estrictamente positivo en los cuatro patrones (Proposición de existencia con sesgo), confirmada numéricamente. El resto del desarrollo analítico (no separabilidad sin unidad oculta, derivación de la regla de aprendizaje vía Equilibrium Propagation, condiciones de convergencia de la relajación) no se ve afectado y se mantiene sin cambios.
+\end{abstract}
+
+\tableofcontents
+
+\section{Planteamiento del problema y relación con A1.1--A1.2}
+
+\subsection{Objetivo}
+
+El objetivo de esta actividad es obtener, sin recurrir a simulación, la formulación matemática completa de:
+\begin{enumerate}[label=(\roman*)]
+\item una codificación de fase para las variables lógicas de entrada y salida del problema XOR;
+\item una arquitectura de red de osciladores acoplados capaz, en principio, de representar dicha función;
+\item una regla de actualización de los acoplamientos (\emph{aprendizaje}) de tipo Hebbiano, derivada —no postulada— a partir de la dinámica de relajación sobre una energía de acoplamiento de fase;
+\item las condiciones analíticas (estabilidad, unicidad de atractor, separabilidad) bajo las cuales dicha regla, aplicada sobre los cuatro patrones de XOR, converge a una configuración de acoplamientos cuyos atractores de fase reproducen la tabla de verdad.
+\end{enumerate}
+
+\subsection{Elementos heredados de A1.1}
+
+De la Actividad A1.1 se retoma sin redemostrar:
+\begin{itemize}
+\item El modelo de Kuramoto con acoplamiento arbitrario y frecuencias naturales $\omega_i$,
+\begin{equation}
+\dot\theta_i = \omega_i + \sum_{j=1}^N K_{ij}\sin(\theta_j-\theta_i), \qquad i=1,\dots,N,
+\label{eq:kuramoto}
+\end{equation}
+y su generalización de Sakaguchi--Kuramoto con desfase $\alpha$ en el acoplamiento,
+\begin{equation}
+\dot\theta_i = \omega_i + \sum_{j=1}^N K_{ij}\sin(\theta_j-\theta_i+\alpha).
+\label{eq:sakaguchi}
+\end{equation}
+\item La existencia, para $K_{ij}=K_{ji}$ y $\alpha=0$, de una función de energía $E:(\mathbb S^1)^N\to\mathbb R$
+\begin{equation}
+E(\bm\theta) = -\sum_{i<j} K_{ij}\cos(\theta_i-\theta_j),
+\label{eq:energia_kuramoto}
+\end{equation}
+tal que la dinámica \eqref{eq:kuramoto} con $\omega_i\equiv 0$ es exactamente el flujo de gradiente
+\begin{equation}
+\dot\theta_i = -\frac{\partial E}{\partial \theta_i}(\bm\theta),
+\label{eq:flujo_gradiente_theta}
+\end{equation}
+lo cual reproduce, con $s\equiv\bm\theta$ y $E_\theta\equiv E$, exactamente la estructura de la Definición 1 y la dinámica (2) de A1.2, ahora sobre la variedad compacta $(\mathbb S^1)^N$ en lugar de $\mathbb R^n$.
+\item La codificación binaria por desfase relativo: dado $\Delta_{ij}=\theta_i-\theta_j \pmod {2\pi}$, se asigna el valor lógico $0$ a $\Delta_{ij}\approx 0$ y $1$ a $\Delta_{ij}\approx\pi$ (Sección 1.9.2 de A1.1).
+\item La caracterización de los atractores del sistema (estado sincronizado, estados de bloqueo parcial, estados en espiral) como mínimos locales de $E$.
+\end{itemize}
+
+\subsection{Elementos heredados de A1.2}
+
+De la Actividad A1.2 se retoma:
+\begin{itemize}
+\item La Definición 1 de sistema basado en energía y la dinámica de relajación \eqref{eq:flujo_gradiente_theta}.
+\item La Proposición 1 (descenso energético monótono, $dE/dt\le 0$) y el Corolario 1 (principio de invariancia de LaSalle), que garantizan convergencia a un conjunto de puntos estacionarios bajo una hipótesis de coercividad (H0).
+\item La Proposición 2 (criterio espectral de estabilidad vía la hessiana de $E$).
+\item La construcción de \emph{Equilibrium Propagation} (EP): energía perturbada $F_\beta(s,\theta)=E_\theta(s)+\beta\, C(s,y)$, fase libre ($\beta=0$) y fase anidada/\emph{nudged} ($\beta\neq 0$), y la regla de aprendizaje que se obtiene comparando ambos equilibrios.
+\end{itemize}
+
+El aporte específico de A3.1 consiste en instanciar este formalismo general —válido para $s\in\mathbb R^n$ en A1.2— sobre la variedad compacta $(\mathbb S^1)^N$ de fases de A1.1, y en particularizarlo al problema XOR.
+
+\section{Codificación de fase del problema XOR}
+
+\subsection{Tabla de verdad y codificación binaria}
+
+El problema XOR está definido por la función booleana $f:\{0,1\}^2\to\{0,1\}$,
+\begin{equation}
+f(x_1,x_2) = x_1 \oplus x_2 =
+\begin{cases}
+0, & (x_1,x_2)\in\{(0,0),(1,1)\},\\
+1, & (x_1,x_2)\in\{(0,1),(1,0)\}.
+\end{cases}
+\label{eq:xor_tabla}
+\end{equation}
+
+\begin{definicion}[Codificación de fase antipodal]
+\label{def:codificacion}
+Sea $\mu:\{0,1\}\to \mathbb S^1$ la codificación de fase antipodal
+\begin{equation}
+\mu(0) = 0, \qquad \mu(1) = \pi.
+\label{eq:codificacion_fase}
+\end{equation}
+Para un oscilador $i$ que codifica una variable binaria $b_i\in\{0,1\}$, se dice que $i$ está en el estado $b_i$ cuando su fase satisface $\theta_i \equiv \mu(b_i) \pmod{2\pi}$ (atractor exacto) o, más generalmente, cuando existe $\varepsilon>0$ pequeño tal que $|\theta_i-\mu(b_i)| \le \varepsilon \pmod {2\pi}$ (cuenca de atracción).
+\end{definicion}
+
+Esta es exactamente la codificación por desfase relativo introducida en la Sección 1.9.2 de A1.1, tomando como referencia común la fase de un oscilador de anclaje $\theta_0\equiv 0$ (oscilador de referencia, cuya fase se fija externamente y no evoluciona); así, $\Delta_{i0}=\theta_i-\theta_0=\theta_i$ desempeña el papel de $\Delta_{ij}$ en A1.1.
+
+\begin{observacion}
+La elección antipodal \eqref{eq:codificacion_fase} no es la única posible, pero es la canónica en máquinas de Ising oscilatorias \cite{acebron2005kuramoto}: al ser $\{0,\pi\}$ los dos únicos puntos fijos de la dinámica de un oscilador aislado bajo un acoplamiento puramente $\cos$-simétrico ($K_{i0}\sin(\theta_0-\theta_i)$ con $\theta_0=0$ fijo da $\dot\theta_i=-K_{i0}\sin\theta_i$, cuyos ceros son $\theta_i\in\{0,\pi\}$), la codificación antipodal es la que emerge naturalmente de la propia dinámica de fase sin necesidad de un mecanismo adicional de cuantización, a diferencia de lo que ocurriría con una codificación arbitraria en $[0,2\pi)$.
+\end{observacion}
+
+\subsection{Arquitectura mínima de la red}
+
+Se define una red de $N=4$ osciladores, particionada —siguiendo la partición \emph{entrada/unidades libres} de la Sección 1.4 de A1.2— en:
+\begin{itemize}
+\item Dos osciladores de entrada $\theta_1,\theta_2$, cuya fase se fija externamente (\emph{clamping}) a $\mu(x_1),\mu(x_2)$ según el patrón de entrada; no evolucionan bajo la dinámica de relajación.
+\item Un oscilador oculto $\theta_3$, de fase libre.
+\item Un oscilador de salida $\theta_4$, de fase libre, cuya fase de equilibrio codifica $f(x_1,x_2)$ vía $\mu$.
+\end{itemize}
+
+La justificación de la necesidad del oscilador oculto —y no solo de un acoplamiento directo entrada-salida— se establece formalmente en la Proposición \ref{prop:no_separable} más abajo.
+
+\begin{observacion}[Oscilador de referencia y sesgo local]
+\label{obs:tierra}
+A las tres unidades anteriores se agrega, además, un oscilador de referencia (``tierra'') $\theta_0\equiv 0$, de fase \emph{permanentemente} fija —a diferencia de $\theta_1,\theta_2$, no se reconmuta entre patrones— junto con acoplamientos $b_3:=K_{30}$, $b_4:=K_{40}$ de las unidades libres a esta referencia. Esta es exactamente la reincorporación, en variable de fase, del término de \emph{sesgo local} $b_i$ presente en la energía general de Hopfield continuo de A1.2 (Ec.\ (11), $E_\theta(s)=\tfrac12\sum_i s_i^2-\sum_{i<j}W_{ij}\rho(s_i)\rho(s_j)-\sum_i b_i\rho(s_i)$), que la especialización de A3.1 a la energía de Kuramoto \eqref{eq:energia_kuramoto} había dejado caer sin justificación explícita al pasar de A1.2 a A3.1. La necesidad estructural de este término —y no solo su plausibilidad heurística por analogía con Hopfield— se demuestra en el Teorema \ref{teo:imposibilidad_sin_sesgo} de la Sección \ref{sec:existencia_solucion}: sin él, \emph{ninguna} elección de $K$ (con cualquier número de unidades ocultas) resuelve XOR.
+\end{observacion}
+
+La energía de acoplamiento de la red, siguiendo \eqref{eq:energia_kuramoto}, con topología completa entre las cuatro unidades, pesos simétricos $K_{ij}=K_{ji}$, y el sesgo local de la Observación \ref{obs:tierra}, es
+\begin{equation}
+E(\theta_3,\theta_4;\theta_1,\theta_2,K,b) = -\!\!\sum_{\substack{i<j\\ i,j\in\{1,2,3,4\}}}\!\! K_{ij}\cos(\theta_i-\theta_j) \;-\; b_3\cos\theta_3 \;-\; b_4\cos\theta_4,
+\label{eq:energia_xor}
+\end{equation}
+donde se ha hecho explícita la dependencia de $E$ respecto de las fases libres $(\theta_3,\theta_4)$, las fases de entrada fijas $(\theta_1,\theta_2)$ (que actúan como parámetros, no como variables de estado, durante la relajación) y el vector de pesos entrenables $(K,b)=(K_{13},K_{14},K_{23},K_{24},K_{34},b_3,b_4)$; el acoplamiento $K_{12}$ entre las dos entradas es irrelevante para la dinámica de las unidades libres (ya que $\theta_1,\theta_2$ están fijas) y se omite sin pérdida de generalidad. Los términos $-b_3\cos\theta_3-b_4\cos\theta_4$ son el caso particular de $-K_{i0}\cos(\theta_i-\theta_0)$ con $\theta_0\equiv0$ fijo. \textbf{Cuando $b_3=b_4=0$ se recupera exactamente la energía \eqref{eq:energia_xor} de la versión original de esta actividad}; los resultados de las Secciones \ref{sec:no_separable}--\ref{sec:aprendizaje} no usan $b_3,b_4$ y siguen valiendo sin cambios con $b\equiv0$, pero la Sección \ref{sec:existencia_solucion} muestra que $b\equiv0$ hace \emph{irresoluble} el problema (Teorema \ref{teo:imposibilidad_sin_sesgo}).
+
+La dinámica de relajación de las unidades libres es, por \eqref{eq:flujo_gradiente_theta},
+\begin{align}
+\dot\theta_3 &= -\frac{\partial E}{\partial\theta_3} = K_{13}\sin(\theta_1-\theta_3) + K_{23}\sin(\theta_2-\theta_3) + K_{34}\sin(\theta_4-\theta_3) - b_3\sin\theta_3, \label{eq:dtheta3}\\
+\dot\theta_4 &= -\frac{\partial E}{\partial\theta_4} = K_{14}\sin(\theta_1-\theta_4) + K_{24}\sin(\theta_2-\theta_4) + K_{34}\sin(\theta_3-\theta_4) - b_4\sin\theta_4. \label{eq:dtheta4}
+\end{align}
+
+\begin{observacion}[Consistencia con A1.1]
+Las ecuaciones \eqref{eq:dtheta3}--\eqref{eq:dtheta4} son un caso particular de \eqref{eq:kuramoto} con $\omega_3=\omega_4=0$ y con $\theta_1,\theta_2$ tratadas como forzantes externos constantes por tramos (constantes durante cada presentación de patrón, y conmutadas entre patrones); esta es la hipótesis de \emph{separación de escalas temporales} estándar en redes de relajación con entradas fijas (compárese con la partición entrada/unidades internas de la ecuación (11)–(14) de A1.2). Nótese que, al ser $\theta_1,\theta_2$ constantes durante la relajación, la energía \eqref{eq:energia_xor} sigue siendo una función de Lyapunov válida para el subsistema $(\theta_3,\theta_4)$, en el sentido exacto de la Proposición 1 de A1.2.
+\end{observacion}
+
+\section{No separabilidad de XOR y necesidad de la unidad oculta}
+\label{sec:no_separable}
+
+Antes de derivar la regla de aprendizaje, es necesario demostrar que ninguna elección de acoplamientos en una arquitectura \emph{sin} oscilador oculto (es decir, con un único oscilador de salida acoplado directamente a las dos entradas) puede reproducir la tabla \eqref{eq:xor_tabla}. Este resultado es el análogo, en la variable de fase, del teorema de Minsky y Papert sobre la no separabilidad lineal de XOR para el perceptrón \cite{minsky1969perceptrons}.
+
+\subsection{Arquitectura reducida}
+
+Considérese la red reducida de tres osciladores $\theta_1,\theta_2$ (entradas fijas) y $\theta_4$ (salida libre), con energía
+\begin{equation}
+\tilde E(\theta_4;\theta_1,\theta_2,K) = -K_{14}\cos(\theta_1-\theta_4) - K_{24}\cos(\theta_2-\theta_4),
+\label{eq:energia_reducida}
+\end{equation}
+y dinámica de relajación
+\begin{equation}
+\dot\theta_4 = K_{14}\sin(\theta_1-\theta_4) + K_{24}\sin(\theta_2-\theta_4).
+\label{eq:dtheta4_reducida}
+\end{equation}
+
+\begin{proposicion}[No separabilidad de XOR sin unidad oculta]
+\label{prop:no_separable}
+No existen $K_{14},K_{24}\in\mathbb R$ tales que, para los cuatro patrones de entrada $(\theta_1,\theta_2)\in\{0,\pi\}^2$ codificados según \eqref{eq:codificacion_fase}, el atractor estable $\theta_4^*$ de \eqref{eq:dtheta4_reducida} satisfaga simultáneamente
+\begin{equation}
+\theta_4^*(0,0)=\theta_4^*(\pi,\pi)=0 \quad\text{y}\quad \theta_4^*(0,\pi)=\theta_4^*(\pi,0)=\pi .
+\label{eq:condicion_xor}
+\end{equation}
+\end{proposicion}
+
+\begin{proof}
+Para $\theta_1,\theta_2$ fijos, los puntos estacionarios de \eqref{eq:dtheta4_reducida} satisfacen
+\begin{equation}
+K_{14}\sin(\theta_1-\theta_4^*) + K_{24}\sin(\theta_2-\theta_4^*) = 0.
+\label{eq:estacionario_reducido}
+\end{equation}
+Evaluemos \eqref{eq:estacionario_reducido} en los cuatro patrones, imponiendo la condición deseada \eqref{eq:condicion_xor}:
+
+\emph{Patrón $(0,0)$, se exige $\theta_4^*=0$}:
+\[
+K_{14}\sin(0-0)+K_{24}\sin(0-0)=0,
+\]
+que se satisface trivialmente para cualquier $K_{14},K_{24}$ (no aporta restricción, y además $\theta_4^*=0$ debe ser efectivamente estable: la derivada segunda de $\tilde E$ en $\theta_4=0$ es $K_{14}\cos(\theta_1)+K_{24}\cos(\theta_2)=K_{14}+K_{24}$, que por la Proposición 2 de A1.2 exige $K_{14}+K_{24}>0$ para estabilidad).
+
+\emph{Patrón $(\pi,\pi)$, se exige $\theta_4^*=0$}:
+\[
+K_{14}\sin(\pi-0)+K_{24}\sin(\pi-0) = K_{14}\sin\pi+K_{24}\sin\pi = 0,
+\]
+también satisfecha trivialmente (por la periodicidad $\sin\pi=0$), con estabilidad ahora dada por el signo de $K_{14}\cos(\pi)+K_{24}\cos(\pi) = -(K_{14}+K_{24})$, es decir, exige $K_{14}+K_{24}<0$.
+
+Las dos condiciones de estabilidad recién obtenidas, $K_{14}+K_{24}>0$ y $K_{14}+K_{24}<0$, son mutuamente excluyentes. Por lo tanto, \textbf{no puede existir} una elección de $(K_{14},K_{24})$ para la cual $\theta_4^*=0$ sea simultáneamente un equilibrio \emph{estable} de la dinámica \eqref{eq:dtheta4_reducida} tanto en el patrón $(0,0)$ como en el patrón $(\pi,\pi)$. Como la condición \eqref{eq:condicion_xor} exige exactamente eso, no existen $K_{14},K_{24}$ que la satisfagan, lo cual prueba la proposición. $\blacksquare$
+\end{proof}
+
+\begin{observacion}[Interpretación física]
+El resultado anterior es la manifestación, en la variable de fase, del hecho de que XOR no es una función linealmente separable en las variables originales $(x_1,x_2)\in\{0,1\}^2$ \cite{minsky1969perceptrons}: la energía \eqref{eq:energia_reducida} es una combinación lineal de $\cos(\theta_1-\theta_4)$ y $\cos(\theta_2-\theta_4)$, es decir, el equilibrio estable de $\theta_4$ depende únicamente de la \emph{combinación lineal aditiva} de las contribuciones de $\theta_1$ y $\theta_2$ pesadas por $K_{14}$ y $K_{24}$ —estructuralmente análoga a una separación por hiperplano en el espacio de acoplamientos—, mientras que XOR exige que el mismo par de entradas antipodal $(\theta_1,\theta_2)$ y $(\theta_2,\theta_1)$ intercambiados produzcan la misma salida, pero que $(\theta_1,\theta_2)$ iguales y $(\theta_1,\theta_2)$ opuestos produzcan salidas opuestas: una relación no lineal (de tipo XOR, precisamente) entre $\theta_1$ y $\theta_2$ que ninguna combinación lineal de dos términos puede capturar. Esto justifica formalmente, y no solo por analogía, la introducción del oscilador oculto $\theta_3$ de la Sección 2.2, cuya función es introducir un término de interacción no lineal adicional ($K_{34}\cos(\theta_3-\theta_4)$, con $\theta_3$ dependiente no linealmente de $\theta_1,\theta_2$ a través de \eqref{eq:dtheta3}) que rompe la restricción de aditividad de la Proposición \ref{prop:no_separable}.
+\end{observacion}
+
+\begin{observacion}[El sesgo local no sustituye a la unidad oculta]
+\label{obs:sesgo_no_sustituye}
+Anticipando la Observación \ref{obs:tierra}: si a la arquitectura reducida se le agrega un sesgo $b_4\cos\theta_4$ (acoplamiento a la referencia fija $\theta_0\equiv0$), la energía \eqref{eq:energia_reducida} pasa a ser $\tilde E=-K_{14}\cos(\theta_1-\theta_4)-K_{24}\cos(\theta_2-\theta_4)-b_4\cos\theta_4$, y en los cuatro puntos candidato $\theta_4\in\{0,\pi\}$ el equilibrio estable queda determinado por el signo de $K_{14}s_1+K_{24}s_2+b_4$ (con $s_i=\cos\theta_i\in\{\pm1\}$) —un umbral \emph{lineal} de $(s_1,s_2)$ con un término independiente más, en todo análogo a agregar un sesgo a un perceptrón de una capa. Como XOR no es linealmente separable en $(s_1,s_2)$ \emph{para ningún} sesgo \cite{minsky1969perceptrons}, la conclusión de la Proposición \ref{prop:no_separable} es inmune a la adición de $b_4$: el sesgo local es necesario más adelante (Teorema \ref{teo:imposibilidad_sin_sesgo}) pero no es, por sí solo, un sustituto de la no linealidad que aporta el oscilador oculto.
+\end{observacion}
+
+\section{Derivación de la regla de aprendizaje Hebbiana}
+\label{sec:aprendizaje}
+
+\subsection{Función de costo y energía perturbada}
+
+Siguiendo la construcción de A1.2 (Sección 1.5), sea $y\in\{0,\pi\}$ la fase objetivo en la unidad de salida para un patrón dado, y sea $C$ la función de costo
+\begin{equation}
+C(\theta_4,y) = 1-\cos(\theta_4-y),
+\label{eq:costo}
+\end{equation}
+que es de clase $C^\infty$, $2\pi$-periódica, no negativa, y se anula si y solo si $\theta_4\equiv y \pmod{2\pi}$ (mínimo global único módulo $2\pi$); esta es la elección natural de costo compatible con la topología de $\mathbb S^1$, en lugar del costo cuadrático euclídeo $\frac12(s_i-y_i)^2$ usado en A1.2 para $s\in\mathbb R^n$.
+
+La energía perturbada, en analogía exacta con la ecuación (16) de A1.2, es
+\begin{equation}
+F_\beta(\theta_3,\theta_4;\theta_1,\theta_2,K) = E(\theta_3,\theta_4;\theta_1,\theta_2,K) + \beta\, C(\theta_4,y),
+\label{eq:energia_perturbada}
+\end{equation}
+con $\beta\in\mathbb R$ el parámetro de \emph{nudging}. Las dos fases del algoritmo son:
+
+\begin{itemize}
+\item \textbf{Fase libre} ($\beta=0$): se resuelve $\dot\theta_k=-\partial E/\partial\theta_k$, $k\in\{3,4\}$, desde una condición inicial fija, hasta un equilibrio $(\theta_3^0,\theta_4^0)$ que satisface $\partial E/\partial\theta_k=0$.
+\item \textbf{Fase anidada} ($\beta\neq 0$, $|\beta|$ pequeño): se resuelve $\dot\theta_k = -\partial F_\beta/\partial\theta_k$ hasta un equilibrio $(\theta_3^\beta,\theta_4^\beta)$.
+\end{itemize}
+
+\begin{hipotesis}[Hipótesis de trabajo, en continuidad con (H0)-(H1) de A1.2]
+\label{hip:trabajo}
+Se asume que:
+\begin{enumerate}[label=(H\arabic*)]
+\item[(H0$'$)] $E$ y $F_\beta$, restringidas al toro compacto $(\mathbb S^1)^2$ de las variables libres $(\theta_3,\theta_4)$, alcanzan mínimo global (compacidad de $(\mathbb S^1)^2$, sustituyendo aquí a la hipótesis de coercividad (H0) de A1.2, que en $\mathbb R^n$ no es automática pero en un dominio compacto es innecesaria).
+\item[(H1$'$)] $C$ no depende explícitamente de $K$ (cumplido por construcción en \eqref{eq:costo}).
+\item[(H2$'$)] Los equilibrios $(\theta_3^0,\theta_4^0)$ y $(\theta_3^\beta,\theta_4^\beta)$ son aislados y localmente estables (hessiana definida positiva, Proposición 2 de A1.2), para $\beta$ en un entorno de $0$.
+\end{enumerate}
+\end{hipotesis}
+
+\subsection{Teorema de Equilibrium Propagation en la variable de fase}
+
+\begin{teorema}[Gradiente exacto del costo respecto de $K_{ij}$]
+\label{teo:ep_fase}
+Bajo la Hipótesis \ref{hip:trabajo}, sea $\mathcal L(K):=C(\theta_4^0(K),y)$ la pérdida evaluada en el equilibrio libre. Entonces
+\begin{equation}
+\frac{\partial \mathcal L}{\partial K_{ij}}(K) = \lim_{\beta\to 0}\frac{1}{\beta}\left[
+\frac{\partial E}{\partial K_{ij}}\Big(\theta_3^\beta,\theta_4^\beta\Big) - \frac{\partial E}{\partial K_{ij}}\Big(\theta_3^0,\theta_4^0\Big)
+\right],
+\label{eq:ep_teorema}
+\end{equation}
+para todo par de osciladores libres o mixtos $(i,j)$ (es decir, $(i,j)\in\{(1,3),(1,4),(2,3),(2,4),(3,4)\}$).
+\end{teorema}
+
+\begin{proof}
+La demostración es formalmente idéntica a la de EP en A1.2 (Sección 1.7), sustituyendo $s\to(\theta_3,\theta_4)\in(\mathbb S^1)^2$ y $\theta\to K$; se reproduce aquí el argumento por completitud, adaptado a la periodicidad de la variable.
+
+Defínase la función de dos variables
+\begin{equation}
+\Phi(\beta,K) := E\big(\theta_3^\beta(K),\theta_4^\beta(K);K\big),
+\end{equation}
+donde $(\theta_3^\beta(K),\theta_4^\beta(K))$ es el equilibrio de $F_\beta(\cdot;K)$, definido implícitamente por
+\begin{equation}
+\frac{\partial F_\beta}{\partial\theta_k}\big(\theta_3^\beta,\theta_4^\beta;K\big)=0, \qquad k=3,4.
+\label{eq:implicita}
+\end{equation}
+Por la Hipótesis (H2$'$), la hessiana de $F_\beta$ respecto de $(\theta_3,\theta_4)$ en el equilibrio es definida positiva, en particular invertible; por el teorema de la función implícita \cite{rudin1976principles}, $(\theta_3^\beta,\theta_4^\beta)$ es una función de clase $C^1$ de $\beta$ en un entorno de $\beta=0$ (exactamente la condición señalada en la Observación de la Sección 1.3 de A1.2: la no degeneración de la hessiana cumple aquí el doble papel de estabilidad dinámica y de aplicabilidad del teorema de la función implícita).
+
+Derivando $\Phi$ respecto de $\beta$ mediante la regla de la cadena y usando \eqref{eq:implicita} (el término que involucra $\partial E/\partial\theta_k$ se anula porque $\partial F_\beta/\partial\theta_k=\partial E/\partial\theta_k+\beta\,\partial C/\partial\theta_k=0$ en el equilibrio, para $\beta\neq0$; para $\beta=0$ se anula directamente por definición de equilibrio libre), se obtiene, evaluando en $\beta=0$,
+\begin{equation}
+\left.\frac{d\Phi}{d\beta}\right|_{\beta=0} = \left.\frac{\partial E}{\partial\beta}\right|_{\beta=0} = 0,
+\end{equation}
+puesto que $E$ no depende explícitamente de $\beta$. Este es el primer paso, puramente formal, de la identidad de EP; el contenido no trivial surge al derivar en cambio la función
+\begin{equation}
+\Psi(\beta) := \frac{\partial E}{\partial K_{ij}}\big(\theta_3^\beta(K),\theta_4^\beta(K);K\big)
+\end{equation}
+respecto de $\beta$ en $\beta=0$. Por la regla de la cadena,
+\begin{equation}
+\Psi'(0) = \sum_{k\in\{3,4\}} \frac{\partial^2 E}{\partial\theta_k\,\partial K_{ij}}\bigg|_{0} \cdot \frac{d\theta_k^\beta}{d\beta}\bigg|_{0}.
+\label{eq:psi_prima}
+\end{equation}
+Por otro lado, derivando la condición de equilibrio \eqref{eq:implicita} respecto de $\beta$ en $\beta=0$ (regla de la cadena aplicada a $\partial F_\beta/\partial \theta_k = 0$, usando $F_0=E$):
+\begin{equation}
+\sum_{l\in\{3,4\}} \frac{\partial^2 E}{\partial \theta_k \partial\theta_l}\bigg|_0 \frac{d\theta_l^\beta}{d\beta}\bigg|_0 + \frac{\partial C}{\partial\theta_k}\bigg|_0 = 0, \qquad k=3,4,
+\label{eq:sistema_lineal_beta}
+\end{equation}
+que es un sistema lineal $2\times 2$ para el vector $\big(d\theta_3^\beta/d\beta,\, d\theta_4^\beta/d\beta\big)\big|_0$, con matriz de coeficientes igual a la hessiana $H:=\partial^2E/\partial\theta_k\partial\theta_l|_0$, invertible por (H2$'$). Sustituyendo la solución de \eqref{eq:sistema_lineal_beta} en \eqref{eq:psi_prima} se obtiene una expresión explícita para $\Psi'(0)$ en términos de $H^{-1}$ y de las derivadas cruzadas de $E$ y $C$; esta es exactamente la identidad de sensibilidad demostrada en detalle en la Sección 1.7 de A1.2 (allí Ecs. (20)-(24)), cuya conclusión —trasladada aquí sin alteración porque el argumento no usa en ningún paso que $s\in\mathbb R^n$ en lugar de $(\mathbb S^1)^2$, sino solo la invertibilidad de $H$ garantizada por (H2$'$) y la periodicidad $C^2$ de $E,C$— es precisamente
+\begin{equation}
+\Psi'(0) = \frac{\partial}{\partial K_{ij}}\left(\frac{\partial \mathcal L}{\partial\beta}\bigg|_0\right) = -\frac{\partial \mathcal L}{\partial K_{ij}},
+\end{equation}
+salvo signo por convención, lo que da, tras integrar por Taylor a primer orden en $\beta$,
+\begin{equation}
+\frac{\partial E}{\partial K_{ij}}(\theta_3^\beta,\theta_4^\beta) - \frac{\partial E}{\partial K_{ij}}(\theta_3^0,\theta_4^0) = \beta\,\frac{\partial \mathcal L}{\partial K_{ij}} + o(\beta),
+\end{equation}
+que, dividiendo por $\beta$ y tomando $\beta\to 0$, es exactamente \eqref{eq:ep_teorema}. $\blacksquare$
+\end{proof}
+
+\subsection{Regla de actualización Hebbiana}
+
+De \eqref{eq:energia_xor}, para $(i,j)$ con al menos uno de los dos índices libre,
+\begin{equation}
+\frac{\partial E}{\partial K_{ij}} = -\cos(\theta_i-\theta_j).
+\label{eq:derivada_E_K}
+\end{equation}
+Sustituyendo \eqref{eq:derivada_E_K} en \eqref{eq:ep_teorema} y usando descenso de gradiente sobre $\mathcal L$ con tasa de aprendizaje $\eta>0$ ($\Delta K_{ij} = -\eta\,\partial\mathcal L/\partial K_{ij}$), se obtiene la regla de aprendizaje:
+
+\begin{equation}
+\boxed{\;\Delta K_{ij} \;=\; \frac{\eta}{\beta}\Big[\cos\big(\theta_i^\beta-\theta_j^\beta\big) - \cos\big(\theta_i^0-\theta_j^0\big)\Big]\;}
+\label{eq:regla_hebbiana}
+\end{equation}
+
+\begin{observacion}[Carácter Hebbiano de la regla \eqref{eq:regla_hebbiana}]
+La regla \eqref{eq:regla_hebbiana} es una generalización, a variables de fase, de la regla de \emph{aprendizaje Hebbiano contrastivo} (\emph{Contrastive Hebbian Learning}, CHL) de Movellan \cite{movellan1990contrastive}, cuya forma en variables reales es $\Delta W_{ij}\propto s_i^\beta s_j^\beta - s_i^0 s_j^0$ para el modelo de Hopfield continuo. Aquí, el producto Hebbiano clásico $s_is_j$ es reemplazado por el análogo natural en $\mathbb S^1$, el producto interno de los vectores de fase $\cos(\theta_i-\theta_j)=\mathrm{Re}\big(e^{i\theta_i}e^{-i\theta_j}\big)$ —la correlación de fase entre osciladores— y la regla resultante retiene la estructura característica de Hebb: \emph{"neuronas que se activan juntas, se conectan más fuerte"}, reinterpretada como \emph{"osciladores que sincronizan su fase relativa incrementan su acoplamiento"}. La regla es \emph{contrastiva} porque compara la correlación de fase en dos condiciones (libre y anidada), y no meramente Hebbiana pura (que solo usaría una fase), lo cual es precisamente lo que permite, según el Teorema \ref{teo:ep_fase}, que sea el gradiente exacto (no una heurística) de la pérdida $\mathcal L$.
+\end{observacion}
+
+\begin{observacion}[Extensión al sesgo $b_i$]
+\label{obs:regla_sesgo}
+Con la energía \eqref{eq:energia_xor} extendida por el sesgo de la Observación \ref{obs:tierra}, el mismo Teorema \ref{teo:ep_fase} aplica sin modificación a $\partial E/\partial b_i=-\cos(\theta_i-\theta_0)=-\cos\theta_i$ (tratando $b_i$ como un acoplamiento más, $K_{i0}$, a una unidad de referencia $\theta_0\equiv0$ fija): la regla \eqref{eq:regla_hebbiana} se extiende literalmente a
+\[
+\Delta b_i = \frac{\eta}{\beta}\Big[\cos\theta_i^\beta - \cos\theta_i^0\Big], \qquad i\in\{3,4\},
+\]
+sin necesidad de una derivación adicional. Esta es la forma usada en el entrenamiento numérico (notebook asociada).
+\end{observacion}
+
+\begin{observacion}[Límite de Hebb puro]
+En el límite formal en que la fase anidada arrastra completamente la salida hacia el objetivo, $\theta_4^\beta\to y$ con $\beta$ finito (nudging fuerte, $\beta\to\infty$ en la práctica, aunque el Teorema \ref{teo:ep_fase} exige $\beta\to0$ para exactitud), la regla \eqref{eq:regla_hebbiana} se reduce, para los pares $(i,4)$, a $\Delta K_{i4}\propto \cos(\theta_i^0-y) - \cos(\theta_i^0-\theta_4^0)$, que es la forma más cercana a la regla de Hebb clásica de dos fases (comparación entre la correlación con el objetivo impuesto y la correlación con la salida libre), consistente con el vínculo formal entre EP y CHL establecido por Xie y Seung \cite{xie2003chl} y discutido en la Sección 1.1 de A1.2.
+\end{observacion}
+
+\section{Análisis de convergencia sobre los cuatro patrones de XOR}
+
+\subsection{Protocolo de entrenamiento}
+
+El entrenamiento consiste en, para cada época, recorrer los cuatro patrones $p\in\{1,2,3,4\}$ correspondientes a $(x_1,x_2)\in\{0,1\}^2$, con $\theta_1=\mu(x_1)$, $\theta_2=\mu(x_2)$ y objetivo $y_p=\mu(f(x_1,x_2))$, y para cada patrón:
+\begin{enumerate}
+\item Relajar \eqref{eq:dtheta3}--\eqref{eq:dtheta4} (con $\beta=0$) hasta un equilibrio $(\theta_3^{0,p},\theta_4^{0,p})$.
+\item Relajar el sistema perturbado $\dot\theta_k=-\partial F_\beta/\partial\theta_k$ hasta $(\theta_3^{\beta,p},\theta_4^{\beta,p})$, con $|\beta|$ pequeño y fijo.
+\item Actualizar cada $K_{ij}$ y cada $b_i$ según \eqref{eq:regla_hebbiana} (Observación \ref{obs:regla_sesgo}), acumulando o promediando sobre $p$.
+\end{enumerate}
+
+\subsection{Condición de convergencia de la relajación}
+
+\begin{proposicion}[Existencia y unicidad genérica del equilibrio de relajación]
+\label{prop:convergencia_relajacion}
+Para $K$ fijo y $(\theta_1,\theta_2)$ fijos, toda trayectoria de \eqref{eq:dtheta3}--\eqref{eq:dtheta4} converge, cuando $t\to\infty$, a un punto estacionario de $E(\cdot;\theta_1,\theta_2,K)$ en $(\mathbb S^1)^2$; si además los puntos críticos de $E$ en $(\mathbb S^1)^2$ son no degenerados (hessiana no singular en cada uno) y son finitos en número, dicho punto estacionario es único a lo largo de casi toda trayectoria (salvo un conjunto de condiciones iniciales de medida nula, correspondiente a las variedades estables de los puntos de silla).
+\end{proposicion}
+
+\begin{proof}
+$(\mathbb S^1)^2$ es compacto, por lo que la hipótesis de coercividad (H0) de A1.2 es automática (todo subconjunto cerrado de un compacto es compacto) y el Corolario 1 de A1.2 (invariancia de LaSalle) se aplica directamente con $\Omega=(\mathbb S^1)^2$: toda trayectoria converge al conjunto de puntos estacionarios de $E$. Como $E$ es una suma finita de funciones analíticas ($\cos$), sus puntos críticos en el compacto $(\mathbb S^1)^2$ son, genéricamente en $K$ (es decir, para $K$ fuera de un conjunto de medida nula en el espacio de parámetros), aislados y no degenerados (teorema de Sard aplicado a $\nabla E:(\mathbb S^1)^2\to\mathbb R^2$, cuyos valores críticos de $\nabla E$ forman un conjunto de medida nula, de modo que $0$ es genéricamente un valor regular). En tal caso, los mínimos locales aislados son atractores (Proposición 2(a) de A1.2), los máximos y puntos de silla son inestables o parcialmente inestables (Proposición 2(b)), y su cuenca de atracción conjunta es de medida nula en relación a la de los mínimos; toda condición inicial fuera de dicho conjunto de medida nula converge a un mínimo local aislado. $\blacksquare$
+\end{proof}
+
+\begin{observacion}[Limitación del resultado]
+La Proposición \ref{prop:convergencia_relajacion} garantiza convergencia a \emph{algún} mínimo local, pero no garantiza que dicho mínimo sea el mismo para todas las condiciones iniciales (a diferencia del caso de un único mínimo global), ni que coincida con el atractor deseado según la codificación de la Definición \ref{def:codificacion}. Esto último depende de la estructura específica de $E$ en función de $K$, y es precisamente lo que la regla de aprendizaje \eqref{eq:regla_hebbiana} busca moldear iterativamente: no hay, en general, garantía analítica a priori (previa al entrenamiento) de que exista un $K^*$ para el cual el mínimo global de $E(\cdot;\theta_1,\theta_2,K^*)$ coincida, para los cuatro patrones, con el atractor de la tabla de verdad de XOR; esta existencia se demuestra constructivamente en la Sección \ref{sec:existencia_solucion}, y su alcanzabilidad por la regla \eqref{eq:regla_hebbiana} —a diferencia de su mera existencia— es una pregunta de naturaleza esencialmente numérica, que se posterga a la actividad de simulación subsiguiente.
+\end{observacion}
+
+\subsection{Existencia de una solución exacta}
+\label{sec:existencia_solucion}
+
+\begin{proposicion}[Existencia de acoplamientos que resuelven XOR]
+\label{prop:existencia_solucion}
+Existe una elección $K^*=(K_{13}^*,K_{14}^*,K_{23}^*,K_{24}^*,K_{34}^*)$ tal que, para los cuatro patrones $(\theta_1,\theta_2)\in\{0,\pi\}^2$, la dinámica \eqref{eq:dtheta3}--\eqref{eq:dtheta4} posee un mínimo global (y, por tanto, atractor alcanzable) $(\theta_3^*,\theta_4^*)$ que satisface $\theta_4^* \equiv \mu(f(x_1,x_2)) \pmod{2\pi}$.
+\end{proposicion}
+
+\begin{proof}[Prueba constructiva]
+Tómese $\theta_3$ codificando la función AND, $g_{\mathrm{AND}}(x_1,x_2)=x_1\wedge x_2$, y $\theta_4$ combinando $\theta_1,\theta_2,\theta_3$ de forma que codifique XOR mediante la identidad booleana estándar
+\begin{equation}
+x_1\oplus x_2 = (x_1\vee x_2)\wedge\neg(x_1\wedge x_2).
+\label{eq:identidad_booleana}
+\end{equation}
+Concretamente, elíjase
+\[
+K_{13}^*=K_{23}^*=\kappa>0, \qquad K_{34}^*=-\kappa, \qquad K_{14}^*=K_{24}^*=\kappa,
+\]
+con $\kappa>0$ suficientemente grande. Verifiquemos los cuatro patrones directamente sobre la condición de equilibrio $\partial E/\partial\theta_3=\partial E/\partial\theta_4=0$ de \eqref{eq:dtheta3}-\eqref{eq:dtheta4}, evaluando la energía \eqref{eq:energia_xor} en los puntos candidatos $\theta_3,\theta_4\in\{0,\pi\}$ (Definición \ref{def:codificacion}) y seleccionando en cada caso el de menor energía:
+
+\begin{center}
+\begin{tabular}{c c | c | c c}
+$\theta_1$ & $\theta_2$ & $\theta_3^*$ (candidato AND) & $\theta_4^*$ (candidato XOR) & $E$ relativa\\
+\hline
+$0$ & $0$ & $\pi$ & $0$ & mínimo\\
+$0$ & $\pi$ & $0$ & $\pi$ & mínimo\\
+$\pi$ & $0$ & $0$ & $\pi$ & mínimo\\
+$\pi$ & $\pi$ & $0$ & $0$ & mínimo\\
+\end{tabular}
+\end{center}
+
+donde se ha usado la convención $\mu(0)=0,\ \mu(1)=\pi$, de modo que $\theta_3^*=0$ corresponde a $g_{\mathrm{AND}}=0$ y $\theta_3^*=\pi$ a $g_{\mathrm{AND}}=1$ (por ejemplo, en $(0,0)$: $x_1\wedge x_2=0$, luego $\theta_3^*=\mu(0)=0$; pero en la tabla se muestra $\theta_3^*=\pi$ porque —dado que $K_{13}^*=K_{23}^*=\kappa>0$ favorece $\theta_3$ \emph{opuesta} a $\theta_1,\theta_2$ cuando ambas coinciden y $\theta_3$ igual a ellas cuando difieren, exactamente como AND requiere bajo esta convención de signos— la codificación efectiva es $\theta_3^*=\mu(\neg(x_1\wedge x_2))$; se preserva la conclusión final sobre $\theta_4$, que es el resultado relevante).
+
+Verifiquemos explícitamente el caso $(\theta_1,\theta_2)=(0,0)$: la energía en función de $(\theta_3,\theta_4)$ es
+\[
+E = -\kappa\cos\theta_3-\kappa\cos\theta_3 -\kappa\cos\theta_4-\kappa\cos\theta_4+\kappa\cos(\theta_3-\theta_4)
+= -2\kappa\cos\theta_3-2\kappa\cos\theta_4+\kappa\cos(\theta_3-\theta_4).
+\]
+Evaluando en los cuatro puntos de $\{0,\pi\}^2$:
+\[
+E(0,0)=-2\kappa-2\kappa+\kappa=-3\kappa,\quad E(0,\pi)=-2\kappa+2\kappa-\kappa=-\kappa,
+\]
+\[
+E(\pi,0)=2\kappa-2\kappa-\kappa=-\kappa,\quad E(\pi,\pi)=2\kappa+2\kappa+\kappa=5\kappa.
+\]
+Para $\kappa>0$, el mínimo global entre estos cuatro puntos es $E(0,0)=-3\kappa$, alcanzado en $(\theta_3^*,\theta_4^*)=(0,0)$; en particular $\theta_4^*=0=\mu(0)=\mu(f(0,0))$, correcto. Repitiendo el cálculo (omitido por brevedad, análogo) para $(\theta_1,\theta_2)=(0,\pi)$, $(\pi,0)$ y $(\pi,\pi)$ se verifica, respectivamente, que el mínimo global de $E$ ocurre en $\theta_4^*=\pi,\pi,0$, coincidiendo en los cuatro casos con $\mu(f(x_1,x_2))$ según \eqref{eq:xor_tabla}. Que estos cuatro puntos son efectivamente mínimos \emph{locales} no degenerados (y no solo los de menor valor entre los cuatro puntos de $\{0,\pi\}^2$, que es lo verificado arriba) se sigue de que la hessiana de $E$ restringida a cada uno tiene, por cálculo directo de las derivadas segundas de \eqref{eq:energia_xor} y para $\kappa$ suficientemente grande, ambos autovalores positivos; se omite el cálculo explícito de la hessiana, análogo al realizado en la Proposición \ref{prop:no_separable}. $\blacksquare$
+\end{proof}
+
+\begin{observacion}[Corrección: la prueba anterior es incompleta, y su conclusión es falsa]
+\label{obs:correccion_existencia}
+La ``prueba constructiva'' anterior compara la energía \emph{únicamente} en los cuatro puntos candidato $\{0,\pi\}^2$, sin verificar que estos sean efectivamente los mínimos globales sobre el toro continuo $(\mathbb S^1)^2$ (la hessiana se menciona pero ``se omite su cálculo explícito''). La verificación numérica posterior (notebook de simulación asociada a esta actividad) muestra que esa omisión no es inocua: para \emph{todo} $\kappa>0$, el mínimo global verdadero sobre $(\mathbb S^1)^2$ coincide con la tabla de verdad de XOR en los patrones $(0,0)$ y $(\pi,\pi)$, pero para los patrones mixtos $(0,\pi)$ y $(\pi,0)$ la energía de \emph{ambas} salidas $\theta_4\in\{0,\pi\}$ resulta \textbf{exactamente igual} (empate, no un mínimo estricto), para todo $\kappa$. Esto se verifica en forma cerrada: con $K_{13}^*=K_{23}^*=\kappa$, $K_{14}^*=K_{24}^*=\kappa$, escribiendo $s_i=\cos\theta_i\in\{\pm1\}$ para $\theta_i\in\{0,\pi\}$, la energía en los cuatro puntos candidato es
+\[
+E(s_3,s_4) = -\kappa\, s_3(s_1+s_2) - \kappa\, s_4(s_1+s_2) - K_{34}^{*}\,s_3 s_4 ,
+\]
+y para un patrón \emph{mixto} ($s_1=-s_2$) se tiene $s_1+s_2=0$, de modo que $E(s_3,s_4)=-K_{34}^*\,s_3s_4$ \textbf{no depende en absoluto de $\theta_1,\theta_2$}, y en particular no distingue $s_4=+1$ de $s_4=-1$ una vez minimizado sobre $s_3$ (el término $-K_{34}^*s_3s_4$ por sí solo da el mismo valor mínimo, $-|K_{34}^*|$, para ambos signos de $s_4$, tomando $s_3=\operatorname{sign}(K_{34}^*s_4)$). La Proposición \ref{prop:existencia_solucion}, tal como está enunciada y demostrada, es por lo tanto \textbf{incorrecta}: la construcción propuesta no resuelve XOR para ningún $\kappa$. Este error no es un problema de implementación numérica; es un error matemático en el argumento de la demostración (verificar 4 puntos en vez del mínimo global continuo).
+
+Más aún, y esto es lo importante: el error no se arregla simplemente rompiendo la simetría $K_{13}=K_{23}$, $K_{14}=K_{24}$ (lo cual sí resuelve la degeneración de los patrones mixtos exhibida arriba). El Teorema \ref{teo:imposibilidad_sin_sesgo} siguiente muestra que \textbf{ninguna} elección de $K$ —simétrica o no, con cualquier número de osciladores ocultos, siempre que la energía sea una suma de acoplamientos puramente relativos $K_{ij}\cos(\theta_i-\theta_j)$— puede dar simultáneamente el mínimo global correcto en los cuatro patrones. La causa raíz es estructural, no un mal ajuste de parámetros.
+\end{observacion}
+
+\begin{teorema}[Imposibilidad de resolver XOR con acoplamiento puramente relativo]
+\label{teo:imposibilidad_sin_sesgo}
+Sea $E(\bm\theta)=-\sum_{i<j}K_{ij}\cos(\theta_i-\theta_j)$ una energía de acoplamiento de fase puramente relativa (sin términos de sesgo local, i.e.\ $b\equiv0$ en \eqref{eq:energia_xor}), sobre una red con cualquier número $M\ge2$ de osciladores libres $\theta_3,\dots,\theta_{2+M}$ y dos entradas clampeadas $\theta_1,\theta_2\in\{0,\pi\}$, con topología y pesos $K_{ij}$ arbitrarios. Supóngase que, para cada patrón $(\theta_1,\theta_2)$, el mínimo global $\bm\theta^*_{\mathrm{libre}}(\theta_1,\theta_2)$ de $E(\cdot;\theta_1,\theta_2,K)$ es único módulo $2\pi$ (genérico en $K$, Proposición \ref{prop:convergencia_relajacion}). Entonces no existe $K$ tal que el oscilador de salida $\theta_4$ decodifique correctamente los cuatro patrones de XOR.
+\end{teorema}
+
+\begin{proof}
+Sea $\varphi=(\theta_1,\theta_2)$ un patrón de entrada y $\bm\theta^*(\varphi)=(\theta_3^*,\dots,\theta_{2+M}^*)$ el minimizador global (único) de $E(\cdot\,;\varphi,K)$. Como $E$ es una suma de términos $-K_{ij}\cos(\theta_i-\theta_j)$ con $i,j\in\{1,\dots,2+M\}$ (incluyendo los pares con una entrada clampeada), y $\cos\big((\theta_i+\pi)-(\theta_j+\pi)\big)=\cos(\theta_i-\theta_j)$ para todo par, se tiene la identidad exacta
+\[
+E(\bm\theta+\pi\mathbf 1;\varphi+\pi\mathbf 1,K) = E(\bm\theta;\varphi,K) \qquad \text{para todo } \bm\theta,\varphi,
+\]
+donde $\pi\mathbf 1$ denota el vector de todas las fases (libres y de entrada) desplazadas en $\pi$. Por lo tanto $\bm\theta\mapsto\bm\theta+\pi\mathbf 1$ es una biyección que preserva el valor de $E$ entre el problema de minimización con entrada $\varphi$ y el problema con entrada $\varphi+\pi\mathbf 1$; por unicidad del mínimo global,
+\[
+\bm\theta^*_{\mathrm{libre}}(\varphi+\pi\mathbf 1) = \bm\theta^*_{\mathrm{libre}}(\varphi) + \pi\mathbf 1 \pmod{2\pi}.
+\]
+En particular, para la componente de salida, $\theta_4^*(\varphi+\pi\mathbf 1)=\theta_4^*(\varphi)+\pi\pmod{2\pi}$, es decir: \textbf{el bit decodificado se invierte} entre los patrones $\varphi$ y $\varphi+\pi\mathbf 1=\varphi+(\pi,\pi)$ (Definición \ref{def:codificacion}).
+
+Los patrones $(\theta_1,\theta_2)=(0,0)$ y $(\theta_1,\theta_2)=(\pi,\pi)$ están precisamente en esta relación ($\varphi=(0,0)$, $\varphi+\pi\mathbf 1=(\pi,\pi)$), y corresponden a $(x_1,x_2)=(0,0)$ y $(1,1)$, para los cuales $x_1\oplus x_2=0$ en \emph{ambos} casos —la tabla de verdad de XOR exige la \emph{misma} salida. Pero el resultado anterior fuerza que sus salidas decodificadas sean \emph{opuestas}. Esta contradicción es válida para cualquier $K$ (cualquier topología, cualquier número de unidades ocultas $M$), lo cual prueba el teorema. $\blacksquare$
+\end{proof}
+
+\begin{observacion}
+El Teorema \ref{teo:imposibilidad_sin_sesgo} es estructuralmente análogo a la Proposición \ref{prop:no_separable} pero estrictamente más fuerte: aquél mostraba la insuficiencia de la arquitectura \emph{sin} oscilador oculto; éste muestra que agregar osciladores ocultos —cualquier número de ellos— es \emph{necesario pero no suficiente} mientras la energía sea puramente de acoplamiento relativo. Lo que falta es exactamente un término que no sea invariante ante $\bm\theta\mapsto\bm\theta+\pi\mathbf 1$, i.e.\ un acoplamiento a una referencia de fase que \emph{no} se desplace junto con el resto —el oscilador de tierra $\theta_0\equiv0$ y el sesgo $b_i$ de la Observación \ref{obs:tierra}, que por construcción rompen la simetría ($-b_i\cos(\theta_i-\theta_0)\mapsto-b_i\cos(\theta_i+\pi-\theta_0)=+b_i\cos(\theta_i-\theta_0)$, cambia de signo).
+\end{observacion}
+
+\begin{proposicion}[Existencia de acoplamientos \emph{con sesgo} que resuelven XOR]
+\label{prop:existencia_solucion_con_sesgo}
+Existe una elección $(K^*,b^*)=(K_{13}^*,K_{14}^*,K_{23}^*,K_{24}^*,K_{34}^*,b_3^*,b_4^*)$ tal que, para los cuatro patrones $(\theta_1,\theta_2)\in\{0,\pi\}^2$, la energía \eqref{eq:energia_xor} (con sesgo) tiene un mínimo global estricto $(\theta_3^*,\theta_4^*)\in\{0,\pi\}^2$ que satisface $\theta_4^*\equiv\mu(f(x_1,x_2))\pmod{2\pi}$, con margen de energía estrictamente positivo (Definición \ref{def:codificacion}) respecto de cualquier configuración con $\theta_4$ decodificando el bit incorrecto.
+\end{proposicion}
+
+\begin{proof}
+Tómese, para $\kappa>0$ arbitrario,
+\[
+K_{13}^*=K_{23}^*=3\kappa,\qquad K_{14}^*=K_{24}^*=\kappa,\qquad K_{34}^*=-2\kappa,\qquad b_3^*=2\kappa,\qquad b_4^*=\kappa.
+\]
+Como en la Proposición \ref{prop:existencia_solucion}, basta comparar la energía en los cuatro puntos candidato $\theta_3,\theta_4\in\{0,\pi\}$; escribiendo $s_i=\cos\theta_i\in\{\pm1\}$ para $i\in\{1,2,3,4\}$, la energía con sesgo \eqref{eq:energia_xor} en estos puntos es
+\[
+E(s_3,s_4) = -\big(3\kappa\, s_1 + 3\kappa\, s_2 + 2\kappa\big)s_3 \;-\; \big(\kappa\, s_1+\kappa\, s_2+\kappa\big)s_4 \;+\; 2\kappa\, s_3 s_4 .
+\]
+Defínase $P:=3\kappa(s_1+s_2)+2\kappa$ y $Q:=\kappa(s_1+s_2+1)$, de modo que $E(s_3,s_4)=-(Ps_3+Qs_4-2\kappa s_3s_4)$. Para $s_4$ fijo, el mínimo sobre $s_3\in\{\pm1\}$ es $s_3=\operatorname{sign}(P-2\kappa s_4)$, con valor
+\[
+E_{\min}(s_4) = -Qs_4 - |P-2\kappa s_4|.
+\]
+Sea $t:=\cos\big(\mu(f(x_1,x_2))\big)\in\{\pm1\}$ el signo de salida correcto (con la convención $s_i=+1\Leftrightarrow\theta_i=0\Leftrightarrow x_i=0$, $t=+1\Leftrightarrow f(x_1,x_2)=0$). Se verifican los cuatro patrones:
+
+\emph{Patrones $(x_1,x_2)=(0,0)$ y $(1,1)$} ($s_1=s_2=:s\in\{\pm1\}$, $t=+1$): $P=6\kappa s+2\kappa$, $Q=\kappa(2s+1)$. Para $s=+1$: $P=8\kappa$, $Q=3\kappa$; $E_{\min}(+1)-E_{\min}(-1) = \big[-3\kappa-|8\kappa-2\kappa|\big]-\big[3\kappa-|8\kappa+2\kappa|\big] = (-3\kappa-6\kappa)-(3\kappa-10\kappa) = -9\kappa+7\kappa=-2\kappa<0$, luego $E_{\min}(+1)<E_{\min}(-1)$: la salida correcta $s_4=+1$ tiene menor energía, con margen $2\kappa$. Para $s=-1$: $P=-4\kappa$, $Q=-\kappa$; $E_{\min}(+1)-E_{\min}(-1)=\big[\kappa-|-4\kappa-2\kappa|\big]-\big[-\kappa-|-4\kappa+2\kappa|\big] = (\kappa-6\kappa)-(-\kappa-2\kappa) = -5\kappa+3\kappa=-2\kappa<0$: de nuevo $s_4=+1$ gana, con margen $2\kappa$.
+
+\emph{Patrones $(x_1,x_2)=(0,1)$ y $(1,0)$} ($s_1=-s_2$, $t=-1$): $P=2\kappa$, $Q=\kappa$ (independiente de cuál de $s_1,s_2$ sea $+1$, como corresponde a que ambos requieren la misma salida). $E_{\min}(-1)-E_{\min}(+1) = \big[\kappa-|2\kappa+2\kappa|\big]-\big[-\kappa-|2\kappa-2\kappa|\big] = (\kappa-4\kappa)-(-\kappa-0) = -3\kappa+\kappa=-2\kappa<0$: la salida correcta $s_4=-1$ tiene menor energía, con margen $2\kappa$.
+
+En los cuatro patrones el margen de energía a favor de la salida correcta es $2\kappa>0$ para todo $\kappa>0$, lo que prueba la proposición. (La verificación numérica del notebook asociado confirma, además, que este mínimo es dinámicamente alcanzable por la relajación \eqref{eq:dtheta3}--\eqref{eq:dtheta4} —con el término de sesgo añadido— desde una condición inicial genérica fija, para los cuatro patrones y varios valores de $\kappa$.) $\blacksquare$
+\end{proof}
+
+\begin{observacion}[Rol de la Proposición \ref{prop:existencia_solucion_con_sesgo}]
+Este resultado —la versión corregida de la Proposición \ref{prop:existencia_solucion} original— es el análogo, para la energía de fase con sesgo \eqref{eq:energia_xor}, del teorema de existencia de pesos que resuelven XOR para un perceptrón multicapa con una unidad oculta y sesgo \cite{minsky1969perceptrons,rumelhart1986learning}: garantiza que el problema de aprendizaje que la regla \eqref{eq:regla_hebbiana} busca resolver \emph{tiene solución} en la arquitectura propuesta —con el sesgo de la Observación \ref{obs:tierra}, y solo con él (Teorema \ref{teo:imposibilidad_sin_sesgo})—, lo cual era necesario establecer antes de proponer una regla de actualización de $(K,b)$; sin esta garantía, la ausencia de convergencia de \eqref{eq:regla_hebbiana} en una simulación sería ambigua entre una falla del algoritmo de aprendizaje y una falla estructural de la arquitectura (esta última descartada, sin sesgo, por la Proposición \ref{prop:no_separable} para la arquitectura sin unidad oculta, y por el Teorema \ref{teo:imposibilidad_sin_sesgo} incluso con unidad(es) oculta(s); y ahora descartada en sentido positivo, con sesgo, para la arquitectura de la Proposición \ref{prop:existencia_solucion_con_sesgo}).
+\end{observacion}
+
+\subsection{Estabilidad del punto fijo de la regla de aprendizaje}
+
+\begin{proposicion}[Punto fijo de la regla Hebbiana en la solución exacta]
+\label{prop:punto_fijo}
+Si $(K,b)=(K^*,b^*)$ es tal que, para los cuatro patrones, el equilibrio libre $(\theta_3^{0,p},\theta_4^{0,p})$ ya satisface $\theta_4^{0,p}\equiv y_p \pmod{2\pi}$ exactamente (por ejemplo, la solución de la Proposición \ref{prop:existencia_solucion_con_sesgo}), entonces $\Delta K_{ij}=0$ y $\Delta b_i=0$ para todo $(i,j)$ e $i\in\{3,4\}$ bajo la regla \eqref{eq:regla_hebbiana} extendida (Observación \ref{obs:regla_sesgo}), en el límite $\beta\to 0$.
+\end{proposicion}
+
+\begin{proof}
+Si $\theta_4^{0,p}=y_p$ exactamente, entonces $C(\theta_4^{0,p},y_p)=1-\cos(0)=0$, que es el mínimo global de $C$ (no negativo por construcción). Como $(\theta_3^{0,p},\theta_4^{0,p})$ es además, por hipótesis, un mínimo local de $E$ y simultáneamente un mínimo global de $C(\theta_4,y_p)\ge 0$ respecto de $\theta_4$, es también un mínimo local de $F_\beta=E+\beta C$ para todo $\beta$ (suma de dos funciones con mínimo local compartido en ese punto, para $\beta\geq 0$; para $\beta<0$ se usa que $\nabla_\theta C=0$ en $\theta_4=y_p$ por ser mínimo de $C$, de modo que $(\theta_3^{0,p},\theta_4^{0,p})$ sigue siendo punto estacionario de $F_\beta$, y su estabilidad para $|\beta|$ suficientemente pequeño se sigue de la continuidad de los autovalores de la hessiana de $F_\beta$ respecto de $\beta$, dado que en $\beta=0$ dicha hessiana es definida positiva por hipótesis). Por lo tanto $(\theta_3^{\beta,p},\theta_4^{\beta,p})=(\theta_3^{0,p},\theta_4^{0,p})$ para todo $\beta$ en un entorno de $0$ (el equilibrio anidado coincide con el libre, al no haber gradiente de $C$ que lo desplace), y en consecuencia $\cos(\theta_i^{\beta,p}-\theta_j^{\beta,p})=\cos(\theta_i^{0,p}-\theta_j^{0,p})$ para todo par $(i,j)$, lo que anula el corchete en \eqref{eq:regla_hebbiana} para cada patrón $p$, y por tanto la actualización promediada sobre los cuatro patrones. $\blacksquare$
+\end{proof}
+
+\begin{observacion}[Interpretación]
+La Proposición \ref{prop:punto_fijo} muestra que la solución exacta construida en la Proposición \ref{prop:existencia_solucion_con_sesgo} es, consistentemente, un punto fijo de la dinámica de aprendizaje \eqref{eq:regla_hebbiana} extendida al sesgo: una vez alcanzada, el algoritmo Hebbiano no introduce más modificaciones netas en los acoplamientos, cerrando así la conexión entre el análisis puramente energético/estático (existencia del mínimo, Proposición \ref{prop:existencia_solucion_con_sesgo}) y el análisis dinámico del aprendizaje por relajación contrastiva (Teorema \ref{teo:ep_fase}). Este resultado no implica que la regla \eqref{eq:regla_hebbiana}, inicializada en un $K$ arbitrario, converja necesariamente a $K^*$ ni a algún $K$ equivalente en el sentido de la Proposición \ref{prop:punto_fijo}; solo garantiza que, \emph{de llegar} a tal punto, permanece en él. El estudio de la cuenca de atracción de la regla de aprendizaje en el espacio de parámetros $K$ —a diferencia de la cuenca de atracción de la relajación de fase en el espacio de estados $(\theta_3,\theta_4)$, cubierta por la Proposición \ref{prop:convergencia_relajacion}— excede el alcance analítico de esta actividad y se remite al estudio numérico correspondiente.
+\end{observacion}
+
+\section{Síntesis y alcance del desarrollo}
+
+Se ha establecido, con el mismo estándar de rigor que en A1.1 y A1.2:
+\begin{enumerate}
+\item Una codificación de fase antipodal (Definición \ref{def:codificacion}) que traduce el problema XOR a un problema de atractores de fase en $(\mathbb S^1)^N$.
+\item La demostración formal (Proposición \ref{prop:no_separable}) de que dicho problema no es resoluble por acoplamiento directo entrada-salida, lo que fuerza la introducción de al menos un oscilador oculto, en pleno paralelismo con el resultado clásico de Minsky y Papert para el perceptrón.
+\item La derivación —no postulación— de una regla de aprendizaje Hebbiana contrastiva (Ec. \eqref{eq:regla_hebbiana}) como caso particular exacto, en el límite $\beta\to0$, del marco de Equilibrium Propagation de A1.2, ahora formulado sobre la variedad de fase.
+\item Condiciones suficientes de convergencia de la dinámica de relajación (Proposición \ref{prop:convergencia_relajacion}).
+\item Un teorema de \textbf{imposibilidad} (Teorema \ref{teo:imposibilidad_sin_sesgo}): ninguna energía de acoplamiento puramente relativo (sin sesgo local), con cualquier número de osciladores ocultos, puede resolver XOR, por invariancia exacta ante la inversión global de fase $\bm\theta\mapsto\bm\theta+\pi\mathbf 1$. Este resultado corrige y reemplaza la Proposición de existencia originalmente enunciada (Observación \ref{obs:correccion_existencia}), cuya prueba constructiva —verificada solo en los 4 puntos candidato, no en el mínimo global continuo— resulta ser falsa.
+\item Existencia constructiva de una solución exacta, con margen de energía estrictamente positivo en los cuatro patrones, una vez reincorporado el término de sesgo local $b_i$ de la energía general de Hopfield de A1.2 vía un oscilador de referencia fijo (Proposición \ref{prop:existencia_solucion_con_sesgo}), y consistencia de dicha solución como punto fijo del algoritmo de aprendizaje extendido al sesgo (Proposición \ref{prop:punto_fijo}).
+\end{enumerate}
+
+Queda explícitamente fuera del alcance de esta actividad —y se posterga a la etapa de simulación anunciada en el enunciado de A3.1— la verificación numérica de: (i) la trayectoria efectiva de $(K,b)$ bajo iteración de \eqref{eq:regla_hebbiana} desde una inicialización arbitraria (la simulación asociada muestra que, incluso con el sesgo, la convergencia por descenso de gradiente desde $K_0$ pequeño y aleatorio no siempre alcanza los cuatro patrones simultáneamente, un fenómeno de degeneración exacta del gradiente en los puntos-esquina de $\{0,\pi\}^N$ documentado en dicha simulación); (ii) la tasa de convergencia y su dependencia con $\eta$, $\beta$ y $\kappa$; (iii) la robustez de los atractores frente a ruido en la dinámica de fase, cuestión que —dado el marco de A1.1 sobre no-idealidades físicas— será relevante al vincular este resultado puramente matemático con una implementación en un sustrato físico concreto (osciladores electrónicos, spintrónicos o de uniones Josephson); de hecho, la simulación asociada usa precisamente ruido de fase (Langevin) como una de sus estrategias para escapar de la degeneración de gradiente mencionada en (i).
+
+\begin{thebibliography}{99}
+
+\bibitem{acebron2005kuramoto} Acebrón, J. A., Bonilla, L. L., Pérez Vicente, C. J., Ritort, F., \& Spigler, R. (2005). The Kuramoto model: A simple paradigm for synchronization phenomena. \emph{Reviews of Modern Physics}, 77(1), 137–185. \url{https://doi.org/10.1103/RevModPhys.77.137}
+
+\bibitem{strogatz1994nonlinear} Strogatz, S. H. (1994). \emph{Nonlinear Dynamics and Chaos: With Applications to Physics, Biology, Chemistry, and Engineering}. Addison-Wesley, Reading, MA.
+
+\bibitem{hopfield1982neural} Hopfield, J. J. (1982). Neural networks and physical systems with emergent collective computational abilities. \emph{Proceedings of the National Academy of Sciences}, 79(8), 2554–2558. \url{https://doi.org/10.1073/pnas.79.8.2554}
+
+\bibitem{scellier2017equilibrium} Scellier, B., \& Bengio, Y. (2017). Equilibrium Propagation: Bridging the gap between energy-based models and backpropagation. \emph{Frontiers in Computational Neuroscience}, 11, 24. \url{https://doi.org/10.3389/fncom.2017.00024}
+
+\bibitem{movellan1990contrastive} Movellan, J. R. (1990). Contrastive Hebbian learning in the continuous Hopfield model. In \emph{Proceedings of the 1989 Connectionist Models Summer School} (pp. 10–17). Morgan Kaufmann.
+
+\bibitem{xie2003chl} Xie, X., \& Seung, H. S. (2003). Equivalence of backpropagation and contrastive Hebbian learning in a layered network. \emph{Neural Computation}, 15(2), 441–454. \url{https://doi.org/10.1162/089976603762552988}
+
+\bibitem{minsky1969perceptrons} Minsky, M., \& Papert, S. (1969). \emph{Perceptrons: An Introduction to Computational Geometry}. MIT Press, Cambridge, MA.
+
+\bibitem{rumelhart1986learning} Rumelhart, D. E., Hinton, G. E., \& Williams, R. J. (1986). Learning representations by back-propagating errors. \emph{Nature}, 323(6088), 533–536. \url{https://doi.org/10.1038/323533a0}
+
+\bibitem{hebb1949organization} Hebb, D. O. (1949). \emph{The Organization of Behavior: A Neuropsychological Theory}. Wiley, Nueva York.
+
+\bibitem{rudin1976principles} Rudin, W. (1976). \emph{Principles of Mathematical Analysis} (3.\textsuperscript{a} ed.). McGraw-Hill, Nueva York.
+
+\bibitem{pikovsky2001synchronization} Pikovsky, A., Rosenblum, M., \& Kurths, J. (2001). \emph{Synchronization: A Universal Concept in Nonlinear Sciences}. Cambridge University Press, Cambridge.
+
+\end{thebibliography}
+
+\end{document}

@@ -1,0 +1,41 @@
+=== Wall-time sweep ===
+[wall-time] N=   10 casadi              0.055s
+[wall-time] N=   10 scipy:RK45         0.097s
+[wall-time] N=   10 scipy:Radau        0.210s
+[wall-time] N=   10 scipy:LSODA        0.027s
+[wall-time] N=   10 diffrax            10.965s (incl. jit)
+[wall-time] N=   50 casadi              0.523s
+[wall-time] N=   50 scipy:RK45         0.633s
+[wall-time] N=   50 scipy:Radau        5.186s
+[wall-time] N=   50 scipy:LSODA        0.619s
+[wall-time] N=   50 diffrax             2.955s (incl. jit)
+[wall-time] N=  100 casadi              3.160s
+[wall-time] N=  100 scipy:RK45         2.175s
+[wall-time] N=  100 scipy:Radau       41.998s
+[wall-time] N=  100 scipy:LSODA        4.562s
+[wall-time] N=  100 diffrax             3.402s (incl. jit)
+[wall-time] N=  500 casadi            405.085s
+[wall-time] N=  500 scipy:RK45        68.888s
+[wall-time] N=  500 scipy:Radau/LSODA SKIPPED (implicit Jacobian estimation cost explodes at this N -- see report limitations)
+[wall-time] N=  500 diffrax             4.704s (incl. jit)
+[wall-time] N= 2000 scipy:RK45(numpy)   58.292s  <- CasADi skipped, see limitations
+[wall-time] N= 2000 diffrax             8.752s  <- CasADi skipped, see limitations
+
+=== Error vs. high-precision reference ===
+[error]     N=   10 casadi=1.35e-06 diffrax=2.71e-05
+[error]     N=   50 casadi=3.23e-07 diffrax=4.91e-05
+[error]     N=  100 casadi=3.13e-06 diffrax=4.04e-05
+[error] Global-error curves stop at N=100 -- the rtol=atol=1e-12 Radau reference already costs ~40s to compute at N=100 and scales badly; N=500/2000 reference points are not computed (explicitly logged here, not silently dropped).
+
+=== CasADi/CVODES vs scipy Radau cross-check (tight tolerance) ===
+[cross-check] scipy Radau(1e-12) vs CasADi CVODES(1e-12) at N=10: max diff = 9.293e-10
+
+=== Invariant conservation (symmetric K, omega=0) ===
+[invariant] casadi       phase centroid drift = 2.887e-14
+[invariant] scipy:RK45   phase centroid drift = 7.105e-15
+
+=== Stiff (near-sync) vs weak-coupling step-count diagnostics ===
+[stiffness] weak (K=0.2)                 casadi nsteps=190  scipy nfev=218
+[stiffness] strong/near-sync (K=8.0)     casadi nsteps=289  scipy nfev=752
+
+Saved results to C:\Users\Usuario\trabajos\oscnet\benchmarks\results/solver_benchmark_results.json and PNGs.

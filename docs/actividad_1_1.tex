@@ -1,0 +1,576 @@
+\documentclass[11pt,a4paper]{article}
+
+% ===================== PAQUETES =====================
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-tabla]{babel}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{graphicx}
+\usepackage{geometry}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{caption}
+\usepackage{pgfgantt}
+\usepackage{titlesec}
+\usepackage{parskip}
+
+\geometry{margin=2.7cm}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue!50!black,
+    citecolor=blue!50!black,
+    urlcolor=blue!50!black
+}
+
+\setlength{\parskip}{0.5em}
+\setlength{\parindent}{0pt}
+
+\titleformat{\section}{\large\bfseries}{\thesection.}{0.5em}{}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection.}{0.5em}{}
+
+% ===================== DATOS =====================
+\title{}
+\author{}
+\date{}
+
+\begin{document}
+
+\section{Actividad A1.1: Derivación Formal de la Ecuación de Kuramoto desde Primeros Principios}
+\label{sec:A1_1_kuramoto}
+
+\subsection{Osciladores Autónomos No Lineales y Ciclos Límite}
+\label{subsec:osciladores_autonomos}
+
+Un oscilador autónomo es un sistema dinámico cuya evolución temporal no depende explícitamente del tiempo. Formalmente, se describe mediante el sistema de ecuaciones diferenciales ordinarias
+\begin{equation}
+    \dot{\mathbf{x}} = \mathbf{F}(\mathbf{x}), \qquad \mathbf{x} \in \mathbb{R}^n,
+    \label{eq:sistema_autonomo}
+\end{equation}
+donde $\mathbf{F}: \mathbb{R}^n \to \mathbb{R}^n$ es un campo vectorial suficientemente suave. La ausencia de dependencia temporal explícita en $\mathbf{F}$ constituye la propiedad de autonomía del sistema.
+
+\begin{definition}[Ciclo Límite]
+Una solución periódica $\boldsymbol{\gamma}(t)$ de \eqref{eq:sistema_autonomo}, con período mínimo $T > 0$, es un \emph{ciclo límite} si existe un entorno tubular $U$ de la órbita $\Gamma = \{\boldsymbol{\gamma}(t) : t \in [0,T)\}$ tal que toda trayectoria que comienza en $U$ converge asintóticamente a $\Gamma$ cuando $t \to +\infty$ (ciclo límite estable) o diverge de ella (ciclo límite inestable).
+\end{definition}
+
+La estabilidad asintótica de un ciclo límite implica la existencia de una región de atracción $\mathcal{B}(\Gamma) \subset \mathbb{R}^n$, denominada cuenca de atracción, tal que para todo $\mathbf{x}(0) \in \mathcal{B}(\Gamma)$ se cumple
+\begin{equation}
+    \lim_{t \to \infty} \mathrm{dist}\bigl(\mathbf{x}(t),\, \Gamma\bigr) = 0.
+\end{equation}
+La cuantificación de esta convergencia viene dada por los exponentes de Floquet del sistema linealizado en torno a $\boldsymbol{\gamma}(t)$. Para un ciclo límite estable en $\mathbb{R}^n$, exactamente un exponente de Floquet es nulo (el correspondiente a perturbaciones a lo largo de la órbita), mientras que los $n-1$ restantes tienen parte real negativa \cite{Strogatz1994,Ermentrout2010}. La existencia de este exponente nulo es consecuencia directa de la invarianza de traslación temporal de los sistemas autónomos: el vector tangente $\dot{\boldsymbol{\gamma}}(t)$ satisface identicamente la ecuación variacional linealizada, y por tanto es una solución periódica de dicha ecuación con multiplicador de Floquet unitario.
+
+La importancia de los ciclos límite en el contexto de la computación neuromorfa radica en que su existencia garantiza la robustez de la oscilación frente a perturbaciones: el sistema regresa espontáneamente a la órbita tras una perturbación suficientemente pequeña. Esta propiedad es indispensable para utilizar la fase de la oscilación como portadora de información.
+
+\subsection{Reducción a Dinámica de Fase: Teoría de Reducción de Fase}
+\label{subsec:reduccion_fase}
+
+La teoría de reducción de fase transforma el problema de alta dimensionalidad de la dinámica en $\mathbb{R}^n$ en un problema unidimensional sobre la fase del oscilador \cite{Kuramoto1984,Ermentrout2010}.
+
+\subsubsection{Definición de la Variable de Fase}
+
+Sea $\boldsymbol{\gamma}(t)$ un ciclo límite estable de período $T$ y frecuencia natural $\omega = 2\pi/T$. Se define la \emph{fase asintótica} $\theta: \mathcal{B}(\Gamma) \to \mathbb{S}^1$ como la función que a cada punto $\mathbf{x} \in \mathcal{B}(\Gamma)$ le asigna el valor $\theta(\mathbf{x}) \in [0, 2\pi)$ tal que
+\begin{equation}
+    \lim_{t \to \infty} \bigl\| \mathbf{x}(t) - \boldsymbol{\gamma}\bigl(\theta(\mathbf{x}(t))/\omega\bigr) \bigr\| = 0.
+\end{equation}
+Las superficies de nivel $\{\mathbf{x} : \theta(\mathbf{x}) = \theta_0\}$ se denominan \emph{isocronas} del ciclo límite \cite{Winfree1980}; puntos sobre la misma isócrona convergen asintóticamente al mismo punto de la órbita. Sobre la órbita, la fase se parametriza de modo que $\theta(\boldsymbol{\gamma}(t)) = \omega t \pmod{2\pi}$. Bajo esta definición, la función de fase satisface
+\begin{equation}
+    \dot{\theta} = \nabla_\mathbf{x} \theta \cdot \dot{\mathbf{x}} = \nabla_\mathbf{x} \theta \cdot \mathbf{F}(\mathbf{x}) = \omega,
+    \label{eq:fase_libre}
+\end{equation}
+lo cual se verifica directamente al calcular la derivada total de $\theta$ a lo largo de las trayectorias del sistema autónomo. La ecuación \eqref{eq:fase_libre} establece que, en ausencia de perturbaciones, la fase crece uniformemente con tasa $\omega$, reflejando la isocronía del ciclo límite.
+
+\subsubsection{Perturbaciones Débiles y la Función de Respuesta de Fase}
+
+Considérese ahora el oscilador perturbado
+\begin{equation}
+    \dot{\mathbf{x}} = \mathbf{F}(\mathbf{x}) + \epsilon\, \mathbf{p}(t), \qquad 0 < \epsilon \ll 1,
+    \label{eq:oscilador_perturbado}
+\end{equation}
+donde $\mathbf{p}(t)$ es una perturbación acotada y $\epsilon$ un parámetro pequeño que cuantifica la debilidad del acoplamiento. Aplicando la regla de la cadena a $\dot{\theta}$:
+\begin{equation}
+    \dot{\theta} = \nabla_\mathbf{x}\theta \cdot \bigl[\mathbf{F}(\mathbf{x}) + \epsilon\, \mathbf{p}(t)\bigr] = \omega + \epsilon\, \nabla_\mathbf{x}\theta \cdot \mathbf{p}(t).
+\end{equation}
+Dado que $\epsilon$ es pequeño, la trayectoria del sistema perturbado permanece $\mathcal{O}(\epsilon)$-cerca del ciclo límite. Es válido entonces evaluar $\nabla_\mathbf{x}\theta$ sobre la órbita $\boldsymbol{\gamma}(\theta)$ en vez de en el estado instantáneo $\mathbf{x}(t)$; esta sustitución introduce un error $\mathcal{O}(\epsilon^2)$ en la ecuación de fase, consistente con la precisión $\mathcal{O}(\epsilon)$ del método de reducción. Se define así la \emph{función de respuesta de fase} (Phase Response Curve, PRC):
+\begin{equation}
+    \mathbf{Z}(\theta) \triangleq \nabla_\mathbf{x}\theta\Big|_{\mathbf{x} = \boldsymbol{\gamma}(\theta/\omega)},
+    \label{eq:PRC_def}
+\end{equation}
+que es una función $2\pi$-periódica en $\theta$ y toma valores en $\mathbb{R}^n$. La ecuación de evolución de la fase para el oscilador débilmente perturbado se reduce a
+\begin{equation}
+    \boxed{\dot{\theta}_i = \omega_i + \mathbf{Z}(\theta_i) \cdot \mathbf{p}_i(t)},
+    \label{eq:reduccion_fase}
+\end{equation}
+donde $\mathbf{Z}(\theta_i)$ es la PRC del oscilador $i$, $\omega_i$ su frecuencia natural y $\mathbf{p}_i(t)$ la perturbación que recibe. La ecuación \eqref{eq:reduccion_fase} constituye el resultado central de la teoría de reducción de fase: toda la dinámica colectiva de la red queda codificada en la PRC, que es un objeto unidimensional computable \cite{Brown2004}.
+
+La PRC puede obtenerse experimentalmente estimulando el oscilador en distintas fases y midiendo el corrimiento de fase resultante, o bien calcularse analíticamente resolviendo la ecuación adjunta linealizada
+\begin{equation}
+    \dot{\mathbf{Z}} = -\bigl[D\mathbf{F}(\boldsymbol{\gamma}(t))\bigr]^\top \mathbf{Z},
+    \label{eq:ecuacion_adjunta}
+\end{equation}
+con la condición de normalización $\mathbf{Z}(\theta) \cdot \mathbf{F}(\boldsymbol{\gamma}(\theta/\omega)) = \omega$ \cite{Ermentrout2010}. La ecuación \eqref{eq:ecuacion_adjunta} es el sistema adjunto del sistema variacional linealizado hacia adelante y debe integrarse en sentido temporal inverso (o equivalentemente, hacia atrás en el tiempo a lo largo de la órbita); la condición de normalización es la única condición de escala consistente con la definición de fase asintótica adoptada, lo que fija unívocamente $\mathbf{Z}(\theta)$ sobre la órbita.
+
+\subsection{Red de Osciladores Débilmente Acoplados}
+\label{subsec:red_acoplados}
+
+\subsubsection{Planteamiento General}
+
+Considérese una red de $N$ osciladores idénticos en su dinámica individual, con acoplamientos débiles:
+\begin{equation}
+    \dot{\mathbf{x}}_i = \mathbf{F}(\mathbf{x}_i) + \frac{\epsilon}{N} \sum_{j=1}^{N} \mathbf{H}(\mathbf{x}_i, \mathbf{x}_j), \qquad i = 1, \ldots, N,
+    \label{eq:red_general}
+\end{equation}
+donde $\mathbf{H}: \mathbb{R}^n \times \mathbb{R}^n \to \mathbb{R}^n$ es la función de acoplamiento, que puede depender del estado de ambos osciladores, y el factor $\epsilon/N$ garantiza que el acoplamiento sea débil y que la influencia total de la red sobre cada oscilador sea $\mathcal{O}(\epsilon)$ independientemente de $N$. En la formulación más general se permitiría heterogeneidad en los acoplamientos mediante una matriz $K_{ij}$, pero se adoptará la topología de campo medio para derivar el modelo de Kuramoto.
+
+\subsubsection{Reducción a Dinámica de Fases}
+
+Aplicando el resultado de la sección anterior a cada oscilador de la red, la dinámica colectiva se reduce, en orden cero en $\epsilon$, a
+\begin{equation}
+    \dot{\theta}_i = \omega_i + \frac{\epsilon}{N} \sum_{j=1}^{N} \mathbf{Z}(\theta_i) \cdot \mathbf{H}\bigl(\boldsymbol{\gamma}(\theta_i/\omega),\, \boldsymbol{\gamma}(\theta_j/\omega)\bigr).
+    \label{eq:red_fases_1}
+\end{equation}
+El término de acoplamiento en \eqref{eq:red_fases_1} depende de las fases $\theta_i$ y $\theta_j$ de manera periódica en ambas variables con período $2\pi$. Es conveniente definir la \emph{función de interacción de fase} (coupling function):
+\begin{equation}
+    \Gamma_{ij}(\theta_i, \theta_j) \triangleq \mathbf{Z}(\theta_i) \cdot \mathbf{H}\bigl(\boldsymbol{\gamma}(\theta_i/\omega),\, \boldsymbol{\gamma}(\theta_j/\omega)\bigr).
+    \label{eq:coupling_function}
+\end{equation}
+Para redes con acoplamiento difusivo o en campo medio, la función $\Gamma_{ij}$ depende únicamente de la diferencia de fases $\phi = \theta_j - \theta_i$, lo cual se establece mediante el argumento de \emph{promediado} \cite{Kuramoto1984,Pikovsky2001}:
+
+\begin{proposition}[Método de Promediado {\cite{Hoppensteadt2000,Kuramoto1984}}]
+Bajo la hipótesis de acoplamiento débil ($\epsilon \ll 1$), y bajo condiciones de no resonancia que garantizan que las trayectorias desacopladas recubren densamente el toro $[0, 2\pi)^N$, la solución de \eqref{eq:red_fases_1} se aproxima, con error $\mathcal{O}(\epsilon)$ uniforme en intervalos de tiempo de orden $\mathcal{O}(1/\epsilon)$, por la dinámica promediada en la escala de tiempo lenta $\tau = \epsilon t$:
+\begin{equation}
+    \dot{\theta}_i = \omega_i + \frac{1}{N}\sum_{j=1}^{N} \overline{\Gamma}(\theta_j - \theta_i),
+    \label{eq:red_promediada}
+\end{equation}
+donde la \emph{función de acoplamiento promediada} es
+\begin{equation}
+    \overline{\Gamma}(\phi) = \frac{1}{2\pi}\int_0^{2\pi} \Gamma(\theta, \theta + \phi)\, d\theta.
+    \label{eq:gamma_promediado}
+\end{equation}
+La validez de esta aproximación se limita a la ventana temporal $t = \mathcal{O}(1/\epsilon)$; para tiempos más largos pueden acumularse correcciones de orden superior. Nótese que la condición de no resonancia exige frecuencias mutuamente inconmensurables, lo cual no puede garantizarse par a par cuando $g(\omega)$ tiene soporte continuo en $\mathbb{R}$. En ese caso, la validez del promediado se establece en el límite termodinámico $N\to\infty$ con $g$ continua: el promedio sobre la distribución de frecuencias sustituye al promedio temporal individual, y el resultado \eqref{eq:red_promediada} se mantiene en sentido distribucional sobre la población.
+\end{proposition}
+
+La función $\overline{\Gamma}: \mathbb{S}^1 \to \mathbb{R}$ es $2\pi$-periódica y, en general, puede expandirse en serie de Fourier:
+\begin{equation}
+    \overline{\Gamma}(\phi) = \sum_{m=1}^{\infty} \bigl[a_m \sin(m\phi) + b_m \cos(m\phi)\bigr].
+    \label{eq:fourier_gamma}
+\end{equation}
+Obsérvese que el término constante de la expansión no contribuye a la dinámica relativa entre osciladores y puede absorberse en una redefinición de las frecuencias naturales.
+
+\subsubsection{Justificación de la Aproximación al Primer Armónico}
+
+La aproximación de Kuramoto consiste en retener únicamente el primer armónico de la expansión \eqref{eq:fourier_gamma}. Esta aproximación se justifica en varios escenarios:
+
+\begin{enumerate}
+    \item \textbf{Proximidad a una bifurcación de Hopf}: Cuando el ciclo límite surge de una bifurcación supercrítica de Hopf, el coeficiente de primer armónico domina sobre los de orden superior, ya que estos decaen como potencias de la amplitud de la oscilación, que es pequeña cerca del umbral de bifurcación \cite{Strogatz1994}.
+
+    \item \textbf{Osciladores de tipo Stuart-Landau}: El modelo de Stuart-Landau, analizado en la sección \ref{subsec:stuart_landau}, produce una PRC sinusoidal exacta en el límite de débil no linealidad, lo cual resulta automáticamente en $a_1 \neq 0$, $a_m = 0$ para $m \geq 2$.
+
+    \item \textbf{Argumento de orden en el promediado}: El método de promediado a orden $\mathcal{O}(\epsilon)$ retiene únicamente las contribuciones que no se cancelan en el promedio temporal a lo largo de un ciclo, las cuales corresponden exactamente al primer armónico de $\overline{\Gamma}$. Las correcciones de orden $m$ al método de promediado —obtenidas por iteración del procedimiento— introducen armónicos de orden $m$ con coeficientes $\mathcal{O}(\epsilon^m)$; a orden $\mathcal{O}(\epsilon)$ estas contribuciones son despreciables. Esto no implica que los coeficientes $a_m$ de la expansión de Fourier de $\overline{\Gamma}$ en sí mismos sean pequeños, sino que su efecto sobre la dinámica lenta es de orden superior en $\epsilon$.
+\end{enumerate}
+
+Bajo la hipótesis adicional de que la función de acoplamiento $\mathbf{H}$ satisface simetría de reversión temporal, se tiene $b_1 = 0$ en la expansión \eqref{eq:fourier_gamma}. Esta condición no es universal; su relajación conduce al modelo de Sakaguchi-Kuramoto analizado en la sección~\ref{subsec:sakaguchi_kuramoto}. Bajo dicha hipótesis, normalizando $a_1 \equiv K$:
+\begin{equation}
+    \overline{\Gamma}(\phi) \approx K \sin(\phi).
+    \label{eq:gamma_primer_armonico}
+\end{equation}
+
+\subsection{Derivación Formal de la Ecuación de Kuramoto}
+\label{subsec:derivacion_kuramoto}
+
+Sustituyendo la aproximación \eqref{eq:gamma_primer_armonico} en la dinámica promediada \eqref{eq:red_promediada}, y observando que la constante de acoplamiento $K$ absorbe el factor $\epsilon$ proveniente del acoplamiento débil —es decir, $K \equiv \epsilon\, a_1$, de modo que la ecuación resultante no lleva $\epsilon$ explícito pero es válida a orden $\mathcal{O}(\epsilon)$— se obtiene la \emph{ecuación de Kuramoto}:
+\begin{equation}
+    \boxed{
+    \dot{\theta}_i = \omega_i + \frac{K}{N} \sum_{j=1}^{N} \sin(\theta_j - \theta_i),
+    \qquad i = 1, \ldots, N.
+    }
+    \label{eq:kuramoto}
+\end{equation}
+
+Cada término de \eqref{eq:kuramoto} tiene una interpretación física precisa:
+
+\begin{itemize}
+    \item $\dot{\theta}_i$: velocidad angular instantánea del oscilador $i$, es decir, la tasa de variación de su fase.
+
+    \item $\omega_i$: frecuencia natural del oscilador $i$, que en ausencia de acoplamiento determina su evolución autónoma. En la derivación física, $\omega_i$ incorpora además la corrección de primer orden en $\epsilon$ proveniente del promediado, que modifica levemente las frecuencias individuales.
+
+    \item $K$: constante de acoplamiento global, con dimensiones de $[\text{tiempo}]^{-1}$. Un valor $K > 0$ corresponde a acoplamiento excitatorio (los osciladores tienden a sincronizarse en fase). Para $K < 0$, el acoplamiento es inhibitorio: en el caso $N = 2$ el atractor es el estado antifase ($\theta_2 - \theta_1 = \pi$), mientras que para $N > 2$ el acoplamiento inhibitorio favorece en general el estado incoherente ($r = 0$) o estados de tipo \emph{splay}, en los que las fases se distribuyen uniformemente en el círculo; estos últimos no constituyen antisincronización par a par en sentido estricto.
+
+    \item $\frac{1}{N}\sum_{j=1}^{N} \sin(\theta_j - \theta_i)$: suma de contribuciones sinusoidales de todos los demás osciladores sobre el oscilador $i$. Esta suma cuantifica la influencia colectiva de la red sobre la fase de $i$.
+
+    \item La \emph{hipótesis de acoplamiento global} (campo medio o all-to-all): cada oscilador está acoplado con igual intensidad $K/N$ a todos los demás. Esta topología es la más simétrica posible y facilita el análisis exacto en el límite $N \to \infty$. La normalización por $N$ garantiza que el acoplamiento efectivo total por oscilador sea $\mathcal{O}(K)$ independientemente del tamaño de la red, evitando que el sistema diverja al aumentar $N$.
+\end{itemize}
+
+La distribución de frecuencias naturales $g(\omega)$ es, en la formulación estándar, una distribución de probabilidad unimodal y simétrica alrededor de su media $\bar{\omega}$. En el marco de referencia rotante $\phi_i = \theta_i - \bar{\omega}t$ el modelo es equivalente con $\bar{\omega} = 0$, sin pérdida de generalidad.
+
+\subsection{Parámetro de Orden Complejo y Transición de Sincronización}
+\label{subsec:parametro_orden}
+
+\subsubsection{Definición Formal}
+
+El grado de sincronización colectiva en la red se cuantifica mediante el \emph{parámetro de orden complejo} \cite{Kuramoto1984,Acebrón2005}:
+\begin{equation}
+    \boxed{
+    r(t)\, e^{i\psi(t)} = \frac{1}{N} \sum_{j=1}^{N} e^{i\theta_j(t)},
+    }
+    \label{eq:parametro_orden}
+\end{equation}
+donde $r(t) \in [0,1]$ es el módulo (coherencia de fase) y $\psi(t) \in [0, 2\pi)$ es la fase media (centroide angular) de la distribución.
+
+\subsubsection{Interpretación Geométrica}
+
+El parámetro de orden \eqref{eq:parametro_orden} corresponde al \emph{vector suma} de $N$ vectores unitarios en el plano complejo, cada uno apuntando en la dirección $\theta_j$. El módulo $r$ mide el grado de agrupamiento de estos vectores:
+
+\begin{itemize}
+    \item $r = 0$: Los vectores están distribuidos uniformemente en el círculo unitario, las fases están incoherentes. El centroide es el origen.
+    \item $r = 1$: Todos los vectores apuntan en la misma dirección ($\theta_j = \psi$ para todo $j$), el sistema está completamente sincronizado.
+    \item $0 < r < 1$: Estado parcialmente coherente; existe un núcleo de osciladores sincronizados junto con una población de osciladores sin bloquear.
+\end{itemize}
+
+\subsubsection{Formulación de Campo Medio}
+
+Multiplicando ambos miembros de \eqref{eq:parametro_orden} por $e^{-i\theta_i}$ y tomando la parte imaginaria:
+\begin{equation}
+    r\sin(\psi - \theta_i) = \frac{1}{N}\sum_{j=1}^{N}\sin(\theta_j - \theta_i).
+    \label{eq:campo_medio_im}
+\end{equation}
+Sustituyendo \eqref{eq:campo_medio_im} en \eqref{eq:kuramoto}, se obtiene la \emph{formulación de campo medio de Kuramoto}:
+\begin{equation}
+    \boxed{
+    \dot{\theta}_i = \omega_i + Kr\sin(\psi - \theta_i).
+    }
+    \label{eq:kuramoto_campo_medio}
+\end{equation}
+La ecuación \eqref{eq:kuramoto_campo_medio} revela que cada oscilador interactúa solo con el campo medio colectivo $(r, \psi)$, y no directamente con los demás. Esta estructura de campo medio hace que el modelo de Kuramoto sea exactamente soluble en el límite termodinámico $N \to \infty$ \cite{Acebrón2005,Strogatz2000}. La fuerza de arrastre efectiva sobre el oscilador $i$ es $Kr$, proporcional tanto a la constante de acoplamiento como al grado de coherencia colectiva: cuando $r$ es pequeño (estado incoherente), el arrastre es débil; cuando $r$ es grande (sincronización), el arrastre es fuerte y refuerza la sincronización.
+
+\subsubsection{Transición de Fase y Valor Crítico del Acoplamiento}
+
+En el límite $N \to \infty$ con distribución de frecuencias $g(\omega)$ unimodal y simétrica, el sistema exhibe una \emph{transición de fase de segundo orden} en el parámetro $K$ \cite{Acebrón2005,Strogatz2000}. Existen dos regímenes cualitativamente distintos:
+
+\paragraph{Régimen incoherente ($K < K_c$):} El estado estacionario es $r = 0$; las fases se distribuyen uniformemente en el círculo. En el límite $N\to\infty$, la dinámica del sistema puede describirse en términos de la densidad de probabilidad $\rho(\theta,\omega,t)$ de osciladores con frecuencia $\omega$ y fase $\theta$ en el instante $t$. Dicha densidad satisface la ecuación de continuidad (ecuación de Vlasov)
+\begin{equation}
+    \frac{\partial \rho}{\partial t} + \frac{\partial}{\partial \theta}\bigl[v(\theta,\omega,t)\,\rho\bigr] = 0,
+    \label{eq:vlasov}
+\end{equation}
+donde $v(\theta,\omega,t) = \omega + Kr\sin(\psi-\theta)$ es la velocidad de fase. La solución estacionaria uniforme $\rho^*(\theta,\omega) = g(\omega)/(2\pi)$ corresponde al estado incoherente. Esta solución es neutralmente estable en sentido lineal para el sistema determinista: los modos de perturbación decaen algebraicamente por un mecanismo análogo al amortiguamiento de Landau \cite{Strogatz2000,Acebrón2005}, sin la estabilidad asintótica exponencial que caracteriza a los sistemas con ruido.
+
+\paragraph{Régimen parcialmente coherente ($K > K_c$):} Aparece un estado estacionario con $r > 0$. La coherencia de fase se determina a partir de la contribución de los osciladores bloqueados (aquellos con $|\omega| \leq Kr$) al parámetro de orden. Realizando el cambio de variable $\omega = Kr\sin\phi$ sobre la integral restringida a osciladores bloqueados, la condición de autoconsistencia toma la forma estándar \cite{Acebrón2005}:
+\begin{equation}
+    r = K\int_{-\pi/2}^{\pi/2} \cos^2\!\phi\; g(Kr\sin\phi)\, d\phi,
+    \label{eq:autoconsistencia_general}
+\end{equation}
+donde $\phi \in [-\pi/2, \pi/2]$ parametriza la diferencia de fase entre cada oscilador bloqueado y el centroide $\psi$. Los osciladores con $|\omega| > Kr$ (desbloqueados) rotan continuamente y su contribución media al parámetro de orden es nula. La evaluación explícita de \eqref{eq:autoconsistencia_general} para el caso de distribución lorentziana $g(\omega) = (\pi\Delta)^{-1}[\Delta^2 + \omega^2]^{-1}$ conduce a la expresión exacta
+\begin{equation}
+    r = \sqrt{1 - \frac{K_c}{K}}, \qquad K_c = 2\Delta,
+    \label{eq:r_lorentziana}
+\end{equation}
+donde $\Delta$ es el semi-ancho de la distribución de frecuencias. Para una distribución gaussiana de varianza $\sigma^2$, el valor crítico es
+\begin{equation}
+    K_c = \sqrt{\frac{8}{\pi}}\,\sigma.
+    \label{eq:Kc_gaussiana}
+\end{equation}
+El valor crítico general es \cite{Acebrón2005}
+\begin{equation}
+    K_c = \frac{2}{\pi g(0)},
+    \label{eq:Kc_general}
+\end{equation}
+donde $g(0)$ es el valor de la distribución de frecuencias en su máximo (tomando $\bar{\omega} = 0$).
+
+La coherencia crece como $r \sim (K - K_c)^{1/2}$ cerca del umbral, el exponente característico de una transición de fase continua de campo medio.
+
+\subsection{Formulación Energética}
+\label{subsec:formulacion_energetica}
+
+\subsubsection{Función de Lyapunov para el Modelo de Kuramoto con Frecuencias Idénticas}
+
+Cuando todos los osciladores tienen la misma frecuencia natural ($\omega_i = \omega$ para todo $i$), el sistema de Kuramoto \eqref{eq:kuramoto} puede escribirse en forma gradiente. Definiendo la función de energía efectiva
+\begin{equation}
+    \boxed{
+    E(\boldsymbol{\theta}) = -\frac{K}{2N} \sum_{i=1}^{N}\sum_{j=1}^{N} \cos(\theta_i - \theta_j),
+    }
+    \label{eq:energia_kuramoto}
+\end{equation}
+se verifica directamente que
+\begin{equation}
+    \frac{\partial E}{\partial \theta_i} = \frac{K}{N}\sum_{j=1}^{N}\sin(\theta_i - \theta_j) = -\dot{\theta}_i + \omega.
+    \label{eq:gradiente_energia}
+\end{equation}
+En el marco de referencia rotante (con $\omega = 0$), la dinámica de Kuramoto es precisamente un \emph{sistema gradiente}:
+\begin{equation}
+    \dot{\theta}_i = -\frac{\partial E}{\partial \theta_i}.
+    \label{eq:sistema_gradiente}
+\end{equation}
+Esto implica que $E$ es una función de Lyapunov estricta: su derivada temporal a lo largo de las trayectorias es no positiva,
+\begin{equation}
+    \dot{E} = \sum_i \frac{\partial E}{\partial \theta_i}\dot{\theta}_i = -\sum_i \left(\frac{\partial E}{\partial \theta_i}\right)^2 \leq 0,
+    \label{eq:E_decreciente}
+\end{equation}
+con igualdad si y solo si $\dot{\boldsymbol{\theta}} = \mathbf{0}$, es decir, en los puntos de equilibrio del sistema. El sistema converge entonces a los mínimos locales de $E$.
+
+\begin{remark}[Interpretación Física de $E$]
+La función $E$ en \eqref{eq:energia_kuramoto} puede interpretarse como la energía potencial de un sistema de partículas sobre el círculo, donde cada par $(i,j)$ interactúa con un potencial de coseno $V_{ij} = -(K/N)\cos(\theta_i - \theta_j)$. Los mínimos globales de $E$ corresponden al estado completamente sincronizado ($\theta_i = \theta_j$ para todo $i,j$), donde el doble sumatorio contribuye $N^2$ términos iguales a la unidad, de modo que $E_{\min} = -(K/2N)\cdot N^2 = -KN/2$. En la variante que restringe la suma a pares distintos $i < j$, el valor mínimo resulta $-K(N-1)/2$.
+\end{remark}
+
+\subsubsection{Analogía con el Modelo de Hopfield y el Modelo de Ising}
+
+La función de energía \eqref{eq:energia_kuramoto} presenta una estructura formal análoga a la de los modelos de Hopfield e Ising, lo que permite establecer conexiones conceptuales importantes \cite{Pikovsky2001}. Sin embargo, estas analogías deben interpretarse con precisión:
+
+\paragraph{Modelo de Ising.} La función de Hamiltoniano de Ising es
+\begin{equation}
+    H_{\mathrm{Ising}} = -\sum_{i<j} J_{ij}\, s_i s_j, \qquad s_i \in \{-1, +1\},
+    \label{eq:ising}
+\end{equation}
+donde las variables $s_i$ son discretas (espines). En el modelo de Kuramoto, las variables de fase $\theta_i$ son continuas sobre $\mathbb{S}^1$. La función coseno $\cos(\theta_i - \theta_j)$ puede expandirse como $1 - (\theta_i - \theta_j)^2/2 + \cdots$, y en el límite de diferencias pequeñas el primer término no constante reproduce la interacción de Ising en variables continuas. No obstante, la extensión al dominio completo $[0, 2\pi)$ introduce efectos de periodicidad sin análogo en el modelo de Ising estándar.
+
+\paragraph{Red de Hopfield.} La red de Hopfield \cite{Hopfield1982} con $N$ neuronas binarias minimiza la función de energía
+\begin{equation}
+    E_{\mathrm{Hopfield}} = -\frac{1}{2}\sum_{i,j} w_{ij} s_i s_j - \sum_i b_i s_i,
+    \label{eq:hopfield}
+\end{equation}
+donde $w_{ij}$ son los pesos sinápticos y $b_i$ son los umbrales. La similitud estructural con \eqref{eq:energia_kuramoto} es evidente al identificar $K_{ij}/N \leftrightarrow w_{ij}$ y $\cos(\theta_i - \theta_j) \leftrightarrow s_i s_j$. Sin embargo, existen diferencias fundamentales:
+
+\begin{enumerate}
+    \item Las variables de Hopfield son discretas y los estados estacionarios son puntos fijos; en el modelo de Kuramoto las variables son continuas y los estados estacionarios son soluciones de onda que pueden incluir sincronización parcial.
+    \item El modelo de Hopfield en su versión de actualización asíncrona discreta converge en un número finito de pasos; en su versión de tiempo continuo, converge asintóticamente al igual que el modelo de Kuramoto.
+    \item La capacidad de almacenamiento en Hopfield es $\sim 0.138N$ patrones; la codificación en el modelo de Kuramoto se realiza a través de patrones de fase, cuya capacidad depende de la topología de la red.
+\end{enumerate}
+
+La conexión fundamental entre ambos paradigmas es que la dinámica de ambos sistemas puede interpretarse como una \emph{minimización de energía en tiempo continuo}, y en ambos casos los estados computacionalmente relevantes corresponden a los atractores del flujo gradiente.
+
+\subsubsection{Generalización a Redes con Topología Arbitraria}
+
+Para una red con pesos de acoplamiento $K_{ij}$ (no necesariamente uniformes), la función de energía generalizada es
+\begin{equation}
+    E(\boldsymbol{\theta}) = -\frac{1}{2}\sum_{i=1}^{N}\sum_{j=1}^{N} K_{ij}\cos(\theta_i - \theta_j),
+    \label{eq:energia_general}
+\end{equation}
+y la dinámica correspondiente es
+\begin{equation}
+    \dot{\theta}_i = \omega_i - \frac{\partial E}{\partial \theta_i} = \omega_i + \sum_{j=1}^{N} K_{ij}\sin(\theta_j - \theta_i).
+    \label{eq:kuramoto_general}
+\end{equation}
+En este caso, cuando $\omega_i \neq \text{const}$, la dinámica no es gradiente pura, pero la función $E$ sigue siendo un indicador útil del estado de sincronización y puede emplearse para definir criterios de estabilidad de Lyapunov en presencia de heterogeneidad de frecuencias \cite{Acebrón2005}.
+
+\subsection{Extensión de Sakaguchi-Kuramoto}
+\label{subsec:sakaguchi_kuramoto}
+
+\subsubsection{Formulación}
+
+Sakaguchi y Kuramoto \cite{Sakaguchi1986} introdujeron una extensión del modelo original incorporando un desfase $\alpha$ en la función de acoplamiento:
+\begin{equation}
+    \boxed{
+    \dot{\theta}_i = \omega_i + \frac{K}{N}\sum_{j=1}^{N}\sin(\theta_j - \theta_i - \alpha), \qquad \alpha \in (-\pi, \pi].
+    }
+    \label{eq:sakaguchi_kuramoto}
+\end{equation}
+
+\subsubsection{Origen del Término de Desfase}
+
+El parámetro $\alpha$ emerge naturalmente de la teoría de reducción de fase cuando la función de acoplamiento promediada $\overline{\Gamma}(\phi)$ no es puramente sinusoidal sino que contiene términos de coseno en la expansión de Fourier:
+\begin{equation}
+    \overline{\Gamma}(\phi) = a_1\sin(\phi) + b_1\cos(\phi) = \sqrt{a_1^2 + b_1^2}\,\sin(\phi - \alpha),
+    \label{eq:gamma_sk}
+\end{equation}
+donde $\tan\alpha = -b_1/a_1$ y $K = \sqrt{a_1^2 + b_1^2}$. El término de coseno $b_1\cos(\phi)$ aparece, por ejemplo, en sistemas con:
+\begin{itemize}
+    \item Retardos de señal entre osciladores (latencia de propagación de la interacción).
+    \item Asimetría temporal en la función de acoplamiento (la influencia del oscilador $j$ sobre $i$ no es igual y opuesta a la de $i$ sobre $j$).
+    \item Osciladores neuronales con conductancias sinápticas complejas, donde la conductancia del canal determina el desfase entre la corriente sináptica y el potencial de membrana.
+\end{itemize}
+
+\subsubsection{Efecto Sobre la Sincronización}
+
+La presencia de $\alpha$ modifica cualitativamente el comportamiento colectivo \cite{Sakaguchi1986}:
+
+\begin{enumerate}
+    \item \textbf{$\alpha = 0$}: Se recupera el modelo de Kuramoto estándar \eqref{eq:kuramoto}. El acoplamiento es puramente disipativo.
+
+    \item \textbf{$0 < |\alpha| < \pi/2$}: El acoplamiento tiene una componente reactiva que produce un efecto de arrastre asimétrico. Este es el régimen en que existe sincronización: la frecuencia del estado sincronizado se desvía de la frecuencia natural media $\bar{\omega}$. El umbral crítico de sincronización se modifica:
+    \begin{equation}
+        K_c(\alpha) = \frac{K_c(0)}{\cos\alpha},
+        \label{eq:Kc_alpha}
+    \end{equation}
+    de modo que $K_c(\alpha) \geq K_c(0)$ para todo $\alpha$, y la sincronización se dificulta al aumentar $|\alpha|$.
+
+    \item \textbf{$\alpha \to \pm\pi/2$}: El sistema pierde completamente la capacidad de sincronización. El acoplamiento se vuelve puramente reactivo (de tipo conservativo) y la energía ya no es monotónicamente decreciente.
+
+    \item \textbf{$|\alpha| > \pi/2$}: El sistema puede exhibir estados en espiral (twisted states) y comportamiento oscilatorio colectivo en lugar de sincronización estática.
+\end{enumerate}
+
+En términos de la formulación de campo medio, la ecuación \eqref{eq:sakaguchi_kuramoto} se reescribe como
+\begin{equation}
+    \dot{\theta}_i = \omega_i + Kr\sin(\psi - \theta_i - \alpha),
+    \label{eq:sk_campo_medio}
+\end{equation}
+donde el campo medio $(r, \psi)$ se define idénticamente que en \eqref{eq:parametro_orden}. El ángulo de desfase $\alpha$ efectivamente rota la dirección del arrastre respecto al centroide de fase $\psi$.
+
+\subsection{Modelo de Stuart-Landau y Conexión con la Dinámica de Amplitud}
+\label{subsec:stuart_landau}
+
+\subsubsection{El Oscilador de Stuart-Landau}
+
+El oscilador de Stuart-Landau es el sistema dinámico de segundo orden más sencillo que exhibe una bifurcación de Hopf supercrítica. Se describe en forma compleja por
+\begin{equation}
+    \dot{z}_i = (\lambda + i\omega_i)\, z_i - |z_i|^2 z_i,
+    \label{eq:stuart_landau_libre}
+\end{equation}
+donde $z_i \in \mathbb{C}$, $\lambda \in \mathbb{R}$ es el parámetro de control, y $\omega_i$ es la frecuencia natural. Sustituyendo $z_i = A_i(t)\, e^{i\phi_i(t)}$ con $A_i, \phi_i \in \mathbb{R}$, se obtiene el sistema en amplitud y fase:
+\begin{align}
+    \dot{A}_i &= (\lambda - A_i^2)\, A_i, \label{eq:sl_amplitud} \\
+    \dot{\phi}_i &= \omega_i. \label{eq:sl_fase}
+\end{align}
+Las ecuaciones \eqref{eq:sl_amplitud}--\eqref{eq:sl_fase} describen el oscilador desacoplado ($\mu = 0$); con acoplamiento, la ecuación de amplitud recibe términos adicionales que acoplan $A_i$ y $\phi_i$, y que se eliminan en el límite de ciclo límite bien desarrollado ($\lambda \gg 1$) analizado más adelante en esta misma sección.
+
+La ecuación \eqref{eq:sl_amplitud} tiene un punto fijo inestable en $A_i = 0$ (para $\lambda > 0$) y un ciclo límite estable de radio $A_i^* = \sqrt{\lambda}$. La bifurcación de Hopf supercrítica ocurre en $\lambda = 0$: para $\lambda < 0$ el único atractor es el origen (espiral estable); para $\lambda > 0$ emerge el ciclo límite.
+
+\subsubsection{Red de Osciladores de Stuart-Landau Acoplados}
+
+Con un acoplamiento difusivo complejo de la forma
+\begin{equation}
+    \dot{z}_i = \bigl(\lambda + i\omega_i - |z_i|^2\bigr)\, z_i + \frac{\mu}{N}\sum_{j=1}^{N}(z_j - z_i),
+    \label{eq:sl_red}
+\end{equation}
+donde $\mu \in \mathbb{C}$ es el coeficiente de acoplamiento complejo, el sistema describe una red de osciladores con dinámica de amplitud y fase acopladas. Escribiendo $\mu = |\mu|\, e^{i\beta}$, el ángulo $\beta$ introduce un desfase en el acoplamiento análogo al parámetro $\alpha$ del modelo de Sakaguchi-Kuramoto.
+
+\subsubsection{Reducción al Modelo de Kuramoto en el Límite de Ciclo Límite}
+
+Para $\lambda > 0$ grande (ciclo límite bien desarrollado, amplitudes casi constantes $A_i \approx \sqrt{\lambda}$), la dinámica de amplitud \eqref{eq:sl_amplitud} es muy rápida comparada con la de fase. La amplitud se esclaviza al ciclo límite:
+\begin{equation}
+    A_i(t) \approx \sqrt{\lambda} + \mathcal{O}(1/\lambda).
+    \label{eq:sl_amplitud_slaved}
+\end{equation}
+Sustituyendo $z_i = \sqrt{\lambda}\, e^{i\theta_i}$ en \eqref{eq:sl_red} y extrayendo la dinámica de fase (parte imaginaria tras dividir por $z_i$):
+\begin{equation}
+    \dot{\theta}_i = \omega_i + \frac{|\mu|\sqrt{\lambda}}{N}\sum_{j=1}^{N} \sin(\theta_j - \theta_i + \beta) - \frac{|\mu|}{N}\sum_{j=1}^{N}\sin(\beta),
+    \label{eq:sl_reduccion}
+\end{equation}
+que, absorbiendo el término constante en $\omega_i$ y redefiniendo $K = |\mu|\sqrt{\lambda}$, reproduce el modelo de Sakaguchi-Kuramoto \eqref{eq:sakaguchi_kuramoto} con $\alpha = -\beta$.
+
+\begin{remark}[Stuart-Landau como Generalización Rica]
+El modelo de Stuart-Landau en \eqref{eq:sl_red} es una generalización fundamentalmente más rica que el de Kuramoto porque:
+\begin{enumerate}
+    \item Incluye dinámicas de amplitud: los osciladores pueden cambiar su radio, lo que permite representar fenómenos de amplitud-muerte (oscillation quenching) ausentes en el modelo de fase pura.
+    \item El acoplamiento complejo $\mu$ unifica en un solo parámetro los efectos disipativo y reactivo que en Kuramoto requieren los parámetros separados $K$ y $\alpha$.
+    \item El parámetro $\lambda$ controla la distancia a la bifurcación, permitiendo estudiar el sistema en el régimen de transición entre oscilador y punto fijo.
+    \item En el límite $\lambda \to 0^+$ (proximidad a la bifurcación), la amplitud no está esclavizada y la reducción al modelo de Kuramoto deja de ser válida.
+\end{enumerate}
+\end{remark}
+
+\subsubsection{Relación con la Bifurcación de Hopf}
+
+La bifurcación de Hopf supercrítica en \eqref{eq:stuart_landau_libre} es el mecanismo genérico por el cual un punto fijo estable pierde su estabilidad y nace un ciclo límite. La teoría de formas normales establece que, en la vecindad de cualquier bifurcación de Hopf supercrítica de un sistema $n$-dimensional, el flujo puede aproximarse, al orden dominante, por la forma normal de Stuart-Landau en el subespacio central bidimensional \cite{Strogatz1994}. El modelo de Stuart-Landau es, por tanto, el oscilador universal cerca de la transición de oscilación.
+
+\subsection{Conexión con Redes de Osciladores Computacionales}
+\label{subsec:conexion_computacional}
+
+\subsubsection{Estados Sincronizados como Atractores Dinámicos}
+
+En el contexto de la computación basada en osciladores, los estados computacionalmente relevantes corresponden a los \emph{atractores} del flujo dinámico \eqref{eq:kuramoto} o \eqref{eq:sl_red}. Formalmente, un atractor $\mathcal{A} \subset (\mathbb{S}^1)^N$ es un conjunto invariante compacto que atrae un conjunto abierto de condiciones iniciales. Para el modelo de Kuramoto con frecuencias idénticas, los atractores son:
+
+\begin{itemize}
+    \item \textbf{Estado completamente sincronizado}: $\theta_i = \theta_j + 2\pi k_{ij}$ para todo $i,j$, con $k_{ij} \in \mathbb{Z}$. Corresponde al mínimo global de $E$ en \eqref{eq:energia_kuramoto}.
+    \item \textbf{Estados de bloqueo de fase parcial} (phase-locked states): $\theta_i(t) = \Omega t + \phi_i^*$ con $\dot{\phi}_i^* = 0$. Corresponden a mínimos locales de $E$.
+    \item \textbf{Estados en espiral} (twisted states): Configuraciones con $\theta_i = \Omega t + 2\pi i q / N$ donde $q \in \mathbb{Z}$ es el número de enrollamiento.
+\end{itemize}
+
+\subsubsection{Codificación de Información Mediante Fases}
+
+La fase $\theta_i(t) \pmod{2\pi}$ de cada oscilador en el estado sincronizado constituye la variable de cómputo. Existen dos paradigmas principales de codificación:
+
+\paragraph{Codificación binaria por desfase relativo.} Sea $\Delta_{ij} = \theta_i - \theta_j \pmod{2\pi}$. Se asigna el valor lógico $0$ a $\Delta_{ij} \approx 0$ (fase coincidente) y $1$ a $\Delta_{ij} \approx \pi$ (antifase). Para $N$ osciladores, el espacio de estados es $\{0,1\}^{N(N-1)/2}$, aunque no todos los estados son alcanzables dado que las diferencias de fase deben satisfacer la consistencia cíclica.
+
+\paragraph{Codificación por vector de fase.} El estado del sistema se representa por el vector $\boldsymbol{\theta}^* = (\theta_1^*, \ldots, \theta_N^*)$ en el toro $(\mathbb{S}^1)^N$. Distintos problemas de optimización combinatoria pueden codificarse diseñando la función de energía $E$ (mediante los pesos $K_{ij}$) de modo que sus mínimos correspondan a soluciones del problema. Esta es la base de la conexión con el modelo de Ising: el problema Max-Cut en un grafo $G = (V, E_G)$ admite una \emph{relajación continua} mediante la minimización de \eqref{eq:energia_general} con $K_{ij} = -|w_{ij}|$ para las aristas del grafo \cite{Acebrón2005}. Sin embargo, dado que $\theta_i \in \mathbb{S}^1$ es una variable continua, el mínimo del funcional \eqref{eq:energia_general} no coincide en general con el óptimo combinatorio del problema discreto. La recuperación de una solución binaria requiere un mecanismo adicional de binarización de fase —por ejemplo, inyección de un segundo armónico en la función de acoplamiento que force $\theta_i \in \{0,\pi\}$— tal como se implementa en las máquinas de Ising oscilatorias (oscillatory Ising machines) \cite{Acebrón2005}.
+
+\subsubsection{Capacidad Computacional y Paisaje de Energía}
+
+La capacidad computacional de una red de osciladores está determinada por la \emph{topología del paisaje de energía} $E(\boldsymbol{\theta})$ en el toro $(\mathbb{S}^1)^N$. Los aspectos relevantes incluyen:
+
+\begin{itemize}
+    \item \textbf{Número de mínimos locales}: Determina la riqueza del espacio de estados y, por tanto, la capacidad de representar distintas soluciones. Para el modelo de Kuramoto con acoplamiento uniforme, el número de estados de fase bloqueada (mínimos locales de $E$) puede crecer con $N$ en ciertos regímenes de $K$, dependiendo de la topología de la red \cite{Acebrón2005}.
+
+    \item \textbf{Profundidad de los mínimos}: Los mínimos más profundos corresponden a los atractores más robustos y, por tanto, a los estados que se alcanzan con mayor probabilidad.
+
+    \item \textbf{Barreras de energía}: Determinan los tiempos de escape (en presencia de ruido) y la selectividad de la convergencia.
+
+    \item \textbf{Gradiente de energía}: La velocidad de convergencia hacia un mínimo es proporcional a $|\nabla_{\boldsymbol{\theta}} E|^2$, que en el modelo de Kuramoto es directamente observable como la tasa de cambio de la energía \eqref{eq:E_decreciente}.
+\end{itemize}
+
+La conexión fundamental entre la dinámica de sincronización y la computación puede enunciarse como el siguiente principio:
+
+\begin{principle}[Dinámica como Cómputo]
+En una red de osciladores acoplados, el proceso de sincronización corresponde a una minimización del funcional de energía $E(\boldsymbol{\theta})$. El estado sincronizado final codifica la solución al problema de optimización definido por la topología y los pesos de la red. El tiempo de convergencia a dicho estado —que depende de la condición inicial y de la cuenca de atracción en la que cae la trayectoria— constituye el tiempo de cómputo físico.
+\end{principle}
+
+Este principio establece que la implementación física de una red de osciladores —sea mediante circuitos eléctricos, uniones de Josephson, osciladores espintrónicos u otros sustratos— constituye un \emph{computador analógico de propósito especial} cuya dinámica natural resuelve el problema de optimización codificado en su arquitectura de acoplamiento.
+
+\newpage
+
+\begin{thebibliography}{99}
+
+\bibitem{Acebrón2005}
+Acebrón, J. A., Bonilla, L. L., Pérez Vicente, C. J., Ritort, F., \& Spigler, R. (2005).
+The Kuramoto model: A simple paradigm for synchronization phenomena.
+\textit{Reviews of Modern Physics}, 77(1), 137--185.
+\url{https://doi.org/10.1103/RevModPhys.77.137}
+
+\bibitem{Kuramoto1984}
+Kuramoto, Y. (1984).
+\textit{Chemical Oscillations, Waves, and Turbulence}.
+Springer-Verlag, Berlín.
+
+\bibitem{Pikovsky2001}
+Pikovsky, A., Rosenblum, M., \& Kurths, J. (2001).
+\textit{Synchronization: A Universal Concept in Nonlinear Sciences}.
+Cambridge University Press, Cambridge.
+
+\bibitem{Strogatz1994}
+Strogatz, S. H. (1994).
+\textit{Nonlinear Dynamics and Chaos: With Applications to Physics, Biology, Chemistry, and Engineering}.
+Addison-Wesley, Reading, MA.
+
+\bibitem{Ermentrout2010}
+Ermentrout, G. B., \& Terman, D. H. (2010).
+\textit{Mathematical Foundations of Neuroscience}.
+Springer, Nueva York.
+
+\bibitem{Hopfield1982}
+Hopfield, J. J. (1982).
+Neural networks and physical systems with emergent collective computational abilities.
+\textit{Proceedings of the National Academy of Sciences}, 79(8), 2554--2558.
+\url{https://doi.org/10.1073/pnas.79.8.2554}
+
+\bibitem{Strogatz2000}
+Strogatz, S. H. (2000).
+From Kuramoto to Crawford: Exploring the onset of synchronization in populations of coupled oscillators.
+\textit{Physica D: Nonlinear Phenomena}, 143(1--4), 1--20.
+\url{https://doi.org/10.1016/S0167-2789(00)00094-4}
+
+\bibitem{Sakaguchi1986}
+Sakaguchi, H., \& Kuramoto, Y. (1986).
+A soluble active rotater model showing phase transitions via mutual entertainment.
+\textit{Progress of Theoretical Physics}, 76(3), 576--581.
+\url{https://doi.org/10.1143/PTP.76.576}
+
+\bibitem{Hoppensteadt2000}
+Hoppensteadt, F. C., \& Izhikevich, E. M. (2000).
+Pattern recognition via synchronization in phase-locked loop neural networks.
+\textit{IEEE Transactions on Neural Networks}, 11(3), 734--738.
+\url{https://doi.org/10.1109/72.846744}
+
+\bibitem{Winfree1980}
+Winfree, A. T. (1980).
+\textit{The Geometry of Biological Time}.
+Springer-Verlag, Berlín.
+
+\bibitem{Brown2004}
+Brown, E., Moehlis, J., \& Holmes, P. (2004).
+On the phase reduction and response dynamics of neural oscillator populations.
+\textit{Neural Computation}, 16(4), 673--715.
+\url{https://doi.org/10.1162/089976604322860668}
+
+\end{thebibliography}
+
+\end{document}
+

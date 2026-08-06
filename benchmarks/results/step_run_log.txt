@@ -1,0 +1,28 @@
+=== Part A: h(t) vs r(0) and spectral radius ===
+[step-vs-r0] r0_target=0.00 r0_achieved=0.214 mean_h=0.2206 spectral_radius=1.684
+[step-vs-r0] r0_target=0.20 r0_achieved=0.315 mean_h=0.1293 spectral_radius=1.649
+[step-vs-r0] r0_target=0.40 r0_achieved=0.412 mean_h=0.1415 spectral_radius=1.815
+[step-vs-r0] r0_target=0.60 r0_achieved=0.703 mean_h=0.1948 spectral_radius=2.095
+[step-vs-r0] r0_target=0.80 r0_achieved=0.875 mean_h=0.1875 spectral_radius=2.624
+[step-vs-r0] r0_target=0.95 r0_achieved=0.943 mean_h=0.1685 spectral_radius=2.828
+
+=== Part B: 2D heatmap h_optimal(r0, K) ===
+[heatmap] grid: 4 x 4 = 16 points, N=10 (kept small -- see module docstring for why)
+
+=== Part C: h_optimal scaling with N ===
+[scaling] N=   5 h_optimal=0.1419 spectral_radius=2.111
+[scaling] N=  10 h_optimal=0.1332 spectral_radius=1.993
+[scaling] N=  20 h_optimal=0.0730 spectral_radius=1.733
+[scaling] N=  40 h_optimal=0.1179 spectral_radius=1.720
+
+=== Part D: h_optimal vs omega dispersion (seed-averaged) ===
+[omega-dispersion] scale=0.00 h_opt_mean=0.1322 +- 0.0083  rho_mean=1.957  (n_seeds=3)
+[omega-dispersion] scale=0.50 h_opt_mean=0.1360 +- 0.0154  rho_mean=1.957  (n_seeds=3)
+[omega-dispersion] scale=1.00 h_opt_mean=0.0926 +- 0.0355  rho_mean=1.957  (n_seeds=3)
+[omega-dispersion] scale=2.00 h_opt_mean=0.0924 +- 0.0045  rho_mean=1.957  (n_seeds=3)
+[omega-dispersion] scale=4.00 h_opt_mean=0.0627 +- 0.0073  rho_mean=1.957  (n_seeds=3)
+
+=== Part E: 2D heatmap h_optimal(omega_dispersion, K) ===
+[omega-K heatmap] grid: 4 x 4 = 16 points, N=10, r0=0.3 (single seed per cell -- see docstring)
+
+Saved results to C:\Users\Usuario\trabajos\oscnet\benchmarks\results/step_analysis_results.json and PNGs.

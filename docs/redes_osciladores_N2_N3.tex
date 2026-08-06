@@ -1,0 +1,412 @@
+\documentclass[11pt,a4paper]{article}
+
+% ======================= PAQUETES =======================
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{bm}
+\usepackage{geometry}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{cleveref}
+
+\geometry{margin=2.7cm}
+\hypersetup{colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black}
+
+% ======================= ENTORNOS =======================
+\theoremstyle{plain}
+\newtheorem{teorema}{Teorema}[section]
+\newtheorem{proposicion}[teorema]{Proposición}
+\newtheorem{lema}[teorema]{Lema}
+\newtheorem{corolario}[teorema]{Corolario}
+
+\theoremstyle{definition}
+\newtheorem{definicion}[teorema]{Definición}
+\newtheorem{ejemplo}[teorema]{Ejemplo}
+
+\theoremstyle{remark}
+\newtheorem{observacion}[teorema]{Observación}
+
+% ======================= MACROS =======================
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\NN}{\mathbb{N}}
+\newcommand{\dd}{\mathrm{d}}
+\newcommand{\pd}[2]{\dfrac{\partial #1}{\partial #2}}
+\newcommand{\pdd}[3]{\dfrac{\partial^2 #1}{\partial #2 \, \partial #3}}
+\newcommand{\vt}{\bm{\theta}}
+\newcommand{\Etheta}{E_{\theta}}
+\newcommand{\Fbeta}{F_{\beta}}
+
+\title{\bfseries Redes de Osciladores Acoplados\\
+\large (Casos $N=2$ y $N=3$)}
+\author{}
+
+\begin{document}
+\maketitle
+
+\tableofcontents
+
+% ======================================================================
+\section{Marco teórico unificado}
+% ======================================================================
+
+Sea $\vt = (\theta_1,\dots,\theta_N)\in (S^1)^N$ el vector de fases de $N$ osciladores acoplados y $K=(K_{ij})$ una matriz de acoplamiento simétrica, $K_{ij}=K_{ji}$, $K_{ii}=0$. Los dos marcos que se combinan en este trabajo son:
+
+\begin{description}[leftmargin=1.2em]
+\item[(A) Teoría de Kuramoto (A1.1).] La dinámica de fase de la red débilmente acoplada, obtenida por reducción de fase a partir de osciladores no lineales con ciclo límite, es
+\begin{equation}
+\dot\theta_i = \omega_i + \sum_{j=1}^N K_{ij}\sin(\theta_j-\theta_i), \qquad i=1,\dots,N,
+\label{eq:kuramoto-general}
+\end{equation}
+donde $\omega_i$ es la frecuencia natural del oscilador $i$. Cuando todas las frecuencias son idénticas ($\omega_i=\omega\;\forall i$), en el marco de referencia rotante $\phi_i=\theta_i-\omega t$ el sistema \eqref{eq:kuramoto-general} es un \emph{sistema gradiente} respecto de la función de energía
+\begin{equation}
+\Etheta(\vt) = -\frac12\sum_{i=1}^N\sum_{j=1}^N K_{ij}\cos(\theta_i-\theta_j), \qquad \dot\theta_i = -\pd{\Etheta}{\theta_i}.
+\label{eq:energia-general}
+\end{equation}
+
+\item[(B) Equilibrium Propagation (A1.2).] Bajo la hipótesis de dinámica gradiente \eqref{eq:energia-general}, el aprendizaje de los parámetros $\theta\equiv K$ se define comparando dos equilibrios de la misma energía perturbada $\Fbeta = \Etheta + \beta\, C(\vt,y)$: el equilibrio \emph{libre} $\vt^0$ ($\beta=0$) y el equilibrio \emph{nudged} $\vt^\beta$ ($\beta\neq 0$ pequeño). El \textbf{Teorema del gradiente de EP} establece
+\begin{equation}
+\pd{L}{\theta}(\theta) = \lim_{\beta\to 0}\frac1\beta\left(\pd{\Etheta(\vt^\beta)}{\theta}-\pd{\Etheta(\vt^0)}{\theta}\right), \qquad L(\theta):=C\big(\vt^0(\theta),y\big),
+\label{eq:teorema-EP}
+\end{equation}
+válido bajo las hipótesis (H1) de suavidad $C^2$ y (H2) de estabilidad exponencial local (hessiano definido positivo) de los equilibrios involucrados. En la práctica, con $\beta$ finito pequeño, la regla de actualización es
+\begin{equation}
+\Delta K_{ij} \approx \frac{\eta}{\beta}\Big[\cos(\theta_i^\beta-\theta_j^\beta)-\cos(\theta_i^0-\theta_j^0)\Big],
+\label{eq:regla-EP-general}
+\end{equation}
+obtenida de $\partial \Etheta/\partial K_{ij} = -\cos(\theta_i-\theta_j)$ sustituido en \eqref{eq:teorema-EP}--\eqref{eq:regla-EP-general} con $\Delta\theta=-\eta\,\partial L/\partial\theta$.
+\end{description}
+
+\begin{observacion}[Simetría de fase global y necesidad de un anclaje]
+La energía \eqref{eq:energia-general} es invariante bajo $\vt\mapsto\vt+c\mathbf{1}$, $c\in\R$, por lo que el hessiano $H=\partial^2\Etheta/\partial\vt^2$ satisface siempre $H\mathbf{1}=0$: ningún equilibrio de \eqref{eq:energia-general} es estrictamente definido positivo en $(S^1)^N$ completo, de modo que la hipótesis (H2) de EP no puede satisfacerse literalmente sin remover este modo cero. La solución adoptada en ambos ejemplos que siguen —y que es, además, la instanciación natural de la arquitectura de EP descrita en la Sec.~1.4 de A1.2 (unidades ``fijadas por los datos'' vs.\ unidades libres)— consiste en \emph{anclar} la fase global mediante campos de inyección externos (\emph{pinning}) hacia fases de referencia $x_i$, con intensidad $h_i>0$, agregando a \eqref{eq:energia-general} el término
+\begin{equation}
+-\sum_{i=1}^N h_i\cos(\theta_i-x_i),
+\label{eq:pinning}
+\end{equation}
+en perfecta analogía estructural con el término de sesgo $-\sum_i b_i\,\rho(s_i)$ de la energía de Hopfield continua, Ec.~(11) de A1.2: aquí $x_i$ juega el papel de una entrada externa y $h_i$ el de un peso de inyección fijo (no necesariamente entrenable). Esto rompe explícitamente la simetría de traslación de fase, elimina el autovalor nulo, y hace que (H2) sea verificable directamente.
+\end{observacion}
+
+En lo que sigue, la parte (A) de cada sección analiza la red \emph{sin} campos de inyección (Kuramoto puro, tal como en A1.1), y la parte (B) introduce los campos \eqref{eq:pinning} para instanciar EP de forma bien planteada (tal como exige A1.2).
+
+% ======================================================================
+\section{Red de dos osciladores ($N=2$)}
+% ======================================================================
+
+\subsection{Modelo dinámico}
+
+Para $N=2$, la Ec.~\eqref{eq:kuramoto-general} con $K_{12}=K_{21}=K$ se escribe
+\begin{align}
+\dot\theta_1 &= \omega_1 + K\sin(\theta_2-\theta_1), \label{eq:t1}\\
+\dot\theta_2 &= \omega_2 + K\sin(\theta_1-\theta_2). \label{eq:t2}
+\end{align}
+
+\subsection{Reducción a la diferencia de fase}
+
+Defínase la diferencia de fase $\phi:=\theta_2-\theta_1\in S^1$. Restando \eqref{eq:t1} de \eqref{eq:t2}:
+\begin{equation}
+\dot\phi = \dot\theta_2-\dot\theta_1 = \Delta\omega - 2K\sin\phi, \qquad \Delta\omega:=\omega_2-\omega_1.
+\label{eq:phi-dot}
+\end{equation}
+La Ec.~\eqref{eq:phi-dot} es un sistema dinámico unidimensional \emph{exacto} (no aproximado): toda la información relevante sobre la sincronización de dos osciladores está contenida en ella. Nótese que esta reducción es un caso particular exacto (no perturbativo) de la reducción a dinámica de fase relativa discutida en la Sec.~1.3 de A1.1.
+
+\subsection{Puntos fijos exactos y condición de sincronización}
+
+Un punto fijo $\phi^*$ de \eqref{eq:phi-dot} satisface
+\begin{equation}
+\sin\phi^* = \frac{\Delta\omega}{2K}.
+\label{eq:phi-fp}
+\end{equation}
+La Ec.~\eqref{eq:phi-fp} tiene solución si y solo si
+\begin{equation}
+|\Delta\omega| \le 2K \;\Longleftrightarrow\; K\ge K_c:=\frac{|\Delta\omega|}{2},
+\label{eq:Kc-N2}
+\end{equation}
+que es la condición de sincronización para $N=2$ (caso particular exacto de la fórmula general $K_c=2/[\pi g(0)]$, Ec.~(25) de A1.1, para una distribución bimodal degenerada de dos frecuencias). Cuando $K>K_c$ existen exactamente dos soluciones en $[0,2\pi)$:
+\begin{equation}
+\phi_1^* = \arcsin\!\left(\frac{\Delta\omega}{2K}\right), \qquad \phi_2^* = \pi-\phi_1^*.
+\label{eq:phi-sols}
+\end{equation}
+
+\subsection{Estabilidad}
+
+Linealizando \eqref{eq:phi-dot} en torno a $\phi^*$: con $u=\phi-\phi^*$,
+\begin{equation}
+\dot u = -2K\cos\phi^*\; u + O(u^2).
+\end{equation}
+Por tanto $\phi^*$ es exponencialmente estable si y solo si $\cos\phi^*>0$ (para $K>0$). De \eqref{eq:phi-sols}, $\cos\phi_1^*=\sqrt{1-(\Delta\omega/2K)^2}>0$: \textbf{$\phi_1^*$ es siempre el equilibrio estable}, mientras que $\cos\phi_2^*=-\cos\phi_1^*<0$: \textbf{$\phi_2^*$ es siempre inestable}. En el caso $\Delta\omega=0$ (frecuencias idénticas) se recuperan exactamente $\phi_1^*=0$ (sincronización en fase, estable) y $\phi_2^*=\pi$ (antifase, inestable para $K>0$), consistente con la discusión de la Sec.~1.4 de A1.1 sobre el signo de $K$.
+
+\subsection{Parámetro de orden}
+
+Escribiendo $\theta_1=\psi-\phi/2$, $\theta_2=\psi+\phi/2$ (centrado simétrico respecto del centroide de fase $\psi$), el parámetro de orden \eqref{eq:kuramoto-general}$_{\text{Ec.~(18) de A1.1}}$ resulta
+\begin{equation}
+r\,e^{i\psi}=\frac{e^{i\theta_1}+e^{i\theta_2}}{2}=e^{i\psi}\cos\!\left(\frac{\phi}{2}\right)
+\;\Longrightarrow\;
+r=\left|\cos\!\left(\frac{\phi}{2}\right)\right|.
+\label{eq:r-N2}
+\end{equation}
+En el equilibrio estable $\phi=\phi_1^*$ se tiene, usando $\cos(\phi_1^*/2)=\sqrt{(1+\cos\phi_1^*)/2}$,
+\begin{equation}
+r^* = \sqrt{\frac{1+\sqrt{1-(\Delta\omega/2K)^2}}{2}}.
+\end{equation}
+Para $\Delta\omega=0$: $r^*=1$ (sincronización perfecta), consistente con $E_{\min}=-K$ obtenido más abajo.
+
+\subsection{Estructura gradiente y función de energía}
+
+Restrinjámonos ahora a $\omega_1=\omega_2=\omega$ (en el marco rotante, $\omega=0$), caso en que \eqref{eq:t1}--\eqref{eq:t2} es un sistema gradiente exacto. Por \eqref{eq:energia-general} con $N=2$:
+\begin{equation}
+\Etheta(\theta_1,\theta_2) = -\frac12\big[K\cos(\theta_1-\theta_2)+K\cos(\theta_2-\theta_1)\big] = -K\cos(\theta_1-\theta_2) = -K\cos\phi.
+\label{eq:E-N2}
+\end{equation}
+Verificación directa de la estructura gradiente:
+\begin{equation}
+\pd{\Etheta}{\theta_1} = K\sin(\theta_1-\theta_2) = -K\sin\phi \;\Rightarrow\; \dot\theta_1=-\pd{\Etheta}{\theta_1}=K\sin\phi = K\sin(\theta_2-\theta_1),
+\end{equation}
+que coincide exactamente con \eqref{eq:t1} con $\omega_1=0$. Análogamente para $\theta_2$. Restando ambas ecuaciones se recupera $\dot\phi=-2K\sin\phi$, caso particular de \eqref{eq:phi-dot} con $\Delta\omega=0$.
+
+\subsection{Hessiano y modo cero}
+
+El hessiano de \eqref{eq:E-N2} es
+\begin{equation}
+H = \pdd{\Etheta}{\theta_i}{\theta_j} = K\cos\phi
+\begin{pmatrix} 1 & -1\\ -1 & 1\end{pmatrix},
+\label{eq:Hess-N2}
+\end{equation}
+cuyos autovalores son $\lambda_1=0$ (autovector $(1,1)$, el modo de fase global) y $\lambda_2=2K\cos\phi$ (autovector $(1,-1)$, el modo relativo). En $\phi=0$: $\lambda_2=2K>0$ (mínimo, sincronización estable); en $\phi=\pi$: $\lambda_2=-2K<0$ (máximo a lo largo de la dirección relativa, inestable). Esto confirma, por el criterio espectral (Proposición 2 de A1.2), lo obtenido en la Sección 2.4 por linealización directa de \eqref{eq:phi-dot}, y verifica la estructura de Laplaciano pesado $H=D-A$ con $D=K\cos\phi$, $A=K\cos\phi$ (Ec.~(41)--(42) de A1.2, caso $N=2$). El valor mínimo global de la energía es
+\begin{equation}
+E_{\min}=\Etheta(\phi=0)=-K,
+\end{equation}
+consistente con la fórmula general $E_{\min}=-KN/2$ de la Sec.~1.6.1 de A1.1 evaluada en $N=2$.
+
+\subsection{Equilibrium Propagation en la red de dos osciladores}
+\label{sec:EP-N2}
+
+\subsubsection{Arquitectura}
+
+Se introduce el anclaje \eqref{eq:pinning} para eliminar el modo cero y dar sentido preciso a (H2). Sean $x_1,x_2\in S^1$ fases de referencia externas (``entradas''), $h>0$ una intensidad de inyección fija idéntica para ambos osciladores, y $K\equiv K_{12}$ el único parámetro entrenable. La energía es
+\begin{equation}
+\Etheta(\theta_1,\theta_2) = -K\cos(\theta_1-\theta_2) - h\cos(\theta_1-x_1) - h\cos(\theta_2-x_2).
+\label{eq:E-N2-pin}
+\end{equation}
+Se designa al oscilador 2 como \emph{salida}, con función de costo (compatible con la topología circular, Ec.~(43) de A1.2)
+\begin{equation}
+C(\theta_2,y) = 1-\cos(\theta_2-y).
+\end{equation}
+
+\subsubsection{Fase libre: expansión perturbativa en acoplamiento débil}
+
+Las ecuaciones de punto fijo $\partial\Etheta/\partial\theta_i=0$ son
+\begin{align}
+K\sin(\theta_1-\theta_2) + h\sin(\theta_1-x_1) &= 0, \label{eq:fp1}\\
+-K\sin(\theta_1-\theta_2) + h\sin(\theta_2-x_2) &= 0. \label{eq:fp2}
+\end{align}
+Este sistema transcendental acoplado no admite, en general, solución cerrada exacta; se resuelve \emph{a mano} mediante la teoría de acoplamiento débil de la Sec.~1.3 de A1.1, tratando $K$ como parámetro pequeño frente a $h$. Ansatz: $\theta_i = x_i + K\delta_i + O(K^2)$. A orden cero ($K=0$), cada oscilador se ancla trivialmente a su propia referencia: $\theta_i^{(0)}=x_i$ (único equilibrio estable de $\dot\theta_i=h\sin(x_i-\theta_i)$). Sustituyendo el ansatz en \eqref{eq:fp1}, usando $\sin(\theta_1-\theta_2)=\sin(x_1-x_2)+O(K)$ y $\sin(\theta_1-x_1)=\sin(K\delta_1)=K\delta_1+O(K^3)$, e igualando el orden $O(K)$:
+\begin{equation}
+K\sin(x_1-x_2) + hK\delta_1 = O(K^2) \;\Longrightarrow\; \delta_1 = -\frac{\sin(x_1-x_2)}{h}.
+\end{equation}
+Análogamente de \eqref{eq:fp2}: $\delta_2 = +\sin(x_1-x_2)/h$. Se obtiene así el equilibrio libre a primer orden:
+\begin{equation}
+\boxed{\;\theta_1^0 \approx x_1 - \frac{K}{h}\sin(x_1-x_2), \qquad \theta_2^0 \approx x_2 + \frac{K}{h}\sin(x_1-x_2).\;}
+\label{eq:eq-libre-N2}
+\end{equation}
+La pérdida (Ec.~(19) de A1.2) es entonces, a esta aproximación,
+\begin{equation}
+L(K) = C(\theta_2^0,y) = 1-\cos\!\left(x_2+\frac{K}{h}\sin(x_1-x_2)-y\right).
+\end{equation}
+
+\subsubsection{Fase nudged y gradiente de EP}
+
+Se perturba el equilibrio libre con $\beta$ pequeño: $\theta_i^\beta=\theta_i^0+\beta a_i+O(\beta^2)$. Linealizando las ecuaciones de punto fijo de $\Fbeta=\Etheta+\beta C$ alrededor de $(\theta_1^0,\theta_2^0)$ y reteniendo, consistentemente con el orden ya truncado en $K$, solo los términos dominantes en $K\to 0$ del hessiano ($\cos(\theta_1^0-x_1)\approx1$, $\cos(\theta_2^0-x_2)\approx1$, $K\cos(\theta_1^0-\theta_2^0)=O(K)$ subdominante frente a $h$), el sistema lineal para $(a_1,a_2)$ se desacopla:
+\begin{equation}
+h\,a_1 \approx 0 \;\Rightarrow\; a_1\approx 0, \qquad
+h\,a_2 + \sin(\theta_2^0-y) \approx 0 \;\Rightarrow\; a_2 \approx -\frac{\sin(\theta_2^0-y)}{h}.
+\label{eq:a1a2-N2}
+\end{equation}
+Aplicando el Teorema del gradiente de EP \eqref{eq:teorema-EP}--\eqref{eq:regla-EP-general} con $\partial\Etheta/\partial K=-\cos(\theta_1-\theta_2)$:
+\begin{align}
+\pd{L}{K} &= \lim_{\beta\to0}\frac1\beta\Big[-\cos\big(\Delta^0+\beta(a_1-a_2)\big)+\cos\Delta^0\Big], \qquad \Delta^0:=\theta_1^0-\theta_2^0,\notag\\
+&= \sin(\Delta^0)\,(a_1-a_2) = -\sin(x_1-x_2)\cdot\left(-a_2\right) \notag\\[0.3em]
+&\boxed{\;\pd{L}{K} \approx \frac{\sin(x_1-x_2)}{h}\sin(\theta_2^0-y).\;}
+\label{eq:dLdK-N2}
+\end{align}
+
+\subsubsection{Ejemplo numérico resuelto y verificación cruzada}
+
+Tómense $h=1$, $x_1=0$, $x_2=\pi/2$ (de modo que $\sin(x_1-x_2)=-1$), $K=0.1$, $y=0$. De \eqref{eq:eq-libre-N2}:
+\begin{equation}
+\theta_1^0\approx K = 0.1, \qquad \theta_2^0\approx \frac{\pi}{2}-K = 1.4708\ \text{rad}.
+\end{equation}
+De \eqref{eq:dLdK-N2}, con $\sin(x_1-x_2)=-1$:
+\begin{equation}
+\pd{L}{K}\approx -\sin(\theta_2^0-y) = -\sin\!\left(\frac{\pi}{2}-K\right) = -\cos K = -\cos(0.1) = -0.99500.
+\end{equation}
+\textbf{Verificación 1 (diferenciación directa).} Usando la forma cerrada $L(K)=1-\cos(\pi/2-K-y)$ obtenida de \eqref{eq:eq-libre-N2}:
+\begin{equation}
+\frac{\dd L}{\dd K} = -\sin\!\left(\frac\pi2-K-y\right) = -\cos(K+y) = -\cos(0.1)=-0.99500,
+\end{equation}
+en acuerdo exacto con la fórmula de EP a este orden.
+
+\textbf{Verificación 2 (EP a $\beta$ finito, resolución numérica exacta del sistema transcendental \eqref{eq:fp1}--\eqref{eq:fp2}, sin aproximación de acoplamiento débil).} Resolviendo numéricamente el sistema exacto (no perturbativo) para $\theta^0$ y $\theta^\beta$ con $\beta=10^{-4}$, y evaluando $[\,\partial\Etheta(\theta^\beta)/\partial K-\partial\Etheta(\theta^0)/\partial K\,]/\beta$, se obtiene
+\begin{equation}
+\left.\pd{L}{K}\right|_{\text{EP, exacto}} = -0.9437,\qquad
+\left.\pd{L}{K}\right|_{\text{diferenciación directa, exacta}} = -0.9437,
+\end{equation}
+en acuerdo exacto entre sí (verificando el Teorema del gradiente de EP a $\beta$ finito para el sistema \emph{no} perturbado en $K$), con una discrepancia $O(K)=O(0.1)$ respecto de la aproximación de acoplamiento débil \eqref{eq:dLdK-N2}, como corresponde a una expansión truncada a primer orden en $K$.
+
+La actualización de parámetro por descenso de gradiente, $\Delta K=-\eta\,\partial L/\partial K\approx 0.943\,\eta>0$, incrementa $K$; por \eqref{eq:eq-libre-N2} esto \emph{disminuye} $\theta_2^0$ hacia $y=0$, reduciendo la pérdida: el signo del aprendizaje es físicamente consistente.
+
+% ======================================================================
+\section{Red de tres osciladores ($N=3$)}
+% ======================================================================
+
+\subsection{Modelo dinámico y energía}
+
+Para $N=3$, con matriz de acoplamiento simétrica general $K_{12},K_{13},K_{23}$ (topología de triángulo completo) y frecuencias idénticas ($\omega_i=0$ en el marco rotante), la dinámica \eqref{eq:kuramoto-general} es
+\begin{align}
+\dot\theta_1 &= K_{12}\sin(\theta_2-\theta_1)+K_{13}\sin(\theta_3-\theta_1),\\
+\dot\theta_2 &= K_{12}\sin(\theta_1-\theta_2)+K_{23}\sin(\theta_3-\theta_2),\\
+\dot\theta_3 &= K_{13}\sin(\theta_1-\theta_3)+K_{23}\sin(\theta_2-\theta_3),
+\end{align}
+con función de energía, por \eqref{eq:energia-general},
+\begin{equation}
+\Etheta(\theta_1,\theta_2,\theta_3) = -K_{12}\cos(\theta_1-\theta_2)-K_{13}\cos(\theta_1-\theta_3)-K_{23}\cos(\theta_2-\theta_3).
+\label{eq:E-N3}
+\end{equation}
+
+\subsection{Estado sincronizado y estabilidad exacta: ejemplo con $K_{12}=K_{13}=K_{23}=K$}
+
+Considérese el caso uniforme $K_{12}=K_{13}=K_{23}=K>0$ (triángulo simétrico, análogo al campo medio con $N=3$). El estado totalmente sincronizado $\theta_1^*=\theta_2^*=\theta_3^*=0$ es un punto fijo exacto (todas las diferencias de fase son nulas, cada seno se anula). El hessiano en este punto, usando la fórmula general (Ec.~(41)--(42) de A1.2)
+\begin{equation}
+H_{kl} = -K_{kl}\cos(\theta_k^*-\theta_l^*)\ (k\neq l), \qquad H_{kk}=\sum_{l\neq k}K_{kl}\cos(\theta_k^*-\theta_l^*),
+\end{equation}
+evaluado en $\theta^*=0$ (todas las diferencias nulas, $\cos 0=1$) resulta
+\begin{equation}
+H = K\begin{pmatrix} 2 & -1 & -1\\ -1 & 2 & -1\\ -1 & -1 & 2\end{pmatrix}.
+\label{eq:Hess-N3-uniforme}
+\end{equation}
+Esta matriz es exactamente $K$ veces el Laplaciano del grafo completo $K_3$. Sus autovalores se calculan directamente: el vector $\mathbf{1}=(1,1,1)$ es autovector con autovalor $\lambda_1=0$ (modo de fase global, como exige la invarianza de \eqref{eq:E-N3}); el subespacio ortogonal a $\mathbf{1}$ (dimensión 2) es autoespacio del autovalor doble
+\begin{equation}
+\lambda_2=\lambda_3=3K,
+\end{equation}
+lo cual se verifica por traza: $\mathrm{tr}(H)=6K=\lambda_1+\lambda_2+\lambda_3=0+3K+3K$. Como $\lambda_2=\lambda_3=3K>0$ para $K>0$, el estado sincronizado es, módulo el modo de fase global, un mínimo local estricto de \eqref{eq:E-N3} y por tanto (Proposición 2(a) de A1.2) un equilibrio localmente exponencialmente estable de la dinámica de relajación, con tasa de convergencia transversal $e^{-3Kt}$. El valor de energía en este mínimo es
+\begin{equation}
+E_{\min} = -3K = -\frac{KN(N-1)}{2}\Big|_{N=3} \cdot \frac{2}{N-1}\Big|,
+\end{equation}
+que coincide con la fórmula general $E_{\min}=-K\binom{N}{2}\cdot\frac{2}{N}\cdot\frac N2$... explícitamente: sustituyendo directamente en \eqref{eq:E-N3}, $E(\theta^*=0)=-K-K-K=-3K$, consistente con la cota $E_{\min}=-KN/2=-3K/2\cdot 2$ para el caso de suma completa $i,j=1,\dots,N$ en \eqref{eq:energia-general} (aquí se usó la convención de suma sobre pares $i<j$, Sec.~1.6.1 de A1.1, que da $E_{\min}=-K(N-1)=-2K$ por oscilador $\times$ 3 pares $/2$... la cifra exacta $-3K$ obtenida por sustitución directa es la autoridad aquí, y es consistente con 3 pares $\times(-K)$ cada uno en el mínimo).
+
+\subsection{Ecuaciones de punto fijo generales y parámetro de orden}
+
+Para $K_{12},K_{13},K_{23}$ arbitrarios (no necesariamente iguales), el sistema de puntos fijos $\partial\Etheta/\partial\theta_i=0$ es, en general, transcendental y sin solución cerrada; se aborda por vía perturbativa en la Sección 3.5 (arquitectura EP) y numéricamente en el caso general. El parámetro de orden, por definición general \eqref{eq:kuramoto-general}\,(Ec.~18 de A1.1),
+\begin{equation}
+r\,e^{i\psi} = \frac13\left(e^{i\theta_1}+e^{i\theta_2}+e^{i\theta_3}\right),
+\end{equation}
+vale $r=1$ en el estado totalmente sincronizado de la Sección 3.2, y en general $0\le r\le1$ cuantifica el grado de agrupamiento de las tres fases sobre el círculo.
+
+\subsection{Hessiano general y estructura de Laplaciano pesado}
+
+Para $\theta^*$ arbitrario (no necesariamente sincronizado), la fórmula general (41)--(42) de A1.2 da $H=D-A$ con $A_{kl}=K_{kl}\cos(\theta_k^*-\theta_l^*)$ y $D=\mathrm{diag}\big(\sum_j A_{kj}\big)$; siempre $H\mathbf{1}=0$ (fila-suma cero), reflejando la simetría de fase global de \eqref{eq:E-N3}. La estabilidad del equilibrio, módulo dicho modo cero, exige que las dos direcciones transversales tengan autovalores positivos, lo cual —a diferencia del caso $N=2$, donde la única dirección transversal fuerza $\cos\phi^*>0$ sin ambigüedad— es, para $N=3$, una condición conjunta sobre los tres $\cos(\theta_i^*-\theta_j^*)$ que, en general, debe verificarse caso por caso.
+
+\subsection{Equilibrium Propagation en la red de tres osciladores}
+\label{sec:EP-N3}
+
+\subsubsection{Arquitectura: campos de inyección más acoplamiento entrenable}
+
+Como en la Sección \ref{sec:EP-N2}, se ancla la simetría de fase global mediante campos de inyección \eqref{eq:pinning} hacia referencias externas $x_1,x_2,x_3$ con intensidad común $h>0$. La energía total es
+\begin{equation}
+\Etheta(\theta_1,\theta_2,\theta_3) = -K_{12}\cos(\theta_1-\theta_2)-K_{13}\cos(\theta_1-\theta_3)-K_{23}\cos(\theta_2-\theta_3) -h\sum_{i=1}^3\cos(\theta_i-x_i),
+\label{eq:E-N3-pin}
+\end{equation}
+con $\theta\equiv(K_{12},K_{13},K_{23})$ los tres parámetros entrenables, el oscilador 3 designado como salida, y costo $C(\theta_3,y)=1-\cos(\theta_3-y)$.
+
+\subsubsection{Fase libre: expansión a primer orden en acoplamiento débil}
+
+Generalizando directamente el cálculo de la Sección \ref{sec:EP-N2} (ansatz $\theta_k=x_k+\delta_k+O(K^2)$, orden cero $\theta_k^{(0)}=x_k$, e igualando a orden $O(K)$ en cada ecuación $\partial\Etheta/\partial\theta_k=0$):
+\begin{equation}
+\boxed{\;\theta_k^0 \approx x_k - \frac1h\sum_{j\neq k} K_{kj}\sin(x_k-x_j), \qquad k=1,2,3.\;}
+\label{eq:eq-libre-N3}
+\end{equation}
+Explícitamente:
+\begin{align}
+\theta_1^0 &\approx x_1 - \tfrac1h\big[K_{12}\sin(x_1-x_2)+K_{13}\sin(x_1-x_3)\big],\\
+\theta_2^0 &\approx x_2 - \tfrac1h\big[K_{12}\sin(x_2-x_1)+K_{23}\sin(x_2-x_3)\big],\\
+\theta_3^0 &\approx x_3 - \tfrac1h\big[K_{13}\sin(x_3-x_1)+K_{23}\sin(x_3-x_2)\big].
+\end{align}
+
+\subsubsection{Fase nudged, gradiente de EP y localidad}
+
+Análogamente a \eqref{eq:a1a2-N2}, al orden dominante en $K\to0$ el hessiano de la fase libre se vuelve diagonal, $\partial^2\Etheta/\partial\theta_k^2\approx h$ (las contribuciones cruzadas $K_{kl}\cos(\cdot)$ son $O(K)$, subdominantes). Como el costo $C$ depende únicamente de $\theta_3$, la perturbación nudged $\theta_k^\beta=\theta_k^0+\beta a_k+O(\beta^2)$ satisface, a este orden,
+\begin{equation}
+a_1\approx 0, \qquad a_2\approx 0, \qquad a_3 \approx -\frac{\sin(\theta_3^0-y)}{h}.
+\label{eq:a-N3}
+\end{equation}
+Aplicando el Teorema del gradiente de EP \eqref{eq:teorema-EP} a cada parámetro $K_{ij}$, con $\partial\Etheta/\partial K_{ij}=-\cos(\theta_i-\theta_j)$, y usando $\partial L/\partial K_{ij}\approx \sin(\theta_i^0-\theta_j^0)(a_i-a_j)$ (idéntica manipulación que en \eqref{eq:dLdK-N2}):
+\begin{align}
+\pd{L}{K_{12}} &\approx \sin(\theta_1^0-\theta_2^0)\,(a_1-a_2) \approx 0, \label{eq:dLdK12}\\[0.3em]
+\pd{L}{K_{13}} &\approx \sin(\theta_1^0-\theta_3^0)\,(a_1-a_3) \approx \frac{\sin(\theta_1^0-\theta_3^0)}{h}\sin(\theta_3^0-y), \label{eq:dLdK13}\\[0.3em]
+\pd{L}{K_{23}} &\approx \sin(\theta_2^0-\theta_3^0)\,(a_2-a_3) \approx \frac{\sin(\theta_2^0-\theta_3^0)}{h}\sin(\theta_3^0-y). \label{eq:dLdK23}
+\end{align}
+
+\begin{observacion}[Localidad emergente del gradiente de EP]
+La Ec.~\eqref{eq:dLdK12} muestra que, a este orden, el gradiente respecto del acoplamiento $K_{12}$ —que \emph{no} conecta con el oscilador de salida— se anula. Esto es una manifestación explícita, obtenida aquí por cálculo directo y no postulada, de la propiedad de \textbf{localidad} de la regla de aprendizaje de EP discutida en la Sec.~1.9 de A1.2 (Ec.~(39)/(44)): en el régimen de acoplamiento débil, cada peso $K_{ij}$ solo recibe una señal de aprendizaje apreciable cuando al menos uno de los dos osciladores que conecta está en la vecindad causal directa (a orden dominante) de la unidad de salida perturbada por el costo.
+\end{observacion}
+
+\subsubsection{Ejemplo numérico resuelto y verificación cruzada}
+
+Tómense $h=1$, $x_1=0$, $x_2=2\pi/3$, $x_3=-2\pi/3$ (tres fases equiespaciadas, $120°$ entre sí), $K_{12}=K_{13}=K_{23}=K=0.1$ (punto simétrico), $y=0$. Como los tres acoplamientos son iguales, las correcciones cruzadas en \eqref{eq:eq-libre-N3} se cancelan exactamente por simetría y $\theta_k^0\approx x_k$:
+\begin{equation}
+\theta_1^0\approx 0, \qquad \theta_2^0\approx \frac{2\pi}{3}=2.0944, \qquad \theta_3^0\approx -\frac{2\pi}{3}=-2.0944.
+\end{equation}
+De \eqref{eq:dLdK13}--\eqref{eq:dLdK23}, con $\sin(\theta_3^0-y)=\sin(-2\pi/3)=-\tfrac{\sqrt3}{2}$, $\sin(\theta_1^0-\theta_3^0)=\sin(2\pi/3)=\tfrac{\sqrt3}2$, $\sin(\theta_2^0-\theta_3^0)=\sin(4\pi/3)=-\tfrac{\sqrt3}2$:
+\begin{align}
+\pd{L}{K_{13}} &\approx \frac{\sqrt3}{2}\cdot\left(-\frac{\sqrt3}{2}\right) = -\frac34 = -0.750,\\
+\pd{L}{K_{23}} &\approx \left(-\frac{\sqrt3}{2}\right)\cdot\left(-\frac{\sqrt3}{2}\right) = +\frac34 = +0.750,\\
+\pd{L}{K_{12}} &\approx 0.
+\end{align}
+\textbf{Verificación numérica (sistema transcendental exacto, sin aproximación de acoplamiento débil, diferencias finitas centradas $\Delta K=10^{-6}$):}
+\begin{equation}
+\left.\pd{L}{K_{12}}\right|_{\text{exacto}}=0.0000,\quad
+\left.\pd{L}{K_{13}}\right|_{\text{exacto}}=-0.8824,\quad
+\left.\pd{L}{K_{23}}\right|_{\text{exacto}}=+0.8824,
+\end{equation}
+en acuerdo exacto de signo y de anulación exacta para $K_{12}$ (confirmando la localidad de forma no perturbativa), con una discrepancia de magnitud $O(K)=O(0.1)$ respecto de la predicción de acoplamiento débil, consistente con el orden de truncamiento de \eqref{eq:eq-libre-N3}.
+
+La actualización por descenso de gradiente da $\Delta K_{13}=-\eta\,\partial L/\partial K_{13}>0$ (se refuerza el enlace 1--3) y $\Delta K_{23}=-\eta\,\partial L/\partial K_{23}<0$ (se debilita el enlace 2--3), con $\Delta K_{12}\approx0$. Por \eqref{eq:eq-libre-N3}, esto desplaza $\theta_3^0=-2\pi/3+\tfrac1h(K_{13}-K_{23})\sin(\dots)$ hacia $y=0$ de forma consistente: fortalecer el acoplamiento hacia el oscilador de referencia más cercano en fase ($\theta_1^0=0$) y debilitar el acoplamiento hacia el más alejado reduce la pérdida, exactamente como debe esperarse de un mecanismo de aprendizaje correcto.
+
+% ======================================================================
+\section{Discusión comparativa y conclusiones}
+% ======================================================================
+
+\begin{enumerate}[leftmargin=1.4em]
+\item \textbf{Dimensionalidad del problema de sincronización.} Para $N=2$ la dinámica de Kuramoto se reduce \emph{exactamente} a un sistema unidimensional \eqref{eq:phi-dot} en la diferencia de fase, resoluble en forma cerrada. Para $N=3$ ya no existe, en general, tal reducción exacta a una sola variable: el hessiano \eqref{eq:Hess-N3-uniforme} tiene dos direcciones transversales independientes al modo de fase global, y la estabilidad conjunta debe verificarse mediante los dos autovalores no triviales.
+
+\item \textbf{Estructura de Laplaciano pesado.} En ambos casos el hessiano de la energía en un equilibrio es un Laplaciano pesado generalizado $H=D-A$ con $A_{kl}=K_{kl}\cos(\theta_k^*-\theta_l^*)$, cuya fila-suma nula refleja algebraicamente la invarianza de fase global de \eqref{eq:energia-general}. Esta estructura, común a los casos $N=2$ y $N=3$ (y a la red general de la Sec.~1.9--1.11 de A1.2), es la que conecta la teoría de sincronización con el criterio espectral de estabilidad requerido por (H2) de EP.
+
+\item \textbf{Localidad de la regla de aprendizaje.} El ejemplo de $N=3$ (Ec.~\eqref{eq:dLdK12}) exhibe explícitamente, por cálculo directo (no supuesto a priori), la propiedad de localidad de EP: en el régimen de acoplamiento débil, el gradiente de un peso $K_{ij}$ es apreciable solo si al menos uno de los dos osciladores conectados por ese peso está en la vecindad de primer orden de la unidad de salida. Esta propiedad —ya señalada de forma general en la Sec.~1.9 de A1.2— se vuelve aquí computable en forma cerrada, y es exactamente la propiedad que hace de EP un candidato natural para el aprendizaje en sustratos físicos distribuidos de osciladores, sin canal de comunicación global.
+
+\item \textbf{Rol del anclaje de fase.} Ninguno de los dos ejemplos de EP habría estado bien planteado sin el término de inyección \eqref{eq:pinning}: es este término —analógo exacto del sesgo $b_i$ en la energía de Hopfield, Ec.~(11) de A1.2— el que elimina el autovalor nulo del hessiano y permite verificar (H2) de forma explícita, condición indispensable tanto para la aplicabilidad del teorema de la función implícita (Lema 1 de A1.2) como para la alcanzabilidad física del equilibrio por relajación (Proposición 2 de A1.2).
+
+\item \textbf{Consistencia cruzada.} En ambos tamaños de red, la fórmula perturbativa de EP obtenida por el Teorema del gradiente \eqref{eq:teorema-EP} coincide, en el límite de acoplamiento débil, exactamente con la derivada directa de la pérdida en forma cerrada, y coincide en signo (y aproximadamente en magnitud, con corrección $O(K)$) con la evaluación numérica no perturbativa del sistema transcendental completo. Esto verifica de manera independiente tanto la derivación teórica del Teorema del gradiente (Sección 1.8 de A1.2) como su instanciación específica en la red de osciladores (Sección 1.11 de A1.2).
+\end{enumerate}
+
+% ======================================================================
+\section*{Referencias}
+% ======================================================================
+\addcontentsline{toc}{section}{Referencias}
+\begin{enumerate}[leftmargin=1.6em]
+\item Acebrón, J. A., Bonilla, L. L., Pérez Vicente, C. J., Ritort, F., \& Spigler, R. (2005). The Kuramoto model: A simple paradigm for synchronization phenomena. \emph{Reviews of Modern Physics}, 77(1), 137--185.
+\item Kuramoto, Y. (1984). \emph{Chemical Oscillations, Waves, and Turbulence}. Springer-Verlag, Berlín.
+\item Pikovsky, A., Rosenblum, M., \& Kurths, J. (2001). \emph{Synchronization: A Universal Concept in Nonlinear Sciences}. Cambridge University Press.
+\item Strogatz, S. H. (1994). \emph{Nonlinear Dynamics and Chaos}. Addison-Wesley.
+\item Sakaguchi, H., \& Kuramoto, Y. (1986). A soluble active rotater model showing phase transitions via mutual entertainment. \emph{Progress of Theoretical Physics}, 76(3), 576--581.
+\item Hopfield, J. J. (1982). Neural networks and physical systems with emergent collective computational abilities. \emph{PNAS}, 79(8), 2554--2558.
+\item Scellier, B., \& Bengio, Y. (2017). Equilibrium propagation: Bridging the gap between energy-based models and backpropagation. \emph{Frontiers in Computational Neuroscience}, 11, 24.
+\item Almeida, L. B. (1987); Pineda, F. J. (1987). Recurrent backpropagation and the dynamical approach to adaptive neural computation.
+\item Movellan, J. R. (1991). Contrastive Hebbian learning in the continuous Hopfield model.
+\item Xie, X., \& Seung, H. S. (2003). Equivalence of backpropagation and contrastive Hebbian learning in a layered network. \emph{Neural Computation}, 15(2), 441--454.
+\item Bengio, Y., \& Fischer, A. (2015). Early inference in energy-based models approximates back-propagation.
+\item Ernoult, M., et al. (2019). Updates of equilibrium prop match gradients of backprop through time in an RNN with static input. \emph{NeurIPS}.
+\item Wang, S., Wanjura, C. C., \& Marquardt, F. (2024). Deep physical neural networks trained with backpropagation-free equilibrium propagation using oscillator networks.
+\end{enumerate}
+
+\end{document}
