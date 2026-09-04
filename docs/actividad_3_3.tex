@@ -1,0 +1,392 @@
+\documentclass[11pt]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish]{babel}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{geometry}
+\usepackage{enumitem}
+\usepackage{bm}
+\usepackage{hyperref}
+\geometry{margin=2.7cm}
+
+\newtheorem{theorem}{Teorema}[section]
+\newtheorem{lemma}[theorem]{Lema}
+\newtheorem{proposition}[theorem]{Proposición}
+\newtheorem{corollary}[theorem]{Corolario}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definición}
+\newtheorem{hypothesis}[theorem]{Hipótesis}
+\newtheorem{example}[theorem]{Ejemplo}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Observación}
+
+\newcommand{\Sph}{\mathbb{S}^1}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Lam}{\Lambda}
+\newcommand{\thF}{\theta_F}
+\newcommand{\thI}{\theta_I}
+\newcommand{\thO}{\theta_O}
+\DeclareMathOperator*{\argmin}{arg\,min}
+
+\title{Equilibrium Propagation sobre la variedad de fase $(\Sph)^N$:\\
+derivación general y garantías de convergencia del aprendizaje}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Esta actividad traslada la construcción de Equilibrium Propagation (EP) desarrollada en A1.2 sobre $\R^n$ a la variedad de fase $(\Sph)^N$, de manera general y no atada a ninguna arquitectura particular, y aborda la pregunta dejada abierta en A3.1: bajo qué condiciones la iteración de la regla de actualización de pesos converge, desde una inicialización arbitraria, hacia una solución correcta. No se repite aquí la comparación de arquitecturas ni el teorema de imposibilidad por inversión global de fase, que pertenecen a la actividad derivada correspondiente.
+\end{abstract}
+
+\tableofcontents
+
+\section{Alcance y relación con el trabajo previo}
+
+El informe del proyecto y A1.1--A1.2 introducen el modelo de Kuramoto como sistema basado en energía y construyen EP sobre $\R^n$. A3.1 instancia EP sobre una arquitectura fija (2 entradas--1 oculta--1 salida con sesgo) y verifica que la solución hallada numéricamente es punto fijo de la regla de actualización, sin analizar si —ni bajo qué condiciones— la iteración de esa regla converge a dicho punto fijo desde una inicialización arbitraria de los pesos.
+
+El objetivo de esta actividad es doble:
+\begin{enumerate}[label=(\roman*)]
+\item reformular EP directamente sobre $(\Sph)^N$, con hipótesis explícitas y demostraciones completas, agnóstica de arquitectura;
+\item estudiar en profundidad la convergencia del \emph{aprendizaje} (la dinámica de los pesos), distinguiéndola de la convergencia de la \emph{relajación de fase} y de la mera existencia de un punto fijo de la regla.
+\end{enumerate}
+La arquitectura de A3.1 se usará solo como ilustración puntual, nunca como base de la derivación.
+
+\section{Formalización general sobre $(\Sph)^N$}
+
+\subsection{Notación}
+
+Sea $\mathcal V=\{1,\dots,N\}$ el conjunto de osciladores, particionado en entradas $\mathcal V_I$, ocultas $\mathcal V_H$ y salidas $\mathcal V_O$; sea $\mathcal V_F=\mathcal V_H\cup\mathcal V_O$ el conjunto de unidades \emph{libres}, $M=|\mathcal V_F|$. El estado de fase es $\theta=(\theta_i)_{i\in\mathcal V}\in(\Sph)^N$, con $\thI=(\theta_i)_{i\in\mathcal V_I}$ fijado externamente por el patrón de entrada $x$, y $\thF=(\theta_i)_{i\in\mathcal V_F}\in(\Sph)^M$ libre.
+
+Sea $\mathcal E\subset\binom{\mathcal V}{2}$ el conjunto de aristas de acoplamiento. Los parámetros entrenables son
+\[
+\lambda=\big((K_{ij})_{(i,j)\in\mathcal E},\,(b_i)_{i\in\mathcal V}\big)\in\Lam=\R^{|\mathcal E|+N},
+\]
+con $K_{ij}=K_{ji}$ (simetría impuesta por construcción, no como hipótesis adicional). Indexamos genéricamente $\lambda_a$, $a=1,\dots,P$, $P=|\mathcal E|+N$.
+
+\subsection{Energía}
+
+\begin{equation}
+E(\theta;\lambda)\;=\;-\sum_{(i,j)\in\mathcal E}K_{ij}\cos(\theta_i-\theta_j)\;-\;\sum_{i\in\mathcal V}b_i\cos(\theta_i-\varphi_i),
+\label{eq:energy}
+\end{equation}
+donde $\varphi_i$ es una fase de referencia fija (p.\ ej.\ $\varphi_i=0$), que representa cada sesgo como acoplamiento a un oscilador ``de referencia'' de fase constante. Esta es la generalización directa del modelo de Kuramoto/Hopfield de A1.1--A1.2, escrita ahora como función en $(\Sph)^N$ en lugar de $\R^n$.
+
+\begin{remark}[Coordenadas y Hessiana en $(\Sph)^N$]
+$(\Sph)^M=\R^M/(2\pi\mathbb Z)^M$ es una variedad plana: dos cartas angulares cualesquiera difieren por una traslación, que es una isometría de la métrica euclídea plana heredada. En consecuencia, para $f\in C^2\big((\Sph)^M\big)$, la matriz de segundas derivadas $\partial^2 f/\partial\theta_i\partial\theta_j$ calculada en cualquier carta angular es la \emph{misma} función suave globalmente bien definida sobre $(\Sph)^M$ (no solo en puntos críticos, a diferencia de una variedad curva genérica). Esto permite hablar sin ambigüedad de ``la Hessiana de $E$'' en cualquier punto de $(\Sph)^M$, usando el cálculo ordinario en $\R^M$ localmente.
+\end{remark}
+
+\subsection{Función de costo sobre $\Sph$}
+
+Dado un patrón objetivo $y=(y_o)_{o\in\mathcal V_O}\in(\Sph)^{|\mathcal V_O|}$, se define
+\begin{equation}
+C(\thO;y)\;=\;\sum_{o\in\mathcal V_O}\big(1-\cos(\theta_o-y_o)\big).
+\label{eq:cost}
+\end{equation}
+
+\begin{remark}[Por qué no el costo cuadrático euclídeo]
+El costo euclídeo $\sum_o (\theta_o-y_o)^2$ no está bien definido sobre $\Sph$: $\theta_o$ y $\theta_o+2\pi$ representan el mismo punto pero dan valores distintos de $(\theta_o-y_o)^2$; la función no es invariante ante la acción del grupo $2\pi\mathbb Z$ y por lo tanto no desciende a una función suave (ni siquiera continua globalmente, por el salto en la rama principal) en el cociente $\Sph=\R/2\pi\mathbb Z$. El costo \eqref{eq:cost} sí es suave y $2\pi$-periódico en cada argumento (es composición de $\cos$, que sí desciende al cociente), no negativo, con mínimo global único $C=0$ exactamente en $\theta_o=y_o\ (\mathrm{mod}\ 2\pi)$ para cada $o$, y su gradiente,
+\[
+\frac{\partial C}{\partial \theta_o}=\sin(\theta_o-y_o),
+\]
+es la señal de error natural en la topología del círculo (mide el desplazamiento angular con signo, acotado, sin las patologías de discontinuidad de $(\theta_o-y_o)^2$ al cruzar la rama $\pm\pi$). Es, en este sentido, el análogo consistente de la distancia cuadrática en $\R^n$ usada en A1.2.
+\end{remark}
+
+\subsection{Energía perturbada y fases}
+
+Para $\beta\in\R$,
+\[
+F_\beta(\theta;\lambda)\;:=\;E(\theta;\lambda)+\beta\,C(\thO;y).
+\]
+Con $\thI=x$ fijo, definimos, cuando existen y son únicos (Sección \ref{sec:hyp}):
+\begin{align}
+\theta^0(\lambda)&:=\argmin_{\thF\in(\Sph)^M} E(\thF,\thI;\lambda) &&\text{(fase libre)},\\
+\theta^\beta(\lambda)&:=\argmin_{\thF\in(\Sph)^M} F_\beta(\thF,\thI;\lambda) &&\text{(fase anidada/perturbada)}.
+\end{align}
+El objetivo de aprendizaje para el patrón $(x,y)$ es
+\[
+L(\lambda):=C\big(\theta^0(\lambda)_O;y\big),
+\]
+y, sobre un conjunto de datos $\mathcal D$, $\bar L(\lambda)=\frac1{|\mathcal D|}\sum_{(x,y)\in\mathcal D}L_{(x,y)}(\lambda)$.
+
+\section{Hipótesis de aplicabilidad}
+\label{sec:hyp}
+
+\begin{hypothesis}[A1 -- Compacidad]
+$(\Sph)^M$ es compacto (producto finito de compactos) y $E(\cdot,\thI;\lambda)\in C^\infty\big((\Sph)^M\big)$ (suma finita de cosenos). Por el teorema del valor extremo de Weierstrass \emph{(Rudin, 1976, Thm.\ 4.16)}, $E(\cdot,\thI;\lambda)$ alcanza su mínimo global en $(\Sph)^M$ para todo $\lambda$. En particular \textbf{la existencia} de $\theta^0(\lambda)$ (y de $\theta^\beta(\lambda)$, para $F_\beta\in C^\infty$ también) está garantizada sin hipótesis de coercividad, a diferencia del caso $\R^n$ de A1.2, donde la compacidad no es automática.
+\end{hypothesis}
+
+\begin{hypothesis}[A2 -- No degeneración de la Hessiana]
+En el minimizador considerado $\theta^0(\lambda_0)$, la Hessiana
+\[
+H(\lambda_0):=\frac{\partial^2 E}{\partial\thF^2}\big(\theta^0(\lambda_0),\thI;\lambda_0\big)\in\R^{M\times M}
+\]
+es simétrica (igualdad de derivadas parciales cruzadas para $E\in C^2$, Rudin 1976, Thm.\ 9.41) y \textbf{definida positiva}.
+\end{hypothesis}
+
+\begin{hypothesis}[A3 -- Mínimo global único y aislado por patrón]
+Para cada patrón $x$ y cada $\lambda$ en el dominio de interés, $E(\cdot,x;\lambda)$ tiene un único minimizador global en $(\Sph)^M$, y no existen otros puntos con el mismo valor de energía (aislamiento).
+\end{hypothesis}
+
+\subsection{Relación con el teorema de la función implícita}
+
+Sea $\Psi(\thF,\lambda):=\partial E/\partial\thF(\thF,\thI;\lambda)$ (en coordenadas angulares locales). Por A2, $\Psi(\theta^0(\lambda_0),\lambda_0)=0$ y $\partial\Psi/\partial\thF(\theta^0(\lambda_0),\lambda_0)=H(\lambda_0)$ es invertible. Por el \textbf{teorema de la función implícita} \emph{(Rudin, 1976, Thm.\ 9.28)}, existen entornos $U\ni\theta^0(\lambda_0)$, $V\ni\lambda_0$ y una única función $g\in C^\infty(V,U)$ con $g(\lambda_0)=\theta^0(\lambda_0)$ y $\Psi(g(\lambda),\lambda)=0\ \forall\lambda\in V$. Por A1+A3, el mínimo global varía dentro de $U$ sin saltar a otra rama (los autovalores de la Hessiana varían continuamente en $\lambda$, ver Lema \ref{lem:weyl} más abajo, por lo que la definición positiva persiste en un entorno), de modo que $g\equiv\theta^0$ en $V$: \textbf{$\theta^0(\cdot)$ es $C^\infty$ cerca de $\lambda_0$}. A2 y A3 son hipótesis \emph{independientes y ambas necesarias}: A2 sin A3 daría una rama suave de un punto crítico que podría no ser el mínimo global; A3 sin A2 daría un mínimo global único pero potencialmente no diferenciable en $\lambda$ (bifurcación).
+
+\begin{lemma}[Persistencia de la no degeneración bajo perturbación, Weyl]
+\label{lem:weyl}
+Sean $H_E=\partial^2E/\partial\thF^2(\theta^0(\lambda);\lambda)$ y $H_C=\partial^2C/\partial\thF^2(\theta^0(\lambda);y)$ (ambas simétricas, la segunda acotada en norma operador $\|H_C\|_2\le \kappa$ por compacidad+continuidad, A1). Por la \textbf{desigualdad de Weyl} para autovalores de matrices simétricas \emph{(Horn \& Johnson, 2013, Thm.\ 4.3.1)},
+\[
+\big|\lambda_{\min}(H_E+\beta H_C)-\lambda_{\min}(H_E)\big|\;\le\;|\beta|\,\|H_C\|_2\;\le\;|\beta|\,\kappa.
+\]
+Si $H_E\succ0$ (A2) con $\lambda_{\min}(H_E)=\mu_0>0$, entonces para $|\beta|<\beta_0:=\mu_0/\kappa$ se tiene $\lambda_{\min}(H_E+\beta H_C)>0$, es decir, la Hessiana de $F_\beta$ en el punto $\theta^\beta(\lambda)$ correspondiente permanece definida positiva. Esto garantiza, vía la misma aplicación del TFI, que $\theta^\beta(\lambda)$ está bien definida y es $C^\infty$ conjuntamente en $(\beta,\lambda)$ para $|\beta|<\beta_0$, no solo en $\beta=0$.
+\end{lemma}
+
+\subsection{Qué falla si las hipótesis no se cumplen}
+
+\begin{itemize}
+\item \textbf{A2 falla (Hessiana degenerada):} el TFI no es aplicable; $\theta^0(\lambda)$ puede bifurcar (aparición/desaparición de mínimos, típico de las transiciones de sincronización de Kuramoto, \emph{Strogatz, 2000}); el cociente $(\theta^\beta-\theta^0)/\beta$ usado por EP puede no converger o diverger, y el Teorema \ref{thm:ep} (Sección \ref{sec:thm}) deja de tener las hipótesis que garantizan su conclusión.
+\item \textbf{A3 falla (mínimos globales múltiples o no aislados):} $\theta^0(\lambda)$ deja de ser una función y pasa a ser una correspondencia; $L(\lambda)=C(\theta^0(\lambda)_O;y)$ queda mal definida (dependería de qué rama selecciona la dinámica de relajación desde su condición inicial), pudiendo ser discontinua en puntos de cruce de energías (``puntos de Maxwell''). El gradiente de EP calculado en tal punto es, a lo sumo, el gradiente de la rama efectivamente seleccionada, no de un objetivo global bien definido.
+\end{itemize}
+
+\begin{remark}[Simetría de fase global -- un fallo de A2 específico de $\Sph$, ausente en $\R^n$]
+Si $b_i\equiv0\ \forall i$, entonces $E(\theta+c\mathbf 1;\lambda)=E(\theta;\lambda)$ para toda constante $c$, pues $\cos\big((\theta_i+c)-(\theta_j+c)\big)=\cos(\theta_i-\theta_j)$. Esto produce una familia continua de mínimos de igual energía (la órbita del grupo $\Sph$ actuando por rotación global), con autovalor nulo exacto de la Hessiana en la dirección $\mathbf 1=(1,\dots,1)$: A2 falla \emph{idénticamente para todo $\lambda$}. Este fenómeno no tiene análogo genérico en las energías de Hopfield sobre $\R^n$ de A1.2, que carecen de una simetría continua de este tipo salvo que se construya expresamente. La simetría se rompe si: (i) hay sesgos explícitos $b_i\ne0$ para al menos un oscilador conectado (directa o indirectamente) a todo bloque libre, o (ii) las entradas $\thI$ están \emph{clampeadas} (fijas, no rotan con $c$) y el subgrafo libre está conectado al de entrada — que es exactamente lo que ocurre en la arquitectura de A3.1, usada aquí solo como verificación puntual de que A2 es satisfacible en la práctica.
+\end{remark}
+
+\section{Teorema de gradiente exacto de EP en el límite $\beta\to0$}
+\label{sec:thm}
+
+\begin{theorem}[Gradiente exacto de EP sobre $(\Sph)^N$]
+\label{thm:ep}
+Bajo A1--A3 (y, para $|\beta|<\beta_0$, bajo el Lema \ref{lem:weyl}), para cada componente $\lambda_a$, $a=1,\dots,P$,
+\[
+\frac{\partial L}{\partial\lambda_a}(\lambda)\;=\;\lim_{\beta\to0}\frac1\beta\left[\frac{\partial E}{\partial\lambda_a}\big(\theta^\beta(\lambda);\lambda\big)-\frac{\partial E}{\partial\lambda_a}\big(\theta^0(\lambda);\lambda\big)\right].
+\]
+\end{theorem}
+
+\begin{proof}
+Fijamos el patrón $(x,y)$ y, por el Lema \ref{lem:weyl} y el TFI, definimos $g:(-\beta_0,\beta_0)\times V\to(\Sph)^M$, $g(\beta,\lambda):=\theta^\beta(\lambda)$, conjuntamente $C^\infty$, con $g(0,\lambda)=\theta^0(\lambda)$.
+
+\textbf{Paso 1 (condición de estacionariedad, índice a índice).} Para cada $i\in\mathcal V_F$,
+\begin{equation}
+\frac{\partial E}{\partial\theta_i}\big(g(\beta,\lambda);\lambda\big)+\beta\,\frac{\partial C}{\partial\theta_i}\big(g(\beta,\lambda);y\big)=0.
+\tag{$*$}
+\end{equation}
+(Nótese $\partial C/\partial\theta_i=0$ si $i\in\mathcal V_H$, y $=\sin(\theta_i-y_i)$ si $i\in\mathcal V_O$.)
+
+\textbf{Paso 2.} Definimos, para $(\beta,\lambda)$ en el dominio,
+\[
+H(\beta,\lambda):=E\big(g(\beta,\lambda);\lambda\big),\qquad J(\beta,\lambda):=C\big(g(\beta,\lambda)_O;y\big).
+\]
+Ambas son $C^1$ (de hecho $C^\infty$) conjuntamente en $(\beta,\lambda)$, por composición de funciones suaves.
+
+\textbf{Paso 3 (regla de la cadena en $\lambda_a$).}
+\[
+\frac{\partial H}{\partial\lambda_a}(\beta,\lambda)=\frac{\partial E}{\partial\lambda_a}\big(g;\lambda\big)+\sum_{i\in\mathcal V_F}\frac{\partial E}{\partial\theta_i}\big(g;\lambda\big)\cdot\frac{\partial g_i}{\partial\lambda_a}(\beta,\lambda).
+\]
+Sustituyendo $(*)$, $\partial E/\partial\theta_i(g;\lambda)=-\beta\,\partial C/\partial\theta_i(g;y)$:
+\[
+\frac{\partial H}{\partial\lambda_a}(\beta,\lambda)=\frac{\partial E}{\partial\lambda_a}\big(g;\lambda\big)-\beta\sum_{i\in\mathcal V_F}\frac{\partial C}{\partial\theta_i}\big(g;y\big)\cdot\frac{\partial g_i}{\partial\lambda_a}(\beta,\lambda).
+\]
+La suma es exactamente $\partial J/\partial\lambda_a(\beta,\lambda)$ (regla de la cadena para $J$, ya que $C$ no depende de $\lambda$ salvo a través de $\thF$). Luego:
+\begin{equation}
+\frac{\partial H}{\partial\lambda_a}(\beta,\lambda)=\frac{\partial E}{\partial\lambda_a}\big(g(\beta,\lambda);\lambda\big)-\beta\,\frac{\partial J}{\partial\lambda_a}(\beta,\lambda).
+\tag{$**$}
+\end{equation}
+
+\textbf{Paso 4 (evaluación en $\beta=0$).} En $\beta=0$, $(*)$ da $\partial E/\partial\theta_i(\theta^0;\lambda)=0\ \forall i$, así que directamente de la definición de $H$:
+\[
+\frac{\partial H}{\partial\lambda_a}(0,\lambda)=\frac{\partial E}{\partial\lambda_a}(\theta^0(\lambda);\lambda),
+\]
+consistente con $(**)$ en $\beta=0$. Además $J(0,\lambda)=L(\lambda)$, luego $\partial J/\partial\lambda_a(0,\lambda)=\partial L/\partial\lambda_a(\lambda)$.
+
+\textbf{Paso 5 (expansión de Taylor en $\beta$ y paso al límite).} Como $H,J\in C^\infty$ en $\beta$ cerca de $0$, $(**)$ da, para $\beta\to0$,
+\[
+\frac{\partial E}{\partial\lambda_a}\big(g(\beta,\lambda);\lambda\big)=\frac{\partial H}{\partial\lambda_a}(0,\lambda)+\beta\,\frac{\partial J}{\partial\lambda_a}(0,\lambda)+o(\beta)
+=\frac{\partial E}{\partial\lambda_a}(\theta^0(\lambda);\lambda)+\beta\,\frac{\partial L}{\partial\lambda_a}(\lambda)+o(\beta).
+\]
+Restando $\partial E/\partial\lambda_a(\theta^0;\lambda)$, dividiendo por $\beta\ne0$ y tomando $\beta\to0$:
+\[
+\lim_{\beta\to0}\frac1\beta\left[\frac{\partial E}{\partial\lambda_a}(\theta^\beta(\lambda);\lambda)-\frac{\partial E}{\partial\lambda_a}(\theta^0(\lambda);\lambda)\right]=\frac{\partial L}{\partial\lambda_a}(\lambda).\qquad\blacksquare
+\]
+\end{proof}
+
+\begin{remark}[Qué se traslada exactamente de $\R^n$ a $\Sph$]
+La demostración es, paso a paso, la misma que en A1.2 sobre $\R^n$ \emph{(cf.\ Scellier \& Bengio, 2017)}: nada en los Pasos 1--5 usa la topología de $\Sph$ más allá de trabajar en la carta angular local, donde el cálculo es idéntico al euclídeo. Lo que sí es propio de $\Sph$ y debe verificarse aparte son las hipótesis A1--A3 (existencia gratuita por compacidad; unicidad/no degeneración \emph{no} gratuitas, y potencialmente más frágiles por la multiestabilidad genérica de energías tipo Kuramoto y por la simetría de fase global).
+\end{remark}
+
+\subsection{Forma explícita de los gradientes de $E$}
+
+Para $(i,j)\in\mathcal E$: $\dfrac{\partial E}{\partial K_{ij}}=-\cos(\theta_i-\theta_j)$. Para $i\in\mathcal V$: $\dfrac{\partial E}{\partial b_i}=-\cos(\theta_i-\varphi_i)$.
+
+Definiendo el descenso por gradiente $\lambda\leftarrow\lambda-\eta\nabla_\lambda L$, el Teorema \ref{thm:ep} da la \textbf{regla de EP} (para $\beta\ne0$ pequeño):
+\begin{align}
+\Delta K_{ij}&=\frac{\eta}{\beta}\Big[\cos\big(\theta_i^\beta-\theta_j^\beta\big)-\cos\big(\theta_i^0-\theta_j^0\big)\Big],\label{eq:epK}\\
+\Delta b_i&=\frac{\eta}{\beta}\Big[\cos\big(\theta_i^\beta-\varphi_i\big)-\cos\big(\theta_i^0-\varphi_i\big)\Big].\label{eq:epb}
+\end{align}
+
+\section{Cuatro reglas: relaciones formales}
+
+\begin{definition}[Regla Hebbiana clásica]
+Con una única fase de equilibrio $\theta^0$ (sin nudge alguno), la regla hebbiana clásica \emph{(Hebb, 1949)} es
+\[
+\Delta K_{ij}^{\mathrm{Hebb}}=\eta\cos\big(\theta_i^0-\theta_j^0\big).
+\]
+\end{definition}
+
+\begin{definition}[Contrastive Hebbian Learning, CHL]
+Con dos fases —libre $\theta^0$ (solo entrada clampeada) y clampeada $\theta^+$ (entrada y salida clampeadas, $\beta=1$ en el límite de clampeo total)—, la regla \emph{(Movellan, 1991; Xie \& Seung, 2003)} es
+\[
+\Delta K_{ij}^{\mathrm{CHL}}=\eta\Big[\cos\big(\theta_i^+-\theta_j^+\big)-\cos\big(\theta_i^0-\theta_j^0\big)\Big].
+\]
+\end{definition}
+
+\begin{proposition}[Relaciones formales]
+\label{prop:relations}
+\begin{enumerate}[label=(\alph*)]
+\item $\Delta K^{\mathrm{Hebb}}$ \textbf{no} es caso particular de las otras tres: depende solo de $\theta^0$, no involucra $C$ ni $y$ en absoluto, luego no hay elección de $\beta$ ni de fase de contraste que lo reduzca a las reglas contrastivas —su término correlacional coincide con \emph{uno de los dos sumandos} de CHL/EP, pero falta el término de contraste que aporta la señal de error.
+\item $\Delta K^{\mathrm{CHL}}$ tiene exactamente la \textbf{misma forma funcional} que la regla de EP a $\beta$ finito \eqref{eq:epK} evaluada en $\beta=1$ y sin el factor de normalización $1/\beta$: $\Delta K^{\mathrm{CHL}}=\beta\cdot\Delta K_{\mathrm{EP},\beta=1}/\eta\cdot\eta=\Delta K_{\mathrm{EP},\beta=1}$ cuando $\beta=1$. Es decir, \textbf{CHL es la regla de EP a $\beta=1$}, un caso particular de la familia $\{\Delta K_{\mathrm{EP},\beta}\}_{\beta\ne0}$, pero \emph{no} del límite $\beta\to0$.
+\item Por el Teorema \ref{thm:ep}, $\Delta K_{\mathrm{EP},\beta}\to\Delta K_{\mathrm{EP},\beta\to0}=-\eta\,\partial L/\partial K_{ij}$ cuando $\beta\to0$, con error $O(\beta)$ (Sección \ref{sec:conv}). CHL corresponde a $\beta=1$, fuera del régimen infinitesimal en que el Teorema \ref{thm:ep} garantiza exactitud; su validez como aproximación del gradiente exacto requiere, adicionalmente, simetría de pesos y condiciones de linealidad local no garantizadas en general \emph{(Xie \& Seung, 2003)}.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}[Justificación de (c) — orden del error a $\beta$ finito]
+Del Paso 5 de la demostración del Teorema \ref{thm:ep}, con $H,J\in C^2$ en $\beta$ (válido si $E,C\in C^3$, cierto aquí):
+\[
+\frac1\beta\Big[\tfrac{\partial E}{\partial\lambda_a}(\theta^\beta;\lambda)-\tfrac{\partial E}{\partial\lambda_a}(\theta^0;\lambda)\Big]=\frac{\partial L}{\partial\lambda_a}(\lambda)+O(\beta),
+\]
+de modo que la regla de EP a $\beta$ finito \eqref{eq:epK}--\eqref{eq:epb} es una aproximación de orden $O(\beta)$ del gradiente exacto, con constante dependiente de las terceras derivadas de $E,C$ y de $\|H(\lambda)^{-1}\|$ (acotada uniformemente por A2 y compacidad, Lema \ref{lem:weyl}).
+\end{proof}
+
+\section{Convergencia del aprendizaje}
+\label{sec:conv}
+
+Esta sección responde directamente a la pregunta abierta en A3.1.
+
+\subsection{Distinciones precisas}
+
+\begin{definition}[Cuatro nociones distintas de ``convergencia'']
+\label{def:four}
+\begin{itemize}
+\item[(i)] \textbf{Convergencia de la relajación de fase} (a $\lambda$ fijo): la dinámica interna $\theta_{k+1}=\theta_k-\eta_\theta\,\partial E/\partial\theta(\theta_k;\lambda)$ (o su versión continua) satisface $\theta_k\to\theta^0(\lambda)$ cuando $k\to\infty$.
+\item[(ii)] \textbf{Estabilidad de un atractor de fase}: $\theta^0(\lambda)$ es asintóticamente estable para esa misma dinámica (propiedad local, sobre $\theta$, a $\lambda$ fijo).
+\item[(iii)] \textbf{Existencia de punto fijo de la regla de actualización}: existe $K^*$ tal que $\Delta K(K^*)=0$ (promediado sobre el dataset). \emph{No} implica que $K^*$ minimice $\bar L$: puede ser un punto donde las correlaciones se cancelan por casualidad, o un punto silla de $\bar L$.
+\item[(iv)] \textbf{Convergencia del aprendizaje}: $K_t\to K^*$ cuando $t\to\infty$, bajo la iteración de la regla de actualización \emph{como sistema dinámico en el espacio de parámetros} $\Lam$, y además $K^*$ es una \emph{solución correcta} (mínimo local o global de $\bar L$, no cualquier punto fijo).
+\end{itemize}
+(iv) es lo que A3.1 dejó sin analizar; (i)--(iii) son ingredientes necesarios pero \textbf{no suficientes} para (iv).
+\end{definition}
+
+\subsection{La dinámica de pesos como sistema dinámico}
+
+Con la regla de EP a $\beta$ finito, la iteración de pesos es
+\[
+K_{t+1}=K_t+\eta_K\,\widehat{\nabla L}_\beta(K_t),\qquad \widehat{\nabla L}_\beta(K):=-\frac1\beta\Big[\tfrac{\partial E}{\partial K}(\theta^\beta(K);K)-\tfrac{\partial E}{\partial K}(\theta^0(K);K)\Big],
+\]
+un mapa discreto en $\Lam=\R^P$, \emph{anidando} en cada evaluación una relajación de fase (posiblemente inexacta si se trunca a $k$ iteraciones finitas).
+
+\begin{proposition}[$E$ no es Lyapunov para la dinámica de pesos]
+$E(\theta;\lambda)$ es función de Lyapunov para la dinámica de fase (i) a $\lambda$ fijo: a lo largo del flujo de gradiente $\dot\theta=-\partial E/\partial\theta$, $\tfrac{d}{dt}E(\theta(t);\lambda)=-\|\partial E/\partial\theta\|^2\le0$. Pero a lo largo de la trayectoria de \emph{pesos} $t\mapsto\big(\theta^0(\lambda_t),\lambda_t\big)$,
+\[
+\frac{d}{dt}E\big(\theta^0(\lambda_t);\lambda_t\big)=\underbrace{\tfrac{\partial E}{\partial\theta}(\theta^0;\lambda_t)}_{=0\text{ por estacionariedad}}\cdot\dot\theta^0+\frac{\partial E}{\partial\lambda}(\theta^0;\lambda_t)\cdot\dot\lambda_t=\frac{\partial E}{\partial\lambda}(\theta^0;\lambda_t)\cdot\dot\lambda_t,
+\]
+cuyo signo no está controlado en general (no es $-\|\cdot\|^2$ de nada relacionado con $\bar L$). \textbf{$E$ no es Lyapunov para la dinámica de pesos.}
+\end{proposition}
+
+\begin{proposition}[Candidato correcto: la función de costo]
+Si la actualización de pesos fuera \emph{exactamente} $\dot\lambda=-\nabla_\lambda \bar L(\lambda)$ (i.e.\ $\beta\to0$, sin error de aproximación ni de relajación truncada), entonces $\bar L$ es Lyapunov para la dinámica de pesos: $\tfrac{d}{dt}\bar L(\lambda_t)=-\|\nabla\bar L(\lambda_t)\|^2\le0$. Con la regla de EP a $\beta$ finito, $\bar L$ es solo un Lyapunov \emph{aproximado} (Proposición \ref{prop:biased} más abajo).
+\end{proposition}
+
+\subsection{Convergencia de la relajación interna (i)}
+
+\begin{proposition}
+\label{prop:inner}
+Bajo A1--A2, $E(\cdot,\thI;\lambda)\in C^2\big((\Sph)^M\big)$ tiene gradiente globalmente Lipschitz con constante $L_E=\max_{\theta}\|\partial^2E/\partial\thF^2(\theta;\lambda)\|_2<\infty$ (finito por compacidad+continuidad, A1). Para $0<\eta_\theta\le1/L_E$, el descenso por gradiente discreto $\theta_{k+1}=\theta_k-\eta_\theta\,\partial E/\partial\thF(\theta_k;\lambda)$ satisface el \emph{lema de descenso} estándar \emph{(Nesterov, 2018, Thm.\ 2.1.5)}: $E(\theta_{k+1})\le E(\theta_k)-\tfrac{\eta_\theta}2\|\partial E/\partial\thF(\theta_k)\|^2$, y por A2 (definida positiva local) esto da convergencia local a $\theta^0(\lambda)$. Para la versión continua, el \textbf{principio de invariancia de LaSalle} \emph{(LaSalle, 1976)} —aplicable porque $(\Sph)^M$ es compacto (conjunto invariante compacto) y $E$ es Lyapunov ($\dot E\le0$)— da convergencia al mayor conjunto invariante contenido en $\{\dot\theta=0\}$, que por A3 (aislamiento) se reduce al punto $\theta^0(\lambda)$.
+\end{proposition}
+
+\subsection{Convergencia de pesos con gradiente sesgado}
+
+\begin{proposition}[Descenso con gradiente sesgado — cota de vecindad]
+\label{prop:biased}
+Supóngase que, en un entorno de $K^*$, $\bar L$ es $\mu$-fuertemente convexa y $\nabla\bar L$ es $L_\Lam$-Lipschitz (ambas cantidades finitas y bien definidas por A2+A1, vía el Lema \ref{lem:weyl} y el TFI, que acotan uniformemente $\|H(\lambda)^{-1}\|$ en un entorno). Sea $g_t:=\widehat{\nabla L}_\beta(K_t)$ el estimador de EP a $\beta$ finito, con sesgo acotado $\|g_t-\nabla\bar L(K_t)\|\le\delta=O(\beta)$ (Proposición \ref{prop:relations}(c)). Por el resultado estándar de descenso por gradiente con sesgo acotado \emph{(Ajalloeian \& Stich, 2020, Thm.\ 2)}, para $0<\eta_K\le1/L_\Lam$,
+\[
+\limsup_{t\to\infty}\|K_t-K^*\|\;\le\;\frac{C\,\delta}{\mu}
+\]
+para una constante $C$ universal. Es decir: \textbf{$K_t$ converge a una vecindad de $K^*$ de radio $O(\beta)$, no a $K^*$ exactamente}, salvo que $\beta=\beta_t\to0$ conforme $t\to\infty$ (análogo a condiciones tipo Robbins--Monro sobre el sesgo), en cuyo caso se recupera convergencia asintótica exacta $K_t\to K^*$.
+\end{proposition}
+
+\begin{proposition}[Condiciones suficientes de convergencia local]
+\label{prop:local}
+Sea $K_0$ suficientemente cercano a $K^*$ (dentro de la cuenca donde valen A1--A3 uniformemente, vía Lema \ref{lem:weyl}). Si:
+\begin{enumerate}[label=(\alph*)]
+\item $\bar L$ es localmente $\mu$-fuertemente convexa (o satisface la desigualdad de Polyak--Łojasiewicz) en esa cuenca;
+\item $\nabla\bar L$ es $L_\Lam$-Lipschitz en la cuenca;
+\item $0<\eta_K\le1/L_\Lam$;
+\item $\beta_t\to0$ con suficiente rapidez (p.\ ej.\ $\beta_t=O(1/t)$),
+\end{enumerate}
+entonces $K_t\to K^*$ cuando $t\to\infty$, con tasa lineal módulo el término de sesgo decreciente \emph{(Nesterov, 2018, Thm.\ 2.1.15; Ajalloeian \& Stich, 2020)}.
+\end{proposition}
+
+\subsection{Lo que \emph{no} tiene respuesta analítica en este marco}
+
+Con la misma honestidad exigida por la consigna:
+\begin{itemize}
+\item \textbf{Convergencia global desde inicialización arbitraria de los pesos —tal como se pregunta en A3.1— no está garantizada, y en general no vale.} $\bar L(\lambda)$ no es convexa globalmente: nada en la construcción impide múltiples mínimos locales, puntos silla, o regiones donde A2/A3 fallan (Sección \ref{sec:hyp}), y las energías de tipo Kuramoto son \emph{genéricamente multiestables} \emph{(Strogatz, 2000)}, de forma más severa que las energías de Hopfield típicas sobre $\R^n$. Ninguna hipótesis razonable de este marco produce una prueba de convergencia global; afirmarlo sería forzar una demostración inexistente.
+\item Existe un resultado de genericidad —no de garantía universal— citable: el descenso por gradiente (exacto), inicializado aleatoriamente, evita puntos silla estrictos con probabilidad 1 \emph{(Lee, Simchowitz, Jordan \& Recht, 2016)}; esto sugiere que, \emph{si} converge, tenderá a hacerlo a un mínimo local y no a una silla, pero no dice a \emph{cuál} mínimo, ni que el mínimo alcanzado sea una ``solución correcta'' en el sentido de bajo error.
+\item El acoplamiento de dos escalas temporales —relajación de fase rápida anidada dentro de la actualización de pesos lenta, ambas con posible error/truncamiento— se enmarca naturalmente en la teoría de aproximación estocástica de dos escalas \emph{(Borkar, 2008)}; desarrollar esa teoría en este contexto específico excede el alcance de esta actividad y queda señalado como dirección abierta, no resuelta aquí.
+\item Verificar si A2/A3 se cumplen \emph{globalmente} (no solo localmente) para una energía de Kuramoto concreta con $N$ osciladores es, en general, un problema dependiente de la instancia (topología del grafo, rango de acoplamientos) sin criterio analítico universal conocido; solo se puede, en la práctica, verificar numéricamente para una arquitectura dada —como hace A3.1 al comprobar que su solución es punto fijo—, sin que ello constituya una demostración de convergencia del aprendizaje en general.
+\end{itemize}
+
+\section{Relación con backpropagation / recurrent backpropagation}
+
+Diferenciando implícitamente la condición de estacionariedad $\partial E/\partial\thF(\theta^0(\lambda);\lambda)=0$ respecto de $\lambda_a$ se obtiene, con $H=\partial^2E/\partial\thF^2(\theta^0;\lambda)$,
+\[
+H\cdot\frac{\partial\theta^0}{\partial\lambda_a}+\frac{\partial^2E}{\partial\thF\partial\lambda_a}(\theta^0;\lambda)=0 \;\Longrightarrow\; \frac{\partial\theta^0}{\partial\lambda_a}=-H^{-1}\frac{\partial^2E}{\partial\thF\partial\lambda_a}(\theta^0;\lambda),
+\]
+y por regla de la cadena, con $p:=H^{-1}\big(\partial C/\partial\thF\big)^\top$ (el vector adjunto, solución del sistema lineal $Hp=(\partial C/\partial\thF)^\top$),
+\[
+\frac{\partial L}{\partial\lambda_a}=\frac{\partial C}{\partial\thF}\cdot\frac{\partial\theta^0}{\partial\lambda_a}=-p^\top\,\frac{\partial^2E}{\partial\thF\partial\lambda_a}(\theta^0;\lambda).
+\]
+Este es exactamente el cálculo de \textbf{recurrent backpropagation} (RBP) \emph{(Almeida, 1987; Pineda, 1987)}: resolver el sistema adjunto $Hp=c$ (posiblemente mediante otra relajación) y contraer con la Hessiana mixta.
+
+Como $\theta^0(\lambda)$ es, bajo A2--A3, \emph{único} y $\partial L/\partial\lambda$ está unívocamente determinado por el TFI, el número que produce EP (Teorema \ref{thm:ep}) y el que produce RBP deben coincidir: no es una nueva demostración, es una consecuencia de la unicidad de la derivada de una función bien definida \emph{(equivalencia demostrada originalmente en Scellier \& Bengio, 2017, para energías de Hopfield simétricas sobre $\R^n$)}.
+
+\textbf{Qué se preserva al pasar de $\R^n$ a $\Sph$:} la simetría $K_{ij}=K_{ji}$ de \eqref{eq:energy} (heredada de $\cos(\theta_i-\theta_j)=\cos(\theta_j-\theta_i)$) hace que $H$ sea simétrica exactamente como en el caso Hopfield, de modo que el sistema adjunto usa el \emph{mismo} operador que la dinámica de relajación hacia adelante — la razón estructural por la que EP puede calcular $\partial L/\partial\lambda$ sin resolver explícitamente un sistema adjunto aparte se traslada verbatim. El cálculo local (TFI, envolvente, Hessiana) es idéntico porque el espacio tangente de $(\Sph)^M$ en cualquier punto es $\R^M$ con la misma estructura euclídea usada en A1.2.
+
+\textbf{Qué no se preserva sin más:} la equivalencia es una afirmación \emph{local} (válida en el entorno donde A2--A3 valen) tanto en $\R^n$ como en $\Sph$; pero, como se discutió en la Sección \ref{sec:hyp}, ese entorno tiende a ser más frágil/fragmentado en $(\Sph)^N$ por la multiestabilidad genérica de energías tipo Kuramoto y por la simetría de fase global —un fenómeno sin contraparte directa en las energías de Hopfield típicas de A1.2 sobre $\R^n$—, de modo que la equivalencia EP $=$ RBP $=$ backprop-a-través-del-punto-fijo debe entenderse, en $\Sph$, como válida cuenca por cuenca, no globalmente.
+
+\begin{thebibliography}{99}
+
+\bibitem{scellier2017} Scellier, B., \& Bengio, Y. (2017). Equilibrium Propagation: Bridging the Gap between Energy-Based Models and Backpropagation. \emph{Frontiers in Computational Neuroscience}, 11, 24.
+
+\bibitem{movellan1991} Movellan, J. R. (1991). Contrastive Hebbian learning in the continuous Hopfield model. In \emph{Connectionist Models: Proceedings of the 1990 Summer School} (pp. 10--17). Morgan Kaufmann.
+
+\bibitem{xieseung2003} Xie, X., \& Seung, H. S. (2003). Equivalence of backpropagation and contrastive Hebbian learning in a layered network. \emph{Neural Computation}, 15(2), 441--454.
+
+\bibitem{hebb1949} Hebb, D. O. (1949). \emph{The Organization of Behavior}. Wiley.
+
+\bibitem{rudin1976} Rudin, W. (1976). \emph{Principles of Mathematical Analysis} (3rd ed.). McGraw-Hill.
+
+\bibitem{kuramoto1984} Kuramoto, Y. (1984). \emph{Chemical Oscillations, Waves, and Turbulence}. Springer.
+
+\bibitem{strogatz2000} Strogatz, S. H. (2000). From Kuramoto to Crawford: exploring the onset of synchronization in populations of coupled oscillators. \emph{Physica D}, 143(1-4), 1--20.
+
+\bibitem{lasalle1976} LaSalle, J. P. (1976). \emph{The Stability of Dynamical Systems}. SIAM.
+
+\bibitem{hornjohnson2013} Horn, R. A., \& Johnson, C. R. (2013). \emph{Matrix Analysis} (2nd ed.). Cambridge University Press.
+
+\bibitem{nesterov2018} Nesterov, Y. (2018). \emph{Lectures on Convex Optimization} (2nd ed.). Springer.
+
+\bibitem{ajalloeian2020} Ajalloeian, A., \& Stich, S. U. (2020). On the Convergence of SGD with Biased Gradients. \emph{arXiv:2008.00051}.
+
+\bibitem{lee2016} Lee, J. D., Simchowitz, M., Jordan, M. I., \& Recht, B. (2016). Gradient Descent Converges to Minimizers. \emph{29th Annual Conference on Learning Theory (COLT)}. \emph{arXiv:1602.04915}.
+
+\bibitem{almeida1987} Almeida, L. B. (1987). A learning rule for asynchronous perceptrons with feedback in a combinatorial environment. \emph{Proceedings of the IEEE International Conference on Neural Networks}, 2, 609--618.
+
+\bibitem{pineda1987} Pineda, F. J. (1987). Generalization of back-propagation to recurrent neural networks. \emph{Physical Review Letters}, 59(19), 2229--2232.
+
+\bibitem{borkar2008} Borkar, V. S. (2008). \emph{Stochastic Approximation: A Dynamical Systems Viewpoint}. Cambridge University Press / Hindustan Book Agency.
+
+\end{thebibliography}
+
+\end{document}
