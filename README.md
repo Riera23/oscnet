@@ -82,6 +82,16 @@ src/oscnet/
   experiments/
     sensitivity.py       # barridos de parámetros (joblib)
     jax_models.py         # SOLO para benchmark -- reimplementación JAX/diffrax independiente
+    general_ep.py        # EP genérico tripartito (A3.1-A5.1); extendido en A5.2 con
+                          #   bloques H-H/O-O opcionales + máscaras de arista por bloque
+  optimization/    # A5.2: búsqueda de arquitectura/topología (variable discreta a),
+                   # separada de la optimización continua de lambda=(K,b) por EP
+    topology.py      # E_max tripartito, codificación binaria z, factibilidad/reparación,
+                      #   operadores add/remove/rewire edge
+    evaluation.py     # evaluador multi-fidelidad J(a) (llama a general_ep, nunca reimplementa EP)
+    genetic.py        # AG poblacional sobre z (cruce por bloques, elitismo)
+    trajectory.py      # recocido simulado sobre z (Metropolis, cronograma geométrico)
+    hybrid.py          # esquemas híbridos A (post-proceso) y B (intercalado)
 tests/         # pytest -- ver sección "Tests" abajo
 examples/      # scripts reproducibles de redes pequeñas
 benchmarks/    # A2.1 (solver_benchmark.py) y A2.1.2 (step_analysis_report.py)
