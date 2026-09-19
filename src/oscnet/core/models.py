@@ -116,12 +116,20 @@ class OscillatorModel(ABC):
 class KuramotoModel(OscillatorModel):
     """Kuramoto / Sakaguchi-Kuramoto phase model.
 
-        dtheta_i/dt = omega_i + (1/N) * sum_j K_ij * sin(theta_j - theta_i + alpha)
+        dtheta_i/dt = omega_i + sum_j K_ij * sin(theta_j - theta_i - alpha)
+
+    ``K_ij`` is the *absolute* per-edge coupling strength (not mean-field
+    normalized): unlike the classical all-to-all Kuramoto model, this general
+    form does not divide by ``N``, so ``K_ij`` has the same effective weight
+    regardless of network size or topology (see thesis actividad_1_1,
+    eq:kuramoto_general). Callers who want the classical mean-field scaling
+    for an all-to-all network should pre-divide ``K`` by ``N`` themselves.
 
     ``alpha == 0`` recovers the standard Kuramoto model; ``alpha != 0`` is
-    the Sakaguchi-Kuramoto generalization. Both share this single class
-    since they have identical state space and Jacobian structure -- alpha is
-    just another parameter, not a different model.
+    the Sakaguchi-Kuramoto generalization (phase lag ``-alpha``, matching the
+    thesis convention). Both share this single class since they have
+    identical state space and Jacobian structure -- alpha is just another
+    parameter, not a different model.
     """
 
     def __init__(self, alpha: float = 0.0):
@@ -132,11 +140,11 @@ class KuramotoModel(OscillatorModel):
 
     def build_vector_field(self, x: ca.SX, K: ca.SX, omega: ca.SX, N: int) -> ca.SX:
         theta = x
-        # phase_diff[i, j] = theta_j - theta_i (+alpha), as an (N, N) matrix.
+        # phase_diff[i, j] = theta_j - theta_i (-alpha), as an (N, N) matrix.
         theta_i = ca.repmat(theta, 1, N)      # theta_i[i, j] = theta[i], constant along j
         theta_j = ca.repmat(theta.T, N, 1)    # theta_j[i, j] = theta[j], constant along i
-        phase_diff = theta_j - theta_i + self.alpha
-        coupling = ca.sum2(K * ca.sin(phase_diff)) / N
+        phase_diff = theta_j - theta_i - self.alpha
+        coupling = ca.sum2(K * ca.sin(phase_diff))
         return omega + coupling
 
     def unpack(self, traj: np.ndarray, N: int) -> dict[str, np.ndarray]:
@@ -149,7 +157,7 @@ class KuramotoModel(OscillatorModel):
         theta_i = ca.repmat(theta, 1, N)
         theta_j = ca.repmat(theta.T, N, 1)
         phase_diff = theta_j - theta_i
-        return -ca.sum1(ca.sum2(K * ca.cos(phase_diff))) / (2 * N)
+        return -ca.sum1(ca.sum2(K * ca.cos(phase_diff))) / 2
 
     def validate_params(
         self, K: np.ndarray, alpha: float | None = None, *, require_energy: bool = False

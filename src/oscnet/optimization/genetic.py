@@ -22,7 +22,7 @@ from dataclasses import dataclass, field
 import numpy as np
 
 from . import topology as topo
-from .evaluation import as_J
+from .evaluation import EvalResult, SuccessiveHalvingEvaluator, as_J
 
 
 @dataclass
@@ -56,6 +56,7 @@ class GAResult:
     history: list[GenerationRecord] = field(default_factory=list)
     final_population: np.ndarray | None = None
     final_fitness: np.ndarray | None = None
+    promoted_result: EvalResult | None = None
 
 
 def _hamming_diversity(pop: np.ndarray) -> float:
@@ -113,13 +114,25 @@ class PopulationOptimizer:
     ``budget.exhausted()`` is True.
     """
 
-    def __init__(self, spec: topo.TopologySpec, evaluator, config: GAConfig, budget=None):
+    def __init__(
+        self, spec: topo.TopologySpec, evaluator, config: GAConfig, budget=None,
+        promotion: SuccessiveHalvingEvaluator | None = None, promote_fraction: float = 0.2,
+    ):
         self.spec = spec
         self.evaluator = evaluator
         self.config = config
         self.budget = budget
         self.rng = np.random.default_rng(config.seed)
         self.p_m = config.p_mutation if config.p_mutation is not None else 1.0 / spec.n_emax
+        # Successive-halving promotion (Sec. evaluacion-costo): optional,
+        # end-of-run only -- see cambios.md 2026-09-08 "Promocion progresiva
+        # de fidelidad" for why end-of-run (not per-generation) was chosen.
+        # Independent from ``evaluator`` (which stays at one fixed, usually
+        # cheap fidelity for the whole GA search): ``promotion`` re-ranks the
+        # top ``promote_fraction`` of the *final* population through a
+        # separate, higher-fidelity ladder before reporting the final winner.
+        self.promotion = promotion
+        self.promote_fraction = promote_fraction
 
     def _eval(self, z: np.ndarray) -> float:
         return as_J(self.evaluator(z))
@@ -205,5 +218,17 @@ class PopulationOptimizer:
             if stall >= cfg.g_stall:
                 break
 
+        promoted_result = None
+        if self.promotion is not None and not self._budget_exhausted():
+            order = np.argsort(-fitness)
+            n = max(1, int(round(len(order) * self.promote_fraction)))
+            idx = order[:n]
+            cand_zs = [pop[i] for i in idx]
+            promoted = self.promotion.run(cand_zs)
+            if promoted:
+                promoted_result = min(promoted, key=lambda r: r.J)
+                best_z = promoted_result.z
+                best_fitness = -promoted_result.J
+
         return GAResult(best_z=best_z, best_fitness=best_fitness, history=history,
-                         final_population=pop, final_fitness=fitness)
+                         final_population=pop, final_fitness=fitness, promoted_result=promoted_result)

@@ -48,27 +48,31 @@ laplaciano aterrizado) del caso binario ($n_{sal}=1$, $y\in\{0,1\}$) al caso
 red ya conocida, sino \emph{deducir}, a partir de los requerimientos matemáticos del
 problema (dimensión de entrada, número de clases, mecanismo de sincronización, capacidad
 representacional), la arquitectura mínima razonable dentro de la familia
-$\mathcal A=(n,n_{oc},n_{sal},C,\beta)$ de la Definición~2.1 de A3.2. Se demuestra,
+$\mathcal A=(n,n_{oc},n_{sal},C,\beta)$ de la Definición~1.1 de A3.2. Se demuestra,
 mediante un certificado computacional de no separabilidad lineal (generalización de la
-Proposición~2.7 de A3.2 al caso de tres clases), que una arquitectura sin unidades ocultas
+Proposición~3.7 de A3.2 al caso de tres clases), que una arquitectura sin unidades ocultas
 es insuficiente para Iris, lo que fuerza la introducción de al menos un oscilador oculto.
 Se formula completamente el sistema dinámico resultante, su función de energía, sus
 equilibrios, la linealización alrededor de un equilibrio (hessiana como laplaciano
-aterrizado, Proposición~5.1 de A3.2) y una discusión honesta del alcance y las
+aterrizado, Proposición~6.1 de A3.2) y una discusión honesta del alcance y las
 limitaciones de la \emph{Master Stability Function} en esta arquitectura heterogénea. A
 diferencia de una versión preliminar de esta actividad, los pesos usados en los ejemplos
 numéricos de la Sec.~\ref{sec:numerico} \textbf{no} se obtienen por regresión lineal
 auxiliar, sino mediante una aplicación explícita, sobre esta arquitectura concreta, de la
 regla de \emph{Equilibrium Propagation} ya derivada en A1.2 (Sec.~1.7--1.9) y citada en
-A3.1 (Teorema~6.1) y A3.2 (ec.~(45)): se integran, para cada muestra de entrenamiento, las
+A3.1 (Teorema~7.1) y A1.2 (ec.~(45)): se integran, para cada muestra de entrenamiento, las
 fases libre y anidada, y se actualizan los pesos por la regla contrastiva local. Se
 documenta el progreso de la exactitud de clasificación a lo largo de tres épocas de
 entrenamiento, y se estudia la variación continua $K(\alpha)=K_2+\alpha(K_3-K_2)$ que
 interpola dos puntos consecutivos de esa misma trayectoria de aprendizaje. El barrido,
-seguido de forma adiabática (\emph{warm-started}), revela un fenómeno genuino de
-\textbf{bifurcación silla-nodo} del equilibrio dinámico en $\alpha^\ast\approx0.29$ —el
-autovalor mínimo de la hessiana cruza cero y el equilibrio salta a una rama distinta—, que
-en este caso particular \emph{coincide} con la corrección de una clasificación errónea; se
+seguido de forma adiabática (\emph{warm-started}), revela una transición del equilibrio
+dinámico en $\alpha^\ast\approx0.29$ —un único autovalor de la hessiana cruza cero mientras
+el resto del espectro permanece $>0.6$, y el equilibrio salta a una rama distinta—
+fuertemente sugestiva de una \textbf{bifurcación silla-nodo}, aunque el criterio espectral
+empleado no verifica formalmente las condiciones de no-degeneración y transversalidad
+(Sotomayor) que la distinguirían con certeza de otros cruces codimensión uno (p.~ej.\
+transcríticos). Este cruce, en este caso particular, \emph{coincide} con la corrección de
+una clasificación errónea; se
 contrasta explícitamente este mecanismo con el de un mero cruce de frontera de decisión
 sin pérdida de estabilidad, dejando establecida con precisión la distinción entre ambos
 fenómenos, exigida por el rigor de esta línea de trabajo.
@@ -83,8 +87,8 @@ fenómenos, exigida por el rigor de esta línea de trabajo.
 
 En A3.1 y A3.2 se formalizó la clasificación binaria como sigue: dada una entrada
 $x=(x_1,x_2)\in\{0,1\}^2$, se buscó una arquitectura $\mathcal A=(n,n_{oc},n_{sal},C,\beta)$
-(Def.~2.1, A3.2) tal que, para una decodificación admisible $D$ (absoluta o diferencial,
-Def.~2.4, A3.2) aplicada al equilibrio de salida $\theta_O^\ast(x)$,
+(Def.~1.1, A3.2) tal que, para una decodificación admisible $D$ (absoluta o diferencial,
+Def.~1.4, A3.2) aplicada al equilibrio de salida $\theta_O^\ast(x)$,
 \begin{equation}
 D\big(\theta_O^\ast(x)\big) = f(x) \in\{0,1\}, \qquad \forall x,
 \label{eq:obj-binario}
@@ -92,7 +96,7 @@ D\big(\theta_O^\ast(x)\big) = f(x) \in\{0,1\}, \qquad \forall x,
 con $f$ la función objetivo (XOR). El espacio de etiquetas era $\{0,1\}$: una única
 variable binaria alcanzaba para distinguir las dos clases, y el problema se redujo, en
 última instancia, al signo de una magnitud escalar continua ($R=K_{1o}s_1+K_{2o}s_2+b_o$
-en A3.2, Prop.~2.7) evaluada en el equilibrio.
+en A3.2, Prop.~3.7) evaluada en el equilibrio.
 
 \subsection{De dos clases a $M>2$ clases: qué cambia matemáticamente}
 
@@ -113,7 +117,7 @@ equitativamente). Formalmente, la \emph{exclusividad mutua} de las clases —cad
 pertenece a exactamente una clase— exige una representación en la que las $M$ alternativas
 aparezcan como objetos matemáticamente equivalentes \emph{a priori} (antes de fijar los
 pesos), no como niveles de una única escala ordenada.
-\item Es exactamente este punto el que en A3.2, Sec.~3, llevó a introducir la lectura
+\item Es exactamente este punto el que en A3.2, Sec.~2, llevó a introducir la lectura
 \emph{dual-rail} ($n_{sal}=2$, $\Delta:=\theta_{o_1}-\theta_{o_2}$) como alternativa a la
 lectura absoluta con un único oscilador de salida: dos alternativas exigen, para ser
 tratadas simétricamente, dos "rieles" de lectura. La generalización natural a $M$
@@ -154,12 +158,11 @@ derivada en A1.2.
 
 \subsection{Sincronización como mecanismo, lectura como regla}
 
-Como se advirtió explícitamente en A3.2 (Sec.~4, "no confundir sincronización con
-clasificación"), la relajación de la red (ec.~\eqref{eq:dinamica-vectorial} más abajo)
+Como se advirtió explícitamente en A3.1 (Obs.~2.3, "Sincronización $\neq$ clasificación"), la relajación de la red (ec.~\eqref{eq:dinamica-vectorial} más abajo)
 conduce a un \emph{equilibrio} de fases; ese equilibrio no es, por sí mismo, una etiqueta.
 Se requiere una función de lectura $D$ aplicada a dicho equilibrio. En
 Sec.~\ref{subsec:salida} se deduce, a partir de la estructura de $M$ rieles de salida y
-del mecanismo de sesgo ya disponible en la Def.~2.1 de A3.2 (referencia fija
+del mecanismo de sesgo ya disponible en la Def.~1.1 de A3.2 (referencia fija
 $\theta_0\equiv0$), la generalización natural de la lectura \emph{absoluta} de B.2 (A3.2)
 a $M$ clases:
 \begin{equation}
@@ -171,8 +174,8 @@ S_k(x) := \cos\!\big(\theta_{o_k}^\ast(x)-\theta_0\big) = \cos\theta_{o_k}^\ast(
 \hat y(x) := \operatorname*{arg\,max}_{k\in\{1,\dots,M\}} S_k(x),
 \label{eq:decision-preliminar}
 \end{equation}
-definida siempre que el argmáx sea único (condición de no degeneración, análoga a
-"resultantes no nulos" en A3.2, Prop.~4.4).
+definida siempre que el argmáx sea único (condición de no degeneración, análoga a la
+hipótesis de "resultantes no nulos" usada para la arquitectura dual-rail D.1 en A3.2, Sec.~5).
 
 \section{Introducción al problema Iris}
 \label{sec:iris}
@@ -204,14 +207,14 @@ dificultad que motivan esta actividad, y ningún otro:
 \begin{itemize}
 \item $d=4>2$: la entrada deja de caber en $\{0,\pi\}^2$; se requiere una codificación de
 fase para variables \emph{continuas} (Sec.~\ref{subsec:entrada}), generalización real de
-$\varphi:\{0,1\}\to\SS$ (Def.~2.4, A3.2).
+$\varphi:\{0,1\}\to\SS$ (Def.~1.4, A3.2).
 \item $M=3>2$: exige la generalización de "una salida absoluta o dos rieles
 diferenciales" a $M$ rieles (Sec.~\ref{subsec:salida}).
 \item Las clases \textbf{no son todas separables de la misma manera}: como se demuestra
 en la Sec.~\ref{subsec:oculta} mediante un certificado computacional, \texttt{setosa} es
 linealmente separable de las otras dos, pero \texttt{versicolor} y \texttt{virginica}
 \textbf{no lo son} en $\R^4$. Esto reproduce, en un problema real y de dimensión mayor, la
-estructura exacta de la obstrucción de Minsky--Papert que en A3.2 (Prop.~2.7) impidió a
+estructura exacta de la obstrucción de Minsky--Papert que en A3.2 (Prop.~3.7) impidió a
 la arquitectura A.2 (sin oculta, con sesgo) resolver XOR.
 \end{itemize}
 No se asume, por tanto, que las tres clases sean perfectamente separables: es precisamente
@@ -230,7 +233,7 @@ muestras completas, no por clase, para no filtrar información de la etiqueta en
 representación de entrada). La elección de min-max —y no de estandarización $z$-score— se
 justifica en la Sec.~\ref{subsec:entrada}: es la que hace de $\tilde x_i\mapsto\pi\tilde
 x_i$ una generalización \emph{exacta}, en los extremos, de la codificación binaria
-$\varphi(0)=0,\varphi(1)=\pi$ de la Def.~2.4 de A3.2.
+$\varphi(0)=0,\varphi(1)=\pi$ de la Def.~1.4 de A3.2.
 
 \section{Encontrando la arquitectura}
 \label{sec:arquitectura}
@@ -248,7 +251,7 @@ No se postula una arquitectura de antemano.
 \subsubsection{Cuántos osciladores de entrada}
 
 Cada componente $x_i$ de \eqref{eq:vector-iris} es una medición físicamente independiente.
-El formalismo de Def.~2.1--2.2 (A3.2) asocia a cada oscilador de entrada una única fase
+El formalismo de Def.~1.1--1.2 (A3.2) asocia a cada oscilador de entrada una única fase
 \emph{clampeada} $\theta_i=\varphi(x_i)$; no existe en ese formalismo un mecanismo para
 que un solo oscilador codifique más de un grado de libertad real sin ambigüedad. Se
 requieren, por tanto, exactamente
@@ -266,7 +269,7 @@ descartan los tres últimos por razones \textbf{internas al propio formalismo}, 
 preferencia:
 
 \begin{itemize}
-\item \textbf{Frecuencia natural.} La Def.~2.3 de A3.2 fija la dinámica como el flujo de
+\item \textbf{Frecuencia natural.} La Def.~1.3 de A3.2 fija la dinámica como el flujo de
 gradiente puro $\dot\theta_i=-\partial E/\partial\theta_i$, consistente con el caso
 $\alpha=0$ de Sakaguchi--Kuramoto (A1.1, Sec.~1.7.3). A1.1 (Sec.~1.6.3, tras ec.~(28))
 señala explícitamente que, cuando $\omega_i\not\equiv\text{const}$, "la dinámica no es
@@ -279,14 +282,14 @@ actividad completa. Se descarta.
 $\SS$ (amplitud unitaria fija), no Stuart--Landau (A1.1, Sec.~1.6.3.1--1.6.3.2), que sí
 tiene una variable de amplitud dinámica. Se descarta por continuidad formal con el marco
 de fase pura fijado desde A3.1.
-\item \textbf{Acoplamiento.} Los pesos $K_{ij}$ son, por definición (Def.~2.1, A3.2),
+\item \textbf{Acoplamiento.} Los pesos $K_{ij}$ son, por definición (Def.~1.1, A3.2),
 \emph{parámetros entrenables}, no datos de entrada; usarlos para codificar $x$ colisionaría
-con su rol en Equilibrium Propagation (A3.1, Sec.~6; A1.2, Sec.~1.7--1.9; y, en esta
+con su rol en Equilibrium Propagation (A3.1, Sec.~7; A1.2, Sec.~1.7--1.9; y, en esta
 actividad, Sec.~\ref{subsec:ep}), donde se actualizan por una regla que no hace referencia
 a ninguna entrada codificada en ellos.
 \end{itemize}
 
-Queda, por descarte, la \textbf{fase clampeada}, el mecanismo ya usado en Def.~2.4 de
+Queda, por descarte, la \textbf{fase clampeada}, el mecanismo ya usado en Def.~1.4 de
 A3.2. Se define la codificación continua
 \begin{equation}
 \varphi:[0,1]\to\SS, \qquad \varphi(\tilde x) := \pi\tilde x,
@@ -298,10 +301,10 @@ A3.2. Se define la codificación continua
 \end{equation}
 con $\tilde x_i$ dado por \eqref{eq:minmax}. La ecuación \eqref{eq:phi-continua} no es una
 construcción nueva y desconectada: es la única extensión continua, afín y monótona de
-$\varphi:\{0,1\}\to\SS$ ($\varphi(0)=0,\varphi(1)=\pi$, Def.~2.4 de A3.2) al intervalo
-$[0,1]$ que coincide exactamente con ella en los extremos. La Def.~2.2 de A3.2 (energía
+$\varphi:\{0,1\}\to\SS$ ($\varphi(0)=0,\varphi(1)=\pi$, Def.~1.4 de A3.2) al intervalo
+$[0,1]$ que coincide exactamente con ella en los extremos. La Def.~1.2 de A3.2 (energía
 general) nunca restringió $\theta_I$ a $\{0,\pi\}$: esa restricción pertenecía únicamente
-a la Def.~2.4 (codificación binaria). Se usa aquí el mismo marco general de A3.2,
+a la Def.~1.4 (codificación binaria). Se usa aquí el mismo marco general de A3.2,
 instanciado con una codificación de entrada continua.
 
 \subsection{Capa de salida: por qué $n_{sal}=M=3$ y qué mide cada oscilador}
@@ -327,7 +330,7 @@ preserva la codificación \emph{one-hot}.
 
 \subsubsection{La regla de lectura}
 
-El mecanismo de sesgo de Def.~2.1 (A3.2) provee \textbf{una única} referencia externa fija
+El mecanismo de sesgo de Def.~1.1 (A3.2) provee \textbf{una única} referencia externa fija
 $\theta_0\equiv0$ (no $M$ referencias). Dado ese recurso, la generalización
 estructuralmente forzada de la lectura absoluta de B.2 (A3.2) a $M$ salidas es acoplar
 cada $o_k$ de forma independiente a la misma referencia mediante su propio sesgo
@@ -340,14 +343,14 @@ S_k(x) := \cos\theta_{o_k}^\ast(x)\in[-1,1], \qquad k=1,\dots,M,
 \hat y(x) := \operatorname*{arg\,max}_{k} S_k(x).
 \label{eq:decision-final}
 \end{equation}
-$S_k$ es la generalización de $\mathrm{sgn}(R)$ en A3.2 (Prop.~2.7) a $M$ salidas: con
+$S_k$ es la generalización de $\mathrm{sgn}(R)$ en A3.2 (Prop.~3.7) a $M$ salidas: con
 $M=1$ se recupera literalmente la lectura absoluta binaria al tomar el signo de $S_1$.
 
 \begin{observacion}[Relación con dual-rail y por qué no se usa aquí]
 La arquitectura D.1 de A3.2 (dual-rail, $M=2$, \textbf{sin} sesgo) usó una lectura
 \emph{diferencial} $\Delta=\theta_{o_1}-\theta_{o_2}$, invariante de gauge. Una
 generalización a $M$ rieles diferenciales existe en principio, pero exige prescindir por
-completo del sesgo (Def.~2.4, A3.2). En Sec.~\ref{subsec:oculta} se establece que Iris
+completo del sesgo (Def.~1.4, A3.2). En Sec.~\ref{subsec:oculta} se establece que Iris
 \textbf{sí} requiere unidad(es) oculta(s); para la lectura absoluta con sesgo, A3.1 (B.2)
 ya demostró que sesgo y oculta juntos son la vía mínima, y es esa vía —no D.1— la que se
 generaliza aquí.
@@ -359,7 +362,7 @@ generaliza aquí.
 \subsubsection{La arquitectura directa (sin oculta) y su función de decisión}
 
 Considérese primero $n_{oc}=0$: cada $o_k$ se acopla directamente a los $4$ osciladores de
-entrada, con sesgo. Por el cálculo exacto de A3.2 (Prop.~2.7, que no depende de que
+entrada, con sesgo. Por el cálculo exacto de A3.2 (Prop.~3.7, que no depende de que
 $s_k\in\{\pm1\}$ sino sólo de que las fases de entrada sean fijas y los pesos reales),
 \begin{equation}
 E_k(\theta_{o_k}) = -\sum_{i=1}^4 K_{i,o_k}\cos(\theta_{o_k}-\theta_i) - b_{o_k}
@@ -466,10 +469,10 @@ sujeta a revisión cuantitativa en A5.1/A5.2.
 \subsection{Sesgo}
 \label{subsec:sesgo}
 
-Se activa $\beta=1$ (Def.~2.1, A3.2): se agrega la referencia fija $\theta_0\equiv0$,
+Se activa $\beta=1$ (Def.~1.1, A3.2): se agrega la referencia fija $\theta_0\equiv0$,
 acoplada a $B=H\cup O=\{h,o_1,o_2,o_3\}$ mediante pesos entrenables $b_h,b_{o_1},b_{o_2},
 b_{o_3}$. No se introduce ningún mecanismo de sesgo ajeno al ya definido: el término
-$-b_i\cos(\theta_i-\theta_0)$ de la Def.~2.2 de A3.2 es literalmente el mismo mecanismo
+$-b_i\cos(\theta_i-\theta_0)$ de la Def.~1.2 de A3.2 es literalmente el mismo mecanismo
 usado en A3.1 y A3.2. Cada $b_i$ es, matemáticamente, el peso de un acoplamiento de
 Kuramoto hacia un oscilador de fase fija $\theta_0\equiv0$, no una constante aditiva
 desconectada de la dinámica.
@@ -487,7 +490,7 @@ C = \underbrace{\{\{i,h\}:i\in I\}}_{\text{$4$ aristas } I\text{-}H}
 \label{eq:C-iris}
 \end{equation}
 sin aristas $O$-$O$ ni $H$-$H$ (un único oculto). Grafo no dirigido, $K_{ij}=K_{ji}$
-(Def.~2.1, A3.2). Se retienen las conexiones directas $I$-$O$ además de las $I$-$H$-$O$:
+(Def.~1.1, A3.2). Se retienen las conexiones directas $I$-$O$ además de las $I$-$H$-$O$:
 esto generaliza, con el argumento de "sobreparametrización no dañina" de A3.2 (arquitectura
 C, oculta adicional silenciable), la posibilidad de que la dicotomía ya linealmente
 separable (\texttt{setosa} vs.\ el resto) se resuelva por la vía directa, mientras que la
@@ -508,7 +511,7 @@ sesgo ($B=H\cup O$) & $4$ & referencia $\theta_0\equiv0$, uno por nodo dinámico
 \end{tabular}
 \end{center}
 
-\noindent Dimensión del espacio de pesos (Def.~2.1, A3.2):
+\noindent Dimensión del espacio de pesos (Def.~1.1, A3.2):
 \begin{equation}
 \dim(\theta_{\mathrm{param}}) = |C| + \beta|B| = (4+12+3) + 1\cdot4 = 19+4 = 23.
 \label{eq:dim-parametros}
@@ -521,7 +524,7 @@ sesgo ($B=H\cup O$) & $4$ & referencia $\theta_0\equiv0$, uno por nodo dinámico
 
 Los cuatro nodos dinámicos son $H\cup O=\{h,o_1,o_2,o_3\}$; los cuatro nodos de entrada
 $\theta_1,\dots,\theta_4$ están clampeados según \eqref{eq:codificacion-entrada}. Por la
-Def.~2.3 de A3.2 (flujo de gradiente $\dot\theta_i=-\partial E/\partial\theta_i$),
+Def.~1.3 de A3.2 (flujo de gradiente $\dot\theta_i=-\partial E/\partial\theta_i$),
 particularizada a $C$ de \eqref{eq:C-iris}:
 \begin{align}
 \dot\theta_h &= \sum_{i=1}^4 K_{i,h}\sin(\theta_i-\theta_h) + \sum_{k=1}^3
@@ -532,10 +535,10 @@ K_{h,o_k}\sin(\theta_h-\theta_{o_k}) - b_{o_k}\sin\theta_{o_k}, \qquad k=1,2,3.
 \label{eq:dtheta-ok}
 \end{align}
 $K_{h,o_k}$ aparece con signo recíproco en ambas ecuaciones (simetría $K_{h,o_k}=K_{o_k,h}$,
-Def.~2.1 de A3.2): $h$ y cada $o_k$ se influyen \textbf{mutuamente}, de modo que
+Def.~1.1 de A3.2): $h$ y cada $o_k$ se influyen \textbf{mutuamente}, de modo que
 \eqref{eq:dtheta-h}--\eqref{eq:dtheta-ok} es un sistema acoplado de $4$ ecuaciones
 diferenciales no lineales simultáneas, análogo en espíritu al sistema
-$(\dot\theta_3,\dot\theta_4)$ de A3.1 pero sin la reducción cerrada de su Lema~4.1 (esa
+$(\dot\theta_3,\dot\theta_4)$ de A3.1 pero sin la reducción cerrada de su Lema~5.1 (esa
 reducción usó, de manera esencial, que había una sola salida acoplada al oculto; aquí hay
 tres). No se dispone de una forma cerrada general; se recurre a integración numérica
 (Sec.~\ref{sec:numerico}). En notación vectorial, con
@@ -549,7 +552,7 @@ E(\boldsymbol\theta_{\mathrm{dyn}};\boldsymbol\theta_I,K,b).
 
 \subsection{Función de energía}
 
-Por la Def.~2.2 de A3.2, particularizada a $C$ de \eqref{eq:C-iris}:
+Por la Def.~1.2 de A3.2, particularizada a $C$ de \eqref{eq:C-iris}:
 \begin{equation}
 E(\theta_h,\theta_{o_1},\theta_{o_2},\theta_{o_3};\,\theta_I,K,b) =
 -\sum_{i=1}^4 K_{i,h}\cos(\theta_i-\theta_h)
@@ -616,7 +619,7 @@ sustituto de \eqref{eq:decision-final}.
 \label{subsec:linealizacion}
 
 Sea $\theta^\ast=(\theta_h^\ast,\theta_{o_1}^\ast,\theta_{o_2}^\ast,\theta_{o_3}^\ast)$ un
-equilibrio de \eqref{eq:dinamica-vectorial}. Por la Proposición~5.1 de A3.2 (hessiana como
+equilibrio de \eqref{eq:dinamica-vectorial}. Por la Proposición~6.1 de A3.2 (hessiana como
 laplaciano generalizado), aplicada aquí con $H\cup O=\{h,o_1,o_2,o_3\}$ (se reutiliza la
 letra $\mathcal H$ para la matriz hessiana, siguiendo la notación de A3.2; no debe
 confundirse con el conjunto de osciladores ocultos, aquí unitario, $\{h\}$):
@@ -638,7 +641,7 @@ exclusivamente en las tres aristas $\{h,o_k\}$ (forma en estrella centrada en $h
 $D=\mathrm{diag}(\sum_{j\neq k}A_{kj})$, y $G=\mathrm{diag}(g_h,g_{o_1},g_{o_2},g_{o_3})$
 la contribución aterrizante de entradas y sesgo.
 
-\begin{proposicion}[Estabilidad vía la Prop.~5.3 de A3.2]
+\begin{proposicion}[Estabilidad vía la Prop.~6.3 de A3.2]
 \label{prop:estabilidad-iris}
 Si $A_{h,o_k}=K_{h,o_k}\cos(\theta_h^\ast-\theta_{o_k}^\ast)\geq0$ para $k=1,2,3$ y
 $g_h,g_{o_1},g_{o_2},g_{o_3}\geq0$, con al menos una desigualdad estricta (el subgrafo
@@ -646,7 +649,7 @@ inducido es conexo, una estrella), entonces $\mathcal H\succ0$: el equilibrio es
 exponencialmente estable, \emph{sin} necesidad de diagonalizar $\mathcal H$.
 \end{proposicion}
 \begin{proof}
-Aplicación directa de la Prop.~5.3 de A3.2 a esta instancia de laplaciano aterrizado.
+Aplicación directa de la Prop.~6.3 de A3.2 a esta instancia de laplaciano aterrizado.
 $\blacksquare$
 \end{proof}
 
@@ -698,19 +701,24 @@ estabilizar.
 
 \subsubsection{Qué parte del formalismo sí es aplicable}
 
-Lo que sobrevive de la MSF es su idea estructural: descomponer la estabilidad de un estado
-acoplado en modos propios de un operador de tipo laplaciano, evaluando la estabilidad
-transversal modo a modo. En nuestro caso el estado relevante es un \textbf{punto fijo}
-$\theta^\ast$ de \eqref{eq:dinamica-vectorial}, no una órbita periódica sincronizada: la
-linealización alrededor de un punto fijo de un sistema \emph{gradiente} da, exactamente, el
-operador $-\mathcal H$ (la hessiana misma, ec.~\eqref{eq:hessiana-iris}), constante en el
-tiempo. Es decir: en régimen de punto fijo, la función maestra de estabilidad
-\textbf{degenera a la función identidad afín} $\Psi(\lambda)=-\lambda$, evaluada sobre el
-espectro de $\mathcal H$; la estabilidad equivale exactamente a que todos los autovalores
-de $\mathcal H$ sean positivos, sin necesidad de una función maestra no trivial de un
-parámetro escalar continuo. La Sec.~\ref{subsec:continuo} usa precisamente este criterio
-—no una MSF de un parámetro— para detectar, de manera numéricamente verificable, una
-bifurcación genuina de la dinámica. La MSF en sentido pleno sería el instrumento correcto
+Lo que se usa en esta actividad \textbf{no es, en rigor, un caso particular de la MSF}: no
+hay aquí ninguna factorización de tipo Pecora--Carroll, pues no existe una dinámica local
+$F$ común, separada de un acoplamiento homogéneo ponderado por un único escalar $\sigma$
+sobre el laplaciano de una red de osciladores idénticos. Lo que se conserva de la MSF es
+únicamente su idea general —linealizar alrededor del estado relevante y decidir la
+estabilidad por el signo de los autovalores—, no su maquinaria de factorización modal sobre
+una red homogénea. En nuestro caso el estado relevante es un \textbf{punto fijo}
+$\theta^\ast$ de \eqref{eq:dinamica-vectorial}, no una órbita periódica sincronizada ni una
+variedad de sincronización: la linealización alrededor de un punto fijo de un sistema
+\emph{gradiente} da, exactamente, el operador $-\mathcal H$ (la hessiana misma,
+ec.~\eqref{eq:hessiana-iris}), constante en el tiempo. La estabilidad de este punto fijo se
+decide, entonces, por el criterio de estabilidad lineal estándar de un punto fijo de un
+sistema gradiente (Prop.~2 de A1.2): el equilibrio es exponencialmente estable si y sólo si
+todos los autovalores de $\mathcal H$ son positivos, sin que intervenga ninguna función
+maestra de un parámetro escalar continuo. La Sec.~\ref{subsec:continuo} usa precisamente
+este criterio —ajeno a la maquinaria de la MSF— para detectar, de manera numéricamente
+verificable, una bifurcación de la dinámica. La MSF en sentido pleno sería el instrumento
+correcto
 para estudiar sincronización colectiva de la subred de osciladores libres sin aterrizar
 ($\beta=0$, sin entradas fijas, $G=0$); ese régimen, ajeno a la clasificación, se deja como
 dirección abierta para A4.2.
@@ -724,7 +732,7 @@ dirección abierta para A4.2.
 A diferencia de fijar pesos por un procedimiento auxiliar ajeno al formalismo energético,
 esta sección determina $(K,b)$ mediante la regla de \emph{Equilibrium Propagation} (EP) ya
 derivada en A1.2 (Sec.~1.7--1.9) y aplicada a osciladores en A1.2 (Sec.~1.10, ec.~(45)) y
-A3.1 (Teorema~6.1): se comparan dos equilibrios de la \emph{misma} dinámica
+A3.1 (Teorema~7.1): se comparan dos equilibrios de la \emph{misma} dinámica
 \eqref{eq:dinamica-vectorial}, uno libre y otro perturbado débilmente por el objetivo.
 
 \begin{definicion}[Objetivo y costo para $\mathcal A_{\mathrm{Iris}}$]
@@ -737,7 +745,7 @@ incorrecta})\end{cases}, \qquad k=1,2,3,
 \label{eq:target-iris}
 \end{equation}
 generalización directa, a $M=3$ osciladores de salida en régimen \emph{one-hot}, de la
-codificación binaria $\mu(0)=0,\mu(1)=\pi$ (Def.~2.4 de A3.1) usada para el único
+codificación binaria $\mu(0)=0,\mu(1)=\pi$ (Def.~2.2 de A3.1) usada para el único
 oscilador de salida de XOR. Con $C(\theta_O;y):=\sum_{k=1}^3\big[1-\cos(\theta_{o_k}-y_k)
 \big]$ (instancia directa de la ec.~(43) de A1.2, restringida a $O$), se define la energía
 perturbada
@@ -755,7 +763,7 @@ anidada}), es decir, con la fuerza adicional $-\beta\sin(\theta_{o_k}-y_k)$ actu
 únicamente sobre los tres osciladores de salida ($\partial C/\partial\theta_h=0$, pues $C$
 no depende de $\theta_h$). Bajo las hipótesis (H1)--(H2) de A1.2 (Sec.~1.7) —hessiana no
 degenerada en ambos equilibrios, aquí verificada numéricamente caso a caso— el Teorema del
-Gradiente de EP (A1.2, ec.~(44); A3.1, Teorema~6.1) da, para $\beta\neq0$ pequeño,
+Gradiente de EP (A1.2, ec.~(44); A3.1, Teorema~7.1) da, para $\beta\neq0$ pequeño,
 \begin{equation}
 \Delta K_{ij} = \frac{\eta}{\beta}\Big[\cos(\theta_i^\beta-\theta_j^\beta) -
 \cos(\theta_i^0-\theta_j^0)\Big], \qquad
@@ -770,13 +778,13 @@ del gradiente en el límite $\beta\to0$ se rehacen —pertenecen a A1.2 y se cit
 se \textbf{ejecuta} la regla ya derivada sobre esta arquitectura y este conjunto de datos.
 
 \begin{observacion}[Un único peso, dos vecinos: localidad]
-Como en A3.1 (Obs.~6.1) y A1.2 (Sec.~1.9), \eqref{eq:regla-ep-iris} es local: la
+Como en A1.2 (Sec.~1.9), \eqref{eq:regla-ep-iris} es local: la
 actualización de $K_{i,o_k}$ depende sólo de las fases de $i$ y $o_k$ en los dos
 equilibrios, no de ninguna cantidad global ni de un canal de retropropagación entre capas.
 \end{observacion}
 
 \begin{observacion}[Sesgo finito de $\beta$ y relación con A3.3]
-La actividad A3.3 (Sec.~5, Prop.~"biased") estableció que, con $\beta$ fijo (no
+La actividad A3.3 (Sec.~6, Prop.~"biased") estableció que, con $\beta$ fijo (no
 decreciente), la regla \eqref{eq:regla-ep-iris} converge, a lo sumo, a una vecindad de
 radio $O(\beta)$ alrededor de un óptimo local $K^\ast$ de la pérdida
 $\bar L(K,b)=\tfrac1{|\mathcal D|}\sum_{(x,y)}C(\theta_O^0(x);y)$, y que la convergencia
@@ -831,7 +839,7 @@ $\dd t=0.02$, hasta residuo $\|\nabla E\|<10^{-6}$).}
 La exactitud global crece monótonamente ($0.28\to0.80\to0.84\to0.90$), consistente con el
 hecho de que \eqref{eq:regla-ep-iris} aproxima $-\eta\,\partial\bar L/\partial(K,b)$
 (A1.2, Teorema del Gradiente de EP) y $\bar L$ es, bajo esa aproximación, una función de
-Lyapunov \emph{aproximada} de la dinámica de pesos (A3.3, Sec.~5.2). La exactitud
+Lyapunov \emph{aproximada} de la dinámica de pesos (A3.3, Sec.~6.2). La exactitud
 \textbf{por clase}, en cambio, \textbf{no} es monótona (\texttt{versicolor}: $0.84\to
 0.66\to0.92\to0.72$; \texttt{virginica}: $0.00\to0.74\to0.62\to0.98$): exactamente el
 comportamiento anticipado por la Observación de la Sec.~\ref{subsec:ep} sobre el sesgo
@@ -892,8 +900,9 @@ red la clasifica \textbf{incorrectamente} (\texttt{setosa}), mientras que con lo
 la época $3$ la clasifica \textbf{correctamente}: es, por tanto, un caso concreto y
 trazable de corrección de una clasificación errónea por una época adicional de
 entrenamiento, que además —como se muestra en la Sec.~\ref{subsec:continuo}— resulta
-involucrar una bifurcación genuina del equilibrio dinámico al interpolar entre ambos
-conjuntos de pesos.
+coincidir con una transición del equilibrio dinámico, fuertemente sugestiva de una
+bifurcación silla-nodo (no formalmente verificada), al interpolar entre ambos conjuntos de
+pesos.
 
 Condición inicial: $\theta_{\mathrm{dyn}}(0)=(\theta_h,\theta_{o_1},\theta_{o_2},
 \theta_{o_3})(0)=(0.1,\,0.2,\,-0.1,\,0.3)$. Integración: RK4, $\dd t=0.02$, hasta $t=40$
@@ -1058,14 +1067,19 @@ $\alpha=0$, se obtiene
 \end{equation}
 con estado en el punto crítico $\theta^\ast(\alpha^\ast)\approx(-0.7835,\ 1.3699,\
 2.7461,\ -2.4660)$, $\lambda_{\min}(\alpha^\ast)\approx0$ (verificado con $|\lambda_{\min}|
-<1.3\times10^{-1}$ en el último paso de bisección reportado, refinable arbitrariamente).
+<1.3\times10^{-3}$ en el último paso de bisección reportado, refinable arbitrariamente).
 La estructura de este cruce —un autovalor real aislado que atraviesa cero, con el resto
 del espectro estrictamente positivo (Tabla~\ref{tab:continuacion}, columna $\lambda_{\min}$
-comparada con los demás autovalores, siempre $>0.6$ en el entorno de $\alpha^\ast$)— es la
-firma espectral estándar de una \textbf{bifurcación silla-nodo (fold)} de un sistema
-gradiente: dos equilibrios (uno estable, uno tipo silla) colisionan y se aniquilan en
-$\alpha=\alpha^\ast$, y para $\alpha>\alpha^\ast$ la trayectoria relaja a un equilibrio
-cualitativamente distinto —de hecho, en este caso, correctamente clasificado—.
+comparada con los demás autovalores, siempre $>0.6$ en el entorno de $\alpha^\ast$)— es
+fuertemente sugestiva de la firma espectral de una \textbf{bifurcación silla-nodo (fold)} de
+un sistema gradiente: dos equilibrios (uno estable, uno tipo silla) colisionarían y se
+aniquilarían en $\alpha=\alpha^\ast$, y para $\alpha>\alpha^\ast$ la trayectoria relajaría a
+un equilibrio cualitativamente distinto —de hecho, en este caso, correctamente
+clasificado—. El criterio empleado (un único autovalor cruza cero, resto del espectro
+$>0.6$) no verifica, sin embargo, las condiciones de no-degeneración y transversalidad de
+Sotomayor que permitirían descartar con rigor otros cruces codimensión uno (p.~ej.\ una
+bifurcación transcrítica), por lo que la clasificación como silla-nodo se reporta aquí como
+altamente plausible, no formalmente demostrada.
 
 \begin{observacion}[Bifurcación versus mero cruce de cuenca: comparación honesta]
 \label{obs:cuenca}
@@ -1086,10 +1100,11 @@ Sec.~\ref{subsec:linealizacion-msf-ejemplo} se remarca esta distinción una vez 
 relación con el "grado" de la transición.
 \end{observacion}
 
-\begin{observacion}[Relación con la MSF degenerada de la Sec.~\ref{subsec:msf}]
+\begin{observacion}[Relación con el criterio de estabilidad de la Sec.~\ref{subsec:msf}]
 \label{subsec:linealizacion-msf-ejemplo}
 Este es, precisamente, un ejemplo numérico explícito de la afirmación de la
-Sec.~\ref{subsec:msf}: en régimen de punto fijo, $\Psi(\lambda)=-\lambda$, y la
+Sec.~\ref{subsec:msf}: no se aplica aquí la MSF de Pecora--Carroll, sino el criterio de
+estabilidad lineal estándar de un punto fijo de sistema gradiente (Prop.~2 de A1.2), y la
 bifurcación se detecta —sin necesidad de ninguna función maestra no trivial— en el
 instante exacto en que el autovalor más pequeño de $\mathcal H(\alpha)$ cruza cero
 (Fig.~\ref{fig:eigmin}). No se trata de una transición de sincronización en el sentido de
@@ -1105,13 +1120,13 @@ de la teoría de sincronización de poblaciones.
 
 \begin{enumerate}[label=(\arabic*)]
 \item \textbf{Resultados analíticos.} La generalización de la codificación de fase
-binaria $\varphi:\{0,1\}\to\{0,\pi\}$ (Def.~2.4, A3.2) a $\varphi(\tilde x)=\pi\tilde x$
+binaria $\varphi:\{0,1\}\to\{0,\pi\}$ (Def.~1.4, A3.2) a $\varphi(\tilde x)=\pi\tilde x$
 sobre $[0,1]$ (Sec.~\ref{subsec:entrada}) es la única extensión afín, monótona y
 consistente con los extremos ya fijados por el formalismo previo. La necesidad de al menos
 una unidad oculta (Cor.~\ref{cor:necesidad-oculta}) se demostró formalmente
 (Prop.~\ref{prop:no-separable}), no se supuso, mediante la generalización exacta del
-argumento de Minsky--Papert usado en A3.2 (Prop.~2.7) a tres clases con entrada continua.
-La estructura de la hessiana como laplaciano aterrizado (A3.2, Prop.~5.1) se trasladó sin
+argumento de Minsky--Papert usado en A3.2 (Prop.~3.7) a tres clases con entrada continua.
+La estructura de la hessiana como laplaciano aterrizado (A3.2, Prop.~6.1) se trasladó sin
 modificación estructural a esta arquitectura de $4$ nodos dinámicos, y se estableció con
 precisión en qué sentido —y en cuál no— es aplicable la Master Stability Function a un
 sistema de punto fijo heterogéneo y aterrizado (Sec.~\ref{subsec:msf}).
@@ -1123,9 +1138,12 @@ Tabla~\ref{tab:epocas}). Se integró explícitamente (RK4) el sistema
 \eqref{eq:dtheta-h}--\eqref{eq:dtheta-ok} para una muestra concreta, confirmando el
 descenso monótono de $E$ y la convergencia a un equilibrio estable ($\mathcal H\succ0$)
 que clasifica correctamente dicha muestra. El barrido adiabático de $K(\alpha)$ entre dos
-puntos consecutivos de la trayectoria de aprendizaje reveló una \textbf{bifurcación
-silla-nodo genuina} en $\alpha^\ast\approx0.290$ ($\lambda_{\min}$ cruza cero), que en este
-caso coincide con la corrección de la clasificación de la muestra estudiada.
+puntos consecutivos de la trayectoria de aprendizaje reveló una transición fuertemente
+sugestiva de una \textbf{bifurcación silla-nodo} en $\alpha^\ast\approx0.290$ ($\lambda_{\min}$
+cruza cero, resto del espectro $>0.6$), sin que el criterio espectral empleado verifique
+formalmente las condiciones de Sotomayor que la distinguirían de otros cruces codimensión
+uno; que en este caso coincide con la corrección de la clasificación de la muestra
+estudiada.
 \item \textbf{Interpretaciones físicas.} Se estableció con precisión, y se ilustró
 numéricamente en dos regímenes distintos (Obs.~\ref{obs:cuenca}), la diferencia entre una
 bifurcación dinámica genuina (pérdida de estabilidad exponencial de una rama seguida

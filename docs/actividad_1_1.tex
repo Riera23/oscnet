@@ -60,7 +60,7 @@ La estabilidad asintótica de un ciclo límite implica la existencia de una regi
 \begin{equation}
     \lim_{t \to \infty} \mathrm{dist}\bigl(\mathbf{x}(t),\, \Gamma\bigr) = 0.
 \end{equation}
-La cuantificación de esta convergencia viene dada por los exponentes de Floquet del sistema linealizado en torno a $\boldsymbol{\gamma}(t)$. Para un ciclo límite estable en $\mathbb{R}^n$, exactamente un exponente de Floquet es nulo (el correspondiente a perturbaciones a lo largo de la órbita), mientras que los $n-1$ restantes tienen parte real negativa \cite{Strogatz1994,Ermentrout2010}. La existencia de este exponente nulo es consecuencia directa de la invarianza de traslación temporal de los sistemas autónomos: el vector tangente $\dot{\boldsymbol{\gamma}}(t)$ satisface identicamente la ecuación variacional linealizada, y por tanto es una solución periódica de dicha ecuación con multiplicador de Floquet unitario.
+La cuantificación de esta convergencia viene dada por los exponentes de Floquet del sistema linealizado en torno a $\boldsymbol{\gamma}(t)$. Para un ciclo límite estable en $\mathbb{R}^n$, exactamente un exponente de Floquet es nulo (el correspondiente a perturbaciones a lo largo de la órbita), mientras que los $n-1$ restantes tienen parte real negativa \cite{Strogatz1994,Ermentrout2010}. La existencia de este exponente nulo es consecuencia directa de la invarianza de traslación temporal de los sistemas autónomos: el vector tangente $\dot{\boldsymbol{\gamma}}(t)$ satisface idénticamente la ecuación variacional linealizada, y por tanto es una solución periódica de dicha ecuación con multiplicador de Floquet unitario.
 
 La importancia de los ciclos límite en el contexto de la computación neuromorfa radica en que su existencia garantiza la robustez de la oscilación frente a perturbaciones: el sistema regresa espontáneamente a la órbita tras una perturbación suficientemente pequeña. Esta propiedad es indispensable para utilizar la fase de la oscilación como portadora de información.
 
@@ -149,7 +149,7 @@ donde la \emph{función de acoplamiento promediada} es
     \overline{\Gamma}(\phi) = \frac{1}{2\pi}\int_0^{2\pi} \Gamma(\theta, \theta + \phi)\, d\theta.
     \label{eq:gamma_promediado}
 \end{equation}
-La validez de esta aproximación se limita a la ventana temporal $t = \mathcal{O}(1/\epsilon)$; para tiempos más largos pueden acumularse correcciones de orden superior. Nótese que la condición de no resonancia exige frecuencias mutuamente inconmensurables, lo cual no puede garantizarse par a par cuando $g(\omega)$ tiene soporte continuo en $\mathbb{R}$. En ese caso, la validez del promediado se establece en el límite termodinámico $N\to\infty$ con $g$ continua: el promedio sobre la distribución de frecuencias sustituye al promedio temporal individual, y el resultado \eqref{eq:red_promediada} se mantiene en sentido distribucional sobre la población.
+La validez de esta aproximación se limita a la ventana temporal $t = \mathcal{O}(1/\epsilon)$; para tiempos más largos pueden acumularse correcciones de orden superior. Nótese que la condición de no resonancia exige frecuencias mutuamente inconmensurables, lo cual no puede garantizarse par a par cuando $g(\omega)$ tiene soporte continuo en $\mathbb{R}$. En ese caso, la validez del promediado se establece en el límite termodinámico $N\to\infty$ con $g$ continua: el promedio sobre la distribución de frecuencias sustituye al promedio temporal individual, y el resultado \eqref{eq:red_promediada} se mantiene en sentido distribucional sobre la población. Este argumento es plausible y consistente con la práctica estándar en la literatura de Kuramoto, pero no se demuestra rigurosamente en este documento.
 \end{proposition}
 
 La función $\overline{\Gamma}: \mathbb{S}^1 \to \mathbb{R}$ es $2\pi$-periódica y, en general, puede expandirse en serie de Fourier:
@@ -310,19 +310,19 @@ Esto implica que $E$ es una función de Lyapunov estricta: su derivada temporal 
 con igualdad si y solo si $\dot{\boldsymbol{\theta}} = \mathbf{0}$, es decir, en los puntos de equilibrio del sistema. El sistema converge entonces a los mínimos locales de $E$.
 
 \begin{remark}[Interpretación Física de $E$]
-La función $E$ en \eqref{eq:energia_kuramoto} puede interpretarse como la energía potencial de un sistema de partículas sobre el círculo, donde cada par $(i,j)$ interactúa con un potencial de coseno $V_{ij} = -(K/N)\cos(\theta_i - \theta_j)$. Los mínimos globales de $E$ corresponden al estado completamente sincronizado ($\theta_i = \theta_j$ para todo $i,j$), donde el doble sumatorio contribuye $N^2$ términos iguales a la unidad, de modo que $E_{\min} = -(K/2N)\cdot N^2 = -KN/2$. En la variante que restringe la suma a pares distintos $i < j$, el valor mínimo resulta $-K(N-1)/2$.
+La función $E$ en \eqref{eq:energia_kuramoto} puede interpretarse como la energía potencial de un sistema de partículas sobre el círculo, donde cada par $(i,j)$ interactúa con un potencial de coseno $V_{ij} = -(K/N)\cos(\theta_i - \theta_j)$. Los mínimos globales de $E$ corresponden al estado completamente sincronizado ($\theta_i = \theta_j$ para todo $i,j$), donde el doble sumatorio contribuye $N^2$ términos iguales a la unidad, de modo que $E_{\min} = -(K/2N)\cdot N^2 = -KN/2$. Existe además una variante equivalente de la función de energía, restringida a pares distintos $i<j$, definida como $E'(\boldsymbol{\theta}) = -(K/N)\sum_{i<j}\cos(\theta_i - \theta_j)$, cuyo prefactor $K/N$ (sin el factor $2$) es precisamente el que hace que $\partial E'/\partial\theta_i = (K/N)\sum_{j\neq i}\sin(\theta_i-\theta_j)$ coincida con $\partial E/\partial\theta_i$ de \eqref{eq:gradiente_energia}; nótese que no se trata de la misma constante $K/(2N)$ que aparece en \eqref{eq:energia_kuramoto}, sino de un reescalado necesario al eliminar los términos redundantes $j=i$ e $i>j$ de la suma doble. Con esta normalización, el valor mínimo resulta $E'_{\min} = -K(N-1)/2$.
 \end{remark}
 
-\subsubsection{Analogía con el Modelo de Hopfield y el Modelo de Ising}
+\subsubsection{Analogía con el Modelo de Hopfield y el Modelo XY}
 
-La función de energía \eqref{eq:energia_kuramoto} presenta una estructura formal análoga a la de los modelos de Hopfield e Ising, lo que permite establecer conexiones conceptuales importantes \cite{Pikovsky2001}. Sin embargo, estas analogías deben interpretarse con precisión:
+La función de energía \eqref{eq:energia_kuramoto} presenta una estructura formal análoga a la de los modelos de Hopfield y XY, lo que permite establecer conexiones conceptuales importantes \cite{Pikovsky2001}. Sin embargo, estas analogías deben interpretarse con precisión:
 
-\paragraph{Modelo de Ising.} La función de Hamiltoniano de Ising es
+\paragraph{Modelo XY (rotor plano).} El Hamiltoniano del modelo XY clásico es
 \begin{equation}
-    H_{\mathrm{Ising}} = -\sum_{i<j} J_{ij}\, s_i s_j, \qquad s_i \in \{-1, +1\},
-    \label{eq:ising}
+    H_{\mathrm{XY}} = -\sum_{i<j} J_{ij}\, \cos(\theta_i - \theta_j), \qquad \theta_i \in \mathbb{S}^1,
+    \label{eq:xy_hamiltoniano}
 \end{equation}
-donde las variables $s_i$ son discretas (espines). En el modelo de Kuramoto, las variables de fase $\theta_i$ son continuas sobre $\mathbb{S}^1$. La función coseno $\cos(\theta_i - \theta_j)$ puede expandirse como $1 - (\theta_i - \theta_j)^2/2 + \cdots$, y en el límite de diferencias pequeñas el primer término no constante reproduce la interacción de Ising en variables continuas. No obstante, la extensión al dominio completo $[0, 2\pi)$ introduce efectos de periodicidad sin análogo en el modelo de Ising estándar.
+donde las variables $\theta_i$ son continuas (rotores planos), en contraste con los espines discretos $s_i \in \{-1,+1\}$ del modelo de Ising. La función de energía \eqref{eq:energia_kuramoto} \emph{es}, exactamente, la energía del modelo XY clásico con constante de acoplamiento $K_{ij} = K/N$ uniforme; no se trata de una aproximación, sino de una identificación directa de ambas expresiones. La diferencia relevante entre ambos marcos no está en la energía sino en la dinámica: en el modelo de Kuramoto la evolución \eqref{eq:sistema_gradiente} es de primer orden (un flujo gradiente puro, sobre-amortiguado), mientras que el modelo XY de la mecánica estadística de equilibrio se estudia habitualmente con dinámica Hamiltoniana (segundo orden, con momento conjugado) o con dinámica de Langevin a temperatura finita, lo cual introduce fluctuaciones térmicas ausentes en \eqref{eq:kuramoto}. La conexión con el modelo de Ising propiamente dicho no proviene de la expansión en coseno —que solo produce una aproximación cuadrática local, sin significado como interacción de espín— sino de un mecanismo de \emph{binarización de fase}: cuando se fuerza a los osciladores a converger a $\theta_i \in \{0, \pi\}$ (por ejemplo, mediante inyección de un segundo armónico en el acoplamiento), el modelo XY se reduce efectivamente a Ising, tal como se describe más adelante para las máquinas de Ising oscilatorias (oscillatory Ising machines) en la sección~\ref{subsec:conexion_computacional}.
 
 \paragraph{Red de Hopfield.} La red de Hopfield \cite{Hopfield1982} con $N$ neuronas binarias minimiza la función de energía
 \begin{equation}
@@ -341,12 +341,12 @@ La conexión fundamental entre ambos paradigmas es que la dinámica de ambos sis
 
 \subsubsection{Generalización a Redes con Topología Arbitraria}
 
-Para una red con pesos de acoplamiento $K_{ij}$ (no necesariamente uniformes), la función de energía generalizada es
+Para una red con pesos de acoplamiento $K_{ij}$ simétricos ($K_{ij}=K_{ji}$, no necesariamente uniformes), la función de energía generalizada es
 \begin{equation}
     E(\boldsymbol{\theta}) = -\frac{1}{2}\sum_{i=1}^{N}\sum_{j=1}^{N} K_{ij}\cos(\theta_i - \theta_j),
     \label{eq:energia_general}
 \end{equation}
-y la dinámica correspondiente es
+La simetría de $K_{ij}$ no es una elección arbitraria: es la condición necesaria y suficiente para que la dinámica de gradiente $\dot{\boldsymbol\theta}=-\nabla_{\boldsymbol\theta}E$ derivada de \eqref{eq:energia_general} coincida con \eqref{eq:kuramoto_general} más abajo; si $K_{ij}\neq K_{ji}$, el gradiente de \eqref{eq:energia_general} depende únicamente de la parte simétrica $(K_{ij}+K_{ji})/2$, y la ecuación \eqref{eq:kuramoto_general} con la matriz $K_{ij}$ original ya no se deriva de $E$ como sistema gradiente. La dinámica correspondiente es
 \begin{equation}
     \dot{\theta}_i = \omega_i - \frac{\partial E}{\partial \theta_i} = \omega_i + \sum_{j=1}^{N} K_{ij}\sin(\theta_j - \theta_i).
     \label{eq:kuramoto_general}
@@ -441,12 +441,12 @@ Para $\lambda > 0$ grande (ciclo límite bien desarrollado, amplitudes casi cons
     A_i(t) \approx \sqrt{\lambda} + \mathcal{O}(1/\lambda).
     \label{eq:sl_amplitud_slaved}
 \end{equation}
-Sustituyendo $z_i = \sqrt{\lambda}\, e^{i\theta_i}$ en \eqref{eq:sl_red} y extrayendo la dinámica de fase (parte imaginaria tras dividir por $z_i$):
+Sustituyendo $z_i = \sqrt{\lambda}\, e^{i\theta_i}$ en \eqref{eq:sl_red} y extrayendo la dinámica de fase ($\dot\theta_i = \operatorname{Im}[\dot z_i/z_i]$, válido bajo la aproximación de amplitud esclavizada constante): dividiendo \eqref{eq:sl_red} por $z_i=\sqrt\lambda e^{i\theta_i}$, el término $(\lambda-|z_i|^2)$ se cancela exactamente con $-\lambda$ del prefactor (pues $|z_i|^2\approx\lambda$), de modo que el factor $\sqrt\lambda$ introducido por la sustitución en el término de acoplamiento se cancela con el mismo factor $\sqrt\lambda$ del denominador $z_i$, y no sobrevive ningún $\sqrt\lambda$ en la ecuación de fase resultante:
 \begin{equation}
-    \dot{\theta}_i = \omega_i + \frac{|\mu|\sqrt{\lambda}}{N}\sum_{j=1}^{N} \sin(\theta_j - \theta_i + \beta) - \frac{|\mu|}{N}\sum_{j=1}^{N}\sin(\beta),
+    \dot{\theta}_i = \omega_i + \frac{|\mu|}{N}\sum_{j=1}^{N} \sin(\theta_j - \theta_i + \beta) - \frac{|\mu|}{N}\sum_{j=1}^{N}\sin(\beta),
     \label{eq:sl_reduccion}
 \end{equation}
-que, absorbiendo el término constante en $\omega_i$ y redefiniendo $K = |\mu|\sqrt{\lambda}$, reproduce el modelo de Sakaguchi-Kuramoto \eqref{eq:sakaguchi_kuramoto} con $\alpha = -\beta$.
+que, absorbiendo el término constante en $\omega_i$ y redefiniendo $K = |\mu|$, reproduce el modelo de Sakaguchi-Kuramoto \eqref{eq:sakaguchi_kuramoto} con $\alpha = -\beta$.
 
 \begin{remark}[Stuart-Landau como Generalización Rica]
 El modelo de Stuart-Landau en \eqref{eq:sl_red} es una generalización fundamentalmente más rica que el de Kuramoto porque:

@@ -18,15 +18,18 @@ import numpy as np
 
 
 def energy_trajectory(theta_traj: np.ndarray, K: np.ndarray) -> np.ndarray:
-    """E(theta(t)) = -(1/2N) sum_ij K_ij cos(theta_i(t) - theta_j(t)), for
+    """E(theta(t)) = -(1/2) sum_ij K_ij cos(theta_i(t) - theta_j(t)), for
     each time column of ``theta_traj`` (shape ``(N, T)``). Only meaningful
     for phase models with symmetric K, alpha=0 (see
     ``OscillatorModel.energy``); this is the pure-numpy post-hoc evaluator
     used once a trajectory already exists.
+
+    Must stay in sync with ``KuramotoModel.energy()`` (core/models.py),
+    which uses the same un-normalized (absolute K_ij) convention.
     """
     N, T = theta_traj.shape
     diff = theta_traj[:, None, :] - theta_traj[None, :, :]  # (N, N, T)
-    return -np.einsum("ij,ijt->t", K, np.cos(diff)) / (2 * N)
+    return -np.einsum("ij,ijt->t", K, np.cos(diff)) / 2
 
 
 def energy_derivative_analytical(model, network, theta_traj: np.ndarray) -> np.ndarray:

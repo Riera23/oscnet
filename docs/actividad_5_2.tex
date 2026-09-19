@@ -1,0 +1,1317 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-tabla]{babel}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{mathtools}
+\usepackage{graphicx}
+\usepackage{geometry}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{caption}
+\usepackage{titlesec}
+\usepackage{parskip}
+
+\geometry{margin=2.7cm}
+\hypersetup{colorlinks=true, linkcolor=blue!50!black, citecolor=blue!50!black, urlcolor=blue!50!black}
+\setlength{\parskip}{0.5em}
+\setlength{\parindent}{0pt}
+
+\titleformat{\section}{\large\bfseries}{\thesection.}{0.5em}{}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection.}{0.5em}{}
+
+\newtheorem{teorema}{Teorema}[section]
+\newtheorem{proposicion}[teorema]{Proposición}
+\newtheorem{corolario}[teorema]{Corolario}
+\newtheorem{lema}[teorema]{Lema}
+\newtheorem{hipotesis}[teorema]{Hipótesis}
+\theoremstyle{definition}
+\newtheorem{definicion}[teorema]{Definición}
+\newtheorem{hypothesis_exp}[teorema]{Hipótesis experimental}
+\theoremstyle{remark}
+\newtheorem{observacion}[teorema]{Observación}
+
+\newcommand{\SS}{\mathbb{S}^1}
+\newcommand{\Sph}{\mathbb{S}^1}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\dd}{\mathrm{d}}
+\newcommand{\Lam}{\Lambda}
+\newcommand{\thI}{\theta_I}
+\newcommand{\thO}{\theta_O}
+\newcommand{\thF}{\theta_F}
+\DeclareMathOperator*{\argmin}{arg\,min}
+\DeclareMathOperator*{\argmax}{arg\,max}
+
+\title{Actividad A5.2: Metaheurísticas para Optimización de Topologías y Arquitecturas de Redes de Osciladores\\
+\large Búsqueda Combinatoria de $\mathcal E$ como Complemento de Equilibrium Propagation}
+\author{Proyecto de Computación con Osciladores Acoplados}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+A5.1 formalizó $\min_\lambda\bar{\mathcal L}(\lambda)$ con $\lambda=(K,b)\in\Lam=\R^{|\mathcal
+E|+N}$ como problema de optimización \emph{continua} sobre parámetros físicos, dejando
+explícitamente fija la topología $\mathcal E$ y señalando su exploración como ``una extensión
+combinatoria adicional no formalizada'' (A5.1, Sec.~7.3, ``Representación de una solución'').
+Esta actividad formaliza exactamente esa extensión: el problema conjunto
+$\min_{a,\lambda}\mathcal L(a,\lambda)$ donde $a$ codifica la arquitectura/topología —variable
+discreta o mixta, no diferenciable respecto de $\mathcal L$ en el sentido clásico— y $\lambda$
+los parámetros continuos ya tratados por EP. Se desarrollan: (i) la formulación matemática del
+problema de diseño arquitectónico, distinguiendo $a$ de $\lambda$ y de los hiperparámetros de
+A5.1; (ii) esquemas de codificación de $a$ y el crecimiento combinatorio del espacio de
+búsqueda; (iii) funciones de evaluación multicriterio de una arquitectura; (iv) una
+metaheurística de población (algoritmo genético) formalizada en detalle, con adaptación
+explícita a variables binarias/mixtas; (v) una metaheurística de trayectoria (búsqueda local
+con operadores \texttt{add/remove/rewire edge}) formalizada como complemento; (vi) un esquema
+híbrido población+trayectoria, distinto del esquema memético (B) de A5.1 por operar sobre $a$
+en lugar de sobre $\lambda$; (vii) estrategias de evaluación de fidelidad múltiple para
+mitigar el costo dominante de cada evaluación (una relajación EP completa por candidato);
+(viii) la integración formal con EP vía un problema de optimización anidado
+$a^\ast=\argmin_a\mathcal L(a,\theta^\ast(a))$; (ix) la conexión de la topología con las
+propiedades espectrales del laplaciano aterrizado $\mathcal H=D-A+G$ ya estudiado en A3.2 y
+A4.2; y (x) el diseño experimental progresivo XOR$\to$Iris$\to$MNIST para A5.3 (o etapa de
+implementación posterior), cerrando con hipótesis falsables. No se presentan resultados
+numéricos, código, ni afirmaciones de superioridad de ningún método: esta actividad es
+exclusivamente de formalización teórica, continuación directa de A5.1.
+\end{abstract}
+
+\tableofcontents
+
+\section{Planteamiento del problema de diseño arquitectónico}
+\label{sec:planteamiento}
+
+\subsection{Separación explícita: arquitectura versus parámetros continuos}
+\label{subsec:separacion}
+
+Se retoma sin modificación la partición tripartita $\mathcal V=\mathcal V_I\cup\mathcal
+V_H\cup\mathcal V_O$ de A3.2 (Def.~1.1) y la energía de A3.3 (ec.~(1))/A5.1
+(ec.~\eqref{eq:energia-general-52} más abajo). A5.1 (Observación ``Tres clases de cantidades,
+no dos'') distinguió variables dinámicas $\thF$, parámetros físicos entrenables
+$\lambda=(K,b)$ e hiperparámetros de aprendizaje $(\eta,\beta,\Delta t,T_{\mathrm{relax}})$.
+Esta actividad introduce una \textbf{cuarta clase}, lógicamente anterior a las tres anteriores:
+
+\begin{definicion}[Arquitectura/topología $a$]
+\label{def:arquitectura}
+La arquitectura de una red de osciladores es la tupla
+\begin{equation}
+a=\big(\mathcal E,\ N_h,\ \{\text{grado máximo}\},\ \{\text{restricciones de conectividad}\}\big),
+\label{eq:def-arquitectura}
+\end{equation}
+donde $\mathcal E\subset\binom{\mathcal V}{2}$ es el conjunto de aristas (grafo de
+acoplamiento), fijado en A3.1--A5.1 y aquí variable de decisión, y $N_h=|\mathcal V_H|$ es el
+número de osciladores ocultos (también variable de decisión: cambiar $N_h$ cambia $|\mathcal
+V|$ y, por tanto, la dimensión de $\lambda$ misma, a diferencia de cambiar $K_{ij}$, que deja
+$|\mathcal V|$ invariante). $a$ pertenece a un espacio discreto o mixto
+$\mathcal A$, \textbf{no} a una variedad diferenciable en el sentido de A3.3 (Sec.~3,
+``Diferenciabilidad de $\theta^0(\lambda)$'').
+\end{definicion}
+
+\begin{observacion}[Por qué $a$ no es tratable por descenso por gradiente]
+\label{obs:no-gradiente}
+El Teorema del Gradiente de EP (A1.2, A5.1 Sec.~3) requiere $E(\theta;\lambda)\in
+C^2$ conjuntamente en $(\theta,\lambda)$, y calcula $\partial\bar{\mathcal L}/\partial\lambda$
+vía el teorema de la envolvente aplicado a una familia \emph{continua} de energías
+parametrizada por $\lambda$. La variable $a$ no admite esta estructura por tres razones, que se
+agrupan en dos tipos de obstáculo genuinamente distintos: (a) cambio de dominio/dimensión del
+espacio ambiente —razones (i) y (iii) abajo, que aplican el mismo mecanismo subyacente a dos
+variables estructurales distintas ($\mathcal E$ y $N_h$)— y (b) falta de continuidad/monotonía
+a dimensión fija —razón (ii), de naturaleza distinta a las otras dos—:
+\begin{enumerate}[label=(\roman*)]
+\item \textbf{Discretitud de $\mathcal E$}: $K_{ij}=0$ para $\{i,j\}\notin\mathcal E$ no es un
+límite de una familia continua de energías indexada por $a$ —agregar o quitar una arista
+cambia el \emph{dominio} de $\lambda$ (su dimensión $|\mathcal E|+N$), no solo su valor—, de
+modo que $\partial\mathcal L/\partial a$ no está definida en el sentido usual: no existe un
+espacio tangente común a dos arquitecturas con $|\mathcal E|$ distinto.
+\item \textbf{No monotonía ni continuidad de $\bar{\mathcal L}(a,\cdot)$ en $a$}: a diferencia
+de $K_{ij}\to0$ (que sí es un límite continuo dentro de una arquitectura fija, y que de hecho
+sugiere una relajación continua discutida en la Sec.~\ref{subsec:codificacion}), remover una
+arista completa puede producir un salto discontinuo en $\bar{\mathcal L}$ si esa arista era
+crítica para la conectividad de $\mathcal V_I$ a $\mathcal V_O$ (Sec.~\ref{sec:aplicacion}).
+\item \textbf{Cambio de dimensión de $N_h$}: variar $N_h$ no es un cambio de parámetro dentro
+de un espacio fijo sino un cambio de \emph{modelo} —$\theta^0(\lambda)$ de A3.3 (Sec.~3) ni
+siquiera está definida en el mismo espacio ambiente para dos valores de $N_h$ distintos—,
+problema estructuralmente análogo a la selección de arquitectura en \emph{Neural Architecture
+Search} (NAS) para redes neuronales estándar \cite{elsken2019nas}, del cual este problema es,
+en rigor, la instancia específica para sustratos osciladores dinámicos con energía de tipo
+Kuramoto en lugar de redes feedforward.
+\end{enumerate}
+Estas tres razones —no una vaga apelación a ``la topología es discreta''— son las que impiden
+extender el marco de EP de A5.1 a $a$: EP sigue siendo, dentro de una arquitectura fija, el
+mecanismo correcto para $\lambda$ (Sec.~\ref{sec:integracion-ep}).
+\end{observacion}
+
+\subsection{Formulación general del problema conjunto}
+
+\begin{equation}
+E(\theta;a,\lambda)=-\sum_{\{i,j\}\in\mathcal E(a)}K_{ij}\cos(\theta_i-\theta_j)-\sum_{i\in
+\mathcal V(a)}b_i\cos(\theta_i-\varphi_i),
+\label{eq:energia-general-52}
+\end{equation}
+generalización explícita de A5.1 (ec.~(3)) en la que tanto el dominio de la primera suma
+($\mathcal E(a)$) como el del segundo ($\mathcal V(a)$, si $N_h$ es parte de $a$) dependen de
+$a$. La pérdida promedio de A5.1 (ec.~(2), $\bar{\mathcal L}(\lambda)=\mathbb
+E_{(x,y)\sim\mathcal D}[C(\theta^0(\lambda),y)]$) se generaliza a
+\begin{equation}
+\bar{\mathcal L}(a,\lambda)=\mathbb E_{(x,y)\sim\mathcal D}\big[C(\theta^0(a,\lambda),y)\big],
+\qquad \theta^0(a,\lambda)=\argmin_{\thF\in(\Sph)^{M_F(a)}}E(\theta;a,\lambda),
+\label{eq:perdida-conjunta}
+\end{equation}
+y el problema de diseño se formula, como en el enunciado, como una optimización de dos niveles
+sobre variables de naturaleza distinta:
+\begin{equation}
+\min_{a\in\mathcal A,\ \lambda\in\Lam(a)}\ \mathcal L(a,\lambda):=\bar{\mathcal
+L}(a,\lambda)+\lambda_{\mathrm{reg}} R(a),
+\label{eq:problema-conjunto}
+\end{equation}
+donde $\Lam(a)=\R^{|\mathcal E(a)|+N(a)}$ depende explícitamente de $a$ (a diferencia de A5.1,
+donde $\Lam$ era fijo) y $R(a)$ es un término de regularización estructural
+(Sec.~\ref{sec:evaluacion}) que no tiene análogo en A5.1 —allí la única regularización posible
+actuaba sobre $\lambda$ (norma de $K$), nunca sobre el conteo de aristas. \textbf{Notación}:
+se usa $\lambda_{\mathrm{reg}}$ para el peso de regularización, deliberadamente distinto de
+$\lambda=(K,b)$; el contexto desambigua, pero se advierte aquí para evitar la confusión que
+A5.1 (Observación ``Tres clases'') previno para $\beta$/$\eta$.
+
+\begin{observacion}[Relación exacta con A5.1]
+\label{obs:relacion-a51}
+A5.1 resolvió \eqref{eq:problema-conjunto} para $a$ fijo, i.e. estudió exclusivamente
+$\lambda^\ast(a)=\argmin_\lambda\mathcal L(a,\lambda)$ mediante EP, sin variar $a$. Esta
+actividad estudia la optimización externa sobre $a$, tratando $\lambda^\ast(a)$ (o una
+aproximación de él, Sec.~\ref{sec:evaluacion-costo}) como una \emph{caja evaluadora} que
+produce un valor de $\mathcal L$ para cada $a$ candidato —exactamente la estructura de
+\emph{bilevel optimization} formalizada en la Sec.~\ref{sec:integracion-ep}.
+\end{observacion}
+
+\subsection{Restricciones físicas y estructurales}
+\label{subsec:restricciones}
+
+Sea $b\in\{0,1\}^{\binom{N}{2}}$ el vector indicador de $\mathcal E$, $b_{ij}=\mathbb
+1[\{i,j\}\in\mathcal E]$ (notación local a esta subsección, no confundir con el sesgo $b_i$ de
+\eqref{eq:energia-general-52}; se usará $z_{ij}$ en la Sec.~\ref{subsec:codificacion} para
+evitar el choque). Las restricciones relevantes, coherentes con el modelo de A3.1--A4.2, son:
+
+\begin{itemize}
+\item \textbf{Anulación fuera de $\mathcal E$}: $K_{ij}=0\ \forall\{i,j\}\notin\mathcal E$, ya
+impuesta implícitamente en A5.1 al escribir $\lambda\in\R^{|\mathcal E|+N}$ (solo se almacena
+una entrada por arista existente); aquí se hace explícita porque $\mathcal E$ mismo es ahora
+variable.
+\item \textbf{Simetría}: $K_{ij}=K_{ji}$, condición necesaria para la existencia de función de
+energía (A1.2 Sec.~1.4, retomada sin cambios en A5.1 ec.~(3)); cualquier
+operador de búsqueda sobre $a$ debe preservarla por construcción, no verificarla a posteriori
+(Sec.~\ref{sec:trayectoria}).
+\item \textbf{Sin autobucles}: $\{i,i\}\notin\mathcal E$, consistente con $\theta_i-\theta_i=0$
+no contribuyendo a $E$.
+\item \textbf{Conectividad de entrada a salida}: existe un camino en $\mathcal E$ entre todo
+$i\in\mathcal V_I$ y todo $k\in\mathcal V_O$ (condición necesaria, no suficiente, para que
+$\thI$ influya sobre $\theta_O$ en el equilibrio; cf.\ A3.3, condición de ruptura de simetría
+por conexión del bloque libre al de entrada, retomada explícitamente en A3.3 tras
+ec.~(cita)).
+\item \textbf{Grado máximo} $\Delta_{\max}$: $\deg(i)\le\Delta_{\max}\ \forall i$, restricción
+físicamente motivada por el número finito de puertos de acoplamiento disponibles en un
+sustrato físico real (osciladores spintrónicos o de Josephson, A1--A2 de la tesina), no
+impuesta en A3.1--A5.1 por trabajar allí con topologías pequeñas y fijas donde nunca se
+violaba.
+\item \textbf{Conectividad mínima} $\Delta_{\min}$: $\deg(i)\ge\Delta_{\min}\ge1\ \forall i$,
+para excluir osciladores aislados que no contribuyen a $E$ y solo agregan grados de libertad
+dinámicos inertes ($\dot\theta_i=0$ si $K_{ij}=0\ \forall j$ y $b_i=0$).
+\item \textbf{Límites físicos de acoplamiento}: $K_{ij}\in[K_{\min},K_{\max}]$ para
+$\{i,j\}\in\mathcal E$, ya mencionado en A1--A2 de la tesina como límite de rango dinámico del
+sustrato; en A3.1--A5.1 se trabajó sin imponerlo explícitamente (rango efectivo mucho menor
+que cualquier límite físico plausible); aquí se retoma porque una búsqueda de topologías con
+grado no acotado puede requerir acoplamientos efectivos mayores para mantener $\mathcal
+H\succ0$ (Sec.~\ref{sec:aplicacion}).
+\end{itemize}
+
+Estas restricciones definen el subconjunto factible $\mathcal A_{\mathrm{fact}}\subset\mathcal
+A$; una arquitectura candidata fuera de $\mathcal A_{\mathrm{fact}}$ se descarta o se repara
+(Sec.~\ref{sec:poblacion}), nunca se evalúa mediante una relajación EP completa —evitando así
+gastar el recurso más costoso del problema (Sec.~\ref{sec:evaluacion-costo}) en candidatos
+inadmisibles.
+
+\section{Codificación de arquitecturas}
+\label{subsec:codificacion}
+\label{sec:codificacion}
+
+\subsection{Representaciones consideradas}
+
+\begin{definicion}[Codificación binaria de aristas]
+\label{def:codificacion-binaria}
+Fijado un orden total sobre $\binom{\mathcal V}{2}$ (o, más eficientemente, restringido a un
+superconjunto admisible $\mathcal E_{\max}\supset\mathcal E$ definido por la estructura
+tripartita, ver Observación~\ref{obs:superconjunto} más abajo), se define
+\begin{equation}
+\mathrm{encode}:a\mapsto z=(z_e)_{e\in\mathcal E_{\max}}\in\{0,1\}^{|\mathcal E_{\max}|},
+\qquad z_e=\mathbb 1[e\in\mathcal E(a)],
+\label{eq:encode-binario}
+\end{equation}
+\begin{equation}
+\mathrm{decode}:z\mapsto a=(\mathcal E(a),N_h)\quad\text{con}\quad\mathcal E(a)=\{e\in\mathcal
+E_{\max}: z_e=1\},
+\label{eq:decode-binario}
+\end{equation}
+$\mathrm{decode}\circ\mathrm{encode}=\mathrm{id}_{\mathcal A}$ restringido a topologías
+subgrafos de $\mathcal E_{\max}$ (la representación no puede codificar aristas fuera de
+$\mathcal E_{\max}$: es \emph{completa} respecto de $\mathcal A$ solo si $\mathcal
+E_{\max}=\binom{\mathcal V}{2}$, con el costo combinatorio que eso implica,
+Sec.~\ref{subsec:dimensionalidad}).
+\end{definicion}
+
+\begin{observacion}[Restricción del superconjunto admisible mediante la estructura tripartita]
+\label{obs:superconjunto}
+No es necesario, ni conveniente, tomar $\mathcal E_{\max}=\binom{\mathcal V}{2}$: la propia
+arquitectura tripartita de A3.2 (Def.~1.1), retomada sin cambios en A5.1, ya excluye por
+convención aristas entre unidades de entrada ($\mathcal V_I$ no tiene dinámica libre, A5.1
+Sec.~1.1), de modo que el superconjunto natural es
+\begin{equation}
+\mathcal E_{\max}=\binom{\mathcal V_H}{2}\cup(\mathcal V_I\times\mathcal
+V_H)\cup(\mathcal V_H\times\mathcal V_O)\cup\binom{\mathcal V_O}{2}\cup(\mathcal V_I\times
+\mathcal V_O),
+\label{eq:emax-tripartito}
+\end{equation}
+lo cual ya reduce $|\mathcal E_{\max}|$ respecto de $\binom{N}{2}$ sin renunciar a ninguna
+topología físicamente sensata dentro del marco tripartito ya validado en A3.1--A4.2. Es la
+primera —y más barata— de las reducciones del espacio de búsqueda de esta actividad: se
+obtiene por conocimiento estructural previo, no por cómputo.
+\end{observacion}
+
+\begin{definicion}[Codificación mixta topología+parámetros]
+\label{def:codificacion-mixta}
+Para representar simultáneamente $a$ y $\lambda$ dentro de un único individuo de la
+metaheurística (relevante para el esquema de la Sec.~\ref{sec:hibrido-topologia}),
+\begin{equation}
+x=(z,\lambda)\in\{0,1\}^{|\mathcal E_{\max}|}\times\R^{|\mathcal E_{\max}|+N},
+\label{eq:codificacion-mixta}
+\end{equation}
+con la convención de que $K_{ij}$ es \emph{inerte} (no contribuye a $E$, ecuación
+\eqref{eq:energia-general-52}) si $z_{ij}=0$, aun si su valor numérico en $x$ es distinto de
+cero. Esta representación permite que un operador de mutación sobre $\lambda$ opere
+independientemente de $z$ (Sec.~\ref{sec:poblacion}), y que la reactivación de una arista
+($z_{ij}:0\to1$) recupere un valor de $K_{ij}$ potencialmente informativo de una configuración
+anterior en lugar de reinicializarlo, mecanismo análogo a la ``memoria epigenética'' descrita
+en esquemas de \emph{NAS} con pesos compartidos \cite{pham2018enas}.
+\end{definicion}
+
+\subsection{Ventajas y desventajas de cada representación}
+
+\begin{center}
+\begin{tabular}{@{}p{3.0cm}p{6.0cm}p{6.0cm}@{}}
+\toprule
+Representación & Ventajas & Desventajas \\
+\midrule
+Matriz de adyacencia $A\in\{0,1\}^{N\times N}$ & Preserva estructura de grafo explícita;
+directa para calcular grado, componentes conexas, espectro de $L=D-A$. & Redundante por
+simetría ($N^2$ entradas para $\binom N2$ grados de libertad reales); operadores de
+cruce/mutación deben preservar $A=A^\top$ explícitamente o se rompe \eqref{eq:energia-general-52}.\\
+Vector binario $z$ (Def.~\ref{def:codificacion-binaria}) & Dimensión mínima
+$|\mathcal E_{\max}|$, sin redundancia; compatible directamente con operadores estándar de
+AG/PSO binario (Sec.~\ref{sec:poblacion}). & Pierde la estructura topológica explícita
+(conectividad, grado) en la representación misma: debe recalcularse en cada evaluación de
+factibilidad.\\
+Representación estructural equivalente (lista de adyacencia, o codificación por
+particiones/motivos) & Puede incorporar sesgos de diseño (p.\ ej.\ restringir a topologías
+tipo \emph{small-world} o \emph{scale-free}, relevante si se busca imitar sustratos físicos
+reales con conectividad limitada). & Codificación/decodificación más costosa; espacio de
+búsqueda no uniforme (algunos operadores estándar de cruce no tienen análogo natural).\\
+Mixta $(z,\lambda)$ (Def.~\ref{def:codificacion-mixta}) & Única representación que permite
+optimización conjunta $a,\lambda$ dentro de un solo individuo, necesaria para el esquema
+híbrido de la Sec.~\ref{sec:hibrido-topologia}. & Operadores deben respetar la dependencia
+$K_{ij}$ inerte si $z_{ij}=0$; espacio de búsqueda mixto discreto-continuo, sin garantías de
+convergencia unificadas (ni las de AG discreto ni las de PSO continuo se aplican sin
+modificación).\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Se adopta, para el desarrollo de las Secs.~\ref{sec:poblacion}--\ref{sec:hibrido-topologia}, el
+vector binario $z$ sobre $\mathcal E_{\max}$ de \eqref{eq:emax-tripartito}
+(Def.~\ref{def:codificacion-binaria}) como representación primaria de la topología, y la
+representación mixta \eqref{eq:codificacion-mixta} únicamente para el esquema híbrido de la
+Sec.~\ref{sec:hibrido-topologia} —no como elección universal, sino porque minimiza la
+dimensión del espacio combinatorio puro (Sec.~\ref{subsec:dimensionalidad}) sin renunciar a la
+estructura tripartita ya validada, y por ser directamente compatible tanto con AG binario como
+con PSO binario (Sec.~\ref{sec:poblacion}).
+
+\subsection{Dimensionalidad del espacio de búsqueda}
+\label{subsec:dimensionalidad}
+
+Con $\mathcal E_{\max}$ de \eqref{eq:emax-tripartito} y $N_I=|\mathcal V_I|$, $N_h=|\mathcal
+V_H|$, $N_O=|\mathcal V_O|$ fijos,
+\begin{equation}
+|\mathcal E_{\max}|=\binom{N_h}{2}+N_IN_h+N_hN_O+\binom{N_O}{2}+N_IN_O,
+\label{eq:cardinalidad-emax}
+\end{equation}
+y el número de topologías binarias posibles (antes de imponer $\mathcal
+A_{\mathrm{fact}}$, Sec.~\ref{subsec:restricciones}) es $2^{|\mathcal E_{\max}|}$. Para los
+tres escenarios de A3.1/A4.1/A4.2 (retomando explícitamente los tamaños allí fijados, sin
+recontar parámetros ya contados en A4.2 ec.~(43)):
+
+\begin{center}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Escenario & $N_I$ & $N_h$ & $N_O$ & $|\mathcal E_{\max}|$ (ec.~\eqref{eq:cardinalidad-emax}) \\
+\midrule
+XOR (A3.1) & $2$ & $1$ & $1$ & $0+2+1+0+2=5$ \\
+Iris (A4.1) & $4$ & $1$ & $3$ & $0+4+3+3+12=22$ \\
+MNIST reducido, $M=10$ (A4.2) & $784$ & $12$ & $10$ & $66+9408+120+45+7840\approx1.75\times10^4$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+de modo que $2^{|\mathcal E_{\max}|}$ pasa de $2^5=32$ (enumerable exhaustivamente) a
+$2^{22}\approx4.19\times10^{6}$ (grande frente a una enumeración manual pero aún
+computacionalmente accesible para metaheurísticas con miles de evaluaciones, o incluso para una
+enumeración exhaustiva asistida por cómputo) a
+$2^{1.75\times10^4}$ (astronómicamente inviable bajo cualquier método exacto o metaheurístico
+sin una reducción drástica adicional del espacio, discutida en la Sec.~\ref{sec:mnist-52}).
+Este crecimiento —exponencial en $N_I\cdot N_h$, el término dominante de
+\eqref{eq:cardinalidad-emax} para $N_I\gg N_h,N_O$— es la razón matemática precisa, no
+meramente cualitativa, por la que una búsqueda exhaustiva (o incluso una búsqueda aleatoria sin
+sesgo estructural) ya resulta costosa para Iris y completamente descartable para MNIST: es
+\emph{este} crecimiento, no una vaga ``explosión combinatoria'', el que motiva el uso de
+metaheurísticas (Secs.~\ref{sec:poblacion}--\ref{sec:trayectoria}) y de conocimiento
+estructural previo para acotar $\mathcal E_{\max}$ mismo (Observación~\ref{obs:superconjunto},
+Sec.~\ref{sec:mnist-52}).
+
+\section{Función de evaluación de una arquitectura}
+\label{sec:evaluacion}
+
+\subsection{Por qué el desempeño de clasificación no basta}
+
+\begin{observacion}[Insuficiencia de $\bar{\mathcal L}$ pura como criterio arquitectónico]
+\label{obs:insuficiencia-accuracy}
+$\bar{\mathcal L}(a,\lambda^\ast(a))$ evaluada tras entrenamiento completo de $\lambda$ para
+cada $a$ no captura: (i) el costo de simulación por muestra
+$\Theta(|\mathcal E(a)|\cdot n_{\mathrm{pasos}})$ (generalización directa de A5.1, Obs.\ que
+cita A4.2 ``Costo de integración por paso'', ahora con $|\mathcal E(a)|$ variable en lugar de
+fijo); (ii) la estabilidad dinámica de los equilibrios alcanzados, medida por
+$\lambda_{\min}(\mathcal H(a,\lambda^\ast(a)))$ (A4.2 Sec.~``Topología y espectro''), que puede
+degradarse con topologías más densas o más dispersas sin que ello se refleje inmediatamente en
+la exactitud (A4.2, Obs.~``Estabilidad verificada en ambos regímenes'': estabilidad y
+clasificación correcta son lógicamente independientes); (iii) la robustez frente a
+perturbaciones de $K$ o de condición inicial, no evaluada por una única relajación
+determinista; y (iv) el costo de re-entrenar $\lambda^\ast(a)$ desde cero para cada $a$
+candidato (Sec.~\ref{sec:integracion-ep}), oculto si solo se reporta la exactitud final.
+\end{observacion}
+
+\subsection{Formulación multicriterio}
+
+Se define el vector de criterios
+\begin{equation}
+F(a)=\big(\bar{\mathcal L}(a,\lambda^\ast(a)),\ |\mathcal E(a)|,\ \lambda_{\min}(\mathcal
+H(a,\lambda^\ast(a)))^{-1},\ T_{\mathrm{relax}}(a),\ \mathrm{Var}_{\mathrm{seeds}}[\bar{\mathcal
+L}]\big),
+\label{eq:vector-criterios}
+\end{equation}
+correspondientes, en orden, a desempeño de clasificación, complejidad estructural (número de
+conexiones, proxy directo del costo físico de implementación del sustrato), inestabilidad
+dinámica (inverso del margen espectral, penaliza equilibrios cercanos a una bifurcación,
+A4.1 Sec.~``Bifurcación''), tiempo de relajación (costo computacional/físico de cada
+inferencia) y robustez (dispersión de $\bar{\mathcal L}$ sobre semillas de inicialización de
+$\lambda_0$, diagnóstico ya usado en A5.1 Sec.~``Métricas de comparación'').
+
+Se discuten, sin imponer una como única correcta, tres formulaciones posibles del problema de
+optimización sobre $F(a)$:
+
+\begin{itemize}
+\item \textbf{Suma ponderada (escalarización)}:
+\begin{equation}
+J(a)=\bar{\mathcal L}(a,\lambda^\ast(a))+\mu_1|\mathcal E(a)|+\mu_2\lambda_{\min}(\mathcal
+H)^{-1}+\mu_3T_{\mathrm{relax}}(a),
+\label{eq:suma-ponderada}
+\end{equation}
+generalización directa de la forma sugerida en el enunciado ($J(a)=\mathcal
+L(a)+\lambda C(a)+\mu R(a)$). \textbf{Ventaja}: reduce el problema a un único escalar,
+compatible directamente con cualquier metaheurística de las Secs.~\ref{sec:poblacion}--
+\ref{sec:trayectoria} sin modificación. \textbf{Desventaja}: los pesos $\mu_i$ deben fijarse a
+priori, imponiendo una tasa de intercambio (\emph{trade-off}) entre criterios de unidades
+completamente distintas (exactitud adimensional vs.\ número de aristas vs.\ segundos de
+relajación) sin justificación física clara; distintas elecciones de $\mu_i$ pueden producir
+frentes de Pareto muy distintos sin que ninguna sea objetivamente ``más correcta''
+\cite{deb2001moo}.
+\item \textbf{Restricciones duras}: minimizar $\bar{\mathcal L}(a,\lambda^\ast(a))$ sujeto a
+$|\mathcal E(a)|\le E_{\max}^{\mathrm{presup}}$, $\lambda_{\min}(\mathcal H)\ge\varepsilon_H>0$,
+$T_{\mathrm{relax}}(a)\le T_{\max}$. \textbf{Ventaja}: evita fijar tasas de intercambio
+arbitrarias; los límites $(E_{\max}^{\mathrm{presup}},\varepsilon_H,T_{\max})$ tienen
+interpretación física directa (presupuesto de hardware, margen de estabilidad mínimo aceptable,
+latencia máxima tolerada). \textbf{Desventaja}: requiere manejar factibilidad explícitamente
+dentro de la metaheurística (reparación o penalización de individuos infactibles,
+Sec.~\ref{sec:poblacion}), y una elección demasiado estricta de los límites puede vaciar
+$\mathcal A_{\mathrm{fact}}$ o hacerlo desconexo bajo los operadores de vecindad de
+Sec.~\ref{sec:trayectoria}.
+\item \textbf{Optimización multiobjetivo genuina (frente de Pareto)}: no colapsar $F(a)$ a un
+escalar, sino buscar el conjunto de arquitecturas Pareto-óptimas, ninguna de las cuales domina
+estrictamente a otra en todos los criterios simultáneamente, típicamente mediante variantes
+multiobjetivo de algoritmos genéticos como NSGA-II \cite{deb2002nsga2}.
+\textbf{Ventaja}: no requiere fijar ninguna tasa de intercambio a priori; expone al
+investigador el conjunto completo de compromisos exactitud-complejidad-estabilidad, permitiendo
+una decisión posterior informada (relevante, por ejemplo, si distintos sustratos físicos
+imponen distintos presupuestos de conexión). \textbf{Desventaja}: computacionalmente más
+costoso (mantiene y ordena por dominancia una población, en lugar de comparar escalares
+directamente); no produce una única arquitectura ``ganadora'' sino un conjunto, que debe
+reducirse mediante un criterio adicional (p.\ ej.\ el ``codo'' del frente) para efectivamente
+elegir una red a implementar.
+\end{itemize}
+
+\begin{observacion}[Elección no impuesta aquí]
+\label{obs:no-eleccion-jf}
+Ninguna de las tres formulaciones se declara superior de manera universal: la suma ponderada
+\eqref{eq:suma-ponderada} se retoma como formulación de trabajo en las
+Secs.~\ref{sec:poblacion}--\ref{sec:trayectoria} \emph{exclusivamente por simplicidad
+expositiva} (permite ilustrar los operadores de búsqueda sin la maquinaria adicional de
+dominancia de Pareto), no porque se argumente que es la más adecuada para la tesina; la
+Sec.~\ref{sec:experimental} retoma explícitamente esta elección como parte del protocolo
+experimental a decidir empíricamente, no aquí.
+\end{observacion}
+
+\section{Metaheurística de población: algoritmo genético}
+\label{sec:poblacion}
+
+\subsection{Justificación de la elección frente a PSO}
+
+Se elige un \textbf{algoritmo genético (AG)} sobre $z\in\{0,1\}^{|\mathcal E_{\max}|}$ como
+metaheurística de población de referencia, en lugar de PSO, por tres razones específicas a
+este problema (no una preferencia general):
+\begin{enumerate}[label=(\roman*)]
+\item PSO fue diseñado originalmente para espacios \emph{continuos}
+\cite{kennedyeberhart1995}; su adaptación a variables binarias (PSO binario,
+\cite{kennedyeberhart1997binary}) reinterpreta la velocidad de cada partícula como una
+probabilidad de conmutación vía una función sigmoide, $P(z_{ij}=1)=\mathrm{sig}(v_{ij})$, lo
+cual introduce un hiperparámetro adicional (la propia velocidad, sin interpretación estructural
+directa sobre el grafo) sin ninguna ventaja clara sobre operadores de cruce/mutación
+directamente definidos sobre grafos.
+\item El AG admite de manera natural operadores de cruce que preservan \emph{subestructuras}
+del grafo (p.\ ej.\ cruce por bloques correspondientes a las cinco regiones de $\mathcal
+E_{\max}$ en \eqref{eq:emax-tripartito}: $H$-$H$, $I$-$H$, $H$-$O$, $O$-$O$, $I$-$O$),
+mecanismo sin análogo directo en PSO binario, donde el movimiento de cada partícula es
+esencialmente independiente coordenada a coordenada salvo por la componente cognitiva/social
+compartida.
+\item La bibliografía específica de NAS y de optimización topológica de redes evolutivas
+—desde NEAT \cite{stanleymiikkulainen2002neat} hasta variantes modernas de NAS evolutivo
+\cite{realregularized2019}— usa predominantemente algoritmos genéticos (o evolución
+diferencial sobre codificaciones estructurales) para este tipo exacto de problema, por la razón
+(ii) anterior; se sigue esa convención metodológica en lugar de introducir PSO binario sin
+motivo específico.
+\end{enumerate}
+Esto no excluye a PSO binario como alternativa razonable —se menciona aquí únicamente para
+justificar la decisión, no se desarrolla en profundidad, siguiendo el requisito de no tratar
+exhaustivamente algoritmos fuera del enfoque elegido.
+
+\subsection{Formalización del algoritmo genético}
+
+\textbf{Espacio de búsqueda.} $\mathcal Z=\{0,1\}^{|\mathcal E_{\max}|}$, con $\mathcal
+E_{\max}$ de \eqref{eq:emax-tripartito}; opcionalmente extendido a la representación mixta
+\eqref{eq:codificacion-mixta} para el esquema de la Sec.~\ref{sec:integracion-ep}.
+
+\textbf{Representación de individuos.} Cada individuo $z^{(p)}\in\mathcal Z$,
+$p=1,\dots,N_{\mathrm{pop}}$, decodificado a $a^{(p)}=\mathrm{decode}(z^{(p)})$
+(Def.~\ref{def:codificacion-binaria}).
+
+\textbf{Inicialización.} $z^{(p)}_e\sim\mathrm{Bernoulli}(\rho_0)$ i.i.d.\ para cada
+$e\in\mathcal E_{\max}$, con $\rho_0$ elegido de modo que $\mathbb E[|\mathcal
+E(a^{(p)})|]=\rho_0|\mathcal E_{\max}|$ sea comparable al número de aristas de las
+arquitecturas fijas ya validadas en A3.1/A4.1/A4.2 (evitando partir de topologías
+sistemáticamente demasiado densas o demasiado dispersas respecto de lo ya conocido como
+factible); individuos infactibles ($a^{(p)}\notin\mathcal A_{\mathrm{fact}}$,
+Sec.~\ref{subsec:restricciones}) se reparan agregando aristas mínimas para restaurar
+conectividad $I$-$O$ y/o grado mínimo, en lugar de descartarse (descartar reduce la diversidad
+inicial efectiva sin necesidad).
+
+\textbf{Función de fitness.} $\mathrm{fit}(z^{(p)})=-J(a^{(p)})$ (ec.~\eqref{eq:suma-ponderada},
+bajo la Observación~\ref{obs:no-eleccion-jf}), evaluada mediante el procedimiento de evaluación
+de costo acotado de la Sec.~\ref{sec:evaluacion-costo} (nunca mediante EP completo hasta
+convergencia estricta para cada individuo de cada generación, por el argumento de costo de esa
+sección).
+
+\textbf{Selección.} Selección por torneo de tamaño $k_{\mathrm{torneo}}$ (típicamente
+$k_{\mathrm{torneo}}\in\{2,3\}$): se muestrean $k_{\mathrm{torneo}}$ individuos uniformemente
+sin reemplazo y se retiene el de mayor fitness; se prefiere sobre selección proporcional
+(ruleta) por ser invariante a translaciones/escalas de $J(a)$ —relevante porque los pesos
+$\mu_i$ de \eqref{eq:suma-ponderada} no tienen una escala canónica fijada a priori
+(Observación~\ref{obs:no-eleccion-jf}).
+
+\textbf{Cruce.} Cruce por bloques (uno de los cinco bloques de \eqref{eq:emax-tripartito} por
+punto de corte), formalizado como
+\begin{equation}
+z^{\mathrm{hijo}}_e=\begin{cases}z^{(p_1)}_e & \text{si } e\in B_l,\ l\ \text{impar}\\
+z^{(p_2)}_e & \text{si } e\in B_l,\ l\ \text{par}\end{cases}
+\label{eq:cruce-bloques}
+\end{equation}
+donde $\{B_l\}_{l=1}^5$ son los cinco bloques de \eqref{eq:emax-tripartito}; se aplica con
+probabilidad $p_c$, produciendo dos hijos por intercambio de roles de los padres. Este operador
+preserva la interpretación estructural (un hijo hereda, por bloque completo, la conectividad
+de uno u otro padre) frente a un cruce uniforme coordenada a coordenada, que destruiría
+subestructuras coherentes (p.\ ej.\ un patrón de conectividad $I$-$H$ ya funcional) con
+probabilidad alta.
+
+\textbf{Mutación.} \emph{Bit-flip} independiente, $z_e\to1-z_e$ con probabilidad
+$p_m=1/|\mathcal E_{\max}|$ por coordenada (regla estándar de Eiben \& Smith
+\cite{eibensmithGA2015}, ya citada en A5.1 para el operador análogo sobre $\lambda$
+continuo), seguida de reparación de factibilidad si es necesario. Interpretado
+estructuralmente: $z_e:0\to1$ es \texttt{add edge}, $z_e:1\to0$ es \texttt{remove edge}
+(coincide con los movimientos de la metaheurística de trayectoria, Sec.~\ref{sec:trayectoria},
+por lo que ambos comparten vocabulario de operadores).
+
+\textbf{Elitismo.} Se retienen los $N_{\mathrm{elite}}$ individuos de mayor fitness sin
+modificación entre generaciones (idéntico principio que A5.1 Sec.~7.3, ``Criterio de
+aceptación/reemplazo''), garantizando $\max_p\mathrm{fit}(z^{(p)}_t)$ no decreciente en $t$.
+
+\textbf{Diversidad poblacional.} Se monitorea la diversidad genotípica mediante la distancia de
+Hamming media $\bar d_H=\binom{N_{\mathrm{pop}}}2^{-1}\sum_{p<q}d_H(z^{(p)},z^{(q)})$; una
+caída sostenida de $\bar d_H$ hacia valores pequeños es indicador de convergencia prematura
+(toda la población colapsando a una única cuenca de $J$ antes de haber explorado el espacio),
+mitigable mediante incremento temporal de $p_m$ o reinyección de individuos aleatorios nuevos
+(``inmigrantes'', técnica estándar en AG con codificación binaria \cite{eibensmithGA2015}).
+
+\textbf{Criterio de terminación.} Número fijo de generaciones $G_{\max}$, o estancamiento de
+$\max_p\mathrm{fit}$ durante $G_{\mathrm{stall}}$ generaciones consecutivas —análogo directo
+del criterio de estancamiento ya usado para el esquema (C) de A5.1 (Sec.~7.2).
+
+\textbf{Convergencia y limitaciones.} A diferencia de EP (A3.3 Prop.~6.6, convergencia local
+garantizada bajo hipótesis explícitas), un AG \textbf{no tiene, en general, garantía de
+convergencia al óptimo global en tiempo finito} sobre espacios combinatorios de esta escala
+—resultado bien establecido en la teoría de esquemas y en el análisis de convergencia de
+tiempo finito de algoritmos evolutivos \cite{eibensmithGA2015}; solo bajo condiciones muy
+restrictivas (elitismo estricto y probabilidad de mutación bien acotada) se garantiza
+convergencia \emph{asintótica} al óptimo en el límite $t\to\infty$ mediante argumentos de
+cadenas de Markov ergódicas —una garantía sin valor práctico para un presupuesto de
+evaluaciones finito como el de esta tesina.
+
+\section{Metaheurística de trayectoria: búsqueda local}
+\label{sec:trayectoria}
+
+\subsection{Justificación de la elección}
+
+Se elige \textbf{búsqueda local con aceptación tipo recocido simulado} (\emph{simulated
+annealing}, SA) sobre operadores de vecindad estructurales, en lugar de búsqueda tabú o VNS,
+por continuidad metodológica directa con A5.1: el esquema (A) y (C) de A5.1
+(Sec.~4.2) ya proponían recocido simulado como metaheurística de trayectoria —allí sobre
+$\lambda$ continuo, aquí sobre $a$ discreto—, de modo que se reutiliza el mismo mecanismo de
+aceptación (criterio de Metropolis) sobre un espacio de estados distinto, en lugar de
+introducir un tercer paradigma sin necesidad. Búsqueda tabú \cite{glover1997tabu} sería una
+alternativa razonable —en particular por evitar ciclos de \texttt{add}/\texttt{remove} de la
+misma arista— pero requiere mantener una lista tabú de movimientos recientes cuya definición
+natural sobre aristas de un grafo no es más simple que el mecanismo de aceptación probabilística
+ya adoptado; se menciona sin desarrollar, en línea con el requisito de no exhaustividad.
+
+\subsection{Formalización}
+
+\begin{equation}
+z_{t+1}\in\mathcal N(z_t),
+\label{eq:vecindad-general}
+\end{equation}
+donde la vecindad estructural sobre el grafo se define mediante tres movimientos elementales:
+
+\begin{itemize}
+\item \textbf{\texttt{add edge}}: $\mathcal N_{\mathrm{add}}(z)=\{z': z'_e=1,\ z'_{e'}=z_{e'}\
+\forall e'\ne e,\ \text{para algún } e\in\mathcal E_{\max}\ \text{con}\ z_e=0\}$ —agrega una
+arista ausente; incrementa $|\mathcal E(a)|$ en exactamente $1$, aumenta potencialmente
+$\lambda_{\min}(\mathcal H)$ (más acoplamiento, generalmente más estabilizante si el signo
+efectivo es favorable, A3.2 Prop.~6.3) a costa de mayor costo de simulación
+(Sec.~\ref{sec:evaluacion-costo}).
+\item \textbf{\texttt{remove edge}}: $\mathcal N_{\mathrm{rem}}(z)=\{z': z'_e=0,\ z'_{e'}=z_{e'}\
+\forall e'\ne e,\ \text{para algún } e\ \text{con}\ z_e=1\}$ —elimina una arista existente;
+decrementa $|\mathcal E(a)|$, con riesgo de romper la restricción de conectividad $I$-$O$
+(Sec.~\ref{subsec:restricciones}) si $e$ es un puente (\emph{bridge}) del grafo —verificable en
+$\mathcal O(|\mathcal E(a)|)$ mediante DFS antes de aceptar el movimiento, evitando así generar
+individuos infactibles por construcción en lugar de repararlos ex post.
+\item \textbf{\texttt{rewire edge}}: composición $\mathrm{rem}(e)\circ\mathrm{add}(e')$ para
+$e\in\mathcal E(a)$, $e'\notin\mathcal E(a)$, manteniendo $|\mathcal E(a)|$ exactamente
+constante —único movimiento que aísla el efecto de la \emph{distribución} de la conectividad
+del efecto de su \emph{cantidad} total, relevante para explorar variaciones de $J(a)$ a
+complejidad estructural fija (el término $\mu_1|\mathcal E(a)|$ de \eqref{eq:suma-ponderada}
+no cambia bajo \texttt{rewire}, aislando el efecto sobre $\bar{\mathcal L}$ y sobre
+$\lambda_{\min}(\mathcal H)$).
+\end{itemize}
+
+\textbf{Movimiento.} En cada paso, se elige uno de los tres movimientos (con probabilidades
+fijas o adaptativas $(p_{\mathrm{add}},p_{\mathrm{rem}},p_{\mathrm{rew}})$, sujetas a
+$p_{\mathrm{add}}=0$ si $|\mathcal E(a)|$ ya alcanzó $E_{\max}^{\mathrm{presup}}$ y
+$p_{\mathrm{rem}}=0$ si ya se está en $\Delta_{\min}$ global) y una arista o par de aristas
+uniformemente al azar dentro del subconjunto admisible por las restricciones de
+Sec.~\ref{subsec:restricciones}.
+
+\textbf{Aceptación.} Criterio de Metropolis sobre $J$ (ec.~\eqref{eq:suma-ponderada}):
+\begin{equation}
+z_{t+1}=\begin{cases}z' & \text{con probabilidad } \min\big(1,e^{-[J(a')-J(a_t)]/T_t}\big)\\
+z_t & \text{en otro caso}\end{cases},
+\label{eq:metropolis}
+\end{equation}
+con temperatura $T_t$ decreciente según un cronograma $T_t=T_0\alpha_T^t$ ($0<\alpha_T<1$),
+formalmente análogo al cronograma de \emph{annealing} de $\beta$ de A5.1 (ec.~(41),
+$\beta_t=\beta_{\max}(1-e^{-t/\tau_\beta})$ o rampa lineal) pero \textbf{conceptualmente
+distinto}: aquí $T_t$ controla la probabilidad de aceptar un movimiento que \emph{empeora} $J$
+(mecanismo de escape de óptimos locales combinatorios), mientras $\beta_t$ en A5.1 controlaba
+el sesgo del estimador del gradiente de $\lambda$ dentro de una arquitectura fija —dos
+temperaturas de naturaleza distinta que no deben confundirse pese a la similitud notacional
+(misma cautela que A5.1, Observación ``Independencia respecto del annealing'').
+
+\textbf{Intensificación vs.\ diversificación.} $T_t$ grande (inicio) prioriza diversificación
+(aceptación de movimientos que empeoran $J$, exploración de vecindades lejanas del óptimo
+actual); $T_t\to0$ (final) prioriza intensificación (equivalente a descenso local determinista
+sobre $J$, aceptando solo movimientos que mejoran o mantienen $J$) —dualidad exploración
+(temperatura alta) / explotación (temperatura baja) formalmente análoga, aunque sobre variables
+discretas, a la ya usada para $\beta$/$\eta$ en A5.1.
+
+\textbf{Criterio de parada.} $T_t<T_{\min}$, o estancamiento durante $N_{\mathrm{stall}}$
+iteraciones sin mejora de $\min_{t'\le t}J(a_{t'})$ —idéntico en espíritu al esquema (C) de A5.1.
+
+\section{Estrategia híbrida: población + trayectoria sobre topologías}
+\label{sec:hibrido-topologia}
+
+\subsection{Distinción respecto del esquema (B) de A5.1}
+
+\begin{observacion}[Dos híbridos distintos, no uno]
+\label{obs:dos-hibridos}
+El esquema memético (B) de A5.1 combinaba población (AG/AE sobre $\lambda$) con EP como
+búsqueda local \emph{continua} dentro de $a$ fijo. El híbrido de esta sección combina AG (sobre
+$z$, Sec.~\ref{sec:poblacion}) con SA como búsqueda local \emph{discreta} dentro del espacio de
+topologías, con $a$ variable y $\lambda$ tratado como subordinado
+(Sec.~\ref{sec:integracion-ep}). Ambos comparten la estructura general
+``exploración global $\to$ intensificación local'' del enunciado, pero operan sobre variables
+de naturaleza completamente distinta (continua vs.\ discreta) y sobre niveles distintos del
+problema anidado \eqref{eq:problema-anidado}; no deben confundirse ni asumirse
+componibles sin más (la Sec.~\ref{sec:integracion-ep} discute su posible combinación conjunta).
+\end{observacion}
+
+\subsection{Esquema A: población $\to$ trayectoria (post-procesamiento)}
+
+\begin{equation}
+P_t\ \longrightarrow\ P_t^\ast\ \longrightarrow\ \text{SA sobre el/los mejores individuos},
+\label{eq:esquema-a-topologia}
+\end{equation}
+el AG completo (Sec.~\ref{sec:poblacion}) se ejecuta hasta su criterio de terminación,
+produciendo una población final $P_t^\ast$; se aplica SA (Sec.~\ref{sec:trayectoria})
+únicamente sobre los $N_{\mathrm{refinar}}\ll N_{\mathrm{pop}}$ individuos de mejor fitness,
+como refinamiento estructural final. \textbf{Ventaja}: separación limpia de fases, cada una con
+su propio presupuesto de cómputo dedicado, fácil de paralelizar en dos etapas secuenciales
+independientes. \textbf{Desventaja}: la exploración global (AG) no se beneficia en ningún
+momento de la intensificación (SA) —no hay retroalimentación—, de modo que si el AG converge
+prematuramente (Sec.~\ref{sec:poblacion}, ``Diversidad poblacional'') a una región pobre del
+espacio, el refinamiento posterior por SA solo puede mejorar localmente dentro de esa región ya
+comprometida, sin escapar de ella.
+
+\subsection{Esquema B: población + trayectoria intercalados}
+
+En cada generación $t$, tras los operadores estándar de AG (selección, cruce, mutación,
+Sec.~\ref{sec:poblacion}), se aplica un número fijo y pequeño de pasos de SA
+(Sec.~\ref{sec:trayectoria}) a un subconjunto de individuos —análogo estructural directo del
+esquema memético (B) de A5.1, pero con SA discreto en lugar de EP continuo como operador de
+búsqueda local—:
+\begin{equation}
+z^{(p)}_t\ \xrightarrow{\text{AG (una generación)}}\ z^{(p)}{}'_t\ \xrightarrow{\text{SA, }
+n_{\mathrm{SA}}\ \text{pasos}}\ z^{(p)}{}''_t=z^{(p)}_{t+1}.
+\label{eq:esquema-b-topologia}
+\end{equation}
+\textbf{Cuándo aplicar SA}: se propone aplicarlo únicamente a los
+$N_{\mathrm{elite}}\le N_{\mathrm{refinar}}\ll N_{\mathrm{pop}}$ individuos de mejor fitness de
+cada generación —no a toda la población, por el argumento de costo de la
+Sec.~\ref{sec:evaluacion-costo} (cada paso de SA requiere, en principio, una evaluación
+adicional de $J$)—, análogo directo a la razón por la que A5.1 (Sec.~7.3) aplicó EP local
+solo tras la selección, no antes.
+
+\textbf{A cuántos individuos y con qué frecuencia}: se deja como hiperparámetro explícito del
+esquema $(N_{\mathrm{refinar}},n_{\mathrm{SA}})$, sujeto al mismo compromiso costo-beneficio de
+A5.1 (Observación ``Formulación como hipótesis, no como afirmación''): $N_{\mathrm{refinar}}$
+grande y $n_{\mathrm{SA}}$ grande maximizan la intensificación por generación a costa de
+gastar el presupuesto de evaluaciones más rápido, dejando menos generaciones de AG disponibles
+para exploración global bajo un presupuesto total fijo.
+
+\textbf{Preservación de diversidad}: aplicar SA únicamente a la élite, en lugar de a toda la
+población, es en sí mismo un mecanismo de preservación de diversidad —el resto de la población
+sigue explorando sin sesgo de intensificación local—; se recomienda además monitorear
+$\bar d_H$ (Sec.~\ref{sec:poblacion}) también sobre la sub-población refinada por SA, dado que
+SA por diseño reduce diversidad dentro de ese subconjunto (todos los individuos refinados
+tienden a converger hacia óptimos locales cercanos de $J$, potencialmente el mismo).
+
+\textbf{Reparto del presupuesto computacional}: bajo un presupuesto total de $B$ evaluaciones
+de $J$, el esquema A reparte $B=B_{\mathrm{AG}}+B_{\mathrm{SA}}$ en dos bloques disjuntos y
+secuenciales, mientras el esquema B reparte $B=\sum_t(N_{\mathrm{pop}}+N_{\mathrm{refinar}}\cdot
+n_{\mathrm{SA}})$ de manera acoplada generación a generación —esta diferencia estructural
+determina, entre otras cosas, cuán tempranamente el refinamiento local puede corregir una
+decisión de exploración pobre (antes en el esquema B, solo al final en el esquema A).
+
+\begin{observacion}[Hipótesis, no superioridad asumida]
+\label{obs:hibrido-topologia-hipotesis}
+Como en A5.1 (Observación~\ref{obs:hibrido-hipotesis} de A5.1), \textbf{ningún} esquema
+(A, B, AG puro, SA puro) se declara superior aquí: el beneficio neto depende de la geometría
+—desconocida a priori— de $J(a)$ sobre $\mathcal A_{\mathrm{fact}}$ para el problema y la
+escala concretos, y se retoma como hipótesis experimental explícita en la
+Sec.~\ref{sec:hipotesis-52}.
+\end{observacion}
+
+\section{Evaluación rápida de arquitecturas: fidelidad múltiple}
+\label{sec:evaluacion-costo}
+
+\subsection{El cuello de botella}
+
+Cada evaluación de $J(a)$ (o de $\mathrm{fit}(z)$) requiere, en el caso más fiel,
+$\lambda^\ast(a)=\argmin_\lambda\bar{\mathcal L}(a,\lambda)$ mediante EP completo —esto es, el
+ciclo completo de A5.1 (Sec.~6, ``Formulación general del algoritmo de actualización''):
+relajación libre, relajación nudged, actualización de $\lambda$ vía la regla
+\eqref{eq:regla-K-b} de A5.1, repetido sobre $E_{\mathrm{EP}}$ épocas y $|\mathcal D|$
+muestras. El costo de una única evaluación exacta de $J(a)$ es entonces
+\begin{equation}
+\Theta\big(|\mathcal D|\cdot E_{\mathrm{EP}}\cdot|\mathcal E(a)|\cdot n_{\mathrm{pasos}}(a)\big),
+\label{eq:costo-evaluacion-exacta}
+\end{equation}
+generalización directa del costo de EP puro de A5.1 (Sec.~``Por qué MNIST es un problema de
+estrés'') con $|\mathcal E(a)|$ y $n_{\mathrm{pasos}}(a)$ ahora dependientes de la propia
+arquitectura evaluada (a diferencia de A5.1, donde $|\mathcal E|$ era constante en la
+comparación). Con $N_{\mathrm{pop}}$ individuos por generación y $G_{\max}$ generaciones, el
+costo total de un AG puro con evaluación exacta escala como $N_{\mathrm{pop}}\cdot G_{\max}$
+veces \eqref{eq:costo-evaluacion-exacta} —órdenes de magnitud más costoso que EP puro sobre una
+única arquitectura fija, y el cuello de botella dominante de todo el esquema, no la propia
+lógica de selección/cruce/mutación del AG (computacionalmente despreciable en comparación).
+
+\subsection{Evaluación de fidelidad múltiple}
+
+\begin{equation}
+\text{evaluación barata (baja fidelidad)}\ \longrightarrow\ \text{selección}\ \longrightarrow\
+\text{evaluación precisa (alta fidelidad)},
+\label{eq:fidelidad-multiple}
+\end{equation}
+esquema estándar en NAS y en optimización costosa en general (\emph{surrogate-assisted
+optimization}, \cite{jinsurvey2011}), aplicado aquí a los siguientes ejes concretos, cada uno
+generando una aproximación $\hat J_k(a)\approx J(a)$ de fidelidad $k$ creciente:
+
+\begin{itemize}
+\item \textbf{Pocas épocas de EP}: $E_{\mathrm{EP}}^{(k)}\ll E_{\mathrm{EP}}$ para fidelidades
+bajas, aumentando progresivamente para candidatos que sobreviven la selección —análogo directo
+del \emph{early stopping} usado en NAS con predictor de curvas de aprendizaje
+\cite{baker2017acc}.
+\item \textbf{Subconjunto de datos}: $|\mathcal D^{(k)}|\ll|\mathcal D|$, reduciendo el costo
+por muestra a costa de aumentar la varianza de $\hat{\bar{\mathcal L}}$ como estimador de
+$\bar{\mathcal L}$ (varianza $\Theta(1/|\mathcal D^{(k)}|)$ por el teorema central del límite
+aplicado a $C(\theta^0,y)$ i.i.d.\ sobre $\mathcal D$, bajo la hipótesis de que las muestras son
+efectivamente independientes).
+\item \textbf{Menor tiempo de relajación}: $T_{\mathrm{relax}}^{(k)}\ll T_{\mathrm{relax}}$,
+produciendo un equilibrio aproximado $\hat\theta^0\ne\theta^0$ con error
+$\mathcal O(e^{-\lambda_{\min}T_{\mathrm{relax}}^{(k)}})$ (misma cota de A5.1, Observación
+``Compromiso precisión-costo'', ítem (b), ahora aplicada por candidato en lugar de por
+iteración de entrenamiento de un $\lambda$ fijo).
+\item \textbf{Criterios tempranos de descarte}: descartar un candidato si, tras un número
+mínimo de épocas, $\hat{\bar{\mathcal L}}$ no mejora respecto de una cota de referencia (p.\
+ej.\ el peor individuo actualmente en la élite), sin completar el resto de las épocas
+asignadas —análogo a \emph{successive halving} \cite{jamieson2016hyperband}.
+\item \textbf{Evaluación parcial y reutilización de información}: si un individuo sobrevive
+varias generaciones sin ser modificado en la región relevante de $z$ (p.\ ej.\ tras
+elitismo), reutilizar su $\lambda^\ast$ ya calculado en la generación anterior como punto de
+partida (\emph{warm start}) en lugar de reinicializarlo, evitando recomputar desde cero.
+\item \textbf{Entrenamiento parcial mediante EP y promoción de candidatos}: estructura general
+de \eqref{eq:fidelidad-multiple} aplicada iterativamente: evaluar todos los candidatos de una
+generación a fidelidad mínima, promover solo el top-$p\%$ a la siguiente fidelidad, repetir,
+concentrando el presupuesto costoso (EP casi completo) en un número decreciente de candidatos
+—estructura idéntica a un torneo de eliminación progresiva.
+\end{itemize}
+
+\subsection{Sesgos introducidos por la evaluación aproximada}
+
+\begin{observacion}[La fidelidad múltiple no es gratuita]
+\label{obs:sesgo-fidelidad}
+Cada uno de los seis mecanismos anteriores introduce una fuente de sesgo o ruido específica en
+la estimación $\hat J_k(a)$ que no debe confundirse con el sesgo $\mathcal O(\beta)$ ya
+analizado en A5.1 —aquí el sesgo actúa sobre la \emph{comparación relativa} entre
+arquitecturas, no sobre el gradiente de $\lambda$ dentro de una arquitectura fija—:
+\begin{enumerate}[label=(\alph*)]
+\item Pocas épocas de EP subestima sistemáticamente el desempeño potencial de arquitecturas que
+requieren más iteraciones para converger (p.\ ej.\ por un $\lambda_{\min}(\mathcal H)$ menor,
+implicando una tasa de contracción más lenta hacia el equilibrio, A5.1 ec.~``condición de
+descenso''), penalizando injustamente topologías dinámicamente más lentas pero potencialmente
+mejores en el límite $E_{\mathrm{EP}}\to\infty$.
+\item Subconjuntos de datos pequeños introducen varianza que puede invertir el ranking relativo
+entre dos arquitecturas de desempeño verdadero similar, un efecto de \emph{ruido de selección}
+bien documentado en optimización bayesiana y en NAS con evaluación aproximada
+\cite{jinsurvey2011}.
+\item Menor $T_{\mathrm{relax}}$ penaliza sistemáticamente arquitecturas con $\lambda_{\min}$
+pequeño (relajación más lenta), de forma correlacionada con el criterio de estabilidad de
+\eqref{eq:vector-criterios} —introduciendo una dependencia \emph{no deseada} entre dos ejes de
+evaluación que \eqref{eq:vector-criterios} trataba como independientes.
+\end{enumerate}
+El compromiso central de esta sección es, entonces, expresable formalmente como una relación
+inversa entre fidelidad de $\hat J_k$ y costo de evaluación, sin que exista —a priori, sin
+experimentación— un punto óptimo universal de este compromiso: se retoma como parte del
+protocolo experimental de la Sec.~\ref{sec:experimental}, no se resuelve aquí.
+\end{observacion}
+
+\section{Integración con Equilibrium Propagation}
+\label{sec:integracion-ep}
+
+\subsection{Formulación anidada}
+
+Se formaliza precisamente la estructura de optimización de dos niveles ya anticipada en
+\eqref{eq:problema-conjunto} y en la Observación~\ref{obs:relacion-a51}:
+\begin{equation}
+a^\ast=\argmin_{a\in\mathcal A_{\mathrm{fact}}}\mathcal L\big(a,\theta^\ast(a)\big),\qquad
+\theta^\ast(a):=\lambda^\ast(a)=\argmin_{\lambda\in\Lam(a)}\bar{\mathcal L}(a,\lambda),
+\label{eq:problema-anidado}
+\end{equation}
+(usando la notación $\theta^\ast(a)$ del enunciado para el óptimo de parámetros; \textbf{no}
+confundir con la variable dinámica $\theta^0(\lambda)$ de A5.1 —se advierte explícitamente la
+colisión notacional, resuelta usando $\lambda^\ast(a)$ en el resto de esta sección). El nivel
+externo (sobre $a$) es resuelto por las metaheurísticas de las
+Secs.~\ref{sec:poblacion}--\ref{sec:hibrido-topologia}; el nivel interno (sobre $\lambda$, para
+$a$ fijo) es exactamente el problema ya resuelto por EP en A5.1, sin modificación.
+
+\subsection{Ventajas, costos y estabilidad}
+
+\textbf{Ventajas}: (i) reutiliza sin modificación toda la maquinaria de A5.1 —Teorema del
+Gradiente de EP, condiciones de convergencia local (A3.3 Prop.~6.6), esquemas de annealing de
+$\beta$— como subrutina del nivel interno, sin necesidad de re-derivar nada; (ii) cada
+evaluación del nivel externo usa gradiente exacto (hasta el sesgo $\mathcal O(\beta)$ ya
+acotado) dentro de $a$ fijo, en lugar de un método sin gradiente para \emph{todo} el problema
+conjunto $(a,\lambda)$, que sería considerablemente más lento en la dimensión de $\lambda$
+—la combinatoria pura sobre $(a,\lambda)$ simultáneos, sin explotar la diferenciabilidad
+disponible en $\lambda$, desperdiciaría exactamente la estructura que EP explota.
+
+\textbf{Costos}: (i) $\lambda^\ast(a)$ exacto requiere, en principio, entrenar EP hasta
+convergencia para \emph{cada} $a$ evaluado —el costo de \eqref{eq:costo-evaluacion-exacta}—,
+mitigado solo parcialmente por fidelidad múltiple (Sec.~\ref{sec:evaluacion-costo}); (ii) la
+formulación anidada \eqref{eq:problema-anidado} asume implícitamente que $\lambda^\ast(a)$ está
+bien definido (único, o al menos que el $\lambda^\ast(a)$ hallado por EP con una inicialización
+fija es representativo) —supuesto \textbf{no garantizado} dada la multiestabilidad de
+$\bar{\mathcal L}(a,\cdot)$ ya documentada en A5.1 (Sec.~``Motivación'', citando A3.3 ``Lo que
+no tiene respuesta analítica''): dos ejecuciones de EP con distinta semilla $\lambda_0$ pueden
+producir $\lambda^\ast(a)$ distintos para la \emph{misma} $a$, introduciendo ruido en la
+comparación entre arquitecturas indistinguible, sin más información, del ruido de fidelidad
+múltiple de la Sec.~\ref{sec:evaluacion-costo}.
+
+\textbf{Dependencia estructura-parámetros}: $\lambda^\ast(a)$ no es una función continua de $a$
+en ningún sentido útil (Observación~\ref{obs:no-gradiente}); el nivel externo no puede, por
+tanto, usar información de $\lambda^\ast(a)$ para \emph{extrapolar} $\lambda^\ast(a')$ de una
+arquitectura vecina $a'\in\mathcal N(a)$ salvo mediante \emph{warm start} heurístico —usar
+$\lambda^\ast(a)$ restringido a las aristas compartidas por $a$ y $a'$ como inicialización de
+EP para $a'$, mecanismo ya mencionado en Sec.~\ref{sec:evaluacion-costo} (``reutilización de
+información'') pero sin garantía teórica de que acelere la convergencia de EP sobre $a'$ —una
+hipótesis adicional a validar empíricamente, no una propiedad demostrada aquí.
+
+\textbf{Riesgo de sobreajuste (a nivel arquitectónico)}: si $\hat J_k(a)$
+(Sec.~\ref{sec:evaluacion-costo}) se evalúa repetidamente sobre el mismo subconjunto reducido
+$\mathcal D^{(k)}$ para múltiples candidatos $a$ dentro de una búsqueda, la metaheurística
+externa puede converger hacia arquitecturas que sobreajustan específicamente a
+$\mathcal D^{(k)}$ —un fenómeno de \emph{meta-sobreajuste} análogo al ya documentado en NAS con
+validación reutilizada \cite{realregularized2019}—, mitigable por rotación del subconjunto
+de validación de fidelidad baja entre generaciones, pero introduciendo entonces variabilidad
+adicional en el ranking relativo de arquitecturas (tensión directa con el sesgo (b) de la
+Observación~\ref{obs:sesgo-fidelidad}).
+
+\textbf{Costo de reentrenar cada arquitectura}: es, en esencia, el mismo problema de la
+Sec.~\ref{sec:evaluacion-costo} reformulado en el lenguaje de optimización anidada: el nivel
+interno de \eqref{eq:problema-anidado} no admite, en general, una solución en forma cerrada ni
+un atajo que evite resolver (aproximadamente) el problema de EP completo para cada $a$
+evaluado por el nivel externo.
+
+\subsection{Comparación conceptual de tres enfoques}
+
+\begin{center}
+\begin{tabular}{@{}p{3.0cm}p{5.6cm}p{5.9cm}@{}}
+\toprule
+Enfoque & Qué optimiza & Qué información utiliza \\
+\midrule
+\textbf{EP puro} (A5.1) & Únicamente $\lambda$, para $a$ fijado a priori por diseño manual
+(A3.1--A4.2). & Gradiente exacto (hasta sesgo $\mathcal O(\beta)$) de $\bar{\mathcal L}$
+respecto de $\lambda$, vía relajaciones libre/nudged (A5.1 ec.~(regla de actualización)); nunca
+información sobre variar $a$.\\
+\textbf{Metaheurística pura} (Secs.~\ref{sec:poblacion}--\ref{sec:trayectoria} de esta
+actividad, sobre $a$ \emph{sin} EP interno completo) & Únicamente $a$, tratando cada evaluación
+como una caja negra que produce $J(a)$ sin refinar $\lambda$ más allá de, quizás, unas pocas
+iteraciones de descenso genérico sin la estructura de EP. & Solo comparaciones de fitness entre
+individuos (selección, aceptación de Metropolis); no usa gradiente de ningún tipo, ni sobre $a$
+ni sobre $\lambda$ —desaprovecha la diferenciabilidad disponible en $\lambda$.\\
+\textbf{Metaheurística + EP} (esta sección, \eqref{eq:problema-anidado}) & Conjuntamente $a$
+(nivel externo, metaheurístico) y $\lambda$ (nivel interno, EP), con roles estrictamente
+separados. & Gradiente exacto de $\lambda$ dentro de $a$ fijo (vía EP, nivel interno) y
+comparaciones de fitness entre arquitecturas (vía metaheurística, nivel externo) —usa toda la
+información estructuralmente disponible en el problema, al costo de resolver el nivel interno
+para cada evaluación del externo.\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{Aplicación al modelo de osciladores de la tesina}
+\label{sec:aplicacion}
+
+\subsection{Cómo la topología modifica las propiedades dinámicas ya estudiadas}
+
+Se particulariza el formalismo general a los resultados ya obtenidos en A3.2/A4.1/A4.2 sobre
+$\mathcal H=D-A+G$ (laplaciano aterrizado, A3.2 Prop.~6.1, retomado sin modificación en A4.1
+Prop.~4.3 y en A4.2 Sec.~``Topología y espectro''):
+
+\begin{itemize}
+\item \textbf{Sincronización}: el orden de sincronización de salida $r_O$ (A4.2, Obs.~``$r_O$
+no mide clasificación'') depende de la estructura de $\mathcal E$ restringida a
+$\mathcal V_O$ (aristas $O$-$O$, componente $\binom{\mathcal V_O}{2}$ de
+\eqref{eq:emax-tripartito}): topologías sin aristas $O$-$O$ (como la ya usada en A4.2, ``la
+estructura en estrella centrada en cada $o_k$... sin aristas $O$-$O$'') desacoplan la dinámica
+de fase entre unidades de salida distintas salvo por el acoplamiento indirecto vía $\mathcal
+V_H$, cambiando cualitativamente el mecanismo de sincronización de salida frente a una
+topología con aristas $O$-$O$ directas.
+\item \textbf{Espectro del laplaciano}: $|\mathcal E(a)|$ (número de aristas) y su
+distribución entre los cinco bloques de \eqref{eq:emax-tripartito} determinan directamente
+$D$ (grados) y $A$ (adyacencia pesada por $K_{ij}\cos(\theta_i^\ast-\theta_j^\ast)$ en el
+equilibrio) de $\mathcal H=D-A+G$: el criterio de suficiencia de signo de A3.2 (Prop.~6.3,
+retomado en A4.2) —$A_{kl}$ y $g_k$ mayoritariamente no negativos garantiza $\mathcal
+H\succ0$— depende explícitamente de qué aristas existen, no solo de sus pesos, de modo que la
+búsqueda de $a$ (Secs.~\ref{sec:poblacion}--\ref{sec:trayectoria}) puede, en principio, buscar
+directamente topologías que favorezcan esta condición de signo suficiente \emph{antes} de
+entrenar $\lambda$, como criterio auxiliar de descarte temprano
+(Sec.~\ref{sec:evaluacion-costo}).
+\item \textbf{Conectividad}: la restricción de conectividad mínima $I$-$O$
+(Sec.~\ref{subsec:restricciones}) es condición necesaria, no suficiente, para que
+$\partial\theta^0_O/\partial\theta_I\ne0$ en general (información que fluye del input al
+output); el operador \texttt{remove edge} verifica explícitamente esta condición antes de
+aceptar el movimiento (Sec.~\ref{sec:trayectoria}), evitando generar candidatos triviales
+(desconectados de la entrada) cuya evaluación de $\bar{\mathcal L}$ sería, por construcción, no
+informativa (equivalente a predicción constante).
+\item \textbf{Estabilidad}: $\lambda_{\min}(\mathcal H(a,\lambda^\ast(a)))$
+(ec.~\eqref{eq:vector-criterios}) es, en sí mismo, uno de los criterios de la función de
+evaluación multicriterio (Sec.~\ref{sec:evaluacion}); la búsqueda arquitectónica puede, por
+tanto, favorecer explícitamente topologías con mayor margen espectral —más alejadas de una
+bifurcación estructural (A4.1 Sec.~``Bifurcación versus mero cruce de cuenca'')—, sin que esto
+se solape necesariamente con mejor exactitud, exactamente como A4.2 documentó para dos
+equilibrios concretos ya estables pero mal clasificados.
+\item \textbf{Atractores}: una topología más densa (más aristas) incrementa, en general, el
+número de puntos críticos de $E(\theta;a,\lambda)$ —consistente con la observación de A5.1
+(Sec.~``Motivación'') de que las energías de tipo Kuramoto son ``genéricamente más
+multiestables'' cuanto mayor la conectividad—, de modo que buscar $a$ no es inocuo respecto del
+problema de multiplicidad de atractores ya identificado como limitación de EP (A5.1
+Sec.~``Limitaciones'', punto 6): una arquitectura más densa puede, paradójicamente, dificultar
+—no solo encarecer— el propio entrenamiento de $\lambda$ vía EP para esa $a$.
+\item \textbf{Capacidad computacional y robustez}: no formalizadas aquí más allá de lo ya
+dicho, por no existir en la tesina, hasta el momento, una medida cuantitativa de capacidad
+computacional independiente de $\bar{\mathcal L}$ sobre una tarea específica; se señala como
+extensión abierta, no resuelta en esta actividad.
+\end{itemize}
+
+\begin{observacion}[La topología no debe tratarse como caja negra desconectada de la física]
+\label{obs:no-caja-negra}
+Los criterios de suficiencia de signo (A3.2 Prop.~6.3) y de conectividad mínima
+(Sec.~\ref{subsec:restricciones}) permiten, ambos, reducir el espacio de búsqueda efectivo
+\emph{sin} necesidad de evaluar $\bar{\mathcal L}(a,\lambda^\ast(a))$ mediante EP completo:
+son verificables directamente sobre $a$ (estructura de grafo) o sobre $a$ y el signo esperado
+de $K$, a costo $\mathcal O(|\mathcal E(a)|)$, órdenes de magnitud menor que
+\eqref{eq:costo-evaluacion-exacta}. Esto motiva incorporarlos como filtros de factibilidad
+\emph{antes} de cualquier evaluación costosa (Sec.~\ref{subsec:restricciones}), en lugar de
+usar la metaheurística exclusivamente sobre desempeño observado tras entrenamiento —tratar la
+red completamente como caja negra desaprovecharía información física ya disponible en A3.2/A4.1/A4.2.
+\end{observacion}
+
+\section{Escalabilidad: de XOR a MNIST}
+\label{sec:mnist-52}
+
+Retomando la secuencia de A5.1 (ec.~``diseño progresivo''), $\text{XOR}\to\text{Iris}\to
+\text{MNIST}$, y particularizando al problema de búsqueda de $a$ (no ya al de $\lambda$ para
+$a$ fijo, ya analizado en A5.1 Sec.~``Por qué MNIST es un problema de estrés''):
+
+\begin{itemize}
+\item \textbf{Dimensionalidad del espacio de arquitecturas}: de $|\mathcal E_{\max}|=5$ (XOR)
+a $22$ (Iris) a $\approx1.75\times10^4$ (MNIST reducido, $M=10$), con $2^{|\mathcal E_{\max}|}$
+pasando de enumerable a inviable
+(Sec.~\ref{subsec:dimensionalidad}); para MNIST \emph{completo} sin reducción de
+$N_h$ (A4.2 usó $N_h=12$ fijo, ya pequeño respecto de $N_{in}=784$), el término dominante
+$N_IN_h$ de \eqref{eq:cardinalidad-emax} es lineal en $N_{in}$, de modo que aumentar $N_h$ (si
+la búsqueda también explora $N_h$, Def.~\ref{def:arquitectura}) hace crecer $|\mathcal
+E_{\max}|$ \emph{cuadráticamente} en $N_h$ mismo —una segunda fuente de crecimiento
+combinatorio, independiente de $N_{in}$, que una búsqueda ingenua sobre $(a,N_h)$
+conjuntos debe enfrentar.
+\item \textbf{Costo de cada evaluación}: con $P=\Theta(10^4)$ parámetros para MNIST (A4.2
+ec.~(43), retomada en A5.1), cada evaluación exacta de $J(a)$ cuesta
+$\Theta(|\mathcal D|\cdot E_{\mathrm{EP}}\cdot P)$ (ec.~\eqref{eq:costo-evaluacion-exacta});
+sobre una población de $N_{\mathrm{pop}}=\mathcal O(10)$--$\mathcal O(10^2)$ individuos y
+$G_{\max}=\mathcal O(10)$--$\mathcal O(10^2)$ generaciones, el costo total de un AG con
+evaluación exacta es varios órdenes de magnitud mayor que el de EP puro sobre una única
+arquitectura ya reportado en A5.1/A4.2, haciendo la fidelidad múltiple
+(Sec.~\ref{sec:evaluacion-costo}) no un refinamiento opcional sino una condición
+\textbf{necesaria} de viabilidad computacional a esta escala, no ya solo deseable.
+\item \textbf{Paralelización de la población}: la evaluación de $J(a^{(p)})$ para
+$p=1,\dots,N_{\mathrm{pop}}$ es embarazosamente paralela entre individuos —cada relajación EP
+completa (libre+nudged) de un individuo es independiente de las demás, misma propiedad ya
+explotada en el esquema memético (B) de A5.1 (Sec.~7.3, ``Paralelización'')—, de modo que el costo
+en tiempo de reloj (no en cómputo total) escala favorablemente con el número de unidades de
+cómputo disponibles, igual que en A5.1.
+\item \textbf{Riesgo de convergencia prematura}: a mayor $|\mathcal E_{\max}|$, la probabilidad
+de que una población de tamaño fijo $N_{\mathrm{pop}}$ cubra una fracción representativa del
+espacio decrece —la diversidad inicial efectiva por bit decrece con $|\mathcal E_{\max}|$ para
+$N_{\mathrm{pop}}$ fijo—, sugiriendo (sin demostrarlo aquí) que el riesgo de convergencia
+prematura documentado cualitativamente en Sec.~\ref{sec:poblacion} se agrava específicamente
+en el régimen de MNIST, motivando mecanismos de preservación de diversidad
+(Sec.~\ref{sec:poblacion}, ``inmigrantes'') con mayor urgencia que en XOR/Iris.
+\end{itemize}
+
+No se presentan aquí resultados experimentales de ningún tipo sobre MNIST ni sobre ningún otro
+conjunto de datos: MNIST se usa exclusivamente como escenario de análisis de escalabilidad
+teórica, siguiendo la misma convención ya establecida en A5.1.
+
+\section{Diseño experimental posterior}
+\label{sec:experimental}
+
+Se propone, para su implementación en etapas posteriores de la librería, comparar
+como mínimo los seis métodos siguientes, bajo presupuesto de evaluaciones comparable (medido en
+número total de relajaciones EP, no en generaciones ni en épocas, por la misma razón que A5.1
+adoptó esta convención para su Sec.~``Métricas de comparación''):
+
+\begin{enumerate}
+\item Arquitectura fija (una de las ya validadas en A3.1/A4.1/A4.2) + EP puro (A5.1, sin
+modificación) —línea de base.
+\item Arquitectura aleatoria (muestreada de $\mathcal A_{\mathrm{fact}}$ sin optimizar) + EP —
+control para aislar el efecto de \emph{cualquier} búsqueda arquitectónica frente a azar puro.
+\item Metaheurística de población pura sobre $a$ (Sec.~\ref{sec:poblacion}), con evaluación de
+$\lambda^\ast(a)$ mediante EP de bajo presupuesto fijo (sin annealing de fidelidad).
+\item Metaheurística de trayectoria pura sobre $a$ (Sec.~\ref{sec:trayectoria}), mismo
+presupuesto de evaluación por candidato que (3).
+\item Híbrido población + trayectoria sobre $a$ (esquema B, Sec.~\ref{sec:hibrido-topologia}).
+\item Híbrido metaheurística + EP con fidelidad múltiple completa
+(Secs.~\ref{sec:evaluacion-costo}--\ref{sec:integracion-ep}), con annealing de fidelidad.
+\end{enumerate}
+
+\textbf{Métricas}, generalizando directamente la tabla de A5.1 (Sec.~``Métricas de
+comparación'') a la variable adicional $a$:
+\begin{center}
+\begin{tabular}{@{}p{3.4cm}p{11.5cm}@{}}
+\toprule
+Métrica & Definición operacional \\
+\midrule
+Exactitud / \emph{loss} & Como en A5.1, evaluadas sobre $\lambda^\ast(a^\ast)$ de la mejor
+arquitectura hallada por cada método, con evaluación final de alta fidelidad para todos los
+métodos por igual (para que la comparación no favorezca a los métodos que usaron fidelidad
+baja durante la búsqueda).\\
+Número de conexiones & $|\mathcal E(a^\ast)|$ de la arquitectura final —métrica sin análogo en
+A5.1, donde $|\mathcal E|$ era constante entre métodos comparados.\\
+Tiempo & Tiempo de reloj total, distinguiendo búsqueda arquitectónica de entrenamiento final de
+$\lambda$ sobre la arquitectura elegida, en régimen serial y paralelo (extensión directa de
+A5.1).\\
+Número de evaluaciones & Número total de relajaciones EP (libre+nudged) ejecutadas durante toda
+la búsqueda, ponderadas por su fidelidad relativa si se usó evaluación aproximada
+(Sec.~\ref{sec:evaluacion-costo}) —convención a definir explícitamente antes de comparar
+métodos con y sin fidelidad múltiple.\\
+Convergencia & Curva de $\min_a J(a)$ (o del mejor $\bar{\mathcal L}$ hallado hasta el momento)
+vs.\ número de evaluaciones, no vs.\ generaciones —misma convención que A5.1.\\
+Robustez & Varianza de la exactitud final y de $|\mathcal E(a^\ast)|$ sobre múltiples semillas
+de la metaheurística (inicialización de la población o de la trayectoria), \emph{además} de la
+varianza sobre semillas de $\lambda_0$ ya considerada en A5.1 —dos fuentes de variabilidad
+distintas que deben reportarse separadamente.\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\textbf{Estadística}: como en A5.1, se requieren múltiples semillas independientes por método
+(idealmente $\ge10$, sujeto al presupuesto computacional disponible) para reportar media,
+desviación estándar y, cuando el número de semillas lo permita razonablemente, intervalos de
+confianza o pruebas no paramétricas (p.\ ej.\ Mann-Whitney U) al comparar métodos, dado que no
+hay garantía de normalidad de la distribución de exactitud final sobre semillas para métodos
+metaheurísticos.
+
+\textbf{Separación explícita de fuentes de costo/calidad}, generalizando la advertencia
+implícita ya presente en A5.1:
+\begin{itemize}
+\item \emph{Calidad de la arquitectura}: $J(a^\ast)$ o sus componentes, evaluados a alta
+fidelidad, independientemente de cuánto costó encontrar $a^\ast$.
+\item \emph{Calidad del entrenamiento}: $\bar{\mathcal L}(a^\ast,\lambda^\ast(a^\ast))$ frente
+a $\bar{\mathcal L}(a^\ast,\lambda_0)$ o frente al mejor $\lambda$ hallado por EP puro sobre la
+misma $a^\ast$ con presupuesto comparable —aísla si la ventaja observada proviene de mejor $a$
+o de mejor $\lambda$ para la misma $a$.
+\item \emph{Costo de búsqueda}: evaluaciones totales gastadas explorando $\mathcal A$, antes de
+fijar $a^\ast$.
+\item \emph{Costo de evaluación}: costo por evaluación individual de $J(a)$ (o de sus
+aproximaciones $\hat J_k(a)$), independiente de cuántas evaluaciones se gastaron en total.
+\end{itemize}
+Confundir estos cuatro ejes —en particular, atribuir a ``mejor arquitectura'' una ventaja que
+en realidad proviene de haber gastado más presupuesto total de EP en $\lambda$— sería el
+mismo tipo de error metodológico que A5.1 previno explícitamente para $\beta$ vs.\ $\eta$ vs.\
+$\Delta t$.
+
+\section{Hipótesis de investigación}
+\label{sec:hipotesis-52}
+
+Se formulan hipótesis verificables, no resultados: ninguna de las siguientes afirmaciones se da
+por establecida en este documento, en línea con la convención ya fijada en A5.1
+(Sec.~``Hipótesis y diseño experimental futuro'').
+
+\begin{hypothesis_exp}[Ventaja exploratoria de la población]
+Para un presupuesto de evaluaciones fijo, la metaheurística de población
+(Sec.~\ref{sec:poblacion}) debería cubrir una región más amplia y diversa de
+$\mathcal A_{\mathrm{fact}}$ que la metaheurística de trayectoria
+(Sec.~\ref{sec:trayectoria}) partiendo de una única inicialización, por mantener múltiples
+soluciones candidatas simultáneas en lugar de una sola secuencia.
+\end{hypothesis_exp}
+
+\begin{hypothesis_exp}[Ventaja de intensificación de la trayectoria]
+Partiendo de una arquitectura ya razonablemente buena (p.\ ej.\ una de las validadas en
+A3.1/A4.1/A4.2), la búsqueda de trayectoria (Sec.~\ref{sec:trayectoria}) debería alcanzar,
+en menos evaluaciones que la población partiendo de inicialización aleatoria, una mejora local
+de $J(a)$ comparable o mayor, precisamente porque no gasta presupuesto en mantener diversidad
+que no necesita cuando ya se dispone de una buena región de partida.
+\end{hypothesis_exp}
+
+\begin{hypothesis_exp}[Reducción de costo del híbrido población+trayectoria]
+El esquema B de la Sec.~\ref{sec:hibrido-topologia} debería alcanzar un valor de $J(a^\ast)$
+comparable al mejor de (población pura, trayectoria pura) con un presupuesto de evaluaciones
+menor que el requerido por el peor de los dos métodos puros para alcanzar el mismo valor,
+específicamente en el régimen de $|\mathcal E_{\max}|$ intermedio a grande (Iris/MNIST) donde
+ni la exploración pura ni la intensificación pura por sí solas son suficientes.
+\end{hypothesis_exp}
+
+\begin{hypothesis_exp}[Utilidad de EP para el nivel interno]
+Frente a un método sin gradiente aplicado ingenuamente sobre $\lambda$ dentro de cada $a$
+evaluado, EP (nivel interno de \eqref{eq:problema-anidado}) debería requerir sustancialmente
+menos evaluaciones para alcanzar un $\lambda^\ast(a)$ de calidad comparable, por explotar el
+gradiente exacto (hasta sesgo $\mathcal O(\beta)$) en lugar de comparaciones de fitness puras.
+\end{hypothesis_exp}
+
+\begin{hypothesis_exp}[Compromiso fidelidad-costo]
+La evaluación de fidelidad múltiple (Sec.~\ref{sec:evaluacion-costo}) debería reducir
+sustancialmente el costo total de la búsqueda arquitectónica frente a evaluación exacta
+uniforme, a costa de introducir ruido o sesgo sistemático en el ranking relativo de
+arquitecturas candidatas (Observación~\ref{obs:sesgo-fidelidad}), potencialmente degradando la
+calidad de $a^\ast$ finalmente seleccionado frente al que se hubiera encontrado con evaluación
+exacta y presupuesto ilimitado.
+\end{hypothesis_exp}
+
+\begin{hypothesis_exp}[Escalado de la ventaja híbrida con la dimensionalidad arquitectónica]
+Se conjetura —sin evidencia presentada aquí— que la ventaja relativa del esquema híbrido
+(Hipótesis experimental 3) aumenta, no disminuye, con $|\mathcal E_{\max}|$
+(ec.~\eqref{eq:cardinalidad-emax}): a mayor dimensionalidad del espacio arquitectónico, mayor
+la necesidad simultánea de exploración amplia (que solo la población provee eficientemente) y
+de intensificación local (que la trayectoria provee eficientemente), de modo que el régimen de
+Iris/MNIST debería mostrar una brecha mayor entre el híbrido y cada método puro que el régimen
+de XOR.
+\end{hypothesis_exp}
+
+\section{Conclusiones}
+\label{sec:conclusiones}
+
+Esta actividad formalizó el problema de búsqueda de arquitecturas de redes de osciladores como
+la extensión combinatoria de A5.1 explícitamente señalada como pendiente en esa actividad: (i)
+se distinguió con precisión la arquitectura/topología $a$ (Def.~\ref{def:arquitectura}) de los
+parámetros continuos $\lambda$ ya tratados por EP, estableciendo formalmente
+(Observación~\ref{obs:no-gradiente}) por qué $a$ no es tratable por descenso por gradiente —
+discretitud de $\mathcal E$, no monotonía de $\bar{\mathcal L}(a,\cdot)$, y cambio de dimensión
+al variar $N_h$—, y se formuló el problema conjunto \eqref{eq:problema-conjunto} junto con las
+restricciones físicas y estructurales de la Sec.~\ref{subsec:restricciones}; (ii) se
+desarrollaron esquemas de codificación de $a$ (binario, matricial, mixto), cuantificando
+explícitamente en \eqref{eq:cardinalidad-emax} el crecimiento del espacio de búsqueda de
+$|\mathcal E_{\max}|=9$ (XOR) a $\approx1.75\times10^4$ (MNIST), justificando así por qué las
+metaheurísticas —y no la enumeración exhaustiva ni el gradiente— son el enfoque apropiado para
+$\mathcal A$; (iii) se formalizaron una metaheurística de población (algoritmo genético sobre
+$z\in\{0,1\}^{|\mathcal E_{\max}|}$, con cruce por bloques y elitismo, Sec.~\ref{sec:poblacion})
+y una de trayectoria (recocido simulado sobre operadores \texttt{add}/\texttt{remove}/
+\texttt{rewire edge}, Sec.~\ref{sec:trayectoria}), justificando en cada caso la elección
+metodológica frente a alternativas (PSO binario, búsqueda tabú) mencionadas solo lo necesario
+para argumentar la decisión; (iv) se combinaron en dos esquemas híbridos
+(Sec.~\ref{sec:hibrido-topologia}), explícitamente distinguidos del esquema memético de A5.1
+por operar sobre variables discretas en lugar de continuas
+(Observación~\ref{obs:dos-hibridos}), y formulados como hipótesis experimentales, no como
+método demostradamente superior; (v) EP se integró como el nivel interno de un problema de
+optimización anidada \eqref{eq:problema-anidado}, con roles estrictamente separados —EP
+optimiza $\lambda$ dentro de $a$ fijo, la metaheurística optimiza $a$ tratando a EP como caja
+evaluadora—, discutiendo explícitamente los costos y riesgos de esta separación (multiestabilidad
+de $\lambda^\ast(a)$, meta-sobreajuste, costo de reentrenamiento); y (vi) se conectó la
+búsqueda de $a$ con las propiedades espectrales del laplaciano aterrizado ya estudiadas en
+A3.2/A4.1/A4.2, mostrando que la topología no debe tratarse como caja negra
+(Observación~\ref{obs:no-caja-negra}) sino que admite criterios físicos auxiliares (signo
+suficiente de A3.2 Prop.~6.3, conectividad $I$-$O$) para reducir el costo de la búsqueda antes
+de cualquier evaluación mediante EP completo.
+
+Quedan explícitamente abiertas, para una etapa de implementación posterior: la ejecución
+computacional de los seis métodos del protocolo experimental (Sec.~\ref{sec:experimental})
+sobre la progresión XOR$\to$Iris$\to$MNIST; la validación empírica (o refutación) de las seis
+hipótesis experimentales de la Sec.~\ref{sec:hipotesis-52}; la determinación, si existe, de un
+umbral de $|\mathcal E_{\max}|$ a partir del cual el híbrido población+trayectoria resulta
+ventajoso, análogo al umbral de multiestabilidad ya conjeturado en A5.1 para el esquema
+memético; la elección definitiva entre suma ponderada, restricciones duras y optimización
+multiobjetivo genuina (Observación~\ref{obs:no-eleccion-jf}) para $J(a)$, no resuelta aquí; y
+la posible combinación de \emph{ambos} híbridos —el de A5.1 (sobre $\lambda$) y el de esta
+actividad (sobre $a$)— en un único esquema de tres niveles (metaheurística sobre $a$,
+metaheurística sobre $\lambda$, EP como búsqueda local sobre $\lambda$), mencionada aquí solo
+como posibilidad conceptual, no formalizada en detalle.
+
+\begin{thebibliography}{99}
+
+\bibitem{scellier2017} Scellier, B., \& Bengio, Y. (2017). Equilibrium Propagation: Bridging
+the gap between energy-based models and backpropagation. \textit{Frontiers in Computational
+Neuroscience}, 11, 24.
+
+\bibitem{wang2021} Wang, Y., Scellier, B., \& Bengio, Y. (2021). Extending the framework of
+Equilibrium Propagation to coupled oscillators. \textit{ICLR 2021 Spotlight}.
+
+\bibitem{wang2024} Wang, Y., Wanjura, C., \& Marquardt, F. (2024). Training coupled phase
+oscillators as a neuromorphic platform using equilibrium propagation.
+\textit{Neuromorphic Computing and Engineering}, 4(3), 034014.
+
+\bibitem{laborieux2021} Laborieux, A., Ernoult, M., Scellier, B., Bengio, Y., Grollier, J., \&
+Querlioz, D. (2021). Scaling Equilibrium Propagation to deep ConvNets by drastically reducing
+its gradient estimator bias. \textit{Frontiers in Neuroscience}, 15, 633674.
+
+\bibitem{hopfield1982} Hopfield, J.~J. (1982). Neural networks and physical systems with
+emergent collective computational abilities. \textit{Proceedings of the National Academy of
+Sciences}, 79(8), 2554--2558.
+
+\bibitem{kuramoto1984} Kuramoto, Y. (1984). \textit{Chemical Oscillations, Waves, and
+Turbulence}. Springer-Verlag, Berlín.
+
+\bibitem{talbi2009metaheuristics} Talbi, E.-G. (2009). \textit{Metaheuristics: From Design to
+Implementation}. Wiley.
+
+\bibitem{glover1997tabu} Glover, F., \& Laguna, M. (1997). \textit{Tabu Search}. Kluwer
+Academic Publishers.
+
+\bibitem{moscato1989memetic} Moscato, P. (1989). \textit{On evolution, search, optimization,
+genetic algorithms and martial arts: Towards memetic algorithms}. Caltech Concurrent
+Computation Program, Report 826.
+
+\bibitem{eibensmithGA2015} Eiben, A.~E., \& Smith, J.~E. (2015). \textit{Introduction to
+Evolutionary Computing} (2nd ed.). Springer.
+
+\bibitem{kennedyeberhart1995} Kennedy, J., \& Eberhart, R. (1995). Particle swarm optimization.
+\textit{Proceedings of ICNN'95 -- International Conference on Neural Networks}, 4, 1942--1948.
+
+\bibitem{kennedyeberhart1997binary} Kennedy, J., \& Eberhart, R.~C. (1997). A discrete binary
+version of the particle swarm algorithm. \textit{IEEE International Conference on Systems,
+Man, and Cybernetics}, 4104--4108.
+
+\bibitem{stanleymiikkulainen2002neat} Stanley, K.~O., \& Miikkulainen, R. (2002). Evolving
+neural networks through augmenting topologies. \textit{Evolutionary Computation}, 10(2),
+99--127.
+
+\bibitem{realregularized2019} Real, E., Aggarwal, A., Huang, Y., \& Le, Q.~V. (2019). Regularized
+evolution for image classifier architecture search. \textit{Proceedings of the AAAI Conference
+on Artificial Intelligence}, 33(1), 4780--4789.
+
+\bibitem{elsken2019nas} Elsken, T., Metzen, J.~H., \& Hutter, F. (2019). Neural architecture
+search: A survey. \textit{Journal of Machine Learning Research}, 20(55), 1--21.
+
+\bibitem{pham2018enas} Pham, H., Guan, M., Zoph, B., Le, Q., \& Dean, J. (2018). Efficient
+neural architecture search via parameter sharing. \textit{Proceedings of the 35th International
+Conference on Machine Learning (ICML)}, 4095--4104.
+
+\bibitem{jamieson2016hyperband} Jamieson, K., \& Talwalkar, A. (2016). Non-stochastic best arm
+identification and hyperparameter optimization. \textit{Proceedings of the 19th International
+Conference on Artificial Intelligence and Statistics (AISTATS)}, 240--248.
+
+\bibitem{baker2017acc} Baker, B., Gupta, O., Raskar, R., \& Naik, N. (2017). Accelerating
+neural architecture search using performance prediction. \textit{arXiv:1705.10823}.
+
+\bibitem{jinsurvey2011} Jin, Y. (2011). Surrogate-assisted evolutionary computation: Recent
+advances and future challenges. \textit{Swarm and Evolutionary Computation}, 1(2), 61--70.
+
+\bibitem{deb2001moo} Deb, K. (2001). \textit{Multi-Objective Optimization Using Evolutionary
+Algorithms}. Wiley.
+
+\bibitem{deb2002nsga2} Deb, K., Pratap, A., Agarwal, S., \& Meyarivan, T. (2002). A fast and
+elitist multiobjective genetic algorithm: NSGA-II. \textit{IEEE Transactions on Evolutionary
+Computation}, 6(2), 182--197.
+
+\bibitem{borkar2008} Borkar, V.~S. (2008). \textit{Stochastic Approximation: A Dynamical
+Systems Viewpoint}. Cambridge University Press / Hindustan Book Agency.
+
+\bibitem{khalil2002} Khalil, H.~K. (2002). \textit{Nonlinear Systems} (3rd ed.). Prentice Hall.
+
+\end{thebibliography}
+
+\end{document}

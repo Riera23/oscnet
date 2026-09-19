@@ -65,3 +65,51 @@ def test_stuart_landau_energy_always_undefined():
     K_sym = np.array([[0, 1, 1], [1, 0, 1], [1, 1, 0]], dtype=float)
     with pytest.raises(ValueError):
         model.validate_params(K_sym, require_energy=True)
+
+
+def test_kuramoto_alpha_sign_convention_matches_thesis():
+    """Sakaguchi-Kuramoto phase lag must enter as
+    sin(theta_j - theta_i - alpha) (actividad_1_1.tex convention), not
+    sin(theta_j - theta_i + alpha). Regression test for the sign fix."""
+    N = 2
+    x = ca.SX.sym("x", N)
+    K = ca.SX.sym("K", N, N)
+    omega = ca.SX.sym("omega", N)
+
+    alpha = 0.4
+    model = KuramotoModel(alpha=alpha)
+    f = ca.Function("f", [x, K, omega], [model.build_vector_field(x, K, omega, N)])
+
+    Kn = np.array([[0.0, 1.0], [1.0, 0.0]])
+    xn = np.array([0.0, 0.0])
+    on = np.array([0.0, 0.0])
+
+    got = np.asarray(f(xn, Kn, on)).ravel()
+    # theta_i = theta_j = 0 here, so coupling[0] = sin(0 - 0 - alpha) = -sin(alpha).
+    expected = np.array([-np.sin(alpha), -np.sin(alpha)])
+    np.testing.assert_allclose(got, expected, atol=1e-12)
+
+
+def test_kuramoto_general_coupling_not_normalized_by_N():
+    """K_ij is an absolute per-edge coupling strength: the general
+    (non-mean-field) coupling term must NOT divide by N (actividad_1_1.tex,
+    eq:kuramoto_general). Regression test for the normalization fix."""
+    N = 4
+    x = ca.SX.sym("x", N)
+    K = ca.SX.sym("K", N, N)
+    omega = ca.SX.sym("omega", N)
+
+    model = KuramotoModel(alpha=0.0)
+    f = ca.Function("f", [x, K, omega], [model.build_vector_field(x, K, omega, N)])
+
+    # Oscillator 0 coupled to all others with K_ij=1; all phases equal to 0
+    # except oscillator 0 at pi/2, so sin(theta_j - theta_0) = sin(-pi/2) = -1
+    # for each of the 3 neighbors -> coupling[0] should be exactly -3, not -3/N.
+    Kn = np.zeros((N, N))
+    Kn[0, 1:] = 1.0
+    Kn[1:, 0] = 1.0
+    xn = np.array([np.pi / 2, 0.0, 0.0, 0.0])
+    on = np.zeros(N)
+
+    got = np.asarray(f(xn, Kn, on)).ravel()
+    assert got[0] == pytest.approx(-3.0)

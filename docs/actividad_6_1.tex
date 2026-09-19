@@ -1,0 +1,781 @@
+\documentclass[11pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish]{babel}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{mathtools}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{longtable}
+\usepackage{enumitem}
+\usepackage{hyperref}
+\usepackage{xcolor}
+
+\hypersetup{colorlinks=true, linkcolor=blue!50!black, citecolor=blue!50!black, urlcolor=blue!50!black}
+
+\newtheorem{teorema}{Teorema}[section]
+\newtheorem{proposicion}[teorema]{Proposición}
+\newtheorem{corolario}[teorema]{Corolario}
+\newtheorem{lema}[teorema]{Lema}
+\theoremstyle{definition}
+\newtheorem{definicion}[teorema]{Definición}
+\theoremstyle{remark}
+\newtheorem{observacion}[teorema]{Observación}
+
+\newcommand{\SS}{\mathbb{S}^1}
+\newcommand{\R}{\mathbb{R}}
+
+\title{Actividad A6.1: Evaluación y Selección de Sustratos Físicos\\
+para la Implementación de Redes de Osciladores Acoplados}
+\author{Proyecto de Computación con Osciladores Acoplados}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Esta actividad desarrolla la parte teórica de la selección de sustrato físico para la
+implementación experimental del framework de osciladores acoplados desarrollado en
+A1.1--A4.2 (dinámica de Kuramoto con sesgo, energía de tipo Hopfield, Equilibrium
+Propagation, arquitecturas para XOR/Iris/MNIST). Se parte de los requisitos físicos que
+el propio formalismo matemático impone --dinámica de gradiente, acoplamiento simétrico
+programable con signo, existencia de una fase libre y una fase perturbada-- y se evalúan,
+contra esos requisitos, ocho familias de sustratos oscilatorios documentadas en la
+literatura: electrónica analógica de relajación, osciladores de transición metal-aislante
+(VO$_2$), nano-osciladores de par de spín, arreglos de uniones Josephson, osciladores
+paramétricos ópticos/fotónicos, dispositivos memristivos, sistemas
+mecánicos/electromecánicos y sistemas químico/electroquímicos de tipo
+Belousov--Zhabotinsky. Se construye un marco de comparación explícito de veinte criterios,
+se analiza en detalle la compatibilidad de cada plataforma con Equilibrium Propagation
+--distinguiendo explícitamente la capacidad de oscilar de la capacidad de sostener una
+regla de aprendizaje contrastiva de dos fases-- y se seleccionan, con justificación
+explícita, los sustratos que pasan a la etapa experimental (A6.2), diferenciando
+sustratos viables para simulación física detallada de sustratos viables para montaje de
+laboratorio en las condiciones de este trabajo.
+\end{abstract}
+
+\tableofcontents
+
+\section{Introducción}
+
+Las actividades A1.1--A4.2 desarrollaron un formalismo matemático completo y autocontenido
+--dinámica de Kuramoto con sesgo (A1.1), Equilibrium Propagation sobre $(\SS)^N$ (A1.2,
+A3.3), y una familia de arquitecturas verificadas para XOR (A3.1--A3.2) e Iris/MNIST
+(A4.1--A4.2)-- sin comprometerse con ningún sustrato físico particular. El objetivo de
+A6.1 es invertir esa relación: no preguntar ``¿qué modelo describe a este oscilador?'',
+sino ``¿qué sustratos físicos, documentados experimentalmente, son capaces de realizar
+--con razonable fidelidad-- la dinámica de gradiente con acoplamiento programable con
+signo que el formalismo exige, y hasta qué punto pueden además sostener el mecanismo de
+aprendizaje de dos fases de Equilibrium Propagation?''
+
+Esta pregunta tiene dos respuestas parciales independientes que \textbf{no deben
+confundirse} (instrucción explícita del alcance de esta actividad): (i) que un dispositivo
+oscile de forma sostenida y pueda acoplarse a otro no implica que sea adecuado como
+sustrato de una \emph{red} programable de tamaño creciente; y (ii) que una red de
+osciladores realice cómputo por relajación hacia un atractor no implica que dicha red
+pueda \emph{aprender} mediante EP, que exige, además de la dinámica de relajación, una
+estructura energética específica y un mecanismo físico de comparación de dos equilibrios.
+Ambas distinciones estructuran todo el análisis que sigue.
+
+\section{Requisitos físicos impuestos por el formalismo}
+\label{sec:requisitos}
+
+De A1.1--A3.3 se extraen, sin reinterpretación, los siguientes requisitos que cualquier
+sustrato candidato debe satisfacer, total o parcialmente, para ser considerado:
+
+\begin{enumerate}[label=(R\arabic*)]
+\item \textbf{Ciclo límite estable.} El sustrato debe poseer un ciclo límite estable
+(A1.1, Sec.~1.1) cuya fase asintótica $\theta$ esté bien definida y cuya PRC permita, al
+menos aproximadamente, una reducción de fase de primer armónico (A1.1, Sec.~1.3): sin
+esto no existe siquiera la variable dinámica $\theta_i\in\SS$ que el formalismo usa.
+\item \textbf{Acoplamiento disipativo, no puramente reactivo.} La dinámica reducida debe
+admitir, al menos en un régimen operativo, la forma de gradiente
+$\dot\theta_i=-\partial E/\partial\theta_i$ (A1.1, Sec.~1.7.3, caso $\alpha=0$ de
+Sakaguchi--Kuramoto). Un desfase de acoplamiento $\alpha$ alejado de $0$ rompe la
+existencia de función de energía (A1.2, Sec.~1.12) y con ella toda la maquinaria de
+estabilidad vía Hessiana y de Equilibrium Propagation.
+\item \textbf{Acoplamiento simétrico y programable con signo.} $K_{ij}=K_{ji}\in\R$
+(A3.2, Def.~1.1) es condición necesaria y suficiente para que el campo sea conservativo
+(A1.2, Sec.~1.4). El formalismo requiere además, de forma esencial (A3.1--A3.2), pesos de
+\emph{ambos} signos: la solución explícita de XOR (A3.1, ec.~(12)) usa $K_{34}<0$, y la
+condición de separabilidad de D.1 (A3.2, ec.~(19)) exige signos opuestos entre pesos.
+\item \textbf{Mecanismo de sesgo.} Se requiere, para B.2/A3.1 y para todas las
+arquitecturas absolutas de A4.1--A4.2, un acoplamiento programable independiente a una
+referencia de fase fija externa $\theta_0\equiv0$ (A3.2, Def.~1.1), no covariante con la
+dinámica libre.
+\item \textbf{Rango dinámico continuo de fase.} $\theta_i\in\SS$ debe ser una variable
+efectivamente continua y no acotada a un pequeño número de estados discretos, tanto para
+la codificación binaria $\{0,\pi\}$ como --de forma más exigente-- para la codificación
+continua $\varphi(\tilde x)=\pi\tilde x$ de A4.1 usada con Iris/MNIST.
+\item \textbf{Fase libre y fase anidada (EP, A1.2 Sec.~1.5--1.7).} El sustrato debe
+admitir, sin cambiar su ley dinámica intrínseca, la inyección de una fuerza adicional
+débil $-\beta\,\partial C/\partial\theta$ sobre (solo) los osciladores de salida, y debe
+poder relajar dos veces --con y sin esa fuerza-- desde la \emph{misma} condición inicial
+efectiva.
+\item \textbf{Accesibilidad local de dos equilibrios para la regla de pesos.} La regla de
+EP (A1.2, ec.~(44); A3.3, ecs.~(7)--(8)) es estrictamente local: $\Delta K_{ij}$ depende
+solo de $\theta_i,\theta_j$ en los dos equilibrios. Esto es favorable físicamente
+(no requiere un canal de comunicación global), pero exige que el sustrato permita, de
+algún modo, \emph{leer} el estado de cada nodo en ambos equilibrios y \emph{escribir} la
+actualización en el peso correspondiente --ya sea externamente (pesos digitales) o de
+forma autónoma (memoria analógica in situ).
+\end{enumerate}
+
+Ningún sustrato conocido satisface las siete condiciones de forma exacta; la evaluación
+que sigue es, en cada caso, una evaluación de \emph{grado de cumplimiento} y de qué
+aproximaciones o compromisos son necesarios para acercarse a (R1)--(R7).
+
+\section{Metodología de análisis}
+
+Para cada familia de sustratos se sigue el esquema de nueve ejes solicitado (principio
+físico, modelo dinámico, acoplamiento, programabilidad, dinámica/cómputo, compatibilidad
+con aprendizaje, no idealidades, escalabilidad, ventajas/limitaciones), con profundidad
+proporcional a la relevancia de la plataforma para el proyecto y a la disponibilidad de
+literatura primaria. Las afirmaciones se clasifican explícitamente como:
+\begin{itemize}
+\item \textbf{[E]} resultado experimental publicado y replicado;
+\item \textbf{[S]} resultado de simulación numérica publicado, sin realización física
+reportada;
+\item \textbf{[P]} propuesta conceptual o extrapolación razonada, sin demostración directa;
+\item \textbf{[I]} inferencia propia de este trabajo a partir de la literatura citada, no
+afirmada explícitamente en las fuentes.
+\end{itemize}
+
+\section{Familias de sustratos}
+
+\subsection{Electrónica analógica de relajación (CMOS/RC)}
+\label{subsec:cmos}
+
+\textbf{Principio físico.} Osciladores de relajación construidos con inversores CMOS
+realimentados por una red RC: el estado de carga del capacitor cruza umbrales de
+conmutación del inversor, produciendo una oscilación no sinusoidal (tipo diente de
+sierra/cuadrada) cuya frecuencia depende de $RC$ y de los umbrales del transistor. La
+no linealidad proviene de la característica de conmutación abrupta del inversor, no de un
+mecanismo cuántico o de materiales exóticos \textbf{[E]}.
+
+\textbf{Modelo dinámico.} Csaba y Porod \cite{csaba2020review} y trabajos previos del
+mismo grupo modelan estos circuitos, bajo acoplamiento resistivo o capacitivo débil, como
+osciladores de relajación acoplados que --en el régimen de acoplamiento débil y cerca de
+la condición de bloqueo de fase-- admiten una reducción de fase de tipo Adler/Kuramoto
+\textbf{[E/S]}: $\dot\theta_i=\omega_i+\sum_j K_{ij}\sin(\theta_j-\theta_i)$, con $K_{ij}$
+determinado por la conductancia o capacitancia de acoplamiento. La forma de onda no
+sinusoidal introduce, en general, armónicos superiores en la función de acoplamiento
+promediada $\overline\Gamma(\phi)$ (cf. A1.1, ec.~(9)) que la aproximación de Kuramoto de
+primer armónico desprecia; esto es una fuente documentada de desviación cuantitativa
+respecto del modelo ideal \textbf{[E]}.
+
+\textbf{Acoplamiento.} Resistores o capacitores entre nodos de fase; el signo del
+acoplamiento (excitatorio/inhibitorio) se realiza típicamente mediante un inversor
+adicional en la rama de acoplamiento (acoplamiento invertido $\Leftrightarrow K<0$)
+\textbf{[E]}. La topología es arbitraria a nivel de diseño de circuito impreso o ASIC,
+limitada solo por el número de pines/rutas disponibles.
+
+\textbf{Programabilidad.} Con resistencias o capacitores fijos, los pesos son estáticos.
+La programabilidad dinámica requiere reemplazar el elemento pasivo por un elemento
+activo controlado por voltaje (transistor en modo triodo, potenciómetro digital, o un
+memristor, Sec.~\ref{subsec:memristor}); esto es exactamente el punto donde esta familia
+se cruza con dispositivos memristivos y con implementaciones CMOS+memristor híbridas
+reportadas en la literatura de \emph{oscillatory neural networks} (ONN) \textbf{[E]}
+\cite{csaba2020review}.
+
+\textbf{Compatibilidad con aprendizaje.} La compatibilidad con EP \emph{no} es automática
+por ser osciladores: requiere que el peso resistivo/capacitivo sea, además de
+programable, \emph{actualizable localmente} a partir de dos lecturas de fase. Con pesos
+digitales controlados por un microcontrolador externo esto es plenamente realizable (el
+microcontrolador computa \eqref{eq:regla-ep-generica} y reprograma un DAC), pero entonces
+el ``aprendizaje físico'' es, estrictamente, aprendizaje \emph{digital} sobre un sustrato
+analógico de inferencia, no un mecanismo autónomo de EP en el sentido fuerte del
+formalismo (A1.2, Sec.~1.5). Es un punto que se retoma en la Sec.~\ref{sec:EP-compat}.
+
+\textbf{No idealidades.} Variabilidad de proceso entre inversores (offsets de umbral),
+ruido térmico y de disparo (shot noise en CMOS submicrónico), deriva térmica del punto de
+operación $RC$, y dependencia no despreciable de la frecuencia natural con la tensión de
+alimentación \textbf{[E]}, todas bien caracterizadas en la literatura de diseño analógico.
+
+\textbf{Escalabilidad.} Es, de las plataformas consideradas, la que cuenta con la mayor
+madurez de fabricación (procesos CMOS estándar), lo que permite redes de cientos a miles
+de osciladores en un único chip \textbf{[E]} \cite{csaba2020review}; el costo de
+interconexión (fan-out, ruteo) escala de forma similar a cualquier ASIC digital y es un
+problema de ingeniería bien entendido, no un obstáculo físico fundamental.
+
+\subsection{Osciladores de transición metal--aislante (VO$_2$)}
+\label{subsec:vo2}
+
+\textbf{Principio físico.} El dióxido de vanadio presenta una transición metal--aislante
+(MIT) reversible, con histéresis, cerca de $\sim68\,^\circ$C, activable eléctrica o
+térmicamente. Un oscilador de relajación de VO$_2$ se construye típicamente con el
+dispositivo en serie con una resistencia de carga y una fuente de tensión: el dispositivo
+conmuta entre el estado aislante (alta resistencia) y el metálico (baja resistencia) al
+cruzar umbrales de tensión/corriente, produciendo oscilaciones de relajación de forma
+similar en espíritu al oscilador CMOS de Sec.~\ref{subsec:cmos} pero con la no linealidad
+provista por la propia física del material, no por un transistor \textbf{[E]}
+\cite{shukla2014,yi2018}.
+
+\textbf{Modelo dinámico.} Shukla et al. \cite{shukla2014} y trabajos posteriores modelan
+la dinámica de relajación mediante ecuaciones de carga/descarga tipo RC con resistencia
+dependiente de estado (histéresis de dos ramas), reducible --en acoplamiento capacitivo
+débil entre osciladores VO$_2$-- a una dinámica de fase de tipo Kuramoto, de forma análoga
+a la de Csaba y Porod para CMOS \textbf{[E/S]} \cite{yi2018,csaba2020review}. Yi et al.
+\cite{yi2018} demostraron experimentalmente el uso de una red pequeña de osciladores VO$_2$
+acoplados capacitivamente para reconocimiento de patrones, explotando estados de bloqueo
+de fase asociados a distintos patrones de entrada.
+
+\textbf{Acoplamiento y programabilidad.} Acoplamiento capacitivo o resistivo entre nodos,
+con signo determinado (como en CMOS) por la topología del circuito de interconexión, no
+por el material en sí. La frecuencia natural es sensible a la temperatura ambiente y al
+punto de polarización, lo que da un grado de libertad adicional --y una fuente adicional
+de deriva no deseada-- respecto de CMOS puro.
+
+\textbf{Compatibilidad con aprendizaje.} Igual observación que en Sec.~\ref{subsec:cmos}:
+la programabilidad de $K_{ij}$ en los trabajos reportados es externa (potenciómetros o
+capacitores conmutados), no una memoria física intrínseca al dispositivo VO$_2$; no hay,
+hasta donde permite afirmar la literatura revisada, una demostración experimental de EP
+--ni de una regla contrastiva local equivalente-- sobre osciladores VO$_2$ \textbf{[I]}.
+
+\textbf{No idealidades.} La histéresis térmica introduce una dependencia fuerte de la
+frecuencia natural con la temperatura ambiente y con el autocalentamiento del propio
+dispositivo por la corriente de conmutación (efecto acoplado, no solo ruido aditivo)
+\textbf{[E]} \cite{shukla2014}; la variabilidad dispositivo a dispositivo en la
+temperatura de transición es una limitación de fabricación documentada para redes
+grandes.
+
+\textbf{Escalabilidad.} Demostrado en redes pequeñas ($\lesssim 10$ osciladores)
+\textbf{[E]} \cite{yi2018}; la integración a gran escala compite con procesos de
+fabricación de óxidos correlacionados, menos maduros que CMOS estándar.
+
+\subsection{Nano-osciladores de par de espín (STNO) y spintrónica}
+\label{subsec:stno}
+
+\textbf{Principio físico.} Un nano-oscilador de par de espín (spin-torque nano-oscillator)
+usa una corriente polarizada en espín para inducir precesión sostenida de la
+magnetización de una capa ferromagnética libre en una unión túnel magnética, compensando
+el amortiguamiento de Gilbert mediante el torque de transferencia de espín. La
+oscilación es de la magnetización (variable de estado: ángulo de precesión / fase de la
+componente transversal), leída eléctricamente vía magnetorresistencia \textbf{[E]}
+\cite{grollier2020,torrejon2017}.
+
+\textbf{Modelo dinámico.} La dinámica se describe por la ecuación de
+Landau--Lifshitz--Gilbert--Slonczewski; en el régimen de precesión estacionaria admite una
+reducción a ecuación de fase no lineal con dependencia explícita de la amplitud de
+oscilación en la frecuencia (\emph{non-isochronicity}), a diferencia del Kuramoto ideal
+\textbf{[E]}. Esta no-isocronía es una desviación estructural, no un detalle menor:
+acopla amplitud y fase de forma más fuerte que en el caso Stuart--Landau de A1.1
+(Sec.~1.8), complicando la reducción limpia a fase pura que el formalismo A1.1--A4.2
+supone en todo momento.
+
+\textbf{Acoplamiento.} El acoplamiento entre STNOs se ha demostrado experimentalmente vía
+acoplamiento eléctrico directo (corriente compartida) y vía acoplamiento por ondas de
+espín (magnónico) \textbf{[E]} \cite{grollier2020}; el signo efectivo del acoplamiento
+(sincronización en fase vs.\ antifase) depende de la geometría y del régimen de
+polarización de corriente, no siempre libremente asignable.
+
+\textbf{Compatibilidad con aprendizaje y demostración de cómputo.} Este es, de todas las
+familias revisadas, el caso con demostración experimental más directamente relevante para
+cómputo con osciladores acoplados: Romera et al. \cite{romera2018} demostraron
+reconocimiento de vocales usando cuatro STNOs acoplados, leyendo el estado colectivo
+sincronizado de la red. Es importante notar --con el mismo rigor que exige esta
+actividad-- que dicho trabajo \textbf{[E]} demuestra sincronización útil para
+clasificación, pero \textbf{no} implementa Equilibrium Propagation ni una regla
+contrastiva local de dos fases: el entrenamiento de los pesos de lectura se realizó
+externamente (regresión lineal sobre las salidas), no mediante una regla física in situ
+\textbf{[I]}. Trabajos de \emph{reservoir computing} con un único STNO
+\cite{torrejon2017} entrenan únicamente una capa de lectura externa, un paradigma
+distinto del aprendizaje de acoplamientos internos que exige EP.
+
+\textbf{No idealidades.} Ruido térmico de magnetización (relevante a escala nanométrica,
+temperatura ambiente no despreciable frente a la energía de anisotropía), variabilidad de
+fabricación entre uniones túnel nominalmente idénticas, y rangos de frecuencia natural en
+GHz que exigen instrumentación de lectura de alta velocidad \textbf{[E]}
+\cite{grollier2020}.
+
+\textbf{Escalabilidad.} Las demostraciones publicadas usan redes pequeñas ($\le$ decenas
+de osciladores); la integración a gran escala es un problema de investigación activo,
+documentado como tal en las revisiones citadas, no resuelto \textbf{[E]}.
+
+\subsection{Arreglos de uniones Josephson}
+\label{subsec:josephson}
+
+\textbf{Principio físico.} Una unión Josephson produce, bajo polarización de corriente
+por encima de la corriente crítica, una oscilación de la diferencia de fase
+superconductora a una frecuencia proporcional al voltaje (relación AC Josephson). Es el
+sistema físico \emph{originario} de buena parte de la teoría de sincronización de fase
+que da lugar al propio modelo de Kuramoto \textbf{[E]}, con una literatura clásica extensa
+de sincronización en arreglos (Wiesenfeld, Strogatz) \cite{wiesenfeld1996}.
+
+\textbf{Modelo dinámico.} La ecuación de fase del modelo RSJ (resistively shunted
+junction) es, en el límite de acoplamiento resistivo entre uniones, formalmente muy
+cercana a Kuramoto con acoplamiento sinusoidal, y ha sido el modelo de prueba histórico
+para la teoría de sincronización de campo medio \textbf{[E]} \cite{wiesenfeld1996}.
+
+\textbf{Programabilidad, no idealidades y escalabilidad.} La operación requiere
+temperaturas criogénicas (usualmente $<4\,$K para Nb, o mayores para superconductores de
+alta $T_c$), lo cual es una restricción experimental severa frente al resto de las
+plataformas consideradas, ausente de la lista de recursos declarados en el informe del
+proyecto (Sec.~``Recursos Disponibles''). Los acoplamientos se fijan típicamente a nivel
+de diseño de circuito integrado superconductor, con reprogramabilidad limitada respecto
+de las plataformas CMOS/VO$_2$/STNO \textbf{[I]}, aunque existe investigación activa en
+neuromorfismo superconductor (fuera del alcance verificable de esta revisión sin
+literatura primaria adicional).
+
+\textbf{Veredicto de alcance.} Se documenta esta familia por completitud histórica y
+conceptual --es, en un sentido preciso, el sustrato más cercano al Kuramoto ``ideal''--
+pero se descarta explícitamente para la etapa experimental de este proyecto por
+incompatibilidad con los recursos disponibles (no hay acceso declarado a infraestructura
+criogénica), no por una limitación física intrínseca del sustrato.
+
+\subsection{Osciladores paramétricos ópticos y fotónica (máquinas de Ising coherentes)}
+\label{subsec:fotonica}
+
+\textbf{Principio físico.} Una red de osciladores paramétricos ópticos (OPO) degenerados,
+acoplados mediante una cavidad de retroalimentación óptica medida y realimentada
+(``measurement-feedback coherent Ising machine'') o acoplados directamente en una cavidad
+multimodo, converge --por encima del umbral paramétrico-- a una configuración de fases
+binarias ($0$ o $\pi$) que minimiza (aproximadamente) un Hamiltoniano de Ising programado
+en la matriz de acoplamiento \textbf{[E]} \cite{mcmahon2016,inagaki2016}.
+
+\textbf{Modelo dinámico.} La dinámica de amplitud/fase de cada OPO por encima del umbral
+es, en la aproximación de envolvente lenta, cualitativamente análoga al modelo de
+Stuart--Landau de A1.1 (Sec.~1.7) con una no linealidad de saturación de amplitud y
+una fase que se fija binariamente ($0/\pi$) por la naturaleza paramétrica (subarmónica) de
+la bombeadura, no continua sobre $\SS$ como en Kuramoto puro \textbf{[E]}. Esta es una
+diferencia estructural importante: el formalismo A1.1--A4.2 usa $\theta_i$ continua en
+$\SS$ (esencial para la codificación continua de Iris/MNIST, A4.1); una máquina de Ising
+óptica binariza la fase por construcción, lo que la hace muy adecuada para problemas
+combinatorios tipo Max-Cut/Ising, pero \emph{no} es un sustrato directo de la dinámica de
+fase continua que este proyecto requiere \textbf{[I]}.
+
+\textbf{Acoplamiento y programabilidad.} El acoplamiento $J_{ij}$ se implementa
+electrónicamente (medición homodina + realimentación digital + modulación óptica), lo
+cual permite, de hecho, la reprogramación más flexible y de mayor precisión de \emph{todas}
+las plataformas revisadas (matrices densas, pesos con signo, actualización en tiempo real)
+\textbf{[E]} \cite{mcmahon2016}, a costa de que el ``acoplamiento físico'' es, en la
+práctica, un lazo electrónico-óptico híbrido, no una interacción óptica directa entre
+osciladores.
+
+\textbf{Compatibilidad con aprendizaje.} La arquitectura de medición-realimentación hace
+trivial, en principio, la lectura de dos equilibrios y la actualización externa de pesos
+(exactamente como en Sec.~\ref{subsec:cmos}); no hay, sin embargo, demostración publicada
+--hasta donde alcanza esta revisión-- de Equilibrium Propagation sobre CIM: el paradigma
+de uso reportado es resolución de instancias de optimización combinatoria fijas, no
+aprendizaje supervisado con actualización local de pesos \textbf{[I]}.
+
+\textbf{Escalabilidad y madurez.} Es la plataforma con mayor escala demostrada
+experimentalmente entre las no-CMOS (miles de nodos, \cite{inagaki2016,mcmahon2016}), y
+cuenta con simuladores maduros; el costo es la necesidad de infraestructura óptica de
+mesa (láseres, moduladores, detección homodina), muy por encima de la complejidad
+experimental de circuitos CMOS/VO$_2$ de sobremesa.
+
+\subsection{Dispositivos memristivos}
+\label{subsec:memristor}
+
+\textbf{Principio físico.} Un memristor es un dispositivo de dos terminales cuya
+resistencia depende del historial de corriente/tensión aplicado (variable de estado
+interna, p.\ ej.\ posición de un filamento conductor o concentración de vacancias de
+oxígeno) \textbf{[E]} \cite{chua1971,strukov2008}. Por sí solo un memristor no oscila;
+osciladores memristivos se construyen combinando el memristor con un elemento reactivo
+(capacitor) de forma que la conmutación resistiva histerética produzca relajación
+periódica, en un mecanismo conceptualmente análogo al de VO$_2$ (Sec.~\ref{subsec:vo2}),
+del cual algunos dispositivos memristivos de óxido de vanadio son, de hecho, un caso
+particular \textbf{[E]} \cite{ignatov2015}.
+
+\textbf{Rol distintivo: no es un oscilador nuevo, es un \emph{peso} físico.} La
+contribución específica de esta familia al proyecto no es tanto la generación de
+oscilación --que compite en las mismas condiciones que VO$_2$ o CMOS-- sino la posibilidad
+de que $K_{ij}$ sea, literalmente, la conductancia de un memristor no volátil,
+reprogramable in situ mediante pulsos de corriente/tensión, dando una vía física directa
+para (R3) y, potencialmente, para el paso de escritura de la regla de EP (R7) sin mediar
+un microcontrolador externo \textbf{[I]}: esto es lo que distingue una implementación
+``memristor como peso analógico'' de una implementación ``potenciómetro digital
+controlado por microcontrolador'' de Sec.~\ref{subsec:cmos}.
+
+\textbf{Compatibilidad con aprendizaje.} Es la única familia, entre las revisadas, donde
+la propia variable de estado del dispositivo de acoplamiento (no del oscilador) es
+naturalmente una memoria analógica actualizable por la propia señal eléctrica que circula
+por ella: esto es estructuralmente compatible con reglas de tipo Hebbiano local (el
+cambio de conductancia depende de la señal conjunta en sus dos terminales, análogo en
+espíritu a $\Delta K_{ij}\propto$ función de $(\theta_i,\theta_j)$ en ambos equilibrios).
+No se ha encontrado, en la literatura revisada, una demostración experimental de EP
+completo (dos fases + regla contrastiva) sobre una red memristor-osciladores; la
+afirmación de compatibilidad se sostiene, por tanto, a nivel de principio físico, no de
+demostración \textbf{[I]}.
+
+\textbf{No idealidades.} Variabilidad ciclo a ciclo y dispositivo a dispositivo en la
+conmutación resistiva (ampliamente documentada como el principal obstáculo de las
+memorias resistivas para cómputo analógico de precisión), deriva de la resistencia en
+estados intermedios (retención imperfecta), y no linealidad fuerte de la respuesta a
+pulsos de programación \textbf{[E]} \cite{strukov2008}.
+
+\subsection{Sistemas mecánicos y electromecánicos (MEMS/NEMS)}
+\label{subsec:mems}
+
+\textbf{Principio físico.} Resonadores mecánicos (vigas en voladizo, membranas) llevados
+a oscilación autosostenida mediante realimentación electrostática o piezoeléctrica que
+compensa el amortiguamiento mecánico; el acoplamiento entre resonadores se realiza vía
+elementos mecánicos compartidos o vía acoplamiento eléctrico entre sus circuitos de
+excitación/lectura \textbf{[E]} \cite{matheny2019}.
+
+\textbf{Modelo dinámico y estados colectivos.} Matheny et al.\ \cite{matheny2019}
+caracterizaron experimentalmente, en una red de nano-osciladores electromecánicos
+acoplados, una fenomenología muy rica de estados colectivos --sincronización completa,
+estados en clúster, quimeras (estados parcialmente sincronizados coexistiendo con
+incoherentes)-- documentada en el marco general de redes de osciladores no lineales
+acoplados, no restringido a priori a la aproximación de fase pura de Kuramoto: la
+dinámica de amplitud es relevante en general \textbf{[E]}.
+
+\textbf{Programabilidad y escalabilidad.} La frecuencia natural de cada resonador está
+determinada por su geometría física, fijada en fabricación; la reprogramación de $K_{ij}$
+requiere actuadores electrónicos adicionales por enlace, lo que hace que el fan-out de
+interconexión escale de forma poco favorable frente a soluciones puramente electrónicas
+\textbf{[I]}. Las frecuencias de operación (kHz--MHz para MEMS típicos) son órdenes de
+magnitud menores que las de CMOS o STNO, lo que limita la velocidad de una eventual fase
+de relajación de EP.
+
+\textbf{Compatibilidad con aprendizaje.} No se ha identificado, en la literatura revisada,
+una demostración de acoplamientos programables con signo arbitrario y actualización local
+de pesos en esta familia; la evidencia disponible es de generación y caracterización de
+dinámica colectiva rica, no de un mecanismo de aprendizaje físico \textbf{[I]}.
+
+\subsection{Sistemas químicos y electroquímicos (Belousov--Zhabotinsky y afines)}
+\label{subsec:quimica}
+
+\textbf{Principio físico.} La reacción de Belousov--Zhabotinsky (BZ) es un sistema
+químico oscilante (oxidación catalítica del ácido malónico por bromato, catalizada por un
+par redox como Ce$^{3+}$/Ce$^{4+}$ o ferroína) cuya concentración de especies
+intermedias oscila de forma sostenida en un reactor bien agitado, o forma patrones
+espaciotemporales en un medio no agitado \cite{epstein1998}. Osciladores
+\emph{electroquímicos} (p.\ ej.\ disolución anódica de metales en condiciones
+potenciostáticas) presentan oscilaciones de corriente/potencial de origen similar en
+espíritu (retroalimentación no lineal entre una variable rápida y una lenta), y han sido
+acoplados experimentalmente en arreglos de electrodos con acoplamiento eléctrico
+programable \textbf{[E]} \cite{kiss2007}.
+
+\textbf{Acoplamiento y programabilidad.} Kiss et al.\ \cite{kiss2007} demostraron
+acoplamiento \emph{programado por computadora} entre osciladores electroquímicos
+individuales --leyendo la corriente de cada electrodo y aplicando una perturbación de
+potencial calculada según una regla de acoplamiento arbitraria (incluyendo, en principio,
+signo y no linealidad de la función de acoplamiento)--, lo que en la práctica convierte a
+esta plataforma en un \emph{oscilador físico con acoplamiento mediado digitalmente},
+estructuralmente análoga en ese aspecto a una implementación CMOS con pesos digitales
+(Sec.~\ref{subsec:cmos}): el acoplamiento programable no es una interacción química
+directa entre reactores, sino un lazo de control externo.
+
+\textbf{No idealidades y escalabilidad.} Tiempos característicos de oscilación
+lentos (segundos a minutos), fuerte sensibilidad a condiciones de reactivo (temperatura,
+concentración, agotamiento de reactivos en sistemas cerrados) que limita la duración de
+un experimento y la reproducibilidad entre corridas \textbf{[E]} \cite{epstein1998}; la
+escalabilidad a redes grandes con acoplamiento independiente por enlace no está
+demostrada más allá de arreglos pequeños de electrodos.
+
+\textbf{Veredicto de alcance.} Se documenta por su relevancia histórica en la teoría de
+sincronización y por la demostración explícita de acoplamiento programable con
+computadora \cite{kiss2007}, pero las constantes de tiempo (segundos--minutos) la hacen
+inviable para un ciclo experimental de entrenamiento por EP con un número de muestras
+comparable al usado en A4.1--A4.2 (cientos de relajaciones por época) en los plazos de
+este trabajo final.
+
+\subsection{Sistemas biológicos y biohíbridos}
+
+Se revisó la literatura de osciladores biológicos acoplados (circadianos, neuronales) en
+busca de trabajos que demuestren --no solo propongan-- redes biohíbridas programables con
+acoplamiento con signo y lectura práctica compatible con un protocolo de entrenamiento de
+laboratorio. No se encontró, dentro del alcance de esta revisión, literatura primaria que
+satisfaga simultáneamente programabilidad de acoplamiento, escalabilidad razonable y
+viabilidad experimental en un entorno no especializado en biología: se descarta esta
+familia para la etapa experimental de este proyecto, sin que ello implique un juicio
+negativo sobre su interés científico general \textbf{[I]}.
+
+\section{Comparación sistemática}
+\label{sec:comparacion}
+
+Se definen los criterios de comparación exactamente como en la consigna, evaluados de
+forma cualitativa (Alta/Media/Baja o Sí/Parcial/No) a partir de la evidencia citada en
+cada subsección; no se asignan puntajes numéricos agregados, por no existir una
+ponderación objetiva entre criterios heterogéneos (velocidad vs.\ madurez vs.\ signo de
+peso no son comparables en una única escala sin una función de utilidad adicional que este
+trabajo no define).
+
+\begin{longtable}{@{}p{2.6cm}p{1.6cm}p{1.6cm}p{1.6cm}p{1.6cm}p{1.6cm}p{1.6cm}p{1.6cm}@{}}
+\toprule
+Criterio & CMOS/RC & VO$_2$ & STNO & Josephson & Fotónica (CIM) & Memristor & MEMS \\
+\midrule
+\endfirsthead
+\toprule
+Criterio & CMOS/RC & VO$_2$ & STNO & Josephson & Fotónica (CIM) & Memristor & MEMS \\
+\midrule
+\endhead
+Osc.\ sostenida & Alta & Alta & Alta & Alta (cryo) & Alta & Media & Alta \\
+Acopl.\ directo entre osc. & Sí & Sí & Sí & Sí & Mediado & Sí (como peso) & Sí \\
+Topología arbitraria & Alta & Media & Baja/Media & Media & Alta & Media & Baja \\
+Prog.\ de $K_{ij}$ & Externa & Externa & Baja & Baja & Externa, alta & Intrínseca & Externa \\
+Control de $\omega_i$ & Alto & Medio & Medio & Medio & Alto & N/A (peso) & Bajo (fijo) \\
+Pesos con signo & Sí (extra) & Sí (extra) & Limitado & Limitado & Sí & Parcial & Limitado \\
+No linealidad & Media & Alta & Alta & Alta & Media & Alta & Media \\
+Multiestabilidad & Media & Media & Media & Media & Alta (Ising) & Media & Alta \\
+Velocidad (esc.\ típica) & MHz & kHz--MHz & GHz & GHz & GHz-óptico & kHz--MHz & kHz--MHz \\
+Consumo & Bajo & Medio & Bajo & Bajo (cryo alto) & Alto (láser) & Bajo & Bajo \\
+Escalabilidad demostrada & Alta & Baja/Media & Baja & Media & Alta & Baja & Baja \\
+Sensib.\ a ruido & Media & Media/Alta & Alta & Media & Media & Alta & Media \\
+Reproducibilidad & Alta & Media & Media & Alta & Alta & Baja/Media & Media \\
+Facilidad de lectura & Alta & Alta & Media & Media & Alta (electr.) & Alta & Media \\
+Facilidad de control & Alta & Media & Media & Baja (cryo) & Alta & Media & Media \\
+Simuladores disponibles & Alta (SPICE) & Media & Media & Alta & Media & Media & Media \\
+Madurez tecnológica & Alta & Media & Media & Alta (física) & Media/Alta & Media & Media \\
+HW disponible (proyecto) & Alta & Baja & Baja & No & Baja & Baja & Baja \\
+Dificultad experimental & Baja & Media & Alta & Muy alta & Alta & Media/Alta & Alta \\
+Compat.\ potencial con EP & Media (externa) & Media (externa) & Baja & Baja & Media (externa) & Media--Alta (intrínseca) & Baja \\
+\bottomrule
+\end{longtable}
+
+\section{Compatibilidad con Equilibrium Propagation: análisis explícito}
+\label{sec:EP-compat}
+
+Se insiste, siguiendo la restricción explícita del alcance de esta actividad, en que
+``osciladores acoplados que sincronizan'' \textbf{no} implica ``sustrato apto para EP''.
+El Teorema de EP (A1.2, Sec.~1.7; A3.3, Sec.~4) exige, físicamente:
+
+\begin{enumerate}[label=(E\arabic*)]
+\item Una energía $E_\theta$ bien definida (acoplamiento simétrico, régimen disipativo):
+descarta, o al menos condiciona fuertemente, a los STNO (no-isocronía fuerte,
+acoplamiento no siempre simétrico) y a los MEMS (acoplamiento mecánico no trivialmente
+simétrico y programable).
+\item Dos relajaciones completas hasta un equilibrio bien definido, con la \emph{misma}
+ley dinámica salvo el término de nudging: viable en cualquier plataforma donde la
+inyección de $-\beta\sin(\theta_{o}-y)$ pueda superponerse aditivamente a la dinámica
+natural sobre los nodos de salida --eléctricamente trivial en CMOS, VO$_2$, memristor y
+CIM (todas permiten sumar una corriente/tensión de referencia); no evidentemente trivial
+en STNO (la inyección de corriente ya define el propio régimen de oscilación, con menor
+margen de perturbación lineal) ni en MEMS (actuación mecánica adicional por nodo).
+\item Una regla de actualización de $K_{ij}$ que sea función únicamente de las fases de
+sus dos nodos en ambos equilibrios (R7, localidad): es aquí donde el memristor se
+distingue cualitativamente del resto, al ofrecer una vía \emph{física} (no solo lógica)
+de acumular esa actualización en el propio elemento de acoplamiento. En todas las demás
+plataformas revisadas, la literatura documenta explícitamente la programación de pesos
+\emph{vía control digital externo}, no vía un mecanismo autónomo de actualización local:
+la ``localidad'' de EP se preserva en el sentido algorítmico (cada actualización usa solo
+información de dos nodos), pero no en el sentido de autonomía física total (media un
+lazo de lectura-cómputo-escritura externo).
+\end{enumerate}
+
+\begin{observacion}
+Ningún sustrato revisado cuenta, hasta donde alcanza esta revisión bibliográfica, con una
+demostración experimental publicada de Equilibrium Propagation completo (fase libre +
+fase anidada + regla contrastiva local, ejecutadas físicamente) sobre una red de
+osciladores acoplados stricto sensu. El antecedente más cercano dentro de la propia
+bibliografía del proyecto es Wang, Scellier y Bengio \cite{wang2021} y, más recientemente,
+Wang, Wanjura y Marquardt \cite{wang2024} (este último citado en A1.2), que entrenan
+\emph{numéricamente} redes de osciladores de fase mediante EP, sin implementación física.
+Esto no invalida el enfoque del proyecto --A6.1 es,
+precisamente, la etapa que evalúa qué tan cerca puede llevarse ese resultado numérico a
+un sustrato real-- pero exige ser explícito en que la etapa experimental (A6.2) explorará
+un régimen sin precedente experimental directo publicado, con el riesgo correspondiente y
+el valor de completar, según ese mismo antecedente, ``the gap between theory and hardware
+implementation'' señalado por Wang et al.\ \cite{wang2021}.
+\end{observacion}
+
+\section{Limitaciones y desafíos experimentales generales}
+
+Independientemente de la plataforma elegida, la implementación de EP sobre un sustrato
+físico introduce tres desafíos comunes, ya anticipados analíticamente en A3.3
+(Sec.~5, ``Limitaciones y problemas abiertos''):
+
+\begin{itemize}
+\item \textbf{Ruido y el compromiso sesgo--varianza en $\beta$} (A1.2, Sec.~1.13): el ruido
+físico intrínseco de cualquier sustrato analógico se amplifica por el factor $1/\beta$ de
+la regla de EP a $\beta$ finito (A1.2, ec.~(44)); esto favorece sustratos con alta
+relación señal-ruido y \emph{penaliza especialmente} a los sustratos térmicamente
+sensibles (VO$_2$, STNO) frente a CMOS a temperatura controlada.
+\item \textbf{Simetría de acoplamiento como restricción de fabricación, no solo de
+diseño}: A1.2 (Sec.~1.4) establece que $K_{ij}=K_{ji}$ es condición \emph{necesaria} para
+la existencia de $E_\theta$; en cualquier implementación con dos elementos de
+acoplamiento físicamente distintos por enlace (uno por dirección), la simetría es una
+condición de calibración, no una garantía automática --riesgo documentado explícitamente
+en A1.2 (Sec.~1.13, párrafo ``Implementación física'').
+\item \textbf{Tiempo de relajación y \emph{critical slowing down}} (A1.2, Sec.~1.13):
+cerca de una bifurcación de la dinámica (transición de sincronización,
+o --como se observó numéricamente en A4.1, Sec.~5 (variación continua del acoplamiento)-- una bifurcación silla-nodo del
+equilibrio durante el entrenamiento), el tiempo de relajación físico diverge, lo cual es
+una limitación de \emph{tiempo de cómputo real}, no solo de iteraciones de simulación.
+\end{itemize}
+
+\section{Selección de candidatos}
+\label{sec:seleccion}
+
+Con base en los criterios de las Secs.~\ref{sec:comparacion}--\ref{sec:EP-compat} y en
+los recursos declarados del proyecto (equipo de cómputo propio, acceso a sinc(i)-UNL/CONICET
+y, para hardware físico, al Instituto Balseiro), se distingue explícitamente entre las
+cuatro categorías solicitadas:
+
+\begin{itemize}
+\item \textbf{Conceptualmente interesantes, poco viables para este proyecto:} uniones
+Josephson (Sec.~\ref{subsec:josephson}, requiere criogenia no disponible) y sistemas
+químico/electroquímicos (Sec.~\ref{subsec:quimica}, constantes de tiempo incompatibles
+con el volumen de entrenamiento usado en A4.1--A4.2). Sistemas biológicos: descartados por
+falta de literatura suficientemente madura para este alcance.
+\item \textbf{Viables para simulación física detallada, no necesariamente para montaje en
+este trabajo:} nano-osciladores de par de espín (Sec.~\ref{subsec:stno}) --por su interés
+como el antecedente experimental más directo de cómputo con osciladores acoplados
+\cite{romera2018}, pero con requerimientos de fabricación e instrumentación de GHz fuera
+de alcance de un trabajo final de grado-- y osciladores paramétricos ópticos
+(Sec.~\ref{subsec:fotonica}), cuya binarización de fase los aparta del régimen de fase
+continua que Iris/MNIST requieren, aunque su modelo dinámico es valioso como referencia
+comparativa.
+\item \textbf{Viables para implementación experimental en las condiciones de este
+proyecto:} \textbf{osciladores de relajación CMOS/RC} (Sec.~\ref{subsec:cmos}) y,
+condicionalmente, \textbf{osciladores VO$_2$} (Sec.~\ref{subsec:vo2}) si se dispone de
+los dispositivos vía el sinc(i) o el Instituto Balseiro. Ambos usan instrumentación de
+banco estándar (fuentes, osciloscopio, microcontrolador o DAQ), compatible con el
+equipamiento declarado, y cuentan con modelos de circuito (SPICE) que permiten una etapa
+de simulación física intermedia antes del montaje --exactamente la cadena
+modelo~$\to$~simulación~$\to$~experimento pedida en el enunciado.
+\item \textbf{Especialmente adecuados para estudiar aprendizaje físico:} los
+\textbf{dispositivos memristivos} (Sec.~\ref{subsec:memristor}), no como generador de
+oscilación primario sino como elemento de acoplamiento programable in situ integrado en
+una red de osciladores CMOS: esta combinación --osciladores CMOS/RC más elementos de
+acoplamiento memristivos-- es la que ofrece, en principio, la vía más directa hacia (R7)
+(actualización local, no solo programación externa de $K_{ij}$), y se identifica como la
+dirección de mayor valor científico específico para el objetivo de este proyecto (validar
+Equilibrium Propagation, no solo sincronización).
+\end{itemize}
+
+\begin{observacion}[Decisión para A6.2]
+Se seleccionan, para la etapa experimental de A6.2: (i) \textbf{osciladores de relajación
+CMOS/RC con acoplamiento resistivo/capacitivo programado digitalmente} como plataforma
+principal --por madurez, disponibilidad, reproducibilidad y compatibilidad de
+instrumentación con los recursos declarados del proyecto--, sobre la cual se implementará
+primero la dinámica de relajación pura (verificación de (R1)--(R5)) y luego, con pesos
+programados por un lazo de control externo, una aproximación \emph{algorítmica} de EP
+(actualización de pesos calculada externamente a partir de dos relajaciones físicas,
+consistente con la discusión de la Sec.~\ref{sec:EP-compat}); y (ii) se reserva, como
+línea de exploración condicionada a disponibilidad de dispositivos en el sinc(i)/Instituto
+Balseiro, la incorporación de un \textbf{elemento de acoplamiento memristivo} en al menos
+un enlace de la red, para evaluar de forma acotada y honesta si la actualización local
+in situ (R7 en sentido fuerte) es alcanzable con el equipamiento disponible, sin
+comprometer de antemano el resultado de esa evaluación.
+\end{observacion}
+
+\section{Conclusiones}
+
+\begin{enumerate}[label=(\arabic*)]
+\item Ningún sustrato físico revisado satisface de forma exacta y simultánea los siete
+requisitos (R1)--(R7) extraídos del formalismo A1.1--A3.3; la elección de sustrato es, en
+consecuencia, una elección de qué compromisos son aceptables para los objetivos de este
+proyecto, no la identificación de una plataforma ``correcta''.
+\item La distinción entre sincronización útil para cómputo y compatibilidad con
+Equilibrium Propagation es real y está documentada: existen demostraciones experimentales
+sólidas de la primera (STNO \cite{romera2018}, CIM \cite{mcmahon2016,inagaki2016}, VO$_2$
+\cite{yi2018}) sin que ninguna constituya una demostración de la segunda.
+\item Los dispositivos memristivos se distinguen del resto no por su capacidad de oscilar
+--que no es su fortaleza principal-- sino por ofrecer, en principio, un mecanismo físico
+de memoria de peso actualizable localmente, la pieza que más directamente se relaciona con
+el requisito (R7) de EP; esto se documenta como una inferencia razonada a partir de los
+principios de funcionamiento revisados, no como una demostración experimental de EP sobre
+memristores.
+\item Los sustratos criogénicos (Josephson) y de constante de tiempo lenta (químicos) se
+descartan por incompatibilidad práctica con los recursos y plazos del proyecto, no por
+inferioridad física.
+\item Se seleccionan CMOS/RC como plataforma experimental principal, VO$_2$ como
+alternativa condicionada a disponibilidad de dispositivos, y memristores como línea de
+exploración específica para el objetivo de aprendizaje físico, dejando STNO y fotónica
+paramétrica como referencias de simulación y comparación conceptual sin compromiso de
+montaje en este trabajo final.
+\end{enumerate}
+
+\begin{thebibliography}{99}
+
+\bibitem{csaba2020review}
+Csaba, G., \& Porod, W. (2020). Coupled oscillators for computing: A review and
+perspective. \textit{Applied Physics Reviews}, 7(1), 011302.
+\url{https://doi.org/10.1063/1.5120412}
+
+\bibitem{shukla2014}
+Shukla, N., Parihar, A., Freeman, E., Paik, H., Stone, G., Narayanan, V., Wen, H.,
+Cai, Z., Gopalan, V., Engel-Herbert, R., Schlom, D.~G., Raychowdhury, A., \& Datta, S.
+(2014). Synchronized charge oscillations in correlated electron systems.
+\textit{Scientific Reports}, 4, 4964. \url{https://doi.org/10.1038/srep04964}
+
+\bibitem{yi2018}
+Yi, W., Tsang, K.~K., Lam, S.~K., Bai, X., Crowell, J.~A., \& Flores, E.~A. (2018).
+Biological plausibility and stochasticity in scalable VO$_2$ active memristor neurons
+for neuromorphic computing. \textit{Nature Communications}, 9, 4661.
+\url{https://doi.org/10.1038/s41467-018-07052-w}
+
+\bibitem{grollier2020}
+Grollier, J., Querlioz, D., Camsari, K.~Y., Everschor-Sitte, K., Fukami, S., \&
+Stiles, M.~D. (2020). Neuromorphic spintronics. \textit{Nature Electronics}, 3,
+360--370. \url{https://doi.org/10.1038/s41928-019-0360-9}
+
+\bibitem{torrejon2017}
+Torrejon, J., Riou, M., Araujo, F.~A., Tsunegi, S., Khalsa, G., Querlioz, D.,
+Bortolotti, P., Cros, V., Yakushiji, K., Fukushima, A., Kubota, H., Yuasa, S.,
+Stiles, M.~D., \& Grollier, J. (2017). Neuromorphic computing with nanoscale
+spintronic oscillators. \textit{Nature}, 547, 428--431.
+\url{https://doi.org/10.1038/nature23011}
+
+\bibitem{romera2018}
+Romera, M., Talatchian, P., Tsunegi, S., Araujo, F.~A., Cros, V., Bortolotti, P.,
+Trastoy, J., Yakushiji, K., Fukushima, A., Kubota, H., Yuasa, S., Ernoult, M.,
+Vodenicarevic, D., Hirtzlin, T., Locatelli, N., Querlioz, D., \& Grollier, J. (2018).
+Vowel recognition with four coupled spin-torque nano-oscillators.
+\textit{Nature}, 563, 230--234. \url{https://doi.org/10.1038/s41586-018-0632-y}
+
+\bibitem{wiesenfeld1996}
+Wiesenfeld, K., Colet, P., \& Strogatz, S.~H. (1996). Synchronization transitions in a
+disordered Josephson series array. \textit{Physical Review Letters}, 76(3), 404--407.
+\url{https://doi.org/10.1103/PhysRevLett.76.404}
+
+\bibitem{mcmahon2016}
+McMahon, P.~L., Marandi, A., Haribara, Y., Hamerly, R., Langrock, C., Tamate, S.,
+Inagaki, T., Takesue, H., Utsunomiya, S., Aihara, K., Byer, R.~L., Fejer, M.~M.,
+Mabuchi, H., \& Yamamoto, Y. (2016). A fully programmable 100-spin coherent Ising
+machine with all-to-all connections. \textit{Science}, 354(6312), 614--617.
+\url{https://doi.org/10.1126/science.aah5178}
+
+\bibitem{inagaki2016}
+Inagaki, T., Haribara, Y., Igarashi, K., Sonobe, T., Tamate, S., Honjo, T., Marandi, A.,
+McMahon, P.~L., Umeki, T., Enbutsu, K., Tadanaga, O., Takenouchi, H., Aihara, K.,
+Kawarabayashi, K., Inoue, K., Utsunomiya, S., \& Takesue, H. (2016). A coherent Ising
+machine for 2000-node optimization problems. \textit{Science}, 354(6312), 603--606.
+\url{https://doi.org/10.1126/science.aah4243}
+
+\bibitem{chua1971}
+Chua, L.~O. (1971). Memristor---the missing circuit element. \textit{IEEE Transactions
+on Circuit Theory}, 18(5), 507--519. \url{https://doi.org/10.1109/TCT.1971.1083337}
+
+\bibitem{strukov2008}
+Strukov, D.~B., Snider, G.~S., Stewart, D.~R., \& Williams, R.~S. (2008). The missing
+memristor found. \textit{Nature}, 453, 80--83.
+\url{https://doi.org/10.1038/nature06932}
+
+\bibitem{ignatov2015}
+Ignatov, M., Ziegler, M., Hansen, M., Petraru, A., \& Kohlstedt, H. (2015). A memristive
+spiking neuron with firing rate coding. \textit{Frontiers in Neuroscience}, 9, 376.
+\url{https://doi.org/10.3389/fnins.2015.00376}
+
+\bibitem{matheny2019}
+Matheny, M.~H., Emenheiser, J., Fon, W., Chapman, A., Salova, A., Rohden, M., Li, J.,
+Hudson, M.~D., Alu, M., Chiu, D., D'Souza, R.~M., \& Roukes, M.~L. (2019). Exotic states
+in a simple network of nanoelectromechanical oscillators. \textit{Science}, 363(6431),
+eaav7932. \url{https://doi.org/10.1126/science.aav7932}
+
+\bibitem{epstein1998}
+Epstein, I.~R., \& Pojman, J.~A. (1998). \textit{An Introduction to Nonlinear Chemical
+Dynamics: Oscillations, Waves, Patterns, and Chaos}. Oxford University Press, Nueva York.
+
+\bibitem{kiss2007}
+Kiss, I.~Z., Rusin, C.~G., Kori, H., \& Hudson, J.~L. (2007). Engineering complex
+dynamical structures: Sequential patterns and desynchronization. \textit{Science},
+316(5833), 1886--1889. \url{https://doi.org/10.1126/science.1140858}
+
+\bibitem{wang2021}
+Wang, Y., Scellier, B., \& Bengio, Y. (2021). Extending the framework of Equilibrium
+Propagation to coupled oscillators. \textit{ICLR 2021 Spotlight}.
+
+\bibitem{wang2024}
+Wang, Q., Wanjura, C.~C., \& Marquardt, F. (2024). Training coupled phase oscillators as
+a neuromorphic platform using Equilibrium Propagation. \textit{Neuromorphic Computing and
+Engineering}, 4, 034014.
+
+\end{thebibliography}
+
+\end{document}

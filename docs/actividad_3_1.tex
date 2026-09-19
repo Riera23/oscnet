@@ -45,14 +45,14 @@ Aquí se declara la arquitectura, se justifica brevemente cada uno de sus elemen
 
 \subsection{Elementos heredados de A1.1--A1.2}
 
-De A1.1: el modelo de Kuramoto y su energía de acoplamiento,
+De A1.1: el modelo de Kuramoto \cite{acebron2005kuramoto,strogatz1994nonlinear} y su energía de acoplamiento,
 \begin{equation}
 \dot\theta_i = \omega_i+\sum_{j\neq i} K_{ij}\sin(\theta_j-\theta_i), \qquad
 E(\bm\theta)=-\sum_{i<j}K_{ij}\cos(\theta_i-\theta_j), \qquad
 \omega_i\equiv0 \;\Rightarrow\; \dot\theta_i=-\frac{\partial E}{\partial\theta_i}.
 \label{eq:kuramoto}
 \end{equation}
-De A1.2: sistemas basados en energía y su dinámica de relajación; descenso energético monótono y el principio de invariancia de LaSalle; el criterio espectral de estabilidad vía la hessiana de $E$; la energía general de Hopfield con sesgos locales $b_i$; y la construcción de \emph{Equilibrium Propagation} (energía perturbada, fases libre y anidada), cuya derivación general se retoma —no aquí— en la actividad de mecanismo EP.
+De A1.2: sistemas basados en energía y su dinámica de relajación; descenso energético monótono y el principio de invariancia de LaSalle; el criterio espectral de estabilidad vía la hessiana de $E$; la energía general de Hopfield con sesgos locales $b_i$ \cite{hopfield1982neural}; y la construcción de \emph{Equilibrium Propagation} \cite{scellier2017equilibrium} (energía perturbada, fases libre y anidada), cuya derivación general se retoma —no aquí— en la actividad de mecanismo EP.
 
 \section{Formulación del problema}
 
@@ -62,7 +62,7 @@ $f:\{0,1\}^2\to\{0,1\}$, $f(x_1,x_2)=x_1\oplus x_2$.
 
 \begin{definicion}[Codificación de fase antipodal]
 \label{def:codificacion}
-$\mu:\{0,1\}\to\mathbb S^1$, $\mu(0)=0,\ \mu(1)=\pi$. Un oscilador $i$ codifica $b_i$ si $\theta_i\equiv\mu(b_i)\pmod{2\pi}$. En variable de espín, $s_i:=\cos\theta_i\in\{\pm1\}$, $s_i=+1\Leftrightarrow b_i=0$. Bajo esta correspondencia,
+$\mu:\{0,1\}\to\mathbb S^1$, $\mu(0)=0,\ \mu(1)=\pi$. Un oscilador $i$ codifica $b_i$ si $\theta_i\equiv\mu(b_i)\pmod{2\pi}$. En variable de espín, $s_i:=\cos\theta_i$; bajo la codificación (i.e., $\theta_i\in\{0,\pi\}$), $s_i\in\{\pm1\}$, $s_i=+1\Leftrightarrow b_i=0$. Bajo esta correspondencia,
 \begin{equation}
 x_1\oplus x_2=1 \iff s_1s_2=-1, \qquad\text{es decir}\qquad s_4^{\mathrm{obj}}=s_1s_2 \quad\text{(objetivo de la salida).}
 \label{eq:target_spin}
@@ -77,7 +77,7 @@ El parámetro de orden de Kuramoto $r=|\tfrac1N\sum_ie^{i\theta_i}|\to1$ mide si
 \section{Arquitectura propuesta}
 \label{sec:arquitectura}
 
-Se propone la red de cuatro osciladores $\theta_1,\theta_2$ (entradas, \emph{clamped}), $\theta_3$ (oculto, libre), $\theta_4$ (salida, libre), acoplados además a una referencia de fase fija $\theta_0\equiv0$ (no dinámica, independiente del patrón), que provee los términos de sesgo $b_3,b_4$.
+Se propone la red de cuatro osciladores $\theta_1,\theta_2$ (entradas, \emph{clamped}), $\theta_3$ (oculto, libre), $\theta_4$ (salida, libre), acoplados además a una referencia de fase fija $\theta_0\equiv0$ (no dinámica, independiente del patrón), que provee los términos de sesgo $b_3,b_4$. No hay acoplamiento directo entre las dos entradas: $K_{12}=0$.
 
 \begin{observacion}[Por qué esta arquitectura y no una más simple: justificación breve]
 \label{obs:justificacion_arquitectura}
@@ -115,7 +115,7 @@ E(\theta_3,\theta_4)=-A\cos\theta_3-B\cos\theta_4-K_{34}\cos(\theta_3-\theta_4).
 \end{equation}
 \end{lema}
 \begin{proof}
-$\cos(\theta_i-\theta_k)=\cos\theta_i\cos\theta_k+\sin\theta_i\sin\theta_k=s_i\cos\theta_k$ para $i\in\{1,2\}$, $k\in\{3,4\}$, ya que $\sin\theta_i=0$. Sustituyendo en \eqref{eq:energia_xor} y agrupando los términos en $\cos\theta_3$ y $\cos\theta_4$ se obtiene \eqref{eq:energia_reducida_AB}. $\blacksquare$
+$\cos(\theta_i-\theta_k)=\cos\theta_i\cos\theta_k+\sin\theta_i\sin\theta_k=s_i\cos\theta_k$ para $i\in\{1,2\}$, $k\in\{3,4\}$, ya que $\sin\theta_i=0$. El término $-K_{12}\cos(\theta_1-\theta_2)=-K_{12}s_1s_2$ de \eqref{eq:energia_xor}, de existir, sería una constante aditiva por patrón (no depende de $\theta_3,\theta_4$) y se descartaría sin pérdida de generalidad para la minimización en $(\theta_3,\theta_4)$; en esta arquitectura ni siquiera aparece, pues $K_{12}=0$. Sustituyendo en \eqref{eq:energia_xor} y agrupando los términos en $\cos\theta_3$ y $\cos\theta_4$ se obtiene \eqref{eq:energia_reducida_AB}. $\blacksquare$
 \end{proof}
 
 \begin{lema}[Los \emph{corners} son siempre puntos críticos]
@@ -128,7 +128,7 @@ $\partial E/\partial\theta_3=A\sin\theta_3+K_{34}\sin(\theta_3-\theta_4)$; si $\
 
 \begin{lema}[Reducción a una variable y exclusión de puntos críticos interiores]
 \label{lema:reduccion}
-Para $B,K_{34}$ fijos, sea $g(\theta_4):=\min_{\theta_3\in\mathbb S^1}E(\theta_3,\theta_4)$. Entonces
+Para $A,B,K_{34}$ fijos, sea $g(\theta_4):=\min_{\theta_3\in\mathbb S^1}E(\theta_3,\theta_4)$. Entonces
 \begin{equation}
 g(\theta_4) = -\sqrt{A^2+K_{34}^2+2AK_{34}\cos\theta_4}\; -\; B\cos\theta_4,
 \label{eq:g}
@@ -151,15 +151,20 @@ que se anula en $\sin\theta_4=0$ o en $\sqrt{A^2+K_{34}^2+2AK_{34}\cos\theta_4}=
 
 \begin{proposicion}[Criterio de estabilidad local]
 \label{prop:estabilidad}
-Un punto crítico $(\theta_3^*,\theta_4^*)$ de \eqref{eq:energia_reducida_AB} es asintóticamente estable para \eqref{eq:dtheta3}--\eqref{eq:dtheta4} si y solo si la hessiana
+Sea $(\theta_3^*,\theta_4^*)$ un punto crítico de \eqref{eq:energia_reducida_AB} y sea la hessiana
 \begin{equation}
-H_{11}=c_3(A+K_{34}c_4), \qquad H_{22}=c_4(B+K_{34}c_3), \qquad H_{12}=-K_{34}c_3c_4, \qquad c_3=\cos\theta_3^*,\ c_4=\cos\theta_4^*,
+H_{11}=c_3(A+K_{34}c_4), \qquad H_{22}=c_4(B+K_{34}c_3), \qquad H_{12}=-K_{34}c_3c_4, \qquad c_3=\cos\theta_3^*,\ c_4=\cos\theta_4^*.
 \label{eq:hessiana}
 \end{equation}
-es definida positiva ($H_{11}>0$ y $\det H=H_{11}H_{22}-H_{12}^2>0$).
+Entonces:
+\begin{enumerate}[label=(\alph*)]
+\item Si $H\succ0$ (equivalentemente, por Sylvester en $2\times2$, $H_{11}>0$ y $\det H=H_{11}H_{22}-H_{12}^2>0$), el punto es asintóticamente estable para \eqref{eq:dtheta3}--\eqref{eq:dtheta4}.
+\item Si $H$ es indefinida o tiene algún autovalor negativo, el punto es inestable.
+\end{enumerate}
+El caso $H\succeq0$ singular (semidefinida positiva con algún autovalor nulo) queda sin caracterizar: no se afirma aquí ni estabilidad ni inestabilidad para ese caso.
 \end{proposicion}
 \begin{proof}
-$H_{11}=\partial^2E/\partial\theta_3^2=A\cos\theta_3^*+K_{34}\cos(\theta_3^*-\theta_4^*)$; con $\theta_3^*,\theta_4^*\in\{0,\pi\}$, $\cos(\theta_3^*-\theta_4^*)=c_3c_4$, de donde $H_{11}=c_3(A+K_{34}c_4)$ tras factorizar $c_3=\cos\theta_3^*$ (usando $\cos\theta_3^*=c_3$ y $c_3^2=1$). Análogamente para $H_{22}$; $H_{12}=\partial^2E/\partial\theta_3\partial\theta_4=-K_{34}\cos(\theta_3^*-\theta_4^*)=-K_{34}c_3c_4$. El criterio espectral (A1.2) da estabilidad asintótica local si y solo si $H\succ0$, equivalente por el criterio de Sylvester en $2\times2$ a $H_{11}>0,\det H>0$. $\blacksquare$
+$H_{11}=\partial^2E/\partial\theta_3^2=A\cos\theta_3^*+K_{34}\cos(\theta_3^*-\theta_4^*)$; con $\theta_3^*,\theta_4^*\in\{0,\pi\}$, $\cos(\theta_3^*-\theta_4^*)=c_3c_4$, de donde $H_{11}=c_3(A+K_{34}c_4)$ tras factorizar $c_3=\cos\theta_3^*$ (usando $\cos\theta_3^*=c_3$ y $c_3^2=1$). Análogamente para $H_{22}$; $H_{12}=\partial^2E/\partial\theta_3\partial\theta_4=-K_{34}\cos(\theta_3^*-\theta_4^*)=-K_{34}c_3c_4$. La parte (a) es el criterio espectral (A1.2, Prop.\,2(a)): $H\succ0$ implica estabilidad asintótica local. La parte (b) es (A1.2, Prop.\,2(b)): $H$ indefinida o con un autovalor negativo implica inestabilidad. A1.2 deja expresamente inconcluso el caso $H\succeq0$ singular, por lo que aquí tampoco se caracteriza. $\blacksquare$
 \end{proof}
 
 \section{Regla de aprendizaje aplicada a esta arquitectura}
@@ -185,14 +190,14 @@ Por el teorema de la función implícita \cite{rudin1976principles}, la no-degen
 
 \begin{observacion}[Qué tipo de regla es esta]
 \label{obs:hebb_vs_ep}
-\eqref{eq:regla_hebbiana} no es una regla Hebbiana de una sola fase (que usaría $\Delta K_{ij}\propto\cos(\theta_i-\theta_j)$ en un único equilibrio, sin garantía de ser gradiente de ningún costo); es una regla \emph{contrastiva} que compara dos equilibrios de \emph{esta} red —el libre y el anidado con la salida débilmente forzada al objetivo—, generalización a variables de fase de la Contrastive Hebbian Learning de Movellan \cite{movellan1990contrastive}.
+\eqref{eq:regla_hebbiana} no es una regla Hebbiana de una sola fase \cite{hebb1949organization} (que usaría $\Delta K_{ij}\propto\cos(\theta_i-\theta_j)$ en un único equilibrio, sin garantía de ser gradiente de ningún costo); es una regla \emph{contrastiva} que compara dos equilibrios de \emph{esta} red —el libre y el anidado con la salida débilmente forzada al objetivo—, generalización a variables de fase de la Contrastive Hebbian Learning de Movellan \cite{movellan1990contrastive}.
 \end{observacion}
 
 \section{Convergencia de la relajación de fase}
 
 \begin{proposicion}[Convergencia de la dinámica de osciladores]
 \label{prop:convergencia_relajacion}
-Para $(K,b,\theta_1,\theta_2)$ fijos, toda trayectoria de \eqref{eq:dtheta3}--\eqref{eq:dtheta4} converge cuando $t\to\infty$ a un punto estacionario de $E$ (Lema \ref{lema:corners_criticos} y, eventualmente, los puntos interiores del Lema \ref{lema:reduccion}). Si estos son finitos y no degenerados, entonces, salvo condiciones iniciales de medida nula, la trayectoria converge a un mínimo local aislado.
+Para $(K,b,\theta_1,\theta_2)$ fijos, toda trayectoria de \eqref{eq:dtheta3}--\eqref{eq:dtheta4} converge cuando $t\to\infty$ a un punto estacionario de $E$ (entre los cuales se cuentan, como candidatos a mínimo global o local, los del Lema \ref{lema:corners_criticos} y, eventualmente, los puntos interiores del Lema \ref{lema:reduccion}; estos lemas no agotan la totalidad del conjunto estacionario de $E$ sobre el toro completo). Si estos son finitos y no degenerados, entonces, salvo condiciones iniciales de medida nula, la trayectoria converge a un mínimo local aislado.
 \end{proposicion}
 \begin{proof}
 $(\mathbb S^1)^2$ es compacto, luego la hipótesis de coercividad (H0) de A1.2 es automática; el principio de invariancia de LaSalle (A1.2), válido porque $dE/dt=-\|\nabla E\|^2\le0$ y $\Omega=(\mathbb S^1)^2$ es forward-invariante, da convergencia al conjunto de puntos estacionarios. En un mínimo no degenerado, $H\succ0$ (Prop.\,\ref{prop:estabilidad}) da estabilidad asintótica local; las variedades estables de puntos de silla tienen codimensión $\ge1$, luego medida nula. $\blacksquare$
@@ -278,7 +283,11 @@ Por homogeneidad de grado 1 de $g(0),g(\pi)$ en $(A,B,K_{34})$, todo reescalamie
 Si $(K,b)$ satisface $\theta_4^{0,p}\equiv y_p\pmod{2\pi}$ exactamente en los cuatro patrones (como en la Proposición \ref{prop:verificacion}), entonces $\Delta K_{ij}=\Delta b_i=0$ en el límite $\beta\to0$ de \eqref{eq:regla_hebbiana}.
 \end{proposicion}
 \begin{proof}
-$C(\theta_4^{0,p},y_p)=0$, mínimo global de $C\ge0$, con $\nabla_\theta C=0$ allí; por continuidad de los autovalores de la hessiana de $F_\beta$ en $\beta$ (perturbación suave de una matriz simétrica cuyo valor en $\beta=0$ es definido positivo, Prop.\,\ref{prop:estabilidad}), el equilibrio libre permanece estacionario y estable para $F_\beta$ con $|\beta|$ pequeño; luego $(\theta_3^{\beta,p},\theta_4^{\beta,p})=(\theta_3^{0,p},\theta_4^{0,p})$ para todo $\beta$ en ese entorno, y el corchete de \eqref{eq:regla_hebbiana} se anula para cada patrón y cada $(i,j)$. $\blacksquare$
+(i) \emph{Estacionariedad exacta para todo $\beta$.} En el equilibrio libre, $\theta_4^{0,p}\equiv y_p\pmod{2\pi}$ exactamente, por lo que $\partial C/\partial\theta_4=\sin(\theta_4^{0,p}-y_p)=0$; y $\partial C/\partial\theta_3=0$ trivialmente, pues $C$ no depende de $\theta_3$. Como $(\theta_3^{0,p},\theta_4^{0,p})$ es también punto crítico de $E$, se sigue que $\nabla(E+\beta C)=\nabla E+\beta\nabla C=0$ en ese punto para \emph{todo} $\beta\in\mathbb R$: es un hecho algebraico directo, no una aproximación.
+
+(ii) \emph{Persistencia de la estabilidad/aislamiento para $\beta$ pequeño.} Por continuidad de los autovalores de la hessiana de $F_\beta$ en $\beta$ (perturbación suave de una matriz simétrica cuyo valor en $\beta=0$ es definido positivo, Prop.\,\ref{prop:estabilidad}(a)), dicha hessiana permanece definida positiva para $|\beta|$ suficientemente pequeño, de modo que el punto estacionario de (i) sigue siendo asintóticamente estable y aislado para $F_\beta$ (nuevamente Prop.\,\ref{prop:estabilidad}(a)).
+
+De (i) y (ii), $(\theta_3^{\beta,p},\theta_4^{\beta,p})=(\theta_3^{0,p},\theta_4^{0,p})$ para todo $\beta$ en ese entorno, y el corchete de \eqref{eq:regla_hebbiana} se anula para cada patrón y cada $(i,j)$. $\blacksquare$
 \end{proof}
 
 \begin{observacion}
@@ -308,7 +317,7 @@ Quedan, por diseño de esta actividad, fuera de su alcance: la comparación con 
 
 \bibitem{scellier2017equilibrium} Scellier, B., \& Bengio, Y. (2017). Equilibrium Propagation: Bridging the gap between energy-based models and backpropagation. \emph{Frontiers in Computational Neuroscience}, 11, 24.
 
-\bibitem{movellan1990contrastive} Movellan, J. R. (1990). Contrastive Hebbian learning in the continuous Hopfield model. In \emph{Proceedings of the 1990 Connectionist Models Summer School} (pp. 10–17). Morgan Kaufmann, San Mateo, CA.
+\bibitem{movellan1990contrastive} Movellan, J. R. (1991). Contrastive Hebbian learning in the continuous Hopfield model. In \emph{Proceedings of the 1990 Connectionist Models Summer School} (pp. 10–17). Morgan Kaufmann, San Mateo, CA.
 
 \bibitem{minsky1969perceptrons} Minsky, M., \& Papert, S. (1969). \emph{Perceptrons: An Introduction to Computational Geometry}. MIT Press, Cambridge, MA.
 

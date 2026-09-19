@@ -75,7 +75,7 @@ atribuible al aumento de $M$, no a la dimensión de entrada ni a la dinámica os
 \subsection{Punto de partida}
 
 A4.1 formalizó el problema Iris como una instancia de la familia de arquitecturas
-$\mathcal A=(n,n_{oc},n_{sal},C,\beta)$ de A3.2 (Def.~2.1), con $n=d=4$ osciladores de
+$\mathcal A=(n,n_{oc},n_{sal},C,\beta)$ de A3.2 (Def.~1.1), con $n=d=4$ osciladores de
 entrada (codificación de fase continua $\varphi(\tilde x)=\pi\tilde x$), $M=3$ clases,
 $n_{oc}=1$ oculta justificada por un certificado de no separabilidad lineal
 (\texttt{versicolor} vs.\ \texttt{virginica}), lectura absoluta de $M$ rieles
@@ -116,7 +116,7 @@ Redundancia/correlación & baja (4 mediciones independientes) & alta (píxeles v
 \end{tabular}
 \end{center}
 \begin{equation}
-x_i^{\min}=(4.3,2.0,1.0,0.1),\quad x_i^{\max}=(7.9,4.4,6.9,2.5) \qquad\text{(Iris, A4.1, Ec.~(6))}
+x_i^{\min}=(4.3,2.0,1.0,0.1),\quad x_i^{\max}=(7.9,4.4,6.9,2.5) \qquad\text{(Iris, A4.1, Ec.~(8))}
 \label{eq:rangos-iris-cita}
 \end{equation}
 El factor de escala en dimensión es $784/4=196$; el factor de escala en clases es a lo sumo
@@ -167,7 +167,7 @@ La vectorización \eqref{eq:vec} es una biyección lineal $\{0,\dots,255\}^{28\t
 \{0,\dots,255\}^{784}$ que \textbf{destruye} la noción de vecindad espacial entre píxeles: dos
 píxeles adyacentes verticalmente ($X_{rc}$ y $X_{r+1,c}$) quedan, tras vectorizar, a distancia
 $28$ en el índice lineal, no a distancia $1$. El framework de A1.1--A4.1 nunca ha usado
-estructura de vecindad geométrica en el grafo de acoplamiento $C$ (Def.~2.1, A3.2): $C$ se
+estructura de vecindad geométrica en el grafo de acoplamiento $C$ (Def.~1.1, A3.2): $C$ se
 construye por bloques funcionales (entrada--oculta, entrada--salida, oculta--salida), no por
 proximidad espacial de los índices. En consecuencia, \eqref{eq:vec} es \textbf{consistente}
 con el framework tal como está definido: no se introduce, ni implícita ni explícitamente,
@@ -230,7 +230,7 @@ subconjunto deliberadamente más difícil.
 
 \subsection{Extensión directa de la codificación de fase de A4.1}
 
-A4.1 (Sec.~3.1, Ec.~(12)--(14)) definió, para Iris, la codificación de fase continua
+A4.1 (Sec.~3.1, Ec.~(9)--(12)) definió, para Iris, la codificación de fase continua
 \begin{equation}
 \tilde x_i:=\frac{x_i-x_i^{\min}}{x_i^{\max}-x_i^{\min}}\in[0,1], \qquad
 \theta_i=\varphi(\tilde x_i):=\pi\tilde x_i\in[0,\pi], \qquad i=1,\dots,4,
@@ -244,7 +244,7 @@ las cuatro variables de Iris tienen escalas físicas distintas (Ec.~\eqref{eq:ra
 Para MNIST, las $784$ variables $x_j=\mathrm{vec}(X)_j$ comparten, por definición
 \eqref{eq:mnist-par}, el mismo rango físico $[0,255]$ para todo $j=1,\dots,784$: no existe,
 a diferencia de Iris, una escala física distinta por variable. En consecuencia, la
-normalización \eqref{eq:minmax-iris-cita} (A4.1, Ec.~(11)) se reduce, para todo $j$, a la
+normalización \eqref{eq:minmax-iris-cita} (A4.1, Ec.~(9)) se reduce, para todo $j$, a la
 \textbf{misma} transformación afín escalar,
 \begin{equation}
 \tilde x_j = \frac{x_j-0}{255-0}=\frac{x_j}{255}, \qquad j=1,\dots,784,
@@ -256,24 +256,24 @@ en lugar de $784$ transformaciones afines distintas. La codificación de fase re
 \label{eq:phi-mnist}
 \end{equation}
 la misma función $\varphi(\tilde x)=\pi\tilde x$ de \eqref{eq:phi-continua-cita} (A4.1,
-Ec.~(13)), aplicada a la normalización global \eqref{eq:minmax-mnist} en vez de la
+Ec.~(11)), aplicada a la normalización global \eqref{eq:minmax-mnist} en vez de la
 normalización por variable \eqref{eq:phi-iris-cita}.
 \end{proposicion}
 \begin{proof}
 Inmediato de $x_j^{\min}=0$ y $x_j^{\max}=255$ para todo $j$ en \eqref{eq:mnist-par}, sustituido
-en la definición general de min--max \eqref{eq:minmax-iris-cita} (A4.1, Ec.~(11)), que nunca
+en la definición general de min--max \eqref{eq:minmax-iris-cita} (A4.1, Ec.~(9)), que nunca
 exigió que el rango dependiera de $j$: fue una elección de A4.1 motivada por la heterogeneidad
-de escalas de Iris, no una restricción del formalismo de A3.2 (Def.~2.2), que solo requiere
+de escalas de Iris, no una restricción del formalismo de A3.2 (Def.~1.2), que solo requiere
 $\theta_I\in(\SS)^n$ fijo por muestra. $\blacksquare$
 \end{proof}
 
 \begin{equation}
 \tilde x_i:=\frac{x_i-x_i^{\min}}{x_i^{\max}-x_i^{\min}}, \qquad \varphi(\tilde x):=\pi\tilde
-x \qquad \text{(A4.1, Ecs.~(11) y (13), citadas)}
+x \qquad \text{(A4.1, Ecs.~(9) y (11), citadas)}
 \label{eq:minmax-iris-cita}
 \end{equation}
 \begin{equation}
-\varphi:[0,1]\to\SS,\quad \varphi(\tilde x):=\pi\tilde x \qquad\text{(A4.1, Ec.~(13), citada)}
+\varphi:[0,1]\to\SS,\quad \varphi(\tilde x):=\pi\tilde x \qquad\text{(A4.1, Ec.~(11), citada)}
 \label{eq:phi-continua-cita}
 \end{equation}
 
@@ -281,16 +281,16 @@ x \qquad \text{(A4.1, Ecs.~(11) y (13), citadas)}
 \label{obs:fondo}
 En MNIST, la mayoría de los píxeles de una imagen individual son de fondo, $x_j=0$, de modo
 que $\theta_j=\varphi(0)=0$ por \eqref{eq:phi-mnist}: coinciden exactamente con la fase de
-referencia $\theta_0\equiv0$ del mecanismo de sesgo (Def.~2.1, A3.2). Solo los píxeles
+referencia $\theta_0\equiv0$ del mecanismo de sesgo (Def.~1.1, A3.2). Solo los píxeles
 ``activos'' (trazo del dígito) tienen $\theta_j\in(0,\pi]$ propiamente informativo. Esta
 propiedad --ausente en Iris, donde ninguna de las $4$ variables toma sistemáticamente su valor
 mínimo-- tiene una consecuencia estructural inmediata sobre la energía \eqref{eq:energia-iris-cita}
-(A4.1, Ec.~(24)): para un píxel de fondo $j$ con $\theta_j=0$, su contribución a
+(A4.1, Ec.~(25)): para un píxel de fondo $j$ con $\theta_j=0$, su contribución a
 $\partial E/\partial\theta_k$ (para $k\in H\cup O$ conectado a $j$) es $K_{jk}\sin(0-\theta_k)
 =-K_{jk}\sin\theta_k$, formalmente indistinguible de un término de sesgo adicional
 proporcional a $-K_{jk}$; es decir, \textbf{un píxel de fondo actúa, dinámicamente, como una
 contribución más al sesgo efectivo del nodo $k$, no como una señal.} Esto no es una
-patología: es exactamente la codificación binaria original $\varphi(0)=0$ de A3.2 (Def.~2.4)
+patología: es exactamente la codificación binaria original $\varphi(0)=0$ de A3.2 (Def.~1.4)
 aplicada de forma masiva y esperada (no ocasional, como en Iris) a la mayoría de las entradas.
 \end{observacion}
 
@@ -298,7 +298,7 @@ aplicada de forma masiva y esperada (no ocasional, como en Iris) a la mayoría d
 E(\theta_h,\theta_{o_1},\theta_{o_2},\theta_{o_3};\theta_I,K,b)=-\sum_i K_{i,h}\cos(\theta_i-
 \theta_h)-\sum_{i,k}K_{i,o_k}\cos(\theta_i-\theta_{o_k})-\sum_k K_{h,o_k}\cos(\theta_h-
 \theta_{o_k})-b_h\cos\theta_h-\sum_k b_{o_k}\cos\theta_{o_k}
-\quad\text{(A4.1, Ec.~(24), citada, forma general)}
+\quad\text{(A4.1, Ec.~(25), citada, forma general)}
 \label{eq:energia-iris-cita}
 \end{equation}
 
@@ -344,7 +344,7 @@ A4.1 justificó $n_{oc}\geq1$ mediante un certificado \emph{negativo} de separab
 (Prop.~\ref{prop:no-separable-cita}, A4.1): al menos un par de clases de Iris no era
 linealmente separable en $\R^4$ ni en el espacio de fases. Se repite aquí el mismo protocolo
 --factibilidad de programación lineal, método \texttt{highs}, exactamente como en A4.1,
-Prop.~4.4-- pero generalizado de \emph{separabilidad por pares} a \emph{separabilidad
+Prop.~3.4-- pero generalizado de \emph{separabilidad por pares} a \emph{separabilidad
 multiclase uno-contra-todos} (la condición realmente exigida por la regla de decisión
 \eqref{eq:Nout-decision}, más estricta que la separabilidad por pares: es posible que las
 $\binom{M}{2}$ separaciones por pares existan y aun así \textbf{no} exista un conjunto
@@ -397,8 +397,10 @@ Esto \textbf{no} contradice el resultado de A4.1: es la manifestación exacta, y
 \emph{teorema de conteo de dicotomías} de Cover~\cite{cover1965}: para $n$ puntos en posición
 general en $\R^d$, la fracción de las $2^n$ dicotomías posibles que son linealmente separables
 tiende a $1$ cuando $n\lesssim2d$ (más precisamente, el número de dicotomías separables es
-$2\sum_{k=0}^{d-1}\binom{n-1}{k}$, que satura en $2^n$ para $n\leq d+1$ y decae solo
-gradualmente para $n$ algo mayor que $d$). Aquí $d=64$ (conjunto sustituto, Sec.~\ref{sec:proxy})
+$2\sum_{k=0}^{d-1}\binom{n-1}{k}$, fórmula clásica para separadores lineales
+\emph{homogéneos}, hiperplanos por el origen; el caso con sesgo, afín, se reduce a este
+mediante la extensión estándar $d\to d+1$. Esta cantidad satura en $2^n$ para $n\leq d+1$ y
+decae solo gradualmente para $n$ algo mayor que $d$). Aquí $d=64$ (conjunto sustituto, Sec.~\ref{sec:proxy})
 o $d=784$ (MNIST real) frente a $n\sim180$ puntos por clase: la dimensión es comparable o muy
 superior al tamaño muestral por clase, el régimen exacto en el que Cover predice
 separabilidad casi segura del conjunto de \emph{entrenamiento}, independientemente de la
@@ -408,7 +410,7 @@ dificultad real (de generalización) del problema.
 \begin{corolario}[La necesidad de unidades ocultas para MNIST no puede fundamentarse en un
 certificado de no separabilidad del entrenamiento]
 \label{cor:no-certificado-mnist}
-El argumento usado en A4.1 (Cor.~4.1, ``necesidad de al menos una unidad oculta'') --que
+El argumento usado en A4.1 (Cor.~3.5, ``necesidad de al menos una unidad oculta'') --que
 dependía esencialmente de que \emph{el propio conjunto de entrenamiento} no fuera
 linealmente separable-- \textbf{no está disponible} para MNIST en el régimen de alta
 dimensión aquí considerado. La retención de $N_h\geq1$ en esta actividad (Sec.~\ref{sec:Nh})
@@ -431,7 +433,7 @@ N_h=12
 para \emph{ambos} subproblemas $\mathcal D_5,\mathcal D_{10}$, por la misma razón
 metodológica que fija a $d=784$ constante (Sec.~\ref{sec:experimento}): aislar el efecto de
 $N_{out}$ manteniendo todo lo demás fijo. La elección numérica $N_h=12$ no se demuestra
-óptima --en la misma línea de honestidad que A4.1, Sec.~7 (``Esta elección no se demuestra
+óptima --en la misma línea de honestidad que A4.1, Sec.~3.3 (``Esta elección no se demuestra
 óptima; se declara como decisión de diseño razonable, sujeta a revisión cuantitativa en
 A5.1/A5.2'')-- y su optimización queda, exactamente igual que en A4.1, remitida a A5.1/A5.2.
 
@@ -448,7 +450,7 @@ $K_{ij}=K_{ji}$ en cada arista, $\beta=1$ con referencia $\theta_0\equiv0$ acopl
 $B=H\cup O$.
 
 \begin{equation}
-\mathcal A_{\mathrm{Iris}}=(4,1,3,C,1) \qquad\text{(A4.1, Def.~4.1, citada)}
+\mathcal A_{\mathrm{Iris}}=(4,1,3,C,1) \qquad\text{(A4.1, Def.~3.6, citada)}
 \label{eq:def:arq-iris-cita}
 \end{equation}
 \begin{definicion}[Arquitectura MNIST-$M$]
@@ -464,14 +466,14 @@ funciones de $N_{out}$, Sec.~\ref{sec:escalabilidad}). $N_{in}=784$, $N_h=12$, l
 por bloques \eqref{eq:C-mnist} y el mecanismo de sesgo permanecen \textbf{idénticos}.
 \end{definicion}
 
-\begin{proposicion}[No separabilidad de la arquitectura directa: cf.\ A4.1, Prop.~4.3]
+\begin{proposicion}[No separabilidad de la arquitectura directa: cf.\ A4.1, Prop.~3.3]
 \label{prop:no-separable-cita}
-La Proposición~4.3 de A4.1 (``No separabilidad de la arquitectura directa'') se traslada
+La Proposición~3.3 de A4.1 (``No separabilidad de la arquitectura directa'') se traslada
 verbatim, con $d=784$ en lugar de $d=4$: la función de puntuación de la vía directa
 $S_k^{\mathrm{lin}}(x)=\sum_{i=1}^{784}K_{i,o_k}\cos\theta_i(x)+b_{o_k}$ es afín en
 $(\cos\theta_1,\dots,\cos\theta_{784})$, y las regiones de decisión de $\arg\max_k
 S_k^{\mathrm{lin}}$ son el retroceso de una partición poliedral de $\R^{784}$. La demostración
-es idéntica (Prop.~4.3 de A4.1) porque no usa $d=4$ en ningún paso, solo la linealidad de
+es idéntica (Prop.~3.3 de A4.1) porque no usa $d=4$ en ningún paso, solo la linealidad de
 $S_k^{\mathrm{lin}}$ en las coordenadas de fase; se cita, no se repite.
 \end{proposicion}
 
@@ -481,7 +483,7 @@ $S_k^{\mathrm{lin}}$ en las coordenadas de fase; se cita, no se repite.
 \begin{proposicion}[Conteo exacto de parámetros]
 \label{prop:conteo}
 Para la arquitectura \eqref{eq:def-arq-mnist}, el número de parámetros entrenables
-(Def.~2.1, A3.2: $\dim(\theta_{\mathrm{param}})=|C|+\beta|B|$) es
+(Def.~1.1, A3.2: $\dim(\theta_{\mathrm{param}})=|C|+\beta|B|$) es
 \begin{equation}
 P(N_{in},N_h,N_{out}) = \underbrace{N_{in}N_h}_{I\text{-}H} + \underbrace{N_{in}N_{out}}_{I
 \text{-}O} + \underbrace{N_h N_{out}}_{H\text{-}O} + \underbrace{N_h+N_{out}}_{\mathrm{sesgo}}.
@@ -574,25 +576,22 @@ $M=10$ & $806$ & $325\,221$ & $17\,390$ ($5.35\%$ de $P_{\mathrm{denso}}$)\\
 
 \begin{observacion}[Costo de integración por paso]
 \label{obs:costo-integracion}
-Cada paso de Runge--Kutta de orden $4$ (A4.1, Sec.~9.2) requiere, para cada nodo dinámico
+Cada paso de Runge--Kutta de orden $4$ (A4.1, Sec.~5) requiere, para cada nodo dinámico
 $k\in H\cup O$, evaluar $\dot\theta_k$ mediante una suma sobre sus vecinos en $C$; el costo
 total por evaluación de $\dot{\boldsymbol\theta}_{\mathrm{dyn}}$ es $\Theta(|C|)=\Theta(P)$
 (cada arista se recorre $O(1)$ veces), y cada paso RK4 evalúa $\dot{\boldsymbol\theta}$ cuatro
 veces: costo por paso $=\Theta(4P)=\Theta(P)$. El costo total de relajar una muestra hasta el
 equilibrio es $\Theta(P\cdot n_{\mathrm{pasos}})$, con $n_{\mathrm{pasos}}$ el número de pasos
 hasta el criterio de parada $\|\dot{\boldsymbol\theta}\|<\varepsilon_{\mathrm{tol}}$
-(Sec.~\ref{sec:numerico}); por la Prop.~\ref{prop:inner-cita} (A3.3), $n_{\mathrm{pasos}}
-=\Theta(\lambda_{\min}(\lambda)^{-1}\log(1/\varepsilon_{\mathrm{tol}}))$ cerca del equilibrio
-(tasa exponencial $e^{-\lambda_{\min}t}$), de modo que el costo de integración escala
+(Sec.~\ref{sec:numerico}); de la convergencia lineal (tasa exponencial $e^{-\lambda_{\min}t}$)
+establecida por la Prop.~6.4 de A3.3 (``Convergencia de la relajación interna'') se sigue,
+como consecuencia derivada aquí --no como cita literal de esa proposición--, que
+$n_{\mathrm{pasos}}=\Theta(\lambda_{\min}(\lambda)^{-1}\log(1/\varepsilon_{\mathrm{tol}}))$
+cerca del equilibrio, de modo que el costo de integración escala
 linealmente en $P$ --y por tanto, por la Ec.~\eqref{eq:dP}, linealmente en $N_{out}$ y en
 $N_{in}$-- salvo que el aumento de $N_{out}$ degrade $\lambda_{\min}$ (efecto examinado
 empíricamente en Sec.~\ref{sec:topologia}).
 \end{observacion}
-
-\begin{equation}
-\text{(A3.3, Prop.~``Convergencia de la relajación interna'', citada)} \tag{cf.}
-\label{eq:prop:inner-cita}
-\end{equation}
 
 \section{Nota metodológica: el sustituto computacional de reproducibilidad}
 \label{sec:proxy}
@@ -616,11 +615,11 @@ $N_{in}=784$ se presenta como medida, solo como fórmula evaluada
 (Sec.~\ref{sec:escalabilidad}).
 \end{observacion}
 
-\section{Clasificación con $M=5$ clases}
+\section{Clasificación con $M=5$ clases (sustituto)}
 \label{sec:M5}
 
 Para $\mathcal D_5$, con $\mathcal A_{\mathrm{MNIST\text{-}5}}$ (Ec.~\eqref{eq:def-arq-mnist},
-$M=5$), la dinámica de relajación (Def.~2.3, A3.2, particularizada) es
+$M=5$), la dinámica de relajación (Def.~1.3, A3.2, particularizada) es
 \begin{align}
 \dot\theta_h &= \sum_{i=1}^{N_{in}}K_{i,h}\sin(\theta_i-\theta_h)+\sum_{k=1}^{5}K_{h,o_k}
 \sin(\theta_{o_k}-\theta_h)-b_h\sin\theta_h, & h=1,\dots,12,
@@ -629,25 +628,25 @@ $M=5$), la dinámica de relajación (Def.~2.3, A3.2, particularizada) es
 K_{h,o_k}\sin(\theta_h-\theta_{o_k})-b_{o_k}\sin\theta_{o_k}, & k=1,\dots,5,
 \label{eq:dtheta-o-mnist}
 \end{align}
-generalización directa de A4.1, Ecs.~(30)--(31), reemplazando la suma sobre un único oculto
+generalización directa de A4.1, Ecs.~(22)--(23), reemplazando la suma sobre un único oculto
 por una suma sobre $N_h=12$. La regla de decisión es \eqref{eq:Nout-decision} con
 $O=\{o_0,o_1,o_2,o_3,o_4\}\leftrightarrow\{0,1,2,3,4\}$.
 
-\begin{proposicion}[Descenso energético y convergencia: cf.\ A4.1, Prop.~5.1]
+\begin{proposicion}[Descenso energético y convergencia: cf.\ A4.1, Prop.~4.1]
 La energía asociada a \eqref{eq:dtheta-h-mnist}--\eqref{eq:dtheta-o-mnist} satisface
-$\dot E\leq0$ (misma demostración que A4.1, Prop.~5.1, sin modificación: $\dot E=-\|\nabla
+$\dot E\leq0$ (misma demostración que A4.1, Prop.~4.1, sin modificación: $\dot E=-\|\nabla
 E\|^2$); $(\SS)^{N_h+N_{out}}$ es compacto para cualquier $N_h,N_{out}$ finitos, luego (H0) es
 automática y el Corolario~1 de A1.2 (LaSalle) garantiza convergencia al conjunto de puntos
 estacionarios, independientemente de $M$.
 \end{proposicion}
 
-\section{Extensión a $M=10$ clases}
+\section{Extensión a $M=10$ clases (sustituto)}
 \label{sec:M10}
 
 Para $\mathcal D_{10}$, $\mathcal A_{\mathrm{MNIST\text{-}10}}$ reemplaza en
-\eqref{eq:dtheta-o-mnist} el rango $k=1,\dots,5$ por $k=1,\dots,10$ y añade $784\times10+12
-\times10+10=8630$ parámetros nuevos (Ec.~\eqref{eq:dP}: $797\times5=3985$ por la vía exacta,
-más los $784+12+1=797$ que corresponden a las $5$ salidas ya existentes reevaluadas... nótese
+\eqref{eq:dtheta-o-mnist} el rango $k=1,\dots,5$ por $k=1,\dots,10$ y añade, por la vía exacta
+(Ec.~\eqref{eq:dP}), $797\times5=3985$ parámetros nuevos, uno por cada combinación de las $5$
+salidas adicionales con los $797=N_{in}+N_h+1$ enlaces/sesgo por salida ya existentes; nótese
 que, formalmente, $\mathcal A_{\mathrm{MNIST\text{-}5}}$ y $\mathcal A_{\mathrm{MNIST\text{-}10}}$
 son arquitecturas \textbf{distintas e independientemente inicializadas} en este estudio --no
 se ``extiende'' una red ya entrenada de $5$ a $10$ salidas--, precisamente para que la
@@ -683,19 +682,19 @@ conjuntamente, de forma empírica, en la Sec.~\ref{sec:numerico}.
 \label{sec:EP}
 
 Se cita, sin rederivar, el Teorema de gradiente exacto de EP sobre $(\SS)^N$ (A3.3,
-Teorema~4.1, límite $\beta\to0$) y su instanciación ya ejecutada en A4.1 (Sec.~9.1, Ec.~(46)).
+Teorema~4.1, límite $\beta\to0$) y su instanciación ya ejecutada en A4.1 (Sec.~5.1, Ec.~(33)).
 Con costo
 \begin{equation}
 C(\theta_O;y)=\sum_{k=1}^{M}\big[1-\cos(\theta_{o_k}-y_k)\big], \qquad
 y_k=\begin{cases}0,&k=y\ (\text{clase correcta})\\ \pi,&k\neq y\end{cases}
 \label{eq:costo-mnist}
 \end{equation}
-(generalización directa de A4.1, Ec.~(45), a $M\in\{5,10\}$), fase libre $\theta^0(x)$ (Ec.~
+(generalización directa de A4.1, Ec.~(31), a $M\in\{5,10\}$), fase libre $\theta^0(x)$ (Ec.~
 \eqref{eq:dtheta-h-mnist}--\eqref{eq:dtheta-o-mnist}, $\beta_{\mathrm{EP}}=0$) y fase anidada
 $\theta^{\beta_{\mathrm{EP}}}(x)$ ($\dot\theta_{o_k}$ recibe el término adicional
 $-\beta_{\mathrm{EP}}\sin(\theta_{o_k}-y_k)$, sin modificar $\dot\theta_h$ ya que $\partial
 C/\partial\theta_h=0$), la regla de EP a $\beta_{\mathrm{EP}}$ finito (A1.2, Ec.~(44); A3.3,
-Ecs.~(21)--(22); A4.1, Ec.~(46)) es
+Ecs.~(21)--(22); A4.1, Ec.~(33)) es
 \begin{align}
 \Delta K_{i,h} &= \frac{\eta}{\beta_{\mathrm{EP}}}\Big[\cos(\theta_i-\theta_h^{\beta_{\mathrm{EP}}})
 -\cos(\theta_i-\theta_h^0)\Big], &
@@ -718,8 +717,8 @@ Sec.~\ref{sec:limitaciones}.
 
 \begin{observacion}[Localidad conservada a cualquier $M$]
 Cada componente de \eqref{eq:regla-ep-mnist} depende solo de las fases de los (a lo sumo) dos
-osciladores conectados por esa arista, en los dos equilibrios: la localidad de EP (A3.1,
-Obs.~6.1; A4.1, Obs.~``Un único peso, dos vecinos'') es \emph{independiente de $M$}: no
+osciladores conectados por esa arista, en los dos equilibrios: la localidad de EP (A1.2,
+Sec.~1.9; A4.1, Obs.~``Un único peso, dos vecinos'') es \emph{independiente de $M$}: no
 aparece, en ningún término de \eqref{eq:regla-ep-mnist}, una suma sobre las otras $M-1$
 salidas. El aumento de $M$ incrementa el \emph{número} de actualizaciones locales por muestra
 ($M$ nuevas componentes $\Delta K_{i,o_k},\Delta b_{o_k}$), no su \emph{naturaleza}.
@@ -782,7 +781,7 @@ $\|\dot{\boldsymbol\theta}\|=9.997\times10^{-5}$, con
 E(\theta^0(0))=16.7648 \quad\longrightarrow\quad E(\theta^{0}(x))=-46.9848
 \end{equation}
 (energía inicial en $\theta_{\mathrm{dyn}}=\mathbf0$ frente a energía en el equilibrio libre;
-descenso monótono verificado, consistente con $\dot E\leq0$, A4.1 Prop.~5.1). El equilibrio
+descenso monótono verificado, consistente con $\dot E\leq0$, A4.1 Prop.~4.1). El equilibrio
 libre en salida es
 \begin{equation}
 \theta_o^0=(3.1139,\,2.0553,\,2.2387,\,-0.2916,\,-2.8837), \qquad
@@ -875,7 +874,7 @@ Las exactitudes absolutas ($0.55$ y $0.30$ tras solo $3$ épocas, $40$ muestras 
 modestas en términos absolutos: no son el resultado de un entrenamiento optimizado ni
 comparable en escala al de A4.1 sobre Iris (150 muestras, arquitectura de $4$ nodos
 dinámicos). El objetivo de esta actividad \textbf{no} es maximizar exactitud --tarea de
-A5.1/A5.2, exactamente como en A4.1 (Sec.~11, punto 5)-- sino verificar, con números reales,
+A5.1/A5.2, exactamente como en A4.1 (Sec.~6, punto 5)-- sino verificar, con números reales,
 la dirección y consistencia interna del framework al escalar $M$: en ambos casos la exactitud
 crece monótonamente sobre train y test (ninguna señal de sobreajuste catastrófico en este
 horizonte de $3$ épocas), y la degradación al pasar de $M=5$ a $M=10$ es sustancial pero no
@@ -949,7 +948,7 @@ Equilibrio de ejemplo tras $3$ épocas, $M=10$ & $\mathbf{0.995}$ & $0.077$ & $6
 \end{tabular}
 \end{center}
 
-\begin{observacion}[Confirmación explícita, con números reales, de A4.1 Sec.~6.3: ``$r_O$ no
+\begin{observacion}[Confirmación explícita, con números reales, de A4.1 Sec.~4.3: ``$r_O$ no
 mide clasificación'']
 \label{obs:rO-no-clasificacion}
 Los dos equilibrios de ejemplo tras $3$ épocas de entrenamiento (Tabla anterior) tienen
@@ -962,7 +961,7 @@ de entrenamiento incompleto o insuficiente produce fácilmente que \emph{todas} 
 coherencia de fase de grupo) sin que exista, entre ellas, un ganador claramente distinguido
 en el sentido de $\arg\max_kS_k$ (de hecho ambos ejemplos tienen $S_k\lesssim-0.85$ para
 \emph{todas} las clases: Sec.~\ref{sec:numerico}). Esto reproduce, con datos concretos, la
-advertencia formal de A4.1 (Sec.~6.3): la variable de clasificación es $\arg\max_kS_k$, un
+advertencia formal de A4.1 (Sec.~4.3): la variable de clasificación es $\arg\max_kS_k$, un
 funcional de \emph{orden}, no de sincronización de grupo; $r_O$ alto es compatible con
 clasificación arbitrariamente mala.
 \end{observacion}
@@ -983,8 +982,8 @@ demostrada; se señala como candidato a verificación sistemática en A5.1/A5.2.
 \section{Topología y espectro}
 \label{sec:topologia}
 
-Se retoma la Proposición~6.1 de A4.1 (hessiana como laplaciano aterrizado
-$\mathcal H=D-A+G$, A3.2 Prop.~5.1) sin modificación estructural, evaluada en los dos
+Se retoma la derivación de A4.1 (Prop.~4.3) de la hessiana como laplaciano aterrizado
+$\mathcal H=D-A+G$ (A3.2, Prop.~6.1) sin modificación estructural, evaluada en los dos
 equilibrios de ejemplo de la Sec.~\ref{sec:numerico} ($M=5$: $\mathcal H\in\R^{17\times17}$;
 $M=10$: $\mathcal H\in\R^{22\times22}$, dimensión $N_h+N_{out}$ en ambos casos, consistente
 con \eqref{eq:def-arq-mnist}).
@@ -1022,7 +1021,7 @@ $\lambda_{\min}$ es \emph{mayor} en el ejemplo de $M=10$ ($2.531$) que en el de 
 $M=5$'' en general. Son dos equilibrios de dos redes independientemente inicializadas y
 entrenadas (Sec.~\ref{sec:M10}), evaluados sobre muestras de test distintas; el valor de
 $\lambda_{\min}$ depende de los pesos concretos alcanzados por EP y del punto de equilibrio
-específico, no solo de $M$. Aplicando la Prop.~5.3 de A3.2 (condición de signo suficiente):
+específico, no solo de $M$. Aplicando la Prop.~6.3 de A3.2 (condición de signo suficiente):
 en ambos casos, la estructura en estrella centrada en cada $o_k$ (aristas $I$-$O$ y $H$-$O$,
 sin aristas $O$-$O$) garantiza --si los pesos efectivos $A_{kl}=K_{kl}\cos(\theta_k^\ast-
 \theta_l^\ast)$ y los términos aterrizantes $g_k$ son mayoritariamente no negativos, lo
@@ -1032,7 +1031,7 @@ analíticamente por $M$ solamente, sino por la interacción completa de $(K,b,\t
 \end{observacion}
 
 \begin{observacion}[Relación con la MSF: sin cambios respecto de A4.1]
-La discusión de A4.1 (Sec.~5.4: la Master Stability Function clásica de Pecora--Carroll
+La discusión de A4.1 (Sec.~4.5: la Master Stability Function clásica de Pecora--Carroll
 \cite{pecora1998} no es aplicable porque la red es heterogénea y el régimen relevante es un
 punto fijo aislado, no una variedad de sincronización completa) se traslada sin modificación
 a $\mathcal A_{\mathrm{MNIST}\text{-}M}$ para cualquier $M$: $\Psi(\lambda)=-\lambda$
@@ -1098,7 +1097,7 @@ espacial local, Sec.~\ref{sec:extension}) --no una limitación de \emph{expresiv
 Prop.~\ref{prop:no-separable-cita} y el certificado de la Sec.~\ref{sec:certificado} no
 dependen en ningún paso de la estructura espacial. Introducir una topología con estructura de
 vecindad (análoga a un campo receptivo convolucional) es una extensión legítima del
-framework de A3.2 (que permite grafos $C$ arbitrarios, Def.~2.1) pero queda, por el mismo
+framework de A3.2 (que permite grafos $C$ arbitrarios, Def.~1.1) pero queda, por el mismo
 principio de alcance declarado en A3.1/A4.1, fuera de esta actividad y remitida a trabajo
 futuro.
 \end{observacion}

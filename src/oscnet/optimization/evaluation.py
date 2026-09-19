@@ -42,6 +42,7 @@ import numpy as np
 from oscnet.experiments import general_ep as ep
 
 from . import topology as topo
+from .memetic import EPRecipe, MemeticConfig, MemeticOptimizer, MemeticResult
 
 # ---------------------------------------------------------------------------
 # Evaluation budget (outer Sec. 9/10, "Presupuesto de evaluaciones")
@@ -166,6 +167,96 @@ def free_to_full_K(spec: topo.TopologySpec, P: dict) -> tuple[np.ndarray, np.nda
 
 
 # ---------------------------------------------------------------------------
+# Structural pre-filter ("fidelity 0"): O(|E(a)|) checks on the topology
+# alone, no EP/training at all. Grounded directly in A5.2's own Observacion
+# `no-caja-negra` (Sec. `aplicacion`): I-O connectivity and the
+# grounded-Laplacian sign-sufficiency criterion (A3.2 Prop. 5.3: "A_kl y g_k
+# mayoritariamente no negativos garantiza H succ 0") are both checkable
+# without training anything, and the text explicitly recommends using them
+# as feasibility filters BEFORE any costly EP evaluation. The concrete
+# "fidelity 0" plumbing here (as a 4th, cheaper-than-FAST stage ahead of
+# FAST/STANDARD/FULL) and the tightened ``delta_min_h`` default used with it
+# are this session's own engineering choices, not literally spelled out in
+# the .tex -- see cambios.md.
+# ---------------------------------------------------------------------------
+
+
+def structural_prefilter(
+    spec: topo.TopologySpec,
+    z: np.ndarray,
+    delta_min_h: int | None = None,
+    require_spectral_sign_ok: bool = True,
+) -> tuple[bool, str]:
+    """Zero-cost (no EP, no trained lambda) feasibility/plausibility check
+    on a candidate architecture ``z`` alone.
+
+    Two independent checks, both O(|E(a)|):
+
+    1. **Topological feasibility** (``topo.is_feasible``, with the given
+       ``delta_min_h`` -- see ``topology.is_feasible``/``repair``): I-O
+       connectivity and (optionally) the minimum hidden-fan-in requirement.
+    2. **Nominal sign-sufficiency proxy** (only if
+       ``require_spectral_sign_ok``): builds a NOMINAL grounded Laplacian
+       assuming every live edge carries a fixed positive nominal coupling
+       K_ij=1 and every free (H/O) node has ground bias g_i=1, and checks
+       ``spectral_margin(...) > 0``. This is the sign-sufficiency criterion
+       of A3.2 Prop. 5.3 ("K, g mayoritariamente no negativos garantiza
+       H succ 0") evaluated at its own best case (all-nonnegative by
+       construction). It is a NECESSARY-condition-style proxy for "this
+       topology is *capable of* a stable, well-posed equilibrium under some
+       all-nonnegative coupling assignment" -- it is emphatically NOT a
+       guarantee that the actual trained K (of arbitrary sign, from EP) will
+       satisfy H succ 0: sign-sufficiency itself is only sufficient, not
+       necessary, for H succ 0 (A3.2 Prop. 5.3's own framing), so a
+       topology that fails this nominal check might still admit a
+       PD H after training with a different (non-uniform-sign) K, and a
+       topology that passes it is not thereby guaranteed a trained result.
+       It is used here purely as a cheap pre-filter to reject architectures
+       that cannot even achieve H succ 0 under the most favorable sign
+       assignment, before spending any EP budget on them.
+
+    Returns ``(ok, reason)``: ``reason`` is ``"ok"`` on success, else a short
+    string naming which check failed (and why), for logging/debugging.
+    """
+    arch = topo.decode(spec, z)
+    feasible_ok, violations = topo.is_feasible(arch, delta_min=1, delta_min_h=delta_min_h)
+    if not feasible_ok:
+        return False, "infeasible: " + ",".join(violations)
+
+    if require_spectral_sign_ok:
+        masks = topo.z_to_masks(spec, z)
+        n_in, n_h, n_out = spec.n_in, spec.n_h, spec.n_out
+        N = n_in + n_h + n_out
+
+        def sl(part: str) -> slice:
+            if part == "I":
+                return slice(0, n_in)
+            if part == "H":
+                return slice(n_in, n_in + n_h)
+            return slice(n_in + n_h, N)
+
+        K = np.zeros((N, N))
+        K[sl("I"), sl("H")] = masks["mask_ih"].astype(float)
+        K[sl("H"), sl("I")] = masks["mask_ih"].T.astype(float)
+        K[sl("I"), sl("O")] = masks["mask_io"].astype(float)
+        K[sl("O"), sl("I")] = masks["mask_io"].T.astype(float)
+        K[sl("H"), sl("O")] = masks["mask_ho"].astype(float)
+        K[sl("O"), sl("H")] = masks["mask_ho"].T.astype(float)
+        K[sl("H"), sl("H")] = masks["mask_hh"].astype(float)
+        K[sl("O"), sl("O")] = masks["mask_oo"].astype(float)
+
+        g = np.zeros(N)
+        g[sl("H")] = 1.0
+        g[sl("O")] = 1.0
+
+        margin = spectral_margin(grounded_laplacian(K, g=g))
+        if margin <= 0:
+            return False, f"nominal_spectral_margin<=0 ({margin:.4g})"
+
+    return True, "ok"
+
+
+# ---------------------------------------------------------------------------
 # Result dataclass: raw components kept separate (outer Sec. 9)
 # ---------------------------------------------------------------------------
 
@@ -201,6 +292,16 @@ class ArchitectureEvaluator:
     calling, so the last call that crosses the threshold still completes
     (simplifies bookkeeping without ever silently skipping an evaluation the
     caller explicitly requested).
+
+    ``prefilter`` (default ``False``, EXTENSION beyond A5.2's own three named
+    fidelities FAST/STANDARD/FULL -- see ``structural_prefilter`` and
+    cambios.md): when enabled, every call first runs the zero-cost
+    ``structural_prefilter`` check (``O(|E(a)|)``, no EP at all) and, if it
+    fails, returns immediately with ``fidelity="prefilter_reject"`` and a
+    large failing ``J`` -- crucially, WITHOUT calling ``budget.spend(...)``,
+    since no EP was run and therefore no evaluation-budget cost was
+    incurred. A candidate that passes the prefilter proceeds through the
+    normal EP pipeline exactly as before, still spending budget as usual.
     """
 
     spec: topo.TopologySpec
@@ -215,8 +316,28 @@ class ArchitectureEvaluator:
     use_io: bool = True
     eta: float = 0.5
     beta: float = 0.2
+    prefilter: bool = False
+    prefilter_delta_min_h: int | None = None
+    prefilter_require_spectral_sign_ok: bool = True
+    prefilter_reject_J: float = 1e6
 
     def __call__(self, z: np.ndarray) -> EvalResult:
+        if self.prefilter:
+            ok, reason = structural_prefilter(
+                self.spec, z, delta_min_h=self.prefilter_delta_min_h,
+                require_spectral_sign_ok=self.prefilter_require_spectral_sign_ok,
+            )
+            if not ok:
+                arch = topo.decode(self.spec, z)
+                # No budget.spend() here -- rejected at fidelity 0, no EP ran,
+                # so this candidate must not consume any evaluation budget.
+                return EvalResult(
+                    z=z.copy(), architecture=arch, fidelity="prefilter_reject",
+                    loss=float("inf"), accuracy=0.0, n_edges=int(z.sum()),
+                    spectral_margin_inv=float("inf"), relax_time=0.0,
+                    J=self.prefilter_reject_J, params={"_prefilter_reason": reason},
+                )
+
         arch = topo.decode(self.spec, z)
         masks = topo.z_to_masks(self.spec, z)
         use_hh = bool(np.any(masks["mask_hh"]))
@@ -286,6 +407,99 @@ class ArchitectureEvaluator:
 # ---------------------------------------------------------------------------
 
 
+@dataclass(frozen=True)
+class SuccessiveHalvingConfig:
+    """Fidelity ladder + promotion fractions for successive-halving (Sec.
+    `evaluacion-costo`, "Entrenamiento parcial mediante EP y promocion de
+    candidatos": "estructura identica a un torneo de eliminacion
+    progresiva"). Default is a literal 3-rung halving ladder: evaluate the
+    whole candidate set at FAST, keep the top 50% for STANDARD, keep the top
+    50% of *those* (25% of the original set) for FULL, and report the best
+    FULL result -- concentrating the expensive near-full-EP budget on a
+    shrinking shortlist, exactly per the spec's framing. Not a bias-free
+    selection (Observacion `sesgo-fidelidad`): a candidate that looks worse
+    than the promotion cutoff at a low fidelity is eliminated even if it
+    would have ranked better at a higher one -- this is a known, documented
+    limitation, not something this mechanism tries to correct.
+    """
+
+    fidelities: tuple[FidelityConfig, ...] = (FAST, STANDARD, FULL)
+    promote_fraction: tuple[float, ...] = (0.5, 0.5)
+
+    def __post_init__(self) -> None:
+        if len(self.promote_fraction) != len(self.fidelities) - 1:
+            raise ValueError(
+                "promote_fraction must have exactly len(fidelities)-1 entries "
+                f"(got {len(self.promote_fraction)} for {len(self.fidelities)} fidelities)"
+            )
+
+
+@dataclass
+class SuccessiveHalvingEvaluator:
+    """Runs the successive-halving ladder of ``SuccessiveHalvingConfig`` over
+    an explicit candidate set ``zs``.
+
+    ``run(zs)`` returns one ``EvalResult`` per input candidate that was
+    evaluated at least once, in input order (omitted only if the budget was
+    already exhausted before phase 0 ever reached that candidate -- an
+    extreme-budget edge case):
+    a candidate eliminated at phase p keeps the result computed at phase p's
+    fidelity (its last actual evaluation); a candidate that survives to the
+    end carries the highest fidelity's result. Every phase's evaluations go
+    through a fresh ``ArchitectureEvaluator`` (or ``evaluator_factory``, for
+    testing/composition) bound to that phase's ``FidelityConfig``, so
+    ``EvaluationBudget`` accounting (weighted by ``FidelityConfig.weight``)
+    is respected exactly as for a single-fidelity run -- later phases simply
+    evaluate fewer candidates, so the total spend shrinks automatically as
+    the ladder progresses.
+    """
+
+    spec: topo.TopologySpec
+    X: np.ndarray
+    y: np.ndarray
+    config: SuccessiveHalvingConfig = field(default_factory=SuccessiveHalvingConfig)
+    mu1: float = 0.01
+    mu2: float = 0.0
+    mu3: float = 0.0
+    seed: int = 0
+    budget: EvaluationBudget | None = None
+    use_io: bool = True
+    eta: float = 0.5
+    beta: float = 0.2
+    evaluator_factory: Callable[[FidelityConfig], Callable] | None = None
+
+    def _evaluator_for(self, fidelity: FidelityConfig):
+        if self.evaluator_factory is not None:
+            return self.evaluator_factory(fidelity)
+        return ArchitectureEvaluator(
+            self.spec, self.X, self.y, fidelity=fidelity, mu1=self.mu1, mu2=self.mu2, mu3=self.mu3,
+            seed=self.seed, budget=self.budget, use_io=self.use_io, eta=self.eta, beta=self.beta,
+        )
+
+    def run(self, zs: list[np.ndarray]) -> list[EvalResult]:
+        results: dict[int, EvalResult] = {}
+        alive = list(range(len(zs)))
+        n_phases = len(self.config.fidelities)
+        for phase, fidelity in enumerate(self.config.fidelities):
+            if not alive:
+                break
+            evaluator = self._evaluator_for(fidelity)
+            for i in alive:
+                if self.budget is not None and self.budget.exhausted():
+                    continue
+                results[i] = evaluator(zs[i])
+            alive = sorted(alive, key=lambda i: results[i].J if i in results else float("inf"))
+            if phase < n_phases - 1:
+                frac = self.config.promote_fraction[phase]
+                n_promote = max(1, int(round(len(alive) * frac)))
+                alive = alive[:n_promote]
+        return [results[i] for i in range(len(zs)) if i in results]
+
+    def best(self, zs: list[np.ndarray]) -> EvalResult:
+        results = self.run(zs)
+        return min(results, key=lambda r: r.J)
+
+
 @dataclass
 class CountingEvaluator:
     """Wrap any ``fn(z) -> float`` (a cost J(a) to minimize) so it respects
@@ -310,3 +524,95 @@ def as_J(result) -> float:
     ``hybrid.py`` so both toy float evaluators and ``ArchitectureEvaluator``
     work interchangeably."""
     return float(getattr(result, "J", result))
+
+
+# ---------------------------------------------------------------------------
+# Memetic final retrain (A5.1 Sec. hibrido, scheme B) as a replacement for
+# an ad hoc "N random lambda_0 seeds, keep the one with lowest final EP cost"
+# brute-force retrain of an already-selected architecture. See cambios.md
+# for why this belongs here rather than in ArchitectureEvaluator: the
+# per-candidate path used inside the GA/SA/hybrid search loop is meant to
+# stay cheap and simple (many candidates, low fidelity); this function is
+# specifically the more expensive, more reliable FINAL retrain of one
+# already-chosen architecture, so it is a sibling entry point, not a mode of
+# ArchitectureEvaluator.
+# ---------------------------------------------------------------------------
+
+
+def train_architecture_memetic(
+    spec: topo.TopologySpec,
+    z_or_masks: np.ndarray | dict,
+    X: np.ndarray,
+    y: np.ndarray,
+    memetic_config: MemeticConfig | None = None,
+    recipe: EPRecipe | None = None,
+) -> tuple[dict, EvalResult]:
+    """Train lambda for a FIXED architecture via ``memetic.MemeticOptimizer``
+    instead of a single plain EP run (or a brute-force multi-seed loop),
+    honestly evaluated on the full ``(X, y)`` at the end (see
+    ``MemeticOptimizer.run``'s final full-dataset reevaluation).
+
+    ``z_or_masks`` is either a binary edge vector ``z`` over ``spec``'s
+    E_max (decoded via ``topo.z_to_masks``) or an already-built mask dict
+    (``mask_ih``/``mask_io``/``mask_ho``/``mask_hh``/``mask_oo``) -- the
+    latter lets a caller skip re-deriving masks from ``z`` when it already
+    has them (e.g. straight from a GA/SA search result).
+
+    Returns ``(best_P, EvalResult)``: ``EvalResult`` mirrors
+    ``ArchitectureEvaluator``'s contract (same fields, ``fidelity="memetic"``)
+    so this can be dropped into any place that already consumes
+    ``EvalResult`` (reporting, comparison against a brute-force baseline,
+    etc.), with ``EvalResult.params`` set to the memetic winner's ``P`` and
+    an extra ``.J`` equal to the final full-dataset loss (mu1/mu2/mu3
+    architecture penalties are not re-applied here: the architecture itself
+    is fixed and already chosen, only lambda is being retrained).
+    """
+    if isinstance(z_or_masks, dict):
+        masks = z_or_masks
+        z = None  # not reconstructed from masks; EvalResult.z/n_edges are best-effort (see below)
+    else:
+        z = np.asarray(z_or_masks)
+        masks = topo.z_to_masks(spec, z)
+
+    use_hh = bool(np.any(masks.get("mask_hh"))) if masks.get("mask_hh") is not None else False
+    use_oo = bool(np.any(masks.get("mask_oo"))) if masks.get("mask_oo") is not None else False
+
+    cfg = memetic_config if memetic_config is not None else MemeticConfig()
+    rec = recipe if recipe is not None else EPRecipe()
+
+    optimizer = MemeticOptimizer(
+        n_in=spec.n_in, n_h=spec.n_h, n_out=spec.n_out, X=X, y=y,
+        config=cfg, recipe=rec, masks=masks, use_hh=use_hh, use_oo=use_oo,
+    )
+    result: MemeticResult = optimizer.run()
+
+    arch = topo.decode(spec, z) if z is not None else None
+    if z is not None:
+        n_edges = int(z.sum())
+    else:
+        # Best-effort edge count straight from masks: IH/HO/IO are directed
+        # (n_in,n_h)-style blocks (no double counting), HH/OO are symmetric
+        # (i,j) and (j,i) both set for one undirected edge, so halved.
+        n_edges = 0
+        for key in ("mask_ih", "mask_io", "mask_ho"):
+            m = masks.get(key)
+            if m is not None:
+                n_edges += int(np.count_nonzero(m))
+        for key in ("mask_hh", "mask_oo"):
+            m = masks.get(key)
+            if m is not None:
+                n_edges += int(np.count_nonzero(m)) // 2
+
+    eval_result = EvalResult(
+        z=z if z is not None else np.zeros(spec.n_emax, dtype=np.int8),
+        architecture=arch,
+        fidelity="memetic",
+        loss=result.best_loss,
+        accuracy=result.best_accuracy,
+        n_edges=n_edges,
+        spectral_margin_inv=0.0,
+        relax_time=float(rec.steps_free),
+        J=result.best_loss,
+        params=result.best_P,
+    )
+    return result.best_P, eval_result

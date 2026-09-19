@@ -229,6 +229,7 @@ def is_feasible(
     arch: Architecture,
     delta_max: int | None = None,
     delta_min: int = 1,
+    delta_min_h: int | None = None,
 ) -> tuple[bool, list[str]]:
     """Check A_fact membership. Returns (ok, list of violated constraint names).
 
@@ -236,6 +237,20 @@ def is_feasible(
     (edges are drawn from E_max, which never contains {i,i}, and are stored
     as an unordered frozenset), so only degree bounds and I-O connectivity
     are actually checked here.
+
+    ``delta_min_h`` (default ``None`` = disabled, reproducing prior
+    behaviour exactly) is an EXTENSION beyond Sec. `restricciones`'s generic
+    Delta_min (A5.2 does not itself distinguish a per-partition minimum
+    degree): a separate, typically stricter minimum in-degree/aggregation
+    requirement applying only to ``H``-partition nodes, motivated by the
+    empirical finding (see cambios.md) that a hidden oscillator with only
+    one neighbor never aggregates information from more than one source and
+    is therefore representationally inert for any interaction-requiring
+    task, even though it trivially satisfies the generic ``delta_min>=1``
+    dead-oscillator exclusion. When set, it is checked *in addition to* (not
+    instead of) ``delta_min`` -- a hidden node must satisfy
+    ``max(delta_min, delta_min_h)`` in effect, since both violations are
+    accumulated independently and either one alone marks the node infeasible.
     """
     violations: list[str] = []
     degrees = arch.degrees()
@@ -244,6 +259,8 @@ def is_feasible(
             violations.append(f"degree_min:{node}")
         if delta_max is not None and d > delta_max:
             violations.append(f"degree_max:{node}")
+        if delta_min_h is not None and node[0] == "H" and d < delta_min_h:
+            violations.append(f"degree_min_h:{node}")
     if not io_connectivity_ok(arch):
         violations.append("io_connectivity")
     return (len(violations) == 0, violations)
@@ -254,6 +271,7 @@ def repair(
     rng: np.random.Generator,
     delta_max: int | None = None,
     delta_min: int = 1,
+    delta_min_h: int | None = None,
     max_attempts: int = 10_000,
 ) -> Architecture:
     """Add minimal edges to restore I-O connectivity and/or minimum degree.
@@ -266,6 +284,11 @@ def repair(
     offending node (documented deviation: the spec only prescribes repair
     for connectivity/min-degree; capping delta_max requires removal, done
     carefully so as to never break I-O connectivity).
+
+    ``delta_min_h`` (default ``None``, see ``is_feasible``) is repaired the
+    same way as a generic min-degree violation (add edges touching the
+    starved hidden node) -- passing ``None`` reproduces today's exact
+    behaviour (no regression to existing callers/tests).
     """
     edges = set(arch.edges)
     spec = arch.spec
@@ -278,12 +301,12 @@ def repair(
     while attempts < max_attempts:
         attempts += 1
         a = current()
-        ok, violations = is_feasible(a, delta_max=delta_max, delta_min=delta_min)
+        ok, violations = is_feasible(a, delta_max=delta_max, delta_min=delta_min, delta_min_h=delta_min_h)
         if ok:
             return a
 
         # Fix min-degree / connectivity violations by adding an edge.
-        deg_min_violations = [v for v in violations if v.startswith("degree_min:")]
+        deg_min_violations = [v for v in violations if v.startswith("degree_min:") or v.startswith("degree_min_h:")]
         conn_violation = "io_connectivity" in violations
         deg_max_violations = [v for v in violations if v.startswith("degree_max:")]
 
@@ -353,9 +376,10 @@ def random_feasible_z(
     rho0: float = 0.3,
     delta_max: int | None = None,
     delta_min: int = 1,
+    delta_min_h: int | None = None,
 ) -> np.ndarray:
     arch = random_architecture(spec, rng, rho0=rho0)
-    arch = repair(arch, rng, delta_max=delta_max, delta_min=delta_min)
+    arch = repair(arch, rng, delta_max=delta_max, delta_min=delta_min, delta_min_h=delta_min_h)
     return encode(arch)
 
 
@@ -379,6 +403,15 @@ def z_to_masks(spec: TopologySpec, z: np.ndarray) -> dict[str, np.ndarray]:
     mask_hh = np.zeros((n_h, n_h), dtype=bool)
     mask_oo = np.zeros((n_out, n_out), dtype=bool)
 
+    # NOTE: ``_canon`` sorts each edge's endpoints lexicographically by
+    # (partition, index), and "H" < "I" < "O" as strings -- so an I-H edge is
+    # stored as ((H,h),(I,i)), the REVERSE of the order it was generated in
+    # by ``block(...)`` above. Unpacking positionally (assuming the first
+    # endpoint is always the I/H/H/O/I side for IH/HO/OO/IO respectively)
+    # silently mislabels I<->H indices for every IH edge, which only stayed
+    # invisible while every test/example happened to use n_in == n_h. Fixed
+    # by reading each endpoint's partition tag explicitly instead of
+    # trusting positional order.
     start, end = spec.block_slices["HH"]
     for k in range(start, end):
         (_, i), (_, j) = spec.edges[k]
@@ -386,13 +419,17 @@ def z_to_masks(spec: TopologySpec, z: np.ndarray) -> dict[str, np.ndarray]:
             mask_hh[i, j] = mask_hh[j, i] = True
     start, end = spec.block_slices["IH"]
     for k in range(start, end):
-        (_, i), (_, h) = spec.edges[k]
+        a, b = spec.edges[k]
         if z[k]:
+            i = a[1] if a[0] == "I" else b[1]
+            h = a[1] if a[0] == "H" else b[1]
             mask_ih[i, h] = True
     start, end = spec.block_slices["HO"]
     for k in range(start, end):
-        (_, h), (_, o) = spec.edges[k]
+        a, b = spec.edges[k]
         if z[k]:
+            h = a[1] if a[0] == "H" else b[1]
+            o = a[1] if a[0] == "O" else b[1]
             mask_ho[h, o] = True
     start, end = spec.block_slices["OO"]
     for k in range(start, end):
@@ -401,8 +438,10 @@ def z_to_masks(spec: TopologySpec, z: np.ndarray) -> dict[str, np.ndarray]:
             mask_oo[i, j] = mask_oo[j, i] = True
     start, end = spec.block_slices["IO"]
     for k in range(start, end):
-        (_, i), (_, o) = spec.edges[k]
+        a, b = spec.edges[k]
         if z[k]:
+            i = a[1] if a[0] == "I" else b[1]
+            o = a[1] if a[0] == "O" else b[1]
             mask_io[i, o] = True
 
     return {"mask_ih": mask_ih, "mask_io": mask_io, "mask_ho": mask_ho, "mask_hh": mask_hh, "mask_oo": mask_oo}

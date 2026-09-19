@@ -72,13 +72,26 @@ from .evaluation import (
     EvalResult,
     EvaluationBudget,
     FidelityConfig,
+    SuccessiveHalvingConfig,
+    SuccessiveHalvingEvaluator,
     as_J,
     free_to_full_K,
     grounded_laplacian,
     spectral_margin,
+    structural_prefilter,
+    train_architecture_memetic,
 )
 from .genetic import GAConfig, GAResult, GenerationRecord, PopulationOptimizer
 from .hybrid import HybridConfig, HybridOptimizer, HybridResult
+from .memetic import (
+    EPRecipe,
+    MemeticConfig,
+    MemeticGenerationRecord,
+    MemeticOptimizer,
+    MemeticResult,
+    crossover as memetic_crossover,
+    mutate as memetic_mutate,
+)
 from .topology import (
     Architecture,
     TopologySpec,
@@ -95,6 +108,19 @@ from .topology import (
     z_to_masks,
 )
 from .trajectory import SAConfig, SAResult, SAStepRecord, TrajectoryOptimizer, metropolis_accept
+from .topology_layered import (
+    LayeredArchitecture,
+    LayeredArchitectureEvaluator,
+    LayeredEvalResult,
+    LayeredGAResult,
+    LayeredGenotype,
+    LayeredPopulationOptimizer,
+    LayeredSAResult,
+    LayeredTopologySpec,
+    LayeredTrajectoryOptimizer,
+    build_layered_emax,
+)
+from . import topology_layered
 
 __all__ = [
     "Architecture", "TopologySpec", "build_emax", "encode", "decode",
@@ -103,8 +129,15 @@ __all__ = [
     "FidelityConfig", "FAST", "STANDARD", "FULL", "FIDELITIES",
     "ArchitectureEvaluator", "CountingEvaluator", "EvalResult",
     "EvaluationBudget", "as_J", "grounded_laplacian", "spectral_margin",
-    "free_to_full_K",
+    "free_to_full_K", "SuccessiveHalvingConfig", "SuccessiveHalvingEvaluator",
+    "structural_prefilter", "train_architecture_memetic",
     "GAConfig", "GAResult", "GenerationRecord", "PopulationOptimizer",
     "SAConfig", "SAResult", "SAStepRecord", "TrajectoryOptimizer", "metropolis_accept",
     "HybridConfig", "HybridOptimizer", "HybridResult",
+    "EPRecipe", "MemeticConfig", "MemeticGenerationRecord", "MemeticOptimizer",
+    "MemeticResult", "memetic_crossover", "memetic_mutate",
+    "LayeredArchitecture", "LayeredArchitectureEvaluator", "LayeredEvalResult",
+    "LayeredGAResult", "LayeredGenotype", "LayeredPopulationOptimizer",
+    "LayeredSAResult", "LayeredTopologySpec", "LayeredTrajectoryOptimizer",
+    "build_layered_emax", "topology_layered",
 ]

@@ -70,8 +70,8 @@ $H = \{n+1,\dots,n+n_{oc}\}$;
 $O = \{n+n_{oc}+1,\dots,n+n_{oc}+n_{sal}\}$;
 \item $V := I \cup H \cup O$, $N := |V| = n+n_{oc}+n_{sal}$;
 \item $C \subseteq \{\{i,j\} : i,j\in V,\, i\neq j\}$ es el grafo de acoplamiento (conjunto
-de aristas admisibles, cada una con peso entrenable $K_{ij}=K_{ji}\in\R$, $K_{ij}\neq 0
-\iff \{i,j\}\in C$);
+de aristas admisibles, cada una con peso entrenable $K_{ij}=K_{ji}\in\R$, con
+$K_{ij}=0$ si $\{i,j\}\notin C$);
 \item $\beta\in\{0,1\}$ indica ausencia ($\beta=0$) o presencia ($\beta=1$) de \emph{sesgo}:
 si $\beta=1$ se agrega un oscilador de referencia \textbf{fijo} $\theta_0 \equiv 0$,
 externo a $V$ (no dinámico, no determinado por los datos), acoplado a un subconjunto
@@ -92,7 +92,7 @@ E(\theta_{H\cup O};\,\theta_I, K, b) \;=\; -\sum_{\{i,j\}\in C} K_{ij}\cos(\thet
 \end{equation}
 donde la suma recorre cada arista una vez. Esta es la generalización directa de la energía
 de Kuramoto con pesos $K_{ij}$ de A1.1 (Sec.~1.6.3, ec.~(32)) y del modelo basado en
-energía $E_\theta(\varphi)$ de A1.2 (Sec.~1.10, ec.~(40)), a la que se añade el término de
+energía $E_\theta(\varphi)$ de A1.2 (Sec.~1.11, ec.~(40)), a la que se añade el término de
 sesgo, en perfecta analogía estructural con el término $b_i\rho(s_i)$ del modelo de
 Hopfield (A1.2, ec.~(11); A1.1, ec.~(31)). Solo los osciladores en $H\cup O$ son variables
 dinámicas de \eqref{eq:E-general}; $\theta_I$ y $\theta_0$ son parámetros fijos (datos y
@@ -119,8 +119,8 @@ contraria.
 La codificación de un bit es $\varphi:\{0,1\}\to \SS$, $\varphi(0)=0$, $\varphi(1)=\pi$, de
 modo que $\theta_k = \varphi(x_k)$ para $k\in I$ y entrada $x=(x_1,\dots,x_n)\in\{0,1\}^n$
 (A1.1, Sec.~1.9.2, codificación binaria por desfase, especializada al caso absoluto
-$\theta_j\equiv 0$). Nótese que $\{0,\pi\}\cong \Z_2$ es el único subgrupo propio no
-trivial de $\SS\cong U(1)$, y $\varphi$ es un isomorfismo $(\{0,1\},\oplus)\to(\Z_2,+)$.
+$\theta_j\equiv 0$). Nótese que $\{0,\pi\}\cong \Z_2$ es el único subgrupo de orden 2 de
+$\SS\cong U(1)$, y $\varphi$ es un isomorfismo $(\{0,1\},\oplus)\to(\Z_2,+)$.
 
 Una \emph{decodificación} es una función $D:(\SS)^{n_{sal}}\to\{0,1\}$ aplicada a
 $\theta_O^\ast$, el equilibrio alcanzado por \eqref{eq:dinamica}. Se distinguen dos clases,
@@ -185,7 +185,11 @@ $H=\{h\}$, $O=\{o\}$. Grados de libertad dinámicos: $2$.
 
 \paragraph{B.1 Sin sesgo.} Cualquier topología $C$ sobre $\{1,2,h,o\}$: \textbf{no resuelve
 XOR}, por el Teorema~\ref{teo:imposibilidad} (válido para cualquier $n_{oc}$, en
-particular $n_{oc}=1$), independientemente de qué aristas estén presentes en $C$.
+particular $n_{oc}=1$), independientemente de qué aristas estén presentes en $C$. Este
+veredicto está probado bajo selección de mínimo global de la energía (o el protocolo de
+inicialización simétrica de la Prop.~\ref{prop:justificacion-Hpi}); su extensión al régimen
+de relajación genérica con condición inicial arbitraria e independiente por patrón —el
+usado en la verificación numérica de A3.1— no está demostrada aquí y queda abierta.
 
 \paragraph{B.2 Con sesgo.} Esta es exactamente la arquitectura resuelta y verificada en
 A3.1 (dos entradas -- una oculta -- una salida, con sesgo). \textbf{Resuelve XOR}; no se
@@ -199,7 +203,8 @@ condiciones necesarias para la lectura absoluta, siendo A3.1 el caso frontera ex
 \subsection{C. Dos ocultas, una salida}
 
 $H=\{h_1,h_2\}$, $O=\{o\}$, con sesgo ($\beta=1$; el caso sin sesgo cae bajo el
-Teorema~\ref{teo:imposibilidad} y queda descartado sin más análisis). Grados de libertad
+Teorema~\ref{teo:imposibilidad} —bajo selección de mínimo global, cf.\ observación tras
+dicho teorema— y queda descartado sin más análisis en ese régimen). Grados de libertad
 dinámicos: $3$.
 
 Simetría de grafo: si los pesos de entrada a ambas ocultas son intercambiables
@@ -271,7 +276,7 @@ $\tilde\theta_i$ aislada, a diferencia del término de sesgo $-b_i\cos(\theta_i-
 $\theta_0$ fijo, que \emph{no} es invariante bajo el corrimiento salvo que se traslade
 también $\theta_0$), cada sumando es invariante, y por tanto también lo es $\tilde E$. Esto
 generaliza, sin requerir grafo completo ni pesos uniformes, la observación de A1.2
-(Sec.~1.10, Observación posterior a ec.~(42)) sobre la simetría global de fase de la
+(Sec.~1.11, Observación posterior a ec.~(42)) sobre la simetría global de fase de la
 energía de Kuramoto. $\blacksquare$
 \end{proof}
 
@@ -317,6 +322,19 @@ $x\mapsto\theta_{H\cup O}^\ast(x)$ satisface la correspondencia de inversión
 (hipótesis (H$\pi$), justificada más abajo). Entonces ninguna decodificación absoluta $D$
 (Def.~\ref{def:decod}) satisface \eqref{eq:objetivo}: $\mathcal A$ no resuelve XOR, sea
 cual sea $C$ (completo o no) y sean cuales sean los pesos $K$.
+
+Para $n_{oc}=0$ (H$\pi$) es automática bajo relajación genérica desde condición inicial
+arbitraria, porque el equilibrio es único (Prop.~\ref{prop:justificacion-Hpi} más abajo y
+Sec.~\ref{sec:0oculta-sesgo}), de modo que el alcance del teorema para A.1 es incondicional.
+Para $n_{oc}\geq1$, en cambio, la Proposición~\ref{prop:justificacion-Hpi} solo establece
+(H$\pi$) bajo selección de mínimo global de la energía (o, equivalentemente, bajo un
+protocolo de condición inicial acoplada artificialmente entre $x$ y $\mathbf1\oplus x$); el
+alcance del teorema para $n_{oc}\geq1$ (en particular B.1 y el caso general de C sin sesgo,
+Sec.~\ref{sec:catalogo}) queda por tanto limitado a ese régimen. Su validez bajo el
+protocolo de relajación genérica con dato inicial arbitrario e independiente por patrón
+—el efectivamente empleado en la verificación numérica de A3.1— no se demuestra en este
+documento y se deja como extensión abierta (véase la discusión tras la
+Proposición~\ref{prop:justificacion-Hpi}).
 \end{teorema}
 
 \begin{proof}
@@ -371,11 +389,22 @@ $\theta(t;\mathbf1\oplus x)$ para todo $t$, y el límite $t\to\infty$ da
 \end{proof}
 
 \begin{observacion}
-El Teorema~\ref{teo:imposibilidad} es deliberadamente independiente de $n_{oc}$: la
-demostración no usa en ningún paso el número ni la topología de las unidades ocultas, solo
-la ausencia de sesgo y la propiedad de autodualidad de $D$. Esto resuelve, con una única
-demostración, los casos A.1, B.1 y el caso general de C sin sesgo del catálogo de
-Sec.~\ref{sec:catalogo}. También cubre decodificaciones \emph{autoduales compuestas}: si
+El Teorema~\ref{teo:imposibilidad} es deliberadamente independiente de $n_{oc}$ en cuanto a
+la \emph{estructura} de la demostración: esta no usa en ningún paso el número ni la
+topología de las unidades ocultas, solo la ausencia de sesgo, la hipótesis (H$\pi$) y la
+propiedad de autodualidad de $D$. Esto resuelve, con una única demostración, los casos
+A.1, B.1 y el caso general de C sin sesgo del catálogo de Sec.~\ref{sec:catalogo}
+\emph{bajo la hipótesis (H$\pi$)}; para $n_{oc}=0$ (A.1) esa hipótesis es incondicional
+(equilibrio único), pero para $n_{oc}\geq1$ (B.1 y C sin sesgo) queda, como se señaló en el
+enunciado del teorema, establecida solo bajo selección de mínimo global o protocolo de
+inicialización simétrica —no bajo relajación genérica con dato inicial arbitrario e
+independiente por patrón—, ya que para $n_{oc}\geq1$ la energía reducida puede admitir
+varios mínimos locales aislados que una inicialización genérica podría seleccionar sin que
+estén relacionados entre sí por el corrimiento $\pi$. Cerrar esta brecha exigiría un
+argumento adicional, análogo al Lema de exclusión de puntos críticos interiores de A3.1,
+que descarte tales mínimos locales no emparejados por $\pi$; dicho argumento no se
+desarrolla en este documento y la extensión de B.1/C a relajación genérica queda como
+pregunta abierta. También cubre decodificaciones \emph{autoduales compuestas}: si
 $D=\mathrm{maj}(D_1,\dots,D_{n_{sal}})$ con cada $D_i$ absoluta sobre su propio oscilador
 de salida y $n_{sal}$ impar, entonces $D(\theta_O+\pi\mathbf1) = \mathrm{maj}(1-D_1,\dots,
 1-D_{n_{sal}}) = 1-\mathrm{maj}(D_1,\dots,D_{n_{sal}}) = 1-D(\theta_O)$, de modo que $D$
@@ -383,7 +412,7 @@ sigue siendo absoluta y el teorema se aplica igualmente a esquemas de votación 
 de lecturas individualmente absolutas.
 \end{observacion}
 
-\subsection{Corolario: cero ocultas con sesgo tampoco alcanza}
+\subsection{Resultado independiente: cero ocultas con sesgo tampoco alcanza}
 \label{sec:0oculta-sesgo}
 
 El sesgo rompe la hipótesis del Teorema~\ref{teo:imposibilidad} (Sec.~\ref{sec:U1}), de
@@ -456,7 +485,7 @@ $N$ osciladores tratados como dinámicos) es invariante bajo la acción continua
 \cong \SS$ dada por $\theta \mapsto \theta + c\mathbf 1$, $c\in \SS$. Esta es
 precisamente el caso general $c$ arbitrario del Teorema~\ref{teo:invarianza-pi}, y
 coincide con la simetría de corrimiento global de fase ya identificada en A1.2
-(Sec.~1.10, Observación posterior a ec.~(42)) para la energía pura de Kuramoto.
+(Sec.~1.11, Observación posterior a ec.~(42)) para la energía pura de Kuramoto.
 \end{proposicion}
 
 \begin{observacion}[Ruptura explícita por clamping]
@@ -682,7 +711,7 @@ En consecuencia, $H = D-A+G$, donde $A_{kl}:=K_{kl}\cos(\theta_k^\ast-\theta_l^\
 ($k\neq l\in H\cup O$) es una matriz de adyacencia efectiva, $D:=\mathrm{diag}\big(\sum_{j\neq
 k}A_{kj}\big)$, y $G:=\mathrm{diag}(g_k)$ recoge exclusivamente la contribución de los
 vecinos \emph{fuera} de $H\cup O$ (entradas clampeadas y, si $\beta=1$, el oscilador de
-sesgo). Esta identidad generaliza (41)--(42) de A1.2 (Sec.~1.10) al caso con nodos
+sesgo). Esta identidad generaliza (41)--(42) de A1.2 (Sec.~1.11) al caso con nodos
 aterrizados: coincide exactamente con dicho resultado cuando $G=0$ (grafo puro sin
 entradas clampeadas ni sesgo), en cuyo caso $H=D-A$ es un laplaciano de grafo ordinario, y
 $\sum_l H_{kl}=0$ para todo $k$ (fila-suma cero).
@@ -705,7 +734,7 @@ $\sum_l H_{kl}=g_k$, no necesariamente nulo. $\blacksquare$
 \begin{observacion}[Grounded Laplacian: por qué el clamping resuelve la degeneración de
 A1.2]
 \label{obs:grounded}
-En A1.2 (Sec.~1.10, Observación tras ec.~(42)), la energía de Kuramoto pura (sin entradas
+En A1.2 (Sec.~1.11, Observación tras ec.~(42)), la energía de Kuramoto pura (sin entradas
 clampeadas ni sesgo, $G=0$) produce necesariamente $H\mathbf1=0$: un modo cero asociado a
 la simetría $U(1)$ irrestricta (Prop.~\ref{prop:U1}), que obliga a fijar artificialmente
 una fase de referencia ($\varphi_1\equiv0$) y trabajar en el cociente $(\SS)^N/U(1)$ para
@@ -769,16 +798,24 @@ espectral, la estabilidad incondicional ya obtenida por cálculo directo en
 Prop.~\ref{prop:dualrail}(i).
 \item \textbf{C (dos ocultas simétricas), Sec.~\ref{sec:catalogo}:} si
 $K_{1h_1}=K_{1h_2}$, $K_{2h_1}=K_{2h_2}$, $K_{h_1o}=K_{h_2o}$ (simetría de permutación
-$S_2$ exacta), la dirección antisimétrica $u=(u_{h_1},u_{h_2},u_o)=(1,-1,0)$ da $u^\top H
-u = A_{h_1h_2}\cdot 4$ (los términos con $o$ y con las entradas se anulan por la
-antisimetría, ya que $u_{h_1}=-u_{h_2}$ y $g_{h_1}=g_{h_2}$, $A_{h_1o}=A_{h_2o}$
-cancelan): si en el equilibrio simétrico resultante $|\theta_{h_1}^\ast-\theta_{h_2}^\ast|
->\pi/2$ (acoplamiento mutuo $K_{h_1h_2}$, si existe, efectivamente negativo tras el
-coseno), $u^\top H u<0$ y el equilibrio simétrico es \emph{inestable} en la dirección de
-ruptura de la permutación —un ejemplo concreto, dentro del propio catálogo, de peso
-efectivo negativo y consiguiente pérdida de la garantía de estabilidad sin cálculo de
-autovalores, que ilustra por qué la Sec.~\ref{sec:catalogo} señaló ese modo como
-"adicional" y potencialmente degenerado.
+$S_2$ exacta), la dirección antisimétrica $u=(u_{h_1},u_{h_2},u_o)=(1,-1,0)$ da, por la
+identidad de Dirichlet $u^\top H u = \sum_{k,l} A_{kl}(u_k-u_l)^2 + \sum_k g_k u_k^2$,
+$u^\top H u = 4A_{h_1h_2} + 2A_{h_1o} + 2g_{h_1}$ (usando $A_{h_1o}=A_{h_2o}$ y
+$g_{h_1}=g_{h_2}$ por la simetría $S_2$): a diferencia de lo que sugeriría una
+cancelación por antisimetría, los términos con $o$ y con las entradas no se anulan sino
+que se \emph{suman} a los de la arista $h_1h_2$, de modo que el equilibrio simétrico es
+inestable en esta dirección si y solo si
+\[
+A_{h_1h_2} < -\tfrac{1}{2}\left(A_{h_1o}+g_{h_1}\right),
+\]
+un umbral estrictamente más exigente que el ingenuo $A_{h_1h_2}<0$: el acoplamiento mutuo
+$K_{h_1h_2}$ (efectivamente negativo tras el coseno, si en el equilibrio simétrico
+resultante $|\theta_{h_1}^\ast-\theta_{h_2}^\ast|>\pi/2$) debe superar en magnitud a los
+términos residuales $A_{h_1o}+g_{h_1}$ para desestabilizar el modo de ruptura de la
+permutación —un ejemplo concreto, dentro del propio catálogo, de peso efectivo negativo y
+consiguiente pérdida de la garantía de estabilidad sin cálculo de autovalores, que ilustra
+por qué la Sec.~\ref{sec:catalogo} señaló ese modo como "adicional" y potencialmente
+degenerado.
 \end{itemize}
 \end{observacion}
 
@@ -820,9 +857,9 @@ antemano.
 \midrule
 A.1 & $0$ & No & Absoluta & \textbf{No resuelve} & Teorema~\ref{teo:imposibilidad} (cualquier $K$) \\
 A.2 & $0$ & Sí & Absoluta & \textbf{No resuelve} & Prop.~\ref{prop:0oculta-sesgo} (inseparabilidad lineal) \\
-B.1 & $1$ & No & Absoluta & \textbf{No resuelve} & Teorema~\ref{teo:imposibilidad} (cualquier $K$) \\
+B.1 & $1$ & No & Absoluta & \textbf{No resuelve}$^\dagger$ & Teorema~\ref{teo:imposibilidad} (cualquier $K$) \\
 B.2 & $1$ & Sí & Absoluta & \textbf{Resuelve} & A3.1 (citada, verificada allí) \\
-C (gen.) & $\geq2$ & No & Absoluta & \textbf{No resuelve} & Teorema~\ref{teo:imposibilidad} \\
+C (gen.) & $\geq2$ & No & Absoluta & \textbf{No resuelve}$^\dagger$ & Teorema~\ref{teo:imposibilidad} \\
 C & $\geq2$ & Sí & Absoluta & \textbf{Resuelve} & Contiene a B.2 (embebido, redundante) \\
 D.1 & $0$ & No & Diferencial & \textbf{Resuelve} & Ec.~\eqref{eq:cond-dualrail}, estabilidad incondicional (Prop.~\ref{prop:dualrail}) \\
 E & $1$ & No & Diferencial & \textbf{Resuelve} & Contiene a D.1 (embebido, redundante) \\
@@ -830,7 +867,11 @@ E & $1$ & No & Diferencial & \textbf{Resuelve} & Contiene a D.1 (embebido, redun
 \end{tabular}
 \caption{Veredicto para las ocho arquitecturas del catálogo de Sec.~\ref{sec:catalogo}.
 "Resuelve"/"No resuelve" se refiere a la existencia (o inexistencia demostrada) de pesos
-$(K,b)$ que satisfacen \eqref{eq:objetivo} para los cuatro casos de XOR.}
+$(K,b)$ que satisfacen \eqref{eq:objetivo} para los cuatro casos de XOR. $^\dagger$Para
+$n_{oc}\geq1$ (B.1, C gen.), el veredicto está probado bajo selección de mínimo global (o
+el protocolo de inicialización simétrica de la Prop.~\ref{prop:justificacion-Hpi}); su
+extensión a relajación genérica con dato inicial arbitrario e independiente por patrón
+queda abierta (cf.\ observación tras el Teorema~\ref{teo:imposibilidad}).}
 \end{table}
 
 \section*{Referencias}

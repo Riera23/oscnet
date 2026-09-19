@@ -24,7 +24,7 @@ from dataclasses import dataclass, field
 import numpy as np
 
 from . import topology as topo
-from .evaluation import as_J
+from .evaluation import EvalResult, SuccessiveHalvingEvaluator, as_J
 
 
 @dataclass
@@ -58,6 +58,7 @@ class SAResult:
     final_z: np.ndarray
     final_J: float
     history: list[SAStepRecord] = field(default_factory=list)
+    promoted_result: EvalResult | None = None
 
 
 def metropolis_accept(delta_J: float, T: float, rng: np.random.Generator) -> bool:
@@ -79,12 +80,20 @@ class TrajectoryOptimizer:
     -J, per their respective formalizations in the spec).
     """
 
-    def __init__(self, spec: topo.TopologySpec, evaluator, config: SAConfig, budget=None):
+    def __init__(
+        self, spec: topo.TopologySpec, evaluator, config: SAConfig, budget=None,
+        promotion: SuccessiveHalvingEvaluator | None = None,
+    ):
         self.spec = spec
         self.evaluator = evaluator
         self.config = config
         self.budget = budget
         self.rng = np.random.default_rng(config.seed)
+        # Same fidelity-ladder mechanism as PopulationOptimizer (see
+        # cambios.md 2026-09-08): here applied to a *single* candidate, the
+        # running best, before it is reported -- "al menos la reevaluacion
+        # final del mejor individuo a fidelidad mayor" from the task spec.
+        self.promotion = promotion
 
     def _eval(self, z: np.ndarray) -> float:
         return as_J(self.evaluator(z))
@@ -156,4 +165,13 @@ class TrajectoryOptimizer:
             history.append(SAStepRecord(iteration=it, J=J, T=T, accepted=bool(accept), best_J=best_J))
             T *= cfg.alpha
 
-        return SAResult(best_z=best_z, best_J=best_J, final_z=z, final_J=J, history=history)
+        promoted_result = None
+        if self.promotion is not None:
+            promoted = self.promotion.run([best_z])
+            if promoted:
+                promoted_result = promoted[0]
+                best_z = promoted_result.z
+                best_J = promoted_result.J
+
+        return SAResult(best_z=best_z, best_J=best_J, final_z=z, final_J=J, history=history,
+                         promoted_result=promoted_result)

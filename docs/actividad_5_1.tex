@@ -1,0 +1,1259 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-tabla]{babel}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{mathtools}
+\usepackage{graphicx}
+\usepackage{geometry}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{caption}
+\usepackage{titlesec}
+\usepackage{parskip}
+
+\geometry{margin=2.7cm}
+\hypersetup{colorlinks=true, linkcolor=blue!50!black, citecolor=blue!50!black, urlcolor=blue!50!black}
+\setlength{\parskip}{0.5em}
+\setlength{\parindent}{0pt}
+
+\titleformat{\section}{\large\bfseries}{\thesection.}{0.5em}{}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection.}{0.5em}{}
+
+\newtheorem{teorema}{Teorema}[section]
+\newtheorem{proposicion}[teorema]{Proposición}
+\newtheorem{corolario}[teorema]{Corolario}
+\newtheorem{lema}[teorema]{Lema}
+\newtheorem{hipotesis}[teorema]{Hipótesis}
+\theoremstyle{definition}
+\newtheorem{definicion}[teorema]{Definición}
+\newtheorem{hypothesis_exp}[teorema]{Hipótesis experimental}
+\theoremstyle{remark}
+\newtheorem{observacion}[teorema]{Observación}
+
+\newcommand{\SS}{\mathbb{S}^1}
+\newcommand{\Sph}{\mathbb{S}^1}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\dd}{\mathrm{d}}
+\newcommand{\Lam}{\Lambda}
+\newcommand{\thI}{\theta_I}
+\newcommand{\thO}{\theta_O}
+\newcommand{\thF}{\theta_F}
+\DeclareMathOperator*{\argmin}{arg\,min}
+
+\title{Actividad A5.1: Equilibrium Propagation y Entrenamiento Híbrido de Redes de Osciladores\\
+\large Formalización del Problema de Aprendizaje, EP Continuo, Limitaciones y Esquemas Híbridos con Metaheurísticas}
+\author{Proyecto de Computación con Osciladores Acoplados}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Esta actividad profundiza matemáticamente el mecanismo de \emph{Equilibrium Propagation} (EP)
+ya derivado en A1.2 (Sec.~1.7--1.10), reformulado agnósticamente de arquitectura en A3.3, y
+ejecutado en A3.1, A4.1 y A4.2. No se rederiva el Teorema del Gradiente de EP —se retoma como
+resultado citado— sino que se (i) formaliza con precisión el problema de optimización
+$\min_\theta \mathcal L(\theta)$ subyacente a todas las actividades anteriores, distinguiendo
+variables dinámicas, parámetros físicos y parámetros de aprendizaje; (ii) se desarrolla el
+concepto de \emph{EP continuo}, con protocolos de \emph{annealing} de $\beta$ y su relación
+precisa —no una mera analogía— con la tasa de aprendizaje $\eta$ y el paso de integración
+$\Delta t$; (iii) se sistematiza, ligando cada punto a las ecuaciones correspondientes, el
+conjunto de limitaciones estructurales de EP identificadas de manera dispersa en A1.2, A3.3,
+A4.1 y A4.2; (iv) se formaliza teóricamente —sin implementarlo— un esquema de entrenamiento
+híbrido que combina EP como mecanismo de refinamiento local con una metaheurística de
+población para exploración global y una metaheurística de trayectoria para intensificación; y
+(v) se plantea MNIST como caso de estudio de estrés multiclase, retomando el conteo exacto de
+parámetros de A4.2 (Ec.~(21) de A4.2), y se diseña el programa experimental progresivo que
+A5.2 deberá ejecutar. No se presentan resultados numéricos ni código: esta actividad es
+exclusivamente de formalización.
+\end{abstract}
+
+\tableofcontents
+
+\section{Planteamiento matemático del problema de aprendizaje}
+\label{sec:planteamiento}
+
+\subsection{Variables dinámicas, parámetros y arquitectura}
+
+Se retoma, sin modificación, el marco general de A3.3 (Sec.~1--2), que generaliza la
+arquitectura tripartita de A3.2 (Def.~1.1) usada explícitamente en A3.1, A4.1 y A4.2. Sea
+$\mathcal V=\{1,\dots,N\}$ el conjunto de osciladores de la red, particionado en entradas
+$\mathcal V_I$, ocultas $\mathcal V_H$ y salidas $\mathcal V_O$, con $\mathcal
+V_F=\mathcal V_H\cup\mathcal V_O$ el conjunto de unidades \emph{libres} (no clampeadas),
+$M_F=|\mathcal V_F|$. El estado instantáneo del sistema es el vector de fases
+\begin{equation}
+\theta=(\theta_i)_{i\in\mathcal V}\in(\Sph)^N,
+\label{eq:variable-dinamica}
+\end{equation}
+con $\thI=(\theta_i)_{i\in\mathcal V_I}$ fijado externamente (codificación de fase del dato
+de entrada $x$, Def.~2.2 de A3.1 y su generalización continua en A4.1) y $\thF\in(\Sph)^{M_F}$
+libre: \textbf{$\theta$ es la única variable dinámica} del problema, en el sentido estricto de
+ser la variable respecto de la cual se plantea una ecuación diferencial y que evoluciona en
+tiempo físico o de simulación.
+
+Los \textbf{parámetros entrenables} son, como en A3.2 (Def.~1.1) y A3.3 (Sec.~2.1),
+\begin{equation}
+\lambda=\big((K_{ij})_{\{i,j\}\in\mathcal E},\,(b_i)_{i\in\mathcal V}\big)\in\Lam=\R^{|\mathcal
+E|+N},
+\label{eq:parametros}
+\end{equation}
+donde $\mathcal E\subset\binom{\mathcal V}{2}$ es el grafo de acoplamiento fijo (una decisión
+arquitectónica, no un parámetro entrenable: A4.1 y A4.2 discuten explícitamente esta
+distinción), $K_{ij}=K_{ji}$ por construcción (simetría impuesta, condición necesaria para la
+existencia de función de energía, A1.2 Sec.~1.4), y $b_i$ son los sesgos
+respecto de un oscilador de referencia fijo $\theta_0\equiv0$ (A3.2, Def.~1.1). No existen, en
+este formalismo, frecuencias naturales entrenables: A4.1 (Sec.~3.1.2) estableció, por razones
+\emph{internas} al formalismo —la estructura de gradiente puro $\dot\theta=-\partial
+E/\partial\theta$ exigida por EP se rompe si $\omega_i\not\equiv\text{const}$ (A1.1, tras
+ec.~(28); A1.2, Prop.~1)—, que $\omega_i\equiv0$ para todo $i\in\mathcal V_F$ en esta línea de
+arquitecturas. Esta es una restricción de diseño heredada, no reabierta aquí: se retoma
+explícitamente en la Sec.~\ref{sec:limitaciones} (punto 12) como limitación de expresividad.
+
+\begin{observacion}[Tres clases de cantidades, no dos]
+\label{obs:tres-clases}
+Es indispensable, para lo que sigue, distinguir con precisión tres tipos de objetos que la
+notación compacta $E(\theta;\lambda)$ tiende a confundir:
+\begin{enumerate}[label=(\roman*)]
+\item \textbf{Variables dinámicas}: $\thF\in(\Sph)^{M_F}$, evolucionan en tiempo $t$ bajo
+\eqref{eq:dinamica-relajacion} más abajo; no se optimizan directamente, sino que se relajan.
+\item \textbf{Parámetros físicos entrenables}: $\lambda=(K,b)\in\Lam$, constantes durante una
+relajación, actualizados entre relajaciones sucesivas por la regla de aprendizaje
+(Sec.~\ref{sec:gradiente}); son los pesos y sesgos del sistema físico. En la formulación
+discreta de las Secs.~\ref{sec:planteamiento}-\ref{sec:gradiente}, $\theta$ es la única variable
+con ecuación diferencial propia; en la formulación continua de EP (Sec.~\ref{sec:continuo}),
+$\lambda(t)$ también admite una, en una escala temporal más lenta.
+\item \textbf{Hiperparámetros de aprendizaje}: $\eta$ (tasa de aprendizaje), $\beta$
+(intensidad de nudging), $\Delta t$ (paso de integración numérica), $T_{\mathrm{relax}}$
+(duración de la relajación); no son parámetros del modelo físico sino del \emph{algoritmo de
+entrenamiento}, y se retoman en la Sec.~\ref{sec:hiperparametros}.
+\end{enumerate}
+La confusión entre (ii) y (iii) —en particular entre $\beta$ y $\eta$, o entre $\Delta t$ y el
+tiempo de relajación— es la fuente de errores conceptuales más frecuente en la literatura de
+EP aplicada; la Sec.~\ref{sec:continuo} distingue estas cantidades con precisión formal.
+\end{observacion}
+
+\subsection{Energía, dinámica de relajación y equilibrios}
+
+Como en A3.3 (ec.~(1)) y A3.2 (Def.~1.2), la energía es
+\begin{equation}
+E(\theta;\lambda)=-\sum_{\{i,j\}\in\mathcal E}K_{ij}\cos(\theta_i-\theta_j)-\sum_{i\in\mathcal
+V}b_i\cos(\theta_i-\varphi_i),
+\label{eq:energia-general}
+\end{equation}
+con $\varphi_i\equiv0$ (fase de referencia). Solo $\thF$ es variable de $E$; $\thI=x$ y
+$\theta_0$ son parámetros fijos. La dinámica de relajación es el flujo de gradiente puro (A3.2,
+Def.~1.3; consistente con A1.1 Sec.~1.7.3, caso $\alpha=0$):
+\begin{equation}
+\dot\theta_i=-\frac{\partial E}{\partial\theta_i}(\theta;\lambda), \qquad i\in\mathcal V_F.
+\label{eq:dinamica-relajacion}
+\end{equation}
+Por compacidad de $(\Sph)^{M_F}$ (A3.3, Hipótesis A1, vía Weierstrass) y el principio de
+invariancia de LaSalle (A1.2, Corolario~1; A3.3, Prop.~``Convergencia de la relajación
+interna''), toda trayectoria de \eqref{eq:dinamica-relajacion} converge a un punto estacionario
+de $E(\cdot;\lambda)$; si dicho punto es aislado y no degenerado, la convergencia es a un único
+equilibrio local $\theta^\ast(\lambda)$ con $\mathcal H(\theta^\ast):=\partial^2
+E/\partial\theta_F^2(\theta^\ast)\succ0$ (Prop.~2 de A1.2).
+
+\subsection{Función de costo supervisada y el problema de optimización}
+
+Dado un conjunto de datos $\mathcal D=\{(x^{(k)},y^{(k)})\}_{k=1}^{|\mathcal D|}$, con
+$y^{(k)}\in(\Sph)^{|\mathcal V_O|}$ codificado según A4.1 (Def.~4.1, generalización one-hot de
+la codificación antipodal de A3.1, Def.~2.2), se usa el costo trigonométrico de A3.3 (ec.~(2)),
+justificado allí por ser el único que desciende suavemente al cociente $\Sph=\R/2\pi\Z$
+(A3.3, Remark tras ec.~(2)):
+\begin{equation}
+C(\thO;y)=\sum_{o\in\mathcal V_O}\big(1-\cos(\theta_o-y_o)\big).
+\label{eq:costo}
+\end{equation}
+El objetivo de aprendizaje para una muestra es $L_{(x,y)}(\lambda):=C\big(\theta^0(\lambda)_O;
+y\big)$, evaluado en el equilibrio \emph{libre} $\theta^0(\lambda)$ (definido formalmente en
+\eqref{eq:eq-libre} más abajo), y el problema de entrenamiento sobre el conjunto de datos
+completo es
+\begin{equation}
+\min_{\lambda\in\Lam}\ \bar{\mathcal L}(\lambda):=\frac1{|\mathcal
+D|}\sum_{(x,y)\in\mathcal D} L_{(x,y)}(\lambda).
+\label{eq:problema-optimizacion}
+\end{equation}
+\textbf{Aquí $\theta$ es el que se identifica con la variable de optimización $\theta$ en la
+notación genérica $\min_\theta\mathcal L(\theta)$ del enunciado de esta actividad}: por la
+Observación~\ref{obs:tres-clases}, esa notación abstracta corresponde exactamente a
+$\theta\equiv\lambda=(K,b)\in\Lam$, \emph{no} a las fases dinámicas $\theta\in(\Sph)^N$
+—coincidencia de símbolo que la literatura general de EP (y el enunciado de esta actividad)
+no siempre distingue, y que aquí se resuelve fijando la notación $\lambda$ para el vector de
+pesos en todo lo que sigue, reservando $\theta$ exclusivamente para el estado de fase, en
+continuidad estricta con A3.3.
+
+$\bar{\mathcal L}$ es, en general, no convexa en $\lambda$: $E(\cdot;\lambda)$ es una energía de
+tipo Kuramoto/Hopfield, genéricamente multiestable (A1.1; A3.3, Sec.~6.5, citando
+\emph{Strogatz, 2000}), y $\theta^0(\lambda)$ es solo una \emph{rama local} de equilibrios
+(A1.2, tras ec.~(19)), no una función globalmente unívoca de $\lambda$. Esta no convexidad es
+la motivación estructural, retomada en la Sec.~\ref{sec:hibrido}, para considerar
+metaheurísticas de exploración global además de EP.
+
+\section{Equilibrium Propagation}
+\label{sec:ep}
+
+\subsection{Formulación energética}
+\label{sec:formulacion-energetica}
+
+Se retoma sin rederivar (A1.2, Sec.~1.6; A3.3, Sec.~2.4) la energía perturbada, que introduce
+el costo supervisado \eqref{eq:costo} como término aditivo en el propio paisaje energético que
+gobierna la dinámica física, en lugar de como un canal de cómputo externo:
+\begin{equation}
+F_\beta(\theta;\lambda,y):=E(\theta;\lambda)+\beta\,C(\thO;y), \qquad \beta\in\R.
+\label{eq:energia-perturbada}
+\end{equation}
+$\beta$ es un \emph{parámetro de nudging}: cuantifica cuánto se permite que el objetivo $y$
+sesgue el equilibrio del sistema respecto de su relajación natural. Es crucial no confundir
+$\beta$ con una tasa de aprendizaje: $\beta$ actúa \emph{dentro} de una única relajación,
+modificando la propia fuerza $-\partial F_\beta/\partial\theta$ que gobierna
+\eqref{eq:dinamica-relajacion}; $\eta$, en cambio, actúa \emph{entre} relajaciones sucesivas,
+escalando el incremento aplicado a $\lambda$ (Sec.~\ref{sec:continuo}).
+
+Las hipótesis matemáticas necesarias (A1.2, Sec.~1.7; A3.3, Sec.~4) son:
+\begin{itemize}
+\item[(H1)] $E(\cdot;\lambda)\in C^2\big((\Sph)^{M_F}\big)$ y $C\in C^2$, no dependiente
+explícitamente de $\lambda$ —automático aquí: \eqref{eq:energia-general} y \eqref{eq:costo} son
+sumas finitas de cosenos, luego $C^\infty$ (A3.3, Hipótesis A1).
+\item[(H2)] Para $\lambda\in U$ (entorno abierto) y $\beta\in I$ (entorno de $0$), la dinámica
+asociada a $F_\beta(\cdot;\lambda,y)$ converge a un punto estacionario aislado
+$\theta^\beta(\lambda)$ con $\mathcal H_\beta:=\partial^2F_\beta/\partial\theta_F^2\big(
+\theta^\beta;\lambda\big)\succ0$.
+\end{itemize}
+Por compacidad de $(\Sph)^{M_F}$ (A3.3, Hipótesis A1), la \emph{existencia} de mínimos
+globales de $E(\cdot;\lambda)$ y $F_\beta(\cdot;\lambda,y)$ está garantizada sin hipótesis de
+coercividad adicional (a diferencia del caso $\R^n$ de A1.2); lo que (H2) exige,
+adicionalmente, es que el equilibrio efectivamente alcanzado por relajación desde la condición
+inicial usada sea \emph{ese} mínimo (o un mínimo local) no degenerado, condición que no se
+sigue automáticamente de la compacidad y que debe verificarse caso a caso (A4.1, verificación
+numérica de $\mathcal H\succ0$ en cada equilibrio reportado).
+
+\subsection{Las dos fases de EP}
+
+\textbf{Fase libre.} Con $\beta=0$, $F_0=E$, y el sistema evoluciona bajo
+\eqref{eq:dinamica-relajacion} sin ninguna influencia de $y$, hasta el equilibrio
+\begin{equation}
+\theta^0(\lambda):=\lim_{t\to\infty}\theta(t), \qquad
+\frac{\partial E}{\partial\theta_F}\big(\theta^0(\lambda);\lambda\big)=0.
+\label{eq:eq-libre}
+\end{equation}
+$\theta^0(\lambda)$ es la \emph{respuesta natural} del sistema al dato $x$ codificado en
+$\thI$: el estado de inferencia. Nótese que en el enunciado de la actividad se sugiere la
+notación $\theta^0$ para ``el estado de equilibrio libre''; en la notación fijada aquí
+($\lambda$ para pesos, $\theta$ para fases) esto corresponde exactamente a
+\eqref{eq:eq-libre}, evaluado a $\lambda$ fijo.
+
+\textbf{Fase nudged.} Con $\beta\neq0$ (típicamente $|\beta|$ pequeño), se añade la fuerza
+$-\beta\,\partial C/\partial\theta_F$ a \eqref{eq:dinamica-relajacion}, produciendo el
+equilibrio perturbado
+\begin{equation}
+\theta^\beta(\lambda):=\lim_{t\to\infty}\theta(t)\Big|_{\dot\theta=-\partial
+F_\beta/\partial\theta_F}, \qquad
+\frac{\partial F_\beta}{\partial\theta_F}\big(\theta^\beta(\lambda);\lambda,y\big)=0.
+\label{eq:eq-nudged}
+\end{equation}
+Por el Lema~1 de A1.2 (teorema de la función implícita, aplicado en $(\theta^0(\lambda),
+\lambda,0)$, válido bajo (H1)--(H2)), existe un entorno de $\beta=0$ en el cual
+$\theta^\beta(\lambda)$ está unívocamente definido y es $C^1$ conjuntamente en $(\lambda,
+\beta)$: para $\beta$ suficientemente pequeño, $\theta^\beta$ es una \emph{perturbación
+continua} de $\theta^0$, relajando hacia un atractor de la misma naturaleza física, desplazado
+en la dirección que reduce $C$. La información que la fase nudged introduce es, por tanto,
+exclusivamente la señal de error $-\beta\,\partial C/\partial\theta_F$ actuando sobre los
+osciladores de salida ($\partial C/\partial\theta_h=0$ para $h\in\mathcal V_H$, ya que $C$ no
+depende de las fases ocultas); constituye una perturbación \emph{controlada} en el sentido
+preciso de que su magnitud —y por tanto su efecto sobre el equilibrio— es proporcional a
+$\beta$, parámetro bajo control explícito del experimentador.
+
+\section{Derivación del gradiente}
+\label{sec:gradiente}
+
+Esta sección no rederiva desde cero el Teorema del Gradiente de EP —la demostración completa,
+vía el teorema de envolvente aplicado a $\Phi(\lambda,\beta):=F_\beta(\theta^\beta(\lambda);
+\lambda,y)$, está en A1.2 (Sec.~1.8, ecs.~(23)--(28)) y se generaliza sin modificación
+adicional en A3.3 (Sec.~4, Teorema del Gradiente)— sino que expone su estructura lógica con
+precisión, distinguiendo exactamente qué es exacto y qué es aproximado, y particulariza el
+resultado a $\lambda=(K,b)$.
+
+\subsection{Estructura de la demostración (resumen)}
+
+Se define $\Phi(\lambda,\beta):=F_\beta\big(\theta^\beta(\lambda);\lambda,y\big)$. Por la regla
+de la cadena y estacionariedad de $\theta^\beta$ respecto de sus propias variables dinámicas
+($\partial F_\beta/\partial\theta_F(\theta^\beta;\lambda,y)=0$, por definición de equilibrio),
+el teorema de la envolvente da
+\begin{equation}
+\frac{\partial\Phi}{\partial\lambda}(\lambda,\beta)=\frac{\partial F_\beta}{\partial\lambda}
+\big(\theta^\beta(\lambda);\lambda,y\big)=\frac{\partial E}{\partial\lambda}\big(
+\theta^\beta(\lambda);\lambda\big),
+\label{eq:envolvente}
+\end{equation}
+\emph{sin} término $\partial\theta^\beta/\partial\lambda\cdot\partial F_\beta/\partial
+\theta_F$, que se anula idénticamente por la propia condición de equilibrio: este es,
+precisamente, el mecanismo por el cual EP evita la propagación explícita de sensibilidades
+capa a capa que exige BP —el ``atajo'' que hace de EP un algoritmo físicamente local (A1.2,
+Sec.~1.9). Derivando \eqref{eq:envolvente} respecto de $\beta$ en $\beta=0$ y usando
+$\theta^0=\theta^{\beta=0}$,
+\begin{equation}
+\frac{1}{\beta}\Big[\frac{\partial E}{\partial\lambda}\big(\theta^\beta(\lambda);\lambda\big)-
+\frac{\partial E}{\partial\lambda}\big(\theta^0(\lambda);\lambda\big)\Big]
+\ \xrightarrow[\beta\to0]{}\
+\frac{\partial}{\partial\beta}\left[\frac{\partial\Phi}{\partial\lambda}\right]_{\beta=0}
+=\frac{\partial^2\mathcal L}{\partial\lambda\,\partial\beta}(\lambda,0)
+=\frac{\dd\bar{\mathcal L}}{\dd\lambda}(\lambda),
+\label{eq:limite-gradiente}
+\end{equation}
+donde el último paso —el contenido matemático central del Teorema del Gradiente, y la parte
+no trivial que sí se demuestra íntegramente en A1.2 (Sec.~1.8, ecs.~(23)--(36), vía
+diferenciación bajo el signo de $C^1$ y la regularidad $C^1$ conjunta de $\theta^\beta(\lambda,\beta)$ dada por el
+Lema~1)— identifica exactamente esta derivada cruzada con $\dd\mathcal L/\dd\lambda(\lambda)$,
+sin ningún factor adicional, de modo que
+\begin{equation}
+\frac{\partial\mathcal L}{\partial\lambda}(\lambda)=\lim_{\beta\to0}\frac1\beta\left[
+\frac{\partial E}{\partial\lambda}\big(\theta^\beta(\lambda);\lambda\big)-\frac{\partial
+E}{\partial\lambda}\big(\theta^0(\lambda);\lambda\big)\right].
+\label{eq:teorema-gradiente}
+\end{equation}
+La ecuación \eqref{eq:teorema-gradiente} es el \textbf{Teorema del Gradiente de EP}: el
+gradiente \emph{exacto} de la pérdida respecto de cualquier parámetro se obtiene evaluando la
+derivada parcial de la energía (no de la pérdida) respecto de ese parámetro en los dos
+equilibrios, y tomando la diferencia normalizada por $\beta$, en el límite $\beta\to0$.
+
+\subsection{Particularización a $K_{ij}$ y ausencia de $\omega_i$ entrenable}
+
+Derivando \eqref{eq:energia-general} respecto de $K_{ij}$ ($\{i,j\}\in\mathcal E$ fijo),
+$\partial E/\partial K_{ij}=-\cos(\theta_i-\theta_j)$; aplicando
+\eqref{eq:teorema-gradiente} y absorbiendo la tasa de aprendizaje $\eta$ (Sec.~\ref{sec:hiperparametros})
+en la regla de actualización $\Delta K_{ij}=-\eta\,\partial\mathcal L/\partial K_{ij}$, se
+recupera exactamente la regla ya obtenida y usada en A1.2 (ec.~(44)), A3.1 (Teorema~7.1) y
+ejecutada en A4.1/A4.2:
+\begin{equation}
+\Delta K_{ij}=\frac{\eta}{\beta}\Big[\cos(\theta_i^\beta-\theta_j^\beta)-
+\cos(\theta_i^0-\theta_j^0)\Big], \qquad
+\Delta b_i=\frac{\eta}{\beta}\Big[\cos\theta_i^\beta-\cos\theta_i^0\Big].
+\label{eq:regla-K-b}
+\end{equation}
+No existe una expresión análoga $\partial\mathcal L/\partial\omega_i$ en este formalismo,
+porque $\omega_i$ no es un parámetro entrenable (Sec.~\ref{sec:planteamiento}): la ausencia se
+sigue directamente de que $\omega_i$ no aparece en \eqref{eq:energia-general}, no de una
+limitación de la derivación de EP en sí. Si se deseara entrenar $\omega_i$ —lo cual exigiría
+abandonar la restricción de gradiente puro, adoptando por ejemplo la dinámica de
+Sakaguchi--Kuramoto completa de A1.1 con $\alpha\neq0$— el Teorema del Gradiente de EP tal
+como se lo ha derivado \textbf{no se aplica sin modificación}: la demostración usa
+esencialmente que $\dot\theta_F=-\partial F_\beta/\partial\theta_F$ es un flujo de gradiente
+(para que la energía sea una función de Lyapunov y el equilibrio esté caracterizado por
+$\partial F_\beta/\partial\theta_F=0$); una dinámica no-gradiente no garantiza, en general, la
+existencia de una función escalar cuya derivada respecto de $\omega_i$ dé el gradiente correcto
+por el mismo argumento de envolvente. Esta es una limitación estructural genuina, retomada en
+la Sec.~\ref{sec:limitaciones}, punto 12.
+
+\subsection{Qué es exacto, qué es estimado, y bajo qué condiciones}
+
+\begin{itemize}
+\item \textbf{Exacto}: \eqref{eq:teorema-gradiente}, como identidad en el límite
+$\beta\to0$, bajo (H1)--(H2) y la existencia de las derivadas de orden requerido (Lema~1 de
+A1.2 solo da $\theta^\beta\in C^1$ conjunto, suficiente para \eqref{eq:teorema-gradiente} pero
+no para acotar el resto de una expansión de Taylor de orden superior sin hipótesis adicionales
+de suavidad $C^3$).
+\item \textbf{Estimado}: para $\beta$ finito, \eqref{eq:regla-K-b} es una \emph{aproximación
+de diferencias finitas} (de un cociente incremental) al límite \eqref{eq:teorema-gradiente},
+con error de truncamiento controlado por el resto de Taylor de $\Phi(\lambda,\cdot)$ alrededor
+de $\beta=0$ (Sec.~\ref{sec:continuo}).
+\item \textbf{Condición de convergencia de la aproximación}: se requiere que $\theta^\beta(
+\lambda)$ permanezca, para el $\beta$ empleado, en la misma cuenca de atracción que
+$\theta^0(\lambda)$ (persistencia garantizada solo localmente, para $\beta$ suficientemente
+pequeño, por el Lema~1); si $\beta$ es demasiado grande, o si hay múltiples cuencas
+competitivas cerca del equilibrio (A1.2, ``Multiplicidad de atractores''), $\theta^\beta$ puede
+saltar de cuenca y la aproximación deja de tener error controlado por $\mathcal O(\beta)$.
+\end{itemize}
+
+\section{EP continuo y discretización numérica}
+\label{sec:continuo}
+
+\subsection{Precisión terminológica previa: \emph{annealing} de $\beta$ no es EP continuo}
+\label{sec:annealing-vs-continual}
+
+Antes de introducir el EP continuo propiamente dicho, se aísla y se corrige una confusión
+frecuente —presente en una versión anterior de este documento— entre dos mecanismos distintos
+que ambos involucran la palabra ``continuo'' pero operan sobre objetos diferentes.
+
+La regla \eqref{eq:regla-K-b}, tal como se ejecutó en A4.1 y A4.2, usa un único valor
+$\beta=0.5$ \emph{fijo} en todo el entrenamiento. La Proposición ``biased'' de A3.3
+(Prop.~6.5, citada explícitamente en A4.1 y A4.2) estableció que esto acota la convergencia de
+$\lambda_t$ a una vecindad de radio $\mathcal O(\beta)$ de un óptimo local $\lambda^\ast$. Una
+técnica correctiva legítima —pero \textbf{distinta} de lo que la literatura llama EP continuo—
+es el \emph{annealing} (recocido) de $\beta$: reemplazar el valor fijo por una secuencia
+decreciente \emph{entre iteraciones de entrenamiento sucesivas},
+\begin{equation}
+\beta_0>\beta_1>\cdots>\beta_t\rightarrow0 \quad\text{cuando } t\to\infty,
+\label{eq:annealing-beta}
+\end{equation}
+indexada por el paso de aprendizaje $t$ (exactamente la condición (d) de la Proposición~6.6 de
+A3.3, ``condiciones suficientes de convergencia local'': $\beta_t=\mathcal O(1/t)$). Este
+mecanismo \textbf{no modifica la estructura de dos fases discretas} de cada iteración de EP: en
+cada $t$ se sigue ejecutando (i) una relajación libre completa hasta $\theta^0$, (ii) una
+relajación nudged completa —con el valor $\beta_t$ de esa iteración, pero constante \emph{dentro}
+de esa relajación— hasta $\theta^\beta$, y (iii) una única actualización de $\lambda$ al final,
+usando \eqref{eq:regla-K-b} con $\beta=\beta_t$. Lo único que cambia con el tiempo es la
+\emph{magnitud} del nudging entre una iteración de entrenamiento y la siguiente, no la
+\emph{arquitectura algorítmica} de cada iteración individual. El annealing de $\beta$ ataca
+específicamente el sesgo $\mathcal O(\beta)$ de \eqref{eq:sesgo-orden-beta} (ecuación derivada
+más abajo), sin alterar en nada la separación en dos fases bien delimitadas por un ``stop''
+explícito entre ellas.
+
+El \textbf{EP continuo} (\emph{continual Equilibrium Propagation}, Ernoult et al.
+\cite{ernoult2020continual}) es un mecanismo \emph{ortogonal} al anterior: no dice nada sobre
+si $\beta$ decrece entre iteraciones, sino que reformula \emph{dentro de una única iteración}
+cómo se calcula y se aplica la actualización de $\lambda$, eliminando la necesidad de tratar la
+fase libre y la fase nudged como dos cómputos separados que se detienen, se leen por completo, y
+recién entonces se restan. Se desarrolla esto con rigor en la subsección siguiente.
+
+\subsection{EP continuo: eliminación de la separación discreta entre fases}
+\label{sec:ep-continuo-riguroso}
+
+\subsubsection{Qué significa, con precisión, ``eliminar la división entre fases''}
+
+En el EP discreto de las Secciones~\ref{sec:ep}--\ref{sec:gradiente} (y tal como se ejecutó en
+A3.1/A4.1/A4.2), una iteración de entrenamiento es una secuencia estrictamente serial de
+\textbf{cuatro} operaciones separadas por puntos de sincronización:
+\begin{enumerate}[label=(\arabic*)]
+\item Relajar \eqref{eq:dinamica-relajacion} \emph{hasta convergencia}, obteniendo $\theta^0$.
+\item \textbf{Detener} la dinámica, \textbf{leer y almacenar} $\theta^0$ como un registro
+completo (y, con él, $\partial E/\partial\lambda(\theta^0;\lambda)$).
+\item Reiniciar la relajación con la fuerza nudged activada, y relajar
+\eqref{eq:eq-nudged} \emph{hasta convergencia}, obteniendo $\theta^\beta$.
+\item \textbf{Detener} de nuevo, leer $\theta^\beta$, y recién entonces calcular la diferencia
+\eqref{eq:regla-K-b} y aplicar \emph{un único} incremento a $\lambda$.
+\end{enumerate}
+Cada ``detener y leer'' en (2) y (4) es, en un sustrato físico analógico, una operación
+costosa y ajena a la propia dinámica de relajación: exige un mecanismo de muestreo/retención
+(\emph{sample-and-hold}) que congele el estado físico, lo convierta a una representación estable
+(digital o analógica retenida) y lo mantenga disponible mientras el resto del sistema continúa
+evolucionando hacia la segunda fase. Es, en efecto, la misma clase de recurso adicional —ajeno
+al mecanismo de inferencia mismo— que EP se propuso evitar frente a BP (A1.2, Sec.~1.1), solo
+que reaparece aquí en la interfaz entre las dos fases en lugar de en la propagación de
+sensibilidades.
+
+``Eliminar la división entre fases'' significa, con precisión, \textbf{reemplazar los pasos
+(2) y (4) por una acumulación continua en el tiempo}, de modo que la cantidad
+$\partial E/\partial\lambda(\theta^0;\lambda)$ nunca se almacena como un registro separado, y
+$\lambda$ no recibe un único incremento al final, sino un flujo continuo $\dot\lambda(t)$
+integrado a lo largo de la propia trayectoria de relajación de la fase nudged. La dinámica de
+fase (libre y luego nudged) sigue existiendo conceptualmente —\emph{no} se elimina la distinción
+entre ``sin información del objetivo'' y ``con información del objetivo''— pero deja de haber un
+punto de sincronización discreto en el que el sistema se detiene por completo.
+
+\subsubsection{Derivación: el truco de telescopía vía el teorema fundamental del cálculo}
+
+Sea $\theta(t)$, $t\in[0,T]$, la trayectoria de la fase nudged, con condición inicial
+$\theta(0)=\theta^0(\lambda)$ (el equilibrio libre, alcanzado por una fase de relajación previa
+que en esta formulación \emph{sí} se mantiene como preparación necesaria: lo que se elimina es
+el registro separado de $\theta^0$, no la existencia de una etapa sin nudging) y evolucionando
+bajo \eqref{eq:eq-nudged} con $\beta$ constante activado en $t=0^+$. Supóngase, por ahora,
+$\lambda$ \textbf{fijo} durante todo $[0,T]$ (se retira esta restricción en
+Sec.~\ref{sec:dos-escalas}). Como $E(\cdot;\lambda)\in C^1$ conjuntamente en $(\theta,\lambda)$
+por (H1), la función escalar $t\mapsto\partial E/\partial\lambda_a(\theta(t);\lambda)$ (para
+cada componente $\lambda_a$ de $\lambda$, p.\ ej.\ $\lambda_a=K_{ij}$) es diferenciable en $t$
+siempre que $\theta(t)$ lo sea, y el \textbf{teorema fundamental del cálculo} da, de manera
+exacta y sin ninguna hipótesis adicional de estacionariedad intermedia,
+\begin{equation}
+\frac{\partial E}{\partial\lambda_a}\big(\theta(T);\lambda\big)-\frac{\partial
+E}{\partial\lambda_a}\big(\theta(0);\lambda\big)
+=\int_0^T\frac{\dd}{\dd t}\left[\frac{\partial E}{\partial\lambda_a}\big(\theta(t);\lambda
+\big)\right]\dd t
+=\int_0^T\left[\frac{\partial^2E}{\partial\lambda_a\partial\theta_F}\big(\theta(t);\lambda\big)
+\cdot\dot\theta(t)\right]\dd t.
+\label{eq:ftc-telescopia}
+\end{equation}
+Esta identidad es la clave matemática de todo el mecanismo: \textbf{no requiere que $\theta(t)$
+esté en equilibrio en ningún instante intermedio} $t\in(0,T)$, solo que la trayectoria
+\emph{parta} de $\theta^0$ (equilibrio libre) y \emph{llegue}, en $t=T$, a (una aproximación de)
+$\theta^\beta$ (equilibrio nudged). Si $T$ es suficientemente grande para que $\theta(T)\approx
+\theta^\beta(\lambda)$ (convergencia práctica de la relajación nudged, en el mismo sentido de la
+Sec.~\ref{sec:hiperparametros}), el lado izquierdo de \eqref{eq:ftc-telescopia} es exactamente
+la diferencia que aparece en el numerador de \eqref{eq:regla-K-b}:
+\begin{equation}
+\frac{\partial E}{\partial\lambda_a}(\theta^\beta;\lambda)-\frac{\partial
+E}{\partial\lambda_a}(\theta^0;\lambda)
+\;\approx\;\int_0^T\frac{\partial^2E}{\partial\lambda_a\partial\theta_F}\big(\theta(t);\lambda
+\big)\cdot\dot\theta(t)\,\dd t.
+\label{eq:ftc-aplicada}
+\end{equation}
+
+\subsubsection{La regla de actualización continua}
+
+La ecuación \eqref{eq:ftc-aplicada} permite reescribir la regla discreta \eqref{eq:regla-K-b}
+como un flujo integrado en el tiempo. Se define el \textbf{acumulador de peso continuo}
+$\lambda_a(t)$ mediante la ecuación diferencial
+\begin{equation}
+\dot\lambda_a(t):=\frac{\eta}{\beta}\,\frac{\dd}{\dd t}\left[\frac{\partial
+E}{\partial\lambda_a}\big(\theta(t);\lambda\big)\right]
+=\frac{\eta}{\beta}\,\frac{\partial^2E}{\partial\lambda_a\partial\theta_F}\big(\theta(t);
+\lambda\big)\cdot\dot\theta(t), \qquad \lambda_a(0)=\lambda_a,
+\label{eq:regla-continua}
+\end{equation}
+integrada \emph{simultáneamente} con la propia dinámica de relajación $\dot\theta(t)$ de
+\eqref{eq:eq-nudged}, en lugar de calcularse una sola vez al final. Integrando
+\eqref{eq:regla-continua} entre $0$ y $T$ y usando \eqref{eq:ftc-aplicada},
+\begin{equation}
+\lambda_a(T)-\lambda_a(0)=\frac{\eta}{\beta}\Big[\frac{\partial E}{\partial\lambda_a}\big(
+\theta(T);\lambda\big)-\frac{\partial E}{\partial\lambda_a}\big(\theta(0);\lambda\big)\Big]
+\;\approx\;\frac{\eta}{\beta}\Big[\frac{\partial E}{\partial\lambda_a}(\theta^\beta;\lambda)-
+\frac{\partial E}{\partial\lambda_a}(\theta^0;\lambda)\Big]=\Delta\lambda_a,
+\label{eq:equivalencia-continua-discreta}
+\end{equation}
+\textbf{exactamente} la misma actualización \eqref{eq:regla-K-b} que produce el EP discreto, pero
+obtenida como el valor final de un proceso que estuvo \emph{acumulando} continuamente desde
+$t=0$, sin que en ningún momento intermedio haya sido necesario leer, almacenar o congelar
+$\theta(t)$ como un registro separado: el integrando de \eqref{eq:regla-continua} solo requiere
+la derivada temporal \emph{instantánea} $\dot\theta(t)$, que ya está disponible como la propia
+señal física de la dinámica de relajación (en un sustrato analógico, literalmente la corriente o
+tensión que ya circula por el circuito), no una cantidad adicional que deba calcularse por
+separado.
+
+\begin{observacion}[Qué se elimina exactamente, y qué no]
+\label{obs:que-se-elimina}
+Es importante no sobre-interpretar la eliminación de la ``división entre fases'': lo que
+desaparece es (a) el punto de \emph{parada completa} entre fase libre y fase nudged (la fase
+nudged puede iniciarse inmediatamente al alcanzar, o incluso mientras se aproxima a,
+$\theta^0$), y (b) el registro discreto y separado de $\theta^0$ como snapshot congelado —se
+reemplaza por su rol como \emph{condición inicial} de la ecuación diferencial
+\eqref{eq:regla-continua}, que se consume instantáneamente sin necesitar almacenamiento
+adicional más allá del propio estado físico corriente. Lo que \textbf{no} desaparece es la
+distinción conceptual entre ``sin nudging'' y ``con nudging'': $\beta$ sigue siendo $0$ antes de
+$t=0$ y $\beta\neq0$ para $t>0$ en esta formulación básica (la variante con $\beta(t)$
+explícitamente dependiente del tiempo, con perfil de rampa, se trata en
+Sec.~\ref{sec:beta-de-t}); tampoco desaparece la necesidad de que $\theta(T)$ se aproxime
+efectivamente a $\theta^\beta$ para que \eqref{eq:equivalencia-continua-discreta} sea una buena
+aproximación —esto sigue dependiendo de $T$ y de $\lambda_{\min}(\mathcal H)$, exactamente como
+en el caso discreto (Sec.~\ref{sec:limitaciones}, punto 10).
+\end{observacion}
+
+\subsubsection{La hipótesis de separación de escalas temporales}
+\label{sec:dos-escalas}
+
+La derivación anterior asumió $\lambda$ \emph{fijo} durante $[0,T]$. En una implementación
+verdaderamente continua —donde se desea que $\lambda(t)$ se actualice \emph{mientras} el
+sistema aún relaja, sin siquiera esperar $T$ para empezar a mover los pesos de la siguiente
+muestra— $\lambda$ no es constante, y $E(\theta(t);\lambda(t))$ depende del tiempo a través de
+\emph{ambos} argumentos. La identidad \eqref{eq:ftc-telescopia} en su forma exacta se rompe:
+aparece un término adicional
+\begin{equation}
+\frac{\dd}{\dd t}\left[\frac{\partial E}{\partial\lambda_a}\big(\theta(t);\lambda(t)\big)
+\right]=\underbrace{\frac{\partial^2E}{\partial\lambda_a\partial\theta_F}\cdot\dot\theta(t)}
+_{\text{término retenido en \eqref{eq:ftc-aplicada}}}
+\;+\;\underbrace{\frac{\partial^2E}{\partial\lambda_a\partial\lambda}\cdot\dot\lambda(t)}
+_{\text{término adicional, ignorado arriba}}.
+\label{eq:termino-adicional}
+\end{equation}
+La regla continua \eqref{eq:regla-continua}, tal como está escrita, sigue siendo válida
+\textbf{solo de manera aproximada} cuando $\lambda$ también varía, y la aproximación es buena
+precisamente cuando el segundo término de \eqref{eq:termino-adicional} es despreciable frente al
+primero. Esto se formaliza como una condición de \textbf{separación de dos escalas temporales}
+(\emph{singular perturbation}, teorema de Tikhonov \cite{khalil2002}, Cap.~11; la misma
+estructura de aproximación estocástica de dos escalas que A3.3 (``Lo que no tiene respuesta
+analítica en este marco'') señaló como dirección abierta citando a Borkar \cite{borkar2008}):
+si se introduce $\varepsilon:=\eta/\beta$ como parámetro pequeño y se reescribe
+\eqref{eq:regla-continua} como $\dot\lambda=\varepsilon\, g(\theta,\lambda)$ frente a la
+dinámica de estado $\dot\theta=\mathcal O(1)\,f(\theta,\lambda)$ (velocidad de relajación
+gobernada por $\lambda_{\min}(\mathcal H)$, sin reescalar), entonces $\lambda$ evoluciona en una
+escala temporal ``lenta'' $\tau=\varepsilon t$ frente a la escala ``rápida'' $t$ de $\theta$; el
+teorema de Tikhonov garantiza que, en el límite $\varepsilon\to0$, la trayectoria de $\lambda(t)$
+converge (uniformemente en compactos) a la solución del sistema \emph{reducido} en el que
+$\theta$ se sustituye por su cuasi-equilibrio instantáneo respecto del $\lambda$ congelado en
+cada instante —que es, precisamente, la aproximación \eqref{eq:ftc-aplicada} usada arriba—, con
+error $\mathcal O(\varepsilon)$. Cabe aclarar que aquí se invoca la versión de \textbf{horizonte
+finito} del teorema de Tikhonov, apoyada en $\lambda_{\min}(\mathcal H)>0$ verificado punto a
+punto y no en una cota uniforme sobre toda la trayectoria; su extensión al entrenamiento
+completo (horizonte largo o indefinido) exigiría hipótesis adicionales de estabilidad
+exponencial uniforme del sistema reducido a lo largo de toda la trayectoria, que no se
+verifican en este documento. La condición formal para que la continualización sea válida es,
+por tanto,
+\begin{equation}
+\varepsilon=\frac{\eta}{\beta}\ \ll\ \frac{1}{\tau_\theta}, \qquad
+\tau_\theta:=\lambda_{\min}(\mathcal H)^{-1} \ \text{(escala de relajación de fase)},
+\label{eq:condicion-dos-escalas}
+\end{equation}
+es decir, la tasa de aprendizaje efectiva $\eta/\beta$ debe ser pequeña en relación a la tasa de
+relajación de la propia dinámica de fase. \textbf{Esta condición no es automática}: es una
+hipótesis adicional, no derivable de (H1)--(H2), que debe verificarse (o imponerse por diseño
+de $\eta$) para que la regla continua \eqref{eq:regla-continua} aproxime al gradiente correcto
+cuando $\lambda$ se deja evolucionar simultáneamente con $\theta$. Cerca de una transición de
+sincronización ($\lambda_{\min}\to0^+$, \emph{critical slowing down}, Sec.~\ref{sec:limitaciones}
+punto 10), $\tau_\theta\to\infty$ y la condición \eqref{eq:condicion-dos-escalas} se vuelve más
+fácil de satisfacer en términos relativos, pero a costa de que la propia relajación de fase
+—rápida o no— tarde más en converger en términos absolutos.
+
+\subsubsection{Perfil temporal de $\beta(t)$: la variante propiamente ``continual'' de Ernoult et al.}
+\label{sec:beta-de-t}
+
+La formulación de \cite{ernoult2020continual} refina aún más lo anterior reemplazando el
+nudging de magnitud constante $\beta$ activado en un salto en $t=0$ por un \emph{perfil temporal}
+$\beta(t)$ —típicamente una rampa que crece desde $0$ hasta un valor máximo $\beta_{\max}$ y
+luego, en la variante simétrica, decrece de vuelta a $0$—, de modo que la propia activación y
+desactivación del nudging es una función continua del tiempo, sin discontinuidades. Bajo esta
+variante, \eqref{eq:eq-nudged} se reemplaza por $\dot\theta=-\partial E/\partial\theta-\beta(t)\,
+\partial C/\partial\theta$, y la regla \eqref{eq:regla-continua} se reescribe con $\beta(t)$
+dentro de la integral en lugar de como constante multiplicativa fuera de ella; el resultado neto
+—demostrado por Ernoult et al.\ vía el mismo argumento de telescopía, aplicado ahora a
+$\int_0^T\beta(t)^{-1}\dd/\dd t[\cdot]\,\dd t$ con las precauciones adicionales que exige dividir
+por una función de $t$ que se anula en los extremos— es que la actualización acumulada al cabo
+de un ciclo completo de la rampa coincide, en el límite de rampa lenta frente a la relajación de
+fase (la misma condición \eqref{eq:condicion-dos-escalas}, ahora aplicada a la velocidad de la
+rampa en lugar de a $\dot\lambda$), con el gradiente de EP discreto de un único $\beta$ efectivo
+—sin que el circuito físico deba, en ningún momento, distinguir explícitamente ``estoy en fase
+libre'' de ``estoy en fase nudged'': ambas son, en esta formulación, regiones de un mismo
+perfil continuo $\beta(t)\ge0$. \textbf{No se rederiva aquí, con el detalle de
+\cite{ernoult2020continual}, la demostración completa de este caso}: se cita como la
+generalización natural de \eqref{eq:regla-continua}--\eqref{eq:condicion-dos-escalas} al caso
+$\beta$ variable en el tiempo, y se señala explícitamente como no desarrollada en profundidad en
+este documento.
+
+\begin{observacion}[Independencia respecto del annealing de la Sec.~\ref{sec:annealing-vs-continual}]
+El perfil $\beta(t)$ de esta subsección vive \emph{dentro} de una única relajación nudged (escala
+de tiempo $t\in[0,T]$, del orden de $\tau_\theta$); el annealing $\beta_t$ de
+Sec.~\ref{sec:annealing-vs-continual} vive \emph{entre} iteraciones de entrenamiento sucesivas
+(escala de tiempo indexada por $t\in\N$, el número de muestras u épocas procesadas). Son ejes
+temporales distintos y, en principio, combinables: nada impide usar un perfil de rampa
+$\beta(t)$ dentro de cada relajación nudged, con una amplitud máxima $\beta_{\max,t}$ que además
+decrece con el número de iteración $t$ de entrenamiento —pero se trata, entonces, de dos
+mecanismos superpuestos y \textbf{conceptualmente independientes}, cada uno atacando una fuente
+de error distinta (discretización de fases vs.\ sesgo $\mathcal O(\beta)$), no de un único
+fenómeno de ``EP continuo''.
+\end{observacion}
+
+\subsection{Efecto sobre la estimación del gradiente}
+
+Para un $\beta$ fijo pequeño, expandiendo $\Phi(\lambda,\cdot)$ en serie de Taylor alrededor de
+$\beta=0$ (válida si $\Phi(\lambda,\cdot)\in C^2$ en un entorno de $0$, hipótesis adicional a
+(H1)--(H2), que exige $E,C\in C^3$; A1.2 señala explícitamente que (H1) no la garantiza),
+\begin{equation}
+\Phi(\lambda,\beta)=\Phi(\lambda,0)+\beta\,\frac{\partial\Phi}{\partial\beta}(\lambda,0)+
+\frac{\beta^2}{2}\frac{\partial^2\Phi}{\partial\beta^2}(\lambda,0)+\mathcal O(\beta^3),
+\label{eq:taylor-phi}
+\end{equation}
+de donde el cociente incremental usado en \eqref{eq:regla-K-b} satisface
+\begin{equation}
+\frac{1}{\beta}\Big[\partial_\lambda\Phi(\lambda,\beta)-\partial_\lambda\Phi(\lambda,0)\Big]=
+\frac{\partial\mathcal L}{\partial\lambda}(\lambda)+\frac\beta2\,\partial_\lambda
+\partial^2_\beta\Phi(\lambda,0)+\mathcal O(\beta^2),
+\label{eq:sesgo-orden-beta}
+\end{equation}
+es decir, el estimador de un solo lado (\emph{one-sided}) tiene sesgo sistemático exactamente
+$\mathcal O(\beta)$, resultado ya usado (sin rederivar aquí su origen explícito) en A1.2 al
+citar a Laborieux et al. \cite{laborieux2021}. Reducir progresivamente $\beta$ vía
+\eqref{eq:annealing-beta} reduce monótonamente este sesgo de primer orden en cada paso, a costa
+de aumentar la varianza del estimador frente al ruido (Sec.~\ref{sec:limitaciones}, punto 8),
+por dividir por un número cada vez más pequeño. La alternativa de \emph{nudging simétrico}
+—evaluar $\theta^{+\beta}$ y $\theta^{-\beta}$ y usar una diferencia centrada
+$\big[\partial_\lambda E(\theta^{+\beta})-\partial_\lambda E(\theta^{-\beta})\big]/(2\beta)$—
+cancela el término de orden $\beta$ en \eqref{eq:sesgo-orden-beta} (por simetría de la expansión
+de Taylor en $\beta$ alrededor de $0$), reduciendo el sesgo a $\mathcal O(\beta^2)$, tal como
+demostraron Laborieux et al. \cite{laborieux2021} para redes convolucionales profundas; el
+costo es duplicar el número de relajaciones nudged por muestra (dos fases nudged en lugar de
+una), sin afectar la fase libre.
+
+\subsection{Distinción explícita: $\beta$, $\eta$ y $\Delta t$ no son intercambiables}
+
+\begin{itemize}
+\item \textbf{$\beta$} controla la magnitud de la \emph{perturbación del paisaje energético}
+dentro de una relajación nudged (Sec.~\ref{sec:formulacion-energetica}); gobierna el sesgo
+$\mathcal O(\beta)$ (o $\mathcal O(\beta^2)$ con nudging simétrico) del \emph{estimador del
+gradiente}, ecuación \eqref{eq:sesgo-orden-beta}. Reducir $\beta$ no cambia la dinámica de
+relajación en sí (la fase libre es idéntica), solo cuánto se desplaza el equilibrio nudged.
+\item \textbf{$\eta$} controla el tamaño del \emph{paso de actualización de $\lambda$} entre
+iteraciones de entrenamiento, $\lambda_{t+1}=\lambda_t-\eta\,\widehat{\nabla\mathcal
+L}_\beta(\lambda_t)$ (Sec.~\ref{sec:hiperparametros}); gobierna la estabilidad y velocidad de
+la optimización \emph{externa} sobre $\bar{\mathcal L}(\lambda)$, análoga a cualquier tasa de
+aprendizaje de descenso por gradiente (A3.3, Proposición~6.6, condición (c): $0<\eta_K\le
+1/L_\Lam$ para el lema de descenso estándar). $\eta$ y $\beta$ afectan cantidades distintas del
+problema: $\eta$ nunca aparece dentro de la ecuación de relajación \eqref{eq:dinamica-relajacion}
+ni de \eqref{eq:eq-nudged}, y $\beta$ nunca aparece en la regla de actualización de $\lambda$
+salvo como el denominador de normalización de \eqref{eq:regla-K-b}.
+\item \textbf{$\Delta t$} controla el \emph{paso de integración numérica} del solver (Euler,
+RK4, etc.) usado para aproximar la solución de \eqref{eq:dinamica-relajacion}/\eqref{eq:eq-nudged}
+en tiempo continuo; gobierna el error de discretización de \emph{cada relajación individual}
+(tanto libre como nudged), independientemente de si $\beta$ es grande o pequeño. Un $\Delta t$
+demasiado grande puede impedir que la integración numérica converja al equilibrio verdadero
+$\theta^0$ o $\theta^\beta$ —error de naturaleza completamente distinta al sesgo $\mathcal
+O(\beta)$: incluso con $\beta\to0$ exacto en el límite teórico, un $\Delta t$ mal elegido
+introduce su propio error, no reducible por annealing de $\beta$.
+\end{itemize}
+
+\begin{observacion}[Compromiso precisión-costo: no es un único compromiso sesgo-varianza]
+\label{obs:compromiso-multiple}
+El enunciado de la actividad pregunta si existe un compromiso sesgo-varianza al usar
+perturbaciones pequeñas. La respuesta, con la distinción anterior, es que existen en realidad
+\textbf{dos compromisos superpuestos y de naturaleza distinta}, no uno solo:
+\begin{enumerate}[label=(\alph*)]
+\item \emph{Sesgo-varianza en $\beta$}: $\beta$ pequeño reduce el sesgo sistemático
+$\mathcal O(\beta)$ de \eqref{eq:sesgo-orden-beta} pero amplifica en un factor $1/\beta$
+cualquier ruido de fondo (térmico, de discretización, de convergencia incompleta) presente en
+la diferencia $\theta^\beta-\theta^0$ (ya señalado en A1.2, ``Sensibilidad a perturbaciones'').
+\item \emph{Precisión-costo en $n_{\mathrm{pasos}}=T_{\mathrm{relax}}/\Delta t$}: alcanzar un
+equilibrio con residuo $\|\dot\theta\|<\varepsilon_{\mathrm{tol}}$ requiere
+$n_{\mathrm{pasos}}=\Theta(\lambda_{\min}^{-1}\log(1/\varepsilon_{\mathrm{tol}}))$ pasos
+(A4.2, Obs.~``Costo de integración por paso'', citando la Prop.~``Convergencia de la
+relajación interna'' de A3.3); acortar $T_{\mathrm{relax}}$ o agrandar $\Delta t$ reduce el
+costo computacional pero produce equilibrios \emph{aproximados} $\hat\theta^0\neq\theta^0$,
+$\hat\theta^\beta\neq\theta^\beta$, introduciendo un error adicional en \eqref{eq:regla-K-b}
+que no es de la forma $\mathcal O(\beta)$ sino de la forma $\mathcal
+O(e^{-\lambda_{\min}T_{\mathrm{relax}}})$ o del orden del error local del integrador (p.ej.
+$\mathcal O(\Delta t^4)$ para RK4 por paso, acumulado sobre $n_{\mathrm{pasos}}$ pasos).
+\end{enumerate}
+Ambos compromisos son reales y se combinan multiplicativamente en el error total del gradiente
+estimado, pero atacan orígenes matemáticamente distintos (aproximación en $\beta$ vs.\
+aproximación en la relajación temporal), y optimizarlos requiere, en general, presupuestos de
+cómputo independientes: reducir $\beta$ sin aumentar $T_{\mathrm{relax}}/\Delta t$ de forma
+correspondiente puede degradar el gradiente estimado en lugar de mejorarlo, si el ruido de
+relajación incompleta domina sobre el sesgo $\mathcal O(\beta)$ ya reducido.
+\end{observacion}
+
+\section{Limitaciones de Equilibrium Propagation}
+\label{sec:limitaciones}
+
+Se sistematizan aquí, ligadas explícitamente a las ecuaciones de origen, las limitaciones
+identificadas de manera dispersa en A1.2, A3.3, A4.1 y A4.2.
+
+\begin{enumerate}[leftmargin=*]
+\item \textbf{Necesidad de aproximarse al equilibrio.} EP se define enteramente en términos de
+$\theta^0$ y $\theta^\beta$ \eqref{eq:eq-libre}--\eqref{eq:eq-nudged}; a diferencia de BP, que
+calcula un gradiente exacto en un único paso hacia adelante y otro hacia atrás sin iterar hasta
+convergencia, EP requiere que \emph{ambas} relajaciones converjan efectivamente
+(Sec.~\ref{sec:continuo}, punto (b) de la Observación~\ref{obs:compromiso-multiple}).
+
+\item \textbf{Costo computacional de las dos fases.} Cada muestra de entrenamiento exige dos
+relajaciones completas ($\Theta(P\cdot n_{\mathrm{pasos}})$ cada una, con $P=\dim(\lambda)$;
+A4.2, Obs.~``Costo de integración por paso''), frente a un único paso hacia adelante más uno
+hacia atrás en BP; con nudging simétrico (Sec.~\ref{sec:continuo}) el costo sube a tres
+relajaciones por muestra ($\theta^0$, $\theta^{+\beta}$, $\theta^{-\beta}$).
+
+\item \textbf{Sensibilidad al parámetro de nudging $\beta$.} La regla \eqref{eq:regla-K-b}
+divide por $\beta$: cualquier ruido en $\theta^\beta-\theta^0$ se amplifica en $1/\beta$
+(Observación~\ref{obs:compromiso-multiple}(a)).
+
+\item \textbf{Error de aproximación para $\beta$ finito.} Ecuación \eqref{eq:sesgo-orden-beta}:
+sesgo $\mathcal O(\beta)$ (one-sided) o $\mathcal O(\beta^2)$ (simétrico) respecto del gradiente
+exacto \eqref{eq:teorema-gradiente}.
+
+\item \textbf{Estabilidad de los equilibrios.} La aplicabilidad misma de EP exige $\mathcal
+H_\beta\succ0$ en (H2): un punto estacionario que sea silla satisface la invertibilidad exigida
+por el Lema~1 de A1.2 pero jamás sería alcanzado por relajación desde una condición inicial
+genérica, por lo que el teorema, aunque válido en ese punto, es físicamente inaplicable como
+algoritmo basado en relajación (A1.2, ``Estabilidad de los equilibrios'').
+
+\item \textbf{Múltiples atractores.} $E$ es genéricamente no convexa y multiestable (A1.1;
+A3.3 Sec.~6.5); si la fase libre y la nudged caen en cuencas distintas, $\theta^\beta$ deja de
+ser una perturbación continua de $\theta^0$ en el sentido del Lema~1, y el error deja de estar
+controlado por $\mathcal O(\beta)$ (A1.2, ``Multiplicidad de atractores'').
+
+\item \textbf{Dependencia de la inicialización.} Directamente ligada al punto anterior: a qué
+cuenca converge $\theta^0(\lambda)$ (y, condicional a ella, $\theta^\beta(\lambda)$) depende de
+la condición inicial de la integración; A4.1 (Sec.~5.5, ``warm-started'' vs.\ condición inicial
+fija) mostró explícitamente que estos dos protocolos pueden producir cambios de clasificación
+indistinguibles superficialmente de una bifurcación genuina, pero de origen matemático distinto
+(cruce de cuenca vs.\ $\lambda_{\min}\to0^-$ de una rama seguida adiabáticamente).
+
+\item \textbf{Ruido y perturbaciones.} Amplificado por $1/\beta$ (punto 3); en una
+implementación física, incluye ruido térmico y de fabricación, no solo numérico.
+
+\item \textbf{Escalabilidad con el número de osciladores.} A4.2 (Prop.~``Conteo exacto de
+parámetros'', ec.~(21)) estableció $P(N_{out})=P_0+N_{out}(N_{in}+N_h+1)$, lineal en
+$N_{out}$ para la topología tripartita, pero el costo de \emph{integración} por muestra
+($\Theta(P\cdot n_{\mathrm{pasos}})$) escala con $P$ y con $n_{\mathrm{pasos}}
+=\Theta(\lambda_{\min}^{-1}\log(1/\varepsilon))$: si $\lambda_{\min}$ (brecha espectral de la
+Hessiana, relacionada con la brecha espectral del Laplaciano pesado $H=D-A$, A1.2
+``Convergencia y velocidad de relajación'') se degrada al escalar $N$, el costo por muestra
+crece más que linealmente pese al crecimiento lineal de $P$.
+
+\item \textbf{Condicionamiento de la dinámica.} La tasa de convergencia local a un equilibrio
+es $e^{-\lambda_{\min}t}$ (A1.2, Prop.~2); cerca de una transición de sincronización
+($K\to K_c^+$, A1.1) es característico el \emph{critical slowing down}, $\lambda_2\to0$
+(A1.2), degradando severamente el condicionamiento y el tiempo de relajación necesario.
+
+\item \textbf{Discretización numérica vs.\ sistema continuo ideal.} Distinto del sesgo en
+$\beta$ (Observación~\ref{obs:compromiso-multiple}): error de truncamiento del integrador
+(p.ej.\ $\mathcal O(\Delta t^4)$ local para RK4) y error de relajación finita
+($\mathcal O(e^{-\lambda_{\min}T_{\mathrm{relax}}})$), presentes incluso con $\beta\to0$ exacto.
+
+\item \textbf{Dificultades específicas de $K_{ij}$ y ausencia de $\omega_i$.} La simetría
+$K_{ij}=K_{ji}$, exacta en la formulación matemática, es difícil de imponer con precisión
+arbitraria en un sustrato físico real (A1.2, ``Implementación física''); y, como se estableció
+en la Sec.~\ref{sec:gradiente}, el formalismo de EP aquí usado \textbf{no cubre} el
+entrenamiento de $\omega_i$, porque su inclusión rompería la estructura de gradiente puro de
+la que depende toda la derivación —una restricción de expresividad del modelo, no del
+algoritmo de aprendizaje en sí.
+
+\item \textbf{Restricciones físicas sobre los parámetros entrenables.} Un sustrato físico real
+(osciladores acoplados por Josephson junctions, spintrónicos, o circuitos electrónicos, líneas
+de trabajo mencionadas en el marco general del proyecto) impone típicamente cotas de rango y
+resolución sobre $K_{ij}$ y $b_i$ (no arbitrariamente grandes ni de precisión infinita), y en
+algunos sustratos una restricción de signo (acoplamientos solo positivos o solo negativos);
+ninguna de estas restricciones está incorporada en \eqref{eq:problema-optimizacion}, que es un
+problema de optimización \emph{sin restricciones} sobre $\lambda\in\R^{|\mathcal E|+N}$: la
+extensión a $\min_{\lambda\in\mathcal C}\bar{\mathcal L}(\lambda)$ con $\mathcal C\subset\Lam$
+un conjunto factible físicamente motivado (proyección tras cada paso de EP, o penalización) es
+una dirección no desarrollada en este documento.
+\end{enumerate}
+
+\section{Parámetros y dinámica del entrenamiento}
+\label{sec:hiperparametros}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{@{}p{2.2cm}p{4.6cm}p{8.5cm}@{}}
+\toprule
+Símbolo & Clase (Obs.~\ref{obs:tres-clases}) & Qué controla \\
+\midrule
+$\eta$ & hiperparámetro de aprendizaje & tamaño del paso de actualización de $\lambda$ entre
+iteraciones; estabilidad y velocidad de la optimización externa sobre $\bar{\mathcal L}$;
+cotas de la forma $\eta\le1/L_\Lam$ para garantizar descenso monótono (A3.3, Prop.~6.6(c)).\\
+$\beta$ & hiperparámetro de aprendizaje & intensidad del nudging dentro de una relajación;
+sesgo $\mathcal O(\beta)$ o $\mathcal O(\beta^2)$ del gradiente estimado
+(Sec.~\ref{sec:continuo}); amplificación de ruido en $1/\beta$.\\
+$\Delta t$ & parámetro de integración numérica & paso temporal del integrador; error de
+truncamiento local por paso; estabilidad numérica del esquema (p.\ ej.\ condición de paso
+máximo para Euler explícito, ausente para métodos implícitos).\\
+$T_{\mathrm{relax}}$ (o $n_{\mathrm{pasos}}$) & parámetro de integración numérica & duración de
+cada relajación; determina cuán cerca de $\theta^0$/$\theta^\beta$ verdaderos están los
+equilibrios efectivamente usados en \eqref{eq:regla-K-b}.\\
+$K_{ij}$, $b_i$ & parámetro físico entrenable & la propia arquitectura de acoplamiento; definen
+el paisaje energético $E(\cdot;\lambda)$ y, por tanto, el conjunto de atractores accesibles.\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Estos cinco hiperparámetros no son independientes en su efecto sobre el entrenamiento:
+$T_{\mathrm{relax}}$ debe ser suficiente en relación a $\lambda_{\min}(\mathcal H)$ —que a su
+vez depende de $K_{ij}$ actual, acoplando dinámicamente la elección de $T_{\mathrm{relax}}$ al
+propio estado de entrenamiento (cerca de una transición de sincronización, $T_{\mathrm{relax}}$
+requerido crece, punto 10 de la Sec.~\ref{sec:limitaciones})—; $\Delta t$ debe ser
+suficientemente pequeño en relación a la escala temporal más rápida de la dinámica (dictada por
+$\lambda_{\max}(\mathcal H)$, para evitar inestabilidad numérica de esquemas explícitos); y
+$\beta$ y $\eta$ deben coordinarse porque el gradiente estimado por \eqref{eq:regla-K-b} escala
+como $1/\beta$, de modo que la magnitud efectiva del paso de actualización es $\eta/\beta$
+(visible directamente en \eqref{eq:regla-K-b}): reducir $\beta$ sin reducir $\eta$
+correspondientemente puede producir pasos de actualización efectivamente demasiado grandes,
+violando la condición de descenso que garantiza convergencia (A3.3, Prop.~6.6).
+
+\textbf{Formulación general del algoritmo de actualización} (sin código, como esquema
+matemático iterativo): dado $\lambda_t$, para cada muestra (o minibatch) $(x,y)\in\mathcal D$,
+\begin{align}
+&\theta^0 \leftarrow \text{relajar \eqref{eq:dinamica-relajacion} desde una condición inicial,
+integrando con paso $\Delta t$ durante $T_{\mathrm{relax}}$ (o hasta $\|\dot\theta\|<
+\varepsilon_{\mathrm{tol}}$)};\notag\\
+&\theta^\beta \leftarrow \text{relajar \eqref{eq:eq-nudged} (o $\theta^{\pm\beta}$ si nudging
+simétrico), inicializando en $\theta^0$, mismo $\Delta t$};\notag\\
+&\widehat{\nabla_\lambda\mathcal L} \leftarrow \text{ec.~\eqref{eq:regla-K-b} evaluada en
+$(\theta^0,\theta^\beta)$};\notag\\
+&\lambda_{t+1} \leftarrow \lambda_t - \eta\,\widehat{\nabla_\lambda\mathcal L}\big(
+\text{promediado sobre el minibatch}\big);\notag\\
+&\beta \leftarrow \beta_{t+1} \ \text{(opcionalmente, según el cronograma de \emph{annealing}
+\eqref{eq:annealing-beta})}.\notag
+\end{align}
+
+\section{Entrenamiento híbrido: EP + metaheurísticas}
+\label{sec:hibrido}
+
+\subsection{Motivación}
+
+$\bar{\mathcal L}(\lambda)$ es no convexa (Sec.~\ref{sec:planteamiento}), y EP —como cualquier
+método de descenso por gradiente, exacto o sesgado— es en esencia un \textbf{optimizador
+local}: la Proposición~6.6 de A3.3 (``condiciones suficientes de convergencia local'') solo
+garantiza $\lambda_t\to\lambda^\ast$ para $\lambda_0$ ya dentro de la cuenca de $\lambda^\ast$;
+A3.3 (``Lo que no tiene respuesta analítica en este marco'') señala explícitamente que
+\textbf{la convergencia global desde inicialización arbitraria no está garantizada y en
+general no vale} para energías de tipo Kuramoto, genéricamente más multiestables que las
+energías de Hopfield típicas sobre $\R^n$. La motivación de un esquema híbrido no es reemplazar
+EP —que sigue siendo, dentro de una cuenca favorable, un mecanismo físicamente local y
+consistente con el sustrato (Sec.~\ref{sec:limitaciones})— sino atacar específicamente el
+problema de exploración global que EP, por construcción, no resuelve.
+
+Las metaheurísticas se dividen clásicamente \cite{talbi2009metaheuristics} en:
+\begin{itemize}
+\item \textbf{de población} (algoritmos evolutivos, evolución diferencial
+\cite{stornprice1997}, enjambre de partículas, optimización por colonia de hormigas): mantienen
+un conjunto de soluciones candidatas simultáneas, favoreciendo \emph{exploración} amplia del
+espacio de búsqueda a costa de una convergencia local más lenta por individuo;
+\item \textbf{de trayectoria} (búsqueda tabú \cite{glover1997tabu}, recocido simulado, búsqueda
+local iterada): siguen una única solución (o un pequeño número) a través de una secuencia de
+movimientos, favoreciendo \emph{intensificación} (explotación) de una región prometedora ya
+identificada.
+\end{itemize}
+Ninguna de las dos clases, por sí sola, resuelve completamente el problema: una metaheurística
+de población pura explora bien pero converge lentamente dentro de una cuenca (no explota el
+gradiente disponible, que en este problema \emph{sí} existe, vía EP, dentro de cada cuenca); una
+de trayectoria pura queda atrapada en el primer óptimo local encontrado, igual que EP puro.
+
+\subsection{Arquitecturas híbridas consideradas}
+
+\begin{itemize}
+\item[\textbf{(A)}] $\text{Población}\to\text{EP}\to\text{Búsqueda de trayectoria}$: una
+población inicial de $\lambda$'s se genera y se evalúa parcialmente (pocas épocas de EP o
+incluso solo $\bar{\mathcal L}$ en $\lambda_0$ sin entrenar); los mejores individuos se refinan
+con EP hasta un óptimo local; sobre el mejor resultado de EP se aplica una búsqueda de
+trayectoria (p.\ ej.\ recocido simulado sobre un subconjunto de coordenadas de $\lambda$) para
+escapar de mesetas planas o puntos de silla numéricamente degenerados que EP, por su condición
+$\mathcal H\succ0$ requerida (Sec.~\ref{sec:limitaciones}, punto 5), no puede cruzar.
+\item[\textbf{(B)}] $\text{EP}\rightleftarrows\text{Población}$ (cooperación iterada, tipo
+\emph{memético}): la población completa se refina con unas pocas iteraciones de EP en paralelo
+(cada individuo relaja de forma independiente, altamente paralelizable), y luego se aplican
+operadores de población (selección, cruce, mutación) sobre los $\lambda$ ya parcialmente
+refinados, repitiendo el ciclo. Es la estructura de un \emph{algoritmo memético}
+\cite{moscato1989memetic}: EP actúa como operador de \emph{búsqueda local} dentro de un
+algoritmo evolutivo estándar, en lugar de como etapa final única.
+\item[\textbf{(C)}] $\text{Metaheurística de trayectoria}\to\text{EP local}$: una única
+trayectoria de búsqueda de trayectoria (p.\ ej.\ recocido simulado sobre todo $\lambda$,
+partiendo de una inicialización aleatoria) se usa exclusivamente para encontrar una cuenca
+razonable, sin intentar refinar dentro de ella; al detectarse estancamiento (criterio de
+temperatura mínima, o de mejora nula en $N_{\mathrm{stall}}$ iteraciones), se cambia a EP para
+converger con precisión dentro de esa cuenca. Estructuralmente más económico que (A)/(B) —una
+sola trayectoria, no una población— pero sin mecanismo de escape de una mala elección de cuenca
+inicial más allá del propio recocido.
+\end{itemize}
+
+\begin{observacion}[Formulación como hipótesis, no como afirmación]
+\label{obs:hibrido-hipotesis}
+Ninguna de las tres arquitecturas (A)--(C) se presenta aquí como superior a EP puro o a una
+metaheurística pura: se trata de esquemas de cooperación teóricamente formulados, cuyo
+beneficio neto (si lo hay) depende de la relación entre el costo de una evaluación de
+$\bar{\mathcal L}$ (dominado por el costo de relajación, $\Theta(P\cdot n_{\mathrm{pasos}})$
+por individuo por generación, Sec.~\ref{sec:limitaciones} punto 2), el tamaño de población, y
+la geometría específica —desconocida a priori— de $\bar{\mathcal L}(\lambda)$ para la
+arquitectura y el conjunto de datos en cuestión. Esto se retoma explícitamente como
+hipótesis experimental en la Sec.~\ref{sec:hipotesis}.
+\end{observacion}
+
+\subsection{Formalización teórica de la arquitectura elegida: esquema (B), memético}
+
+De las tres, se elige desarrollar (B) con mayor detalle porque explota mejor una propiedad ya
+establecida de EP —su localidad y su bajo costo de memoria (A1.2, ``Localidad'',
+``Requerimientos de memoria y cómputo'')— combinándola con paralelización trivial entre
+individuos, sin requerir sincronización entre ellos durante la fase de refinamiento local.
+
+\textbf{Representación de una solución.} Cada individuo de la población es un vector de
+parámetros físicos completo, $\lambda^{(p)}=(K^{(p)},b^{(p)})\in\Lam=\R^{|\mathcal E|+N}$,
+$p=1,\dots,N_{\mathrm{pop}}$; la topología $\mathcal E$ (grafo de acoplamiento) se fija de
+antemano, como en A4.1/A4.2 —no se explora como parte del espacio de búsqueda en este esquema,
+lo cual sería una extensión combinatoria adicional no formalizada aquí.
+
+\textbf{Función objetivo.} $\bar{\mathcal L}(\lambda^{(p)})$, ecuación
+\eqref{eq:problema-optimizacion}, evaluada sobre un subconjunto (minibatch) de $\mathcal D$ por
+generación para acotar el costo, con reevaluación sobre el conjunto completo al final de cada
+ciclo memético para la selección.
+
+\textbf{Qué queda a cargo de EP.} Dado $\lambda^{(p)}$, un número fijo y pequeño $E_{\mathrm{EP}}$
+de épocas de EP local (relajaciones libre/nudged sobre un minibatch, regla
+\eqref{eq:regla-K-b}, con $\beta$ y $\eta$ del cronograma de la Sec.~\ref{sec:hiperparametros}),
+produciendo $\lambda^{(p)}{}'$; esta es la etapa de \emph{explotación local}, físicamente
+consistente con el sustrato (misma dinámica de relajación que definiría la inferencia).
+
+\textbf{Qué queda a cargo de la metaheurística.} Selección de los $N_{\mathrm{pop}}$ individuos
+para la siguiente generación entre $\{\lambda^{(p)}{}'\}\cup\{\text{descendencia}\}$ (p.\ ej.\
+por torneo, sobre $\bar{\mathcal L}$ evaluada en $\theta^0(\lambda^{(p)}{}')$, sin necesidad de
+relajación nudged adicional); operadores de \emph{cruce} (p.\ ej.\ cruce aritmético o uniforme
+sobre las coordenadas de $\lambda$, respetando la simetría $K_{ij}=K_{ji}$ por construcción del
+vector de parámetros, que solo almacena una entrada por arista) y de \emph{mutación} (ruido
+gaussiano aditivo sobre un subconjunto aleatorio de coordenadas de $\lambda$, con desvío
+decreciente a lo largo de las generaciones, análogo a un cronograma de temperatura).
+
+\textbf{Exploración vs.\ explotación.} La exploración recae exclusivamente en cruce y mutación
+entre individuos ya parcialmente optimizados (no en un muestreo aleatorio puro de $\Lam$ en
+cada generación), y la explotación recae exclusivamente en EP; esta separación explícita de
+roles es la propiedad definitoria de un esquema memético frente a un algoritmo evolutivo
+estándar (que no tiene una etapa de búsqueda local dedicada) o frente a EP puro (que no tiene
+mecanismo de cruce entre soluciones distintas).
+
+\textbf{Costo computacional.} Por generación, $N_{\mathrm{pop}}\times E_{\mathrm{EP}}\times2$
+relajaciones (libre + nudged por época de EP, por individuo), frente a $E_{\mathrm{EP}}\times2$
+para EP puro con un único individuo: el costo crece linealmente en $N_{\mathrm{pop}}$, no
+sublinealmente, salvo que se explote paralelización.
+
+\textbf{Paralelización.} La etapa de EP local es \textbf{embarazosamente paralela} entre
+individuos: cada relajación de cada $\lambda^{(p)}$ es independiente de las demás (no comparten
+estado dinámico ni requieren sincronización intermedia), de modo que, con $N_{\mathrm{pop}}$
+unidades de cómputo disponibles, el costo por generación en tiempo de reloj (no en cómputo
+total) es comparable al de EP puro sobre un único individuo más el costo —comparativamente
+bajo— de los operadores de cruce/mutación/selección sobre la población ya refinada. Esta
+paralelización es, además, la que se alinearía naturalmente con una implementación física real
+de múltiples sustratos oscilatorios idénticos operando en paralelo.
+
+\textbf{Criterio de aceptación/reemplazo.} Elitismo simple: se retienen los $N_{\mathrm{elite}}$
+mejores individuos (menor $\bar{\mathcal L}$) sin modificación entre generaciones, garantizando
+que $\min_p\bar{\mathcal L}(\lambda^{(p)}_t)$ sea no creciente en $t$ —propiedad de monotonía a
+nivel de población que ni EP puro ni un algoritmo evolutivo sin elitismo garantizan
+individualmente—; el resto de la población se completa por selección por torneo más
+cruce/mutación sobre los no elite.
+
+\subsection{Estatus del esquema}
+
+Se enfatiza, en línea con la Observación~\ref{obs:hibrido-hipotesis}, que esta formalización de
+(B) es una \textbf{propuesta teórica}, no un resultado validado: no se han ejecutado
+experimentos que comparen su desempeño con EP puro o con una metaheurística de población pura
+sobre ningún problema de esta tesina. Su implementación y evaluación empírica se difieren
+explícitamente a A5.2.
+
+\section{Caso de estudio: clasificación multiclase en MNIST}
+\label{sec:mnist}
+
+\subsection{Por qué MNIST es un problema de estrés cualitativamente distinto}
+
+A4.2 estableció, con $N_{in}=784$, $N_h=12$ y $N_{out}\in\{5,10\}$, un conteo exacto de
+parámetros $P(N_{out})=P_0+N_{out}(N_{in}+N_h+1)$ (ec.~(21) de A4.2), con $P_0=N_{in}N_h+N_h=
+9420$: para $N_{out}=10$, $P=17390$, casi tres órdenes de magnitud más que los $23$ pesos de
+$\mathcal A_{\mathrm{Iris}}$ (A4.1) y muy por encima de los pocos parámetros de las
+arquitecturas XOR de A3.1. Esta actividad no repite dicho conteo —se retoma como dato ya
+establecido— sino que extrae sus consecuencias para el entrenamiento híbrido:
+
+\begin{itemize}
+\item \textbf{Dimensionalidad de entrada y número de clases.} $d=784\gg4$ (Iris) y
+$M\in\{5,10\}\gg2$ (XOR); por el teorema de Cover, citado en A4.2 (Obs.~``Cover''), la alta
+dimensión \emph{facilita} la separabilidad lineal del conjunto de entrenamiento —no es, por sí
+misma, la fuente de dificultad de ajuste—, pero incrementa linealmente el costo de integración
+por muestra ($\Theta(P)=\Theta(N_{in})$, A4.2 Obs.~``Costo de integración por paso'').
+\item \textbf{Tamaño de la red y de los parámetros.} $P=\mathcal O(10^4)$ para MNIST completo
+frente a $P=\mathcal O(10)$--$\mathcal O(10^2)$ para Iris/XOR: cada evaluación de
+$\bar{\mathcal L}(\lambda^{(p)})$ en un esquema de población (Sec.~\ref{sec:hibrido}) es, por
+tanto, órdenes de magnitud más cara, y el espacio de búsqueda $\Lam=\R^P$ que una
+metaheurística de población debe explorar es igualmente más grande —la maldición de la
+dimensionalidad afecta directamente al costo y a la eficacia de los operadores de cruce/mutación,
+no solo al costo de EP.
+\item \textbf{Costo de las fases de EP y número de evaluaciones necesarias.} Con
+$P=\Theta(10^4)$, cada relajación cuesta $\Theta(P\cdot n_{\mathrm{pasos}})$ operaciones; sobre
+$|\mathcal D|$ muestras y $E_{\mathrm{EP}}$ épocas, el costo total de EP puro es
+$\Theta(|\mathcal D|\cdot E_{\mathrm{EP}}\cdot P\cdot n_{\mathrm{pasos}})$; un esquema híbrido
+tipo (B) multiplica este costo por $N_{\mathrm{pop}}$ (Sec.~\ref{sec:hibrido}), salvo
+paralelización efectiva.
+\item \textbf{Escalabilidad y dificultad de encontrar buenos acoplamientos.} A4.2 observó
+degradación sustancial pero no catastrófica al pasar de $M=5$ a $M=10$ ($0.547\to0.300$ de
+exactitud test, tras solo $3$ épocas de EP con $\beta=0.5$ fijo, sin annealing); atribuyó esta
+degradación a tres efectos simultáneos —estadística de orden del $\arg\max$, capacidad oculta
+compartida, y sesgo $\mathcal O(\beta)$ no reducido por annealing (A4.2, Obs.~``tres
+efectos'')—, ninguno de los cuales es atribuible a una patología de la dinámica de relajación en
+sí ($\dot E\le0$ verificado, $\mathcal H\succ0$ en los equilibrios examinados). Esto sugiere,
+sin demostrarlo, que a mayor escala el cuello de botella dominante puede desplazarse desde la
+dinámica de relajación (bien comportada) hacia la calidad de la búsqueda en $\Lam$ (donde una
+metaheurística de exploración podría, en principio, aportar).
+\item \textbf{Impacto de los atractores y de la sincronización.} A4.2 (Obs.~``$r_O$ no mide
+clasificación'') mostró explícitamente equilibrios con alto grado de sincronización de salida
+($r_O>0.98$) que sin embargo clasifican incorrectamente: la multiplicidad de atractores
+(Sec.~\ref{sec:limitaciones}, punto 6) es, en MNIST, un riesgo cuantitativamente mayor que en
+Iris/XOR simplemente por tener más osciladores y, por tanto, un paisaje energético con
+potencialmente más mínimos locales.
+\end{itemize}
+
+\subsection{Métricas de comparación}
+
+Para comparar EP puro, metaheurística pura y método híbrido en A5.2, se proponen como mínimo:
+
+\begin{center}
+\begin{tabular}{@{}p{3.4cm}p{11.5cm}@{}}
+\toprule
+Métrica & Definición operacional en este marco \\
+\midrule
+Exactitud (\emph{accuracy}) & Fracción de muestras con $\hat y=\arg\max_kS_k(\theta^0)$
+correcto, sobre train y test por separado (convención ya usada en A4.1/A4.2).\\
+\emph{Loss} & $\bar{\mathcal L}(\lambda)$, ec.~\eqref{eq:problema-optimizacion}, evaluada en
+$\theta^0(\lambda)$ sobre el conjunto de evaluación.\\
+Tiempo de entrenamiento & Tiempo de reloj total, distinguiendo tiempo de relajación (EP) de
+tiempo de operadores metaheurísticos (cruce/mutación/selección), y reportando por separado el
+régimen serial y el régimen paralelo (Sec.~\ref{sec:hibrido}, ``Paralelización'').\\
+Número de evaluaciones & Número total de relajaciones (libre + nudged) ejecutadas, cantidad
+independiente del reloj de pared y comparable entre implementaciones seriales y paralelas.\\
+Convergencia & Curva de $\bar{\mathcal L}$ (o exactitud) vs.\ número de evaluaciones (no vs.\
+número de generaciones ni de épocas, para que la comparación sea justa entre métodos con
+distinto costo por iteración).\\
+Robustez & Varianza de la exactitud final sobre múltiples inicializaciones (semillas) de
+$\lambda_0$; fracción de corridas que quedan atrapadas en un óptimo local de baja calidad
+(diagnóstico directo de la Sec.~\ref{sec:hibrido}, motivación (A)).\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Como métricas específicas del sistema oscilatorio, pertinentes por lo señalado en A4.2, se
+proponen además: el grado de sincronización de salida $r_O$ en el equilibrio final (para
+verificar, en cada método, si persiste la disociación $r_O$ alto/clasificación incorrecta
+observada en A4.2); el menor autovalor $\lambda_{\min}(\mathcal H)$ en el equilibrio (indicador
+de margen de estabilidad y de proximidad a una bifurcación); y $n_{\mathrm{pasos}}$ promedio
+hasta convergencia de la relajación (indicador indirecto de condicionamiento de la dinámica,
+punto 10 de la Sec.~\ref{sec:limitaciones}).
+
+\section{Hipótesis y diseño experimental futuro}
+\label{sec:hipotesis}
+
+Se formulan hipótesis verificables, no resultados: ninguna de las siguientes afirmaciones se da
+por establecida en este documento.
+
+\begin{hypothesis_exp}[Ventaja de EP puro a escala pequeña]
+Para arquitecturas con $P=\mathcal O(10)$--$\mathcal O(10^2)$ (XOR, Iris) y $\bar{\mathcal L}$
+con pocas cuencas competitivas relevantes desde una inicialización razonable, EP puro debería
+alcanzar una exactitud comparable a la de un esquema híbrido, en una fracción del costo
+computacional (número de evaluaciones), porque el costo adicional de mantener y operar sobre
+una población no se vería compensado por una necesidad real de exploración global.
+\end{hypothesis_exp}
+
+\begin{hypothesis_exp}[Escape de metaheurística de mínimos locales pobres]
+Existe un régimen (a determinar experimentalmente) en el que, partiendo de inicializaciones
+$\lambda_0$ adversas —cerca de puntos de silla o de cuencas de baja calidad—, una
+metaheurística de población debería alcanzar, tras el mismo presupuesto de evaluaciones, una
+exactitud final mayor que EP puro con múltiples reinicios independientes, por explotar
+información compartida entre individuos (cruce) que reinicios independientes no explotan.
+\end{hypothesis_exp}
+
+\begin{hypothesis_exp}[Ventaja condicional del híbrido]
+El esquema (B) (Sec.~\ref{sec:hibrido}) debería superar tanto a EP puro como a la
+metaheurística pura, en igualdad de presupuesto de evaluaciones, específicamente en el régimen
+de $P$ intermedio a grande (MNIST) donde (i) $\bar{\mathcal L}$ tiene múltiples cuencas de
+calidad heterogénea (motivando exploración) y (ii) el costo de refinar cada individuo mediante
+descenso puro sin gradiente sería prohibitivo (motivando el uso del gradiente local que EP sí
+provee). Para $P$ pequeño (XOR, Iris) se espera que esta ventaja no se manifieste o sea
+negativa, por el costo fijo de mantener una población (Hipótesis experimental 1).
+\end{hypothesis_exp}
+
+\begin{hypothesis_exp}[Costo adicional del híbrido]
+El costo en número de evaluaciones del esquema (B) escala, en el peor caso sin paralelización
+efectiva, como $N_{\mathrm{pop}}$ veces el de EP puro por generación equivalente
+(Sec.~\ref{sec:hibrido}, ``Costo computacional''); cualquier ventaja en exactitud final debe
+evaluarse contra este costo explícito, no solo contra el número de generaciones o épocas.
+\end{hypothesis_exp}
+
+\begin{hypothesis_exp}[Régimen de tamaño de red donde el híbrido comienza a ser conveniente]
+Se conjetura —sin evidencia presentada aquí— que existe un umbral de $P$ (o, más
+específicamente, de multiestabilidad de $\bar{\mathcal L}$, no directamente observable a
+priori pero potencialmente correlacionada con $P$ y con la brecha espectral típica
+$\lambda_2$ del Laplaciano pesado en los equilibrios encontrados) por debajo del cual EP puro
+con múltiples reinicios domina, y por encima del cual el esquema híbrido comienza a ser
+competitivo en el compromiso exactitud/costo.
+\end{hypothesis_exp}
+
+\textbf{Diseño experimental progresivo propuesto para A5.2}, retomando explícitamente la
+secuencia de arquitecturas ya validadas individualmente en A3.1 (XOR), A4.1 (Iris) y A4.2
+(MNIST reducido, $M\in\{5,10\}$ sobre el sustituto UCI Optical Digits, A4.2 Sec.~``Nota
+metodológica''):
+\begin{equation}
+\text{XOR (A3.1)}\ \longrightarrow\ \text{Iris (A4.1)}\ \longrightarrow\ \text{MNIST reducido
+(A4.2)}\ \longrightarrow\ \text{MNIST multiclase completo},
+\label{eq:diseno-progresivo}
+\end{equation}
+ejecutando en cada etapa los tres métodos (EP puro, metaheurística de población pura, híbrido
+(B)) bajo presupuesto de evaluaciones comparable, registrando las métricas de la
+Sec.~\ref{sec:mnist} y contrastando explícitamente los resultados contra las Hipótesis
+experimentales 1--5 formuladas arriba, sin anticipar aquí cuál de ellas se confirmará.
+
+\section{Conclusiones de la actividad}
+
+Quedó formalmente establecido en esta actividad: (i) la identificación precisa de
+$\theta\equiv\lambda=(K,b)$ como variable de optimización en $\min_\lambda\bar{\mathcal
+L}(\lambda)$, distinguiéndola explícitamente de las fases dinámicas $\theta\in(\Sph)^N$ y de
+los hiperparámetros de aprendizaje $(\eta,\beta,\Delta t,T_{\mathrm{relax}})$
+(Observación~\ref{obs:tres-clases}); (ii) la estructura lógica completa de la derivación del
+Teorema del Gradiente de EP —vía el teorema de la envolvente y el límite $\beta\to0$—,
+particularizada a $K_{ij}$ y $b_i$, junto con la razón interna al formalismo por la que
+$\omega_i$ no admite una regla análoga sin abandonar la estructura de gradiente puro
+(Sec.~\ref{sec:gradiente}); (iii) la distinción formal, no meramente terminológica, entre el
+sesgo $\mathcal O(\beta)$ (o $\mathcal O(\beta^2)$ con nudging simétrico) inducido por $\beta$
+finito y el error de discretización temporal inducido por $\Delta t$/$T_{\mathrm{relax}}$
+finitos, con los dos compromisos precisión-costo que de allí se derivan
+(Sec.~\ref{sec:continuo}); (iv) una sistematización de trece limitaciones de EP, cada una
+ligada a la ecuación o resultado del que se origina, sin presentarlas como una lista
+desconectada de la teoría (Sec.~\ref{sec:limitaciones}); y (v) la formalización teórica —no
+implementada, no validada empíricamente— de tres arquitecturas híbridas EP+metaheurística, con
+desarrollo detallado de un esquema memético (población + EP como búsqueda local), incluyendo
+representación de soluciones, roles de exploración/explotación, costo y paralelización
+(Sec.~\ref{sec:hibrido}).
+
+Quedan explícitamente abiertas, para A5.2: la implementación computacional de EP puro, de una
+metaheurística de población concreta, y del esquema híbrido (B), sobre la progresión
+XOR$\to$Iris$\to$MNIST reducido$\to$MNIST completo; la validación empírica (o refutación) de
+las cinco hipótesis experimentales de la Sec.~\ref{sec:hipotesis}; la determinación, si existe,
+de un umbral de tamaño/multiestabilidad a partir del cual el híbrido resulta ventajoso; la
+extensión del formalismo a restricciones físicas sobre $\lambda$ (punto 13 de
+Sec.~\ref{sec:limitaciones}); y la posible incorporación de un protocolo de \emph{annealing} de
+$\beta$ explícito (ec.~\eqref{eq:annealing-beta}) dentro del ciclo de EP local del esquema
+híbrido, no formalizada en detalle en este documento. Ninguna de estas cuestiones se resuelve
+ni se anticipa aquí.
+
+\begin{thebibliography}{99}
+
+\bibitem{scellier2017} Scellier, B., \& Bengio, Y. (2017). Equilibrium Propagation: Bridging
+the gap between energy-based models and backpropagation. \textit{Frontiers in Computational
+Neuroscience}, 11, 24.
+
+\bibitem{ernoult2020continual} Ernoult, M., Grollier, J., Querlioz, D., Bengio, Y., \&
+Scellier, B. (2020). Equilibrium Propagation with continual weight updates.
+\textit{arXiv:2005.04168}. (Formaliza la actualización de pesos por integración temporal
+continua dentro de la fase nudged, eliminando la separación discreta entre fase libre y fase
+nudged; ver también su versión revisada en \textit{PNAS}, 2022.)
+
+\bibitem{borkar2008} Borkar, V.~S. (2008). \textit{Stochastic Approximation: A Dynamical
+Systems Viewpoint}. Cambridge University Press / Hindustan Book Agency. (Teoría de
+aproximación estocástica de dos escalas temporales, usada aquí para justificar la condición
+\eqref{eq:condicion-dos-escalas} de separación de escalas entre la relajación de fase y la
+actualización de pesos.)
+
+\bibitem{wang2021} Wang, Y., Scellier, B., \& Bengio, Y. (2021). Extending the framework of
+Equilibrium Propagation to coupled oscillators. \textit{ICLR 2021 Spotlight}.
+
+\bibitem{wang2024} Wang, Y., Wanjura, C., \& Marquardt, F. (2024). Training coupled phase
+oscillators as a neuromorphic platform using equilibrium propagation.
+\textit{Neuromorphic Computing and Engineering}, 4(3), 034014.
+
+\bibitem{laborieux2021} Laborieux, A., Ernoult, M., Scellier, B., Bengio, Y., Grollier, J., \&
+Querlioz, D. (2021). Scaling Equilibrium Propagation to deep ConvNets by drastically reducing
+its gradient estimator bias. \textit{Frontiers in Neuroscience}, 15, 633674.
+
+\bibitem{ernoult2019} Ernoult, M., Grollier, J., Querlioz, D., Bengio, Y., \& Scellier, B.
+(2019). Updates of Equilibrium Prop match gradients of backprop through time in an RNN with
+static input. \textit{Advances in Neural Information Processing Systems}, 32.
+
+\bibitem{hopfield1982} Hopfield, J.~J. (1982). Neural networks and physical systems with
+emergent collective computational abilities. \textit{Proceedings of the National Academy of
+Sciences}, 79(8), 2554--2558.
+
+\bibitem{kuramoto1984} Kuramoto, Y. (1984). \textit{Chemical Oscillations, Waves, and
+Turbulence}. Springer-Verlag, Berlín.
+
+\bibitem{talbi2009metaheuristics} Talbi, E.-G. (2009). \textit{Metaheuristics: From Design to
+Implementation}. Wiley.
+
+\bibitem{stornprice1997} Storn, R., \& Price, K. (1997). Differential evolution -- a simple and
+efficient heuristic for global optimization over continuous spaces. \textit{Journal of Global
+Optimization}, 11(4), 341--359.
+
+\bibitem{glover1997tabu} Glover, F., \& Laguna, M. (1997). \textit{Tabu Search}. Kluwer
+Academic Publishers.
+
+\bibitem{moscato1989memetic} Moscato, P. (1989). \textit{On evolution, search, optimization,
+genetic algorithms and martial arts: Towards memetic algorithms}. Caltech Concurrent
+Computation Program, Report 826.
+
+\bibitem{eibensmith2015} Eiben, A.~E., \& Smith, J.~E. (2015). \textit{Introduction to
+Evolutionary Computing} (2nd ed.). Springer.
+
+\bibitem{ajalloeianstich2020} Ajalloeian, A., \& Stich, S.~U. (2020). On the convergence of
+SGD with biased gradients. \textit{arXiv:2008.00051}.
+
+\bibitem{nesterov2018} Nesterov, Y. (2018). \textit{Lectures on Convex Optimization} (2nd
+ed.). Springer.
+
+\bibitem{cover1965} Cover, T.~M. (1965). Geometrical and statistical properties of systems of
+linear inequalities with applications in pattern recognition. \textit{IEEE Transactions on
+Electronic Computers}, EC-14(3), 326--334.
+
+\bibitem{lecun1998} LeCun, Y., Bottou, L., Bengio, Y., \& Haffner, P. (1998). Gradient-based
+learning applied to document recognition. \textit{Proceedings of the IEEE}, 86(11),
+2278--2324.
+
+\bibitem{rudin1976} Rudin, W. (1976). \textit{Principles of Mathematical Analysis} (3rd ed.).
+McGraw-Hill.
+
+\bibitem{khalil2002} Khalil, H.~K. (2002). \textit{Nonlinear Systems} (3rd ed.). Prentice Hall.
+
+\end{thebibliography}
+
+\end{document}

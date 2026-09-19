@@ -78,9 +78,17 @@ class OscillatorNetwork:
         model: OscillatorModel,
         topology: str | None = None,
     ):
+        if int(N) <= 0:
+            raise ValueError(f"N must be a positive integer, got {N!r}")
         self.N = int(N)
         self.K = _densify(K, self.N)
-        self.omega = np.asarray(omega, dtype=float).reshape(self.N)
+        omega_arr = np.asarray(omega, dtype=float)
+        if omega_arr.size != self.N:
+            raise ValueError(
+                f"omega must have {self.N} elements (one per oscillator), "
+                f"got shape {omega_arr.shape}"
+            )
+        self.omega = omega_arr.reshape(self.N)
         self.model = model
         self.topology = topology or "custom"
 
@@ -112,14 +120,20 @@ class OscillatorNetwork:
         K: float,
         omega: np.ndarray,
         model: OscillatorModel,
+        seed: int | None = 0,
     ) -> "OscillatorNetwork":
         """Ring lattice: each oscillator coupled to its ``k_neighbors``
         nearest neighbors on each side (a la Watts-Strogatz base lattice),
         with uniform coupling strength ``K``.
+
+        ``p=0.0`` (no rewiring) makes the resulting topology deterministic
+        given ``N``/``k_neighbors``; ``seed`` is exposed for parity with
+        ``erdos_renyi`` and future ``p > 0`` use, and defaults to ``0`` to
+        keep prior call sites reproducible without changes.
         """
         if nx is None:
             raise ImportError("networkx is required for OscillatorNetwork.ring")
-        graph = nx.watts_strogatz_graph(N, 2 * k_neighbors, p=0.0, seed=0)
+        graph = nx.watts_strogatz_graph(N, 2 * k_neighbors, p=0.0, seed=seed)
         Kmat = K * nx.to_numpy_array(graph, dtype=float)
         return cls(N, Kmat, omega, model, topology="ring")
 
@@ -205,6 +219,19 @@ class OscillatorNetwork:
         -------
         SolveResult
         """
+        if method not in ("casadi", "scipy"):
+            raise ValueError(f"method must be 'casadi' or 'scipy', got {method!r}")
+        t0, tf = t_span
+        if not tf > t0:
+            raise ValueError(f"t_span=(t0, tf) must satisfy tf > t0, got {t_span!r}")
+        x0_arr = np.asarray(x0, dtype=float)
+        expected_dim = self.model.state_dim(self.N)
+        if x0_arr.size != expected_dim:
+            raise ValueError(
+                f"x0 must have {expected_dim} elements for this model/N, "
+                f"got shape {x0_arr.shape}"
+            )
+
         from . import integrators  # local import to avoid a cycle at module load
 
         return integrators.solve(
