@@ -1,0 +1,363 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-tabla]{babel}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{mathtools}
+\usepackage{graphicx}
+\usepackage{geometry}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{caption}
+\usepackage{titlesec}
+\usepackage{parskip}
+
+\geometry{margin=2.7cm}
+\hypersetup{colorlinks=true, linkcolor=blue!50!black, citecolor=blue!50!black, urlcolor=blue!50!black}
+\setlength{\parskip}{0.5em}
+\setlength{\parindent}{0pt}
+
+\titleformat{\section}{\large\bfseries}{\thesection.}{0.5em}{}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection.}{0.5em}{}
+
+\newtheorem{teorema}{Teorema}[section]
+\newtheorem{proposicion}[teorema]{Proposición}
+\newtheorem{corolario}[teorema]{Corolario}
+\newtheorem{lema}[teorema]{Lema}
+\newtheorem{hipotesis}[teorema]{Hipótesis}
+\theoremstyle{definition}
+\newtheorem{definicion}[teorema]{Definición}
+\theoremstyle{remark}
+\newtheorem{observacion}[teorema]{Observación}
+
+\newcommand{\Sph}{\mathbb{S}^1}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\thI}{\theta_I}
+\newcommand{\thH}{\theta_H}
+\newcommand{\thO}{\theta_O}
+
+\title{Actividad A2.2: Entorno de Simulación Reutilizable\\
+\large Abstracción de Modelos, Topologías, Observables y su Extensión a Equilibrium Propagation (A3--A6)}
+\author{Proyecto de Computación con Osciladores Acoplados}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Esta actividad documenta la arquitectura de software de \texttt{oscnet} como entorno de
+simulación reutilizable: la abstracción \texttt{OscillatorModel} y sus dos implementaciones
+(\texttt{KuramotoModel}, \texttt{StuartLandauModel}); la clase \texttt{OscillatorNetwork} con
+sus constructores de topología y su validación de entradas; el paquete \texttt{observables/}; y,
+de manera central, la corrección de convención de acoplamiento $K_{ij}$ que constituyó el hallazgo
+más importante de la auditoría técnica de A2 —eliminación de una normalización $1/N$ indebida y
+corrección del signo de $\alpha$ en Sakaguchi-Kuramoto—, con su impacto cuantificado en un caso
+analítico conocido. Se documenta también, con precisión y sin exagerar el alcance del trabajo
+realizado, la relación entre este entorno y \texttt{experiments/general\_ep.py}
+(la extensión que sostiene A3--A6): por qué se implementó como código separado en lugar de
+extender \texttt{OscillatorNetwork} directamente, y la prueba formal —no solo un argumento de
+diseño— que confirma que ambos usan exactamente la misma convención matemática de acoplamiento.
+No se presentan resultados de entrenamiento (eso es objeto de A3--A6): esta actividad es
+exclusivamente de infraestructura.
+\end{abstract}
+
+\tableofcontents
+
+\section{La abstracción \texttt{OscillatorModel}}
+\label{sec:modelo}
+
+\texttt{src/oscnet/core/models.py} define una única interfaz abstracta,
+\texttt{OscillatorModel} (ABC), compartida por los modelos de fase pura (Kuramoto/Sakaguchi-Kuramoto)
+y el modelo de amplitud-fase (Stuart-Landau), de modo que \texttt{core.integrators} y
+\texttt{observables.*} puedan permanecer agnósticos del modelo concreto: solo requieren
+
+\begin{itemize}
+\item \texttt{state\_dim(N)}: dimensión del vector de estado para una red de tamaño $N$
+(\texttt{N} para Kuramoto, ya que el estado es $\theta\in\R^N$; \texttt{2N} para Stuart-Landau,
+ya que CasADi no tiene tipo complejo nativo y el estado se representa como
+$x=[\mathrm{Re}(z_1..z_N),\mathrm{Im}(z_1..z_N)]$, en bloques concatenados, no intercalados, para
+que el término de acoplamiento sea un simple producto matricial por bloques).
+\item \texttt{build\_vector\_field(x, K, omega, N)}: expresión simbólica CasADi del campo
+vectorial $f(x;K,\omega)$, parametrizada declarativamente por $N$ (el mismo grafo simbólico se
+reutiliza para cualquier $K$/$\omega$ de tamaño compatible, sin retrazado por instancia).
+\item \texttt{unpack(traj, N)}: convierte una trayectoria cruda $(state\_dim(N), T)$ en
+observables físicos (como mínimo un arreglo de fase \texttt{"theta"}, usado por
+\texttt{observables.order\_parameter}/\texttt{synchrony}).
+\item \texttt{energy(x, K, N)} (opcional, por defecto \texttt{None}): la energía de flujo de
+gradiente $E(x)$ con $\dot\theta=-\nabla E+\omega$, solo definida quando el modelo lo permite
+(ver \S\ref{sec:convencion}).
+\end{itemize}
+
+\texttt{KuramotoModel} y \texttt{StuartLandauModel} son las dos implementaciones concretas.
+Kuramoto y Sakaguchi-Kuramoto son deliberadamente \emph{una sola clase}, parametrizada por el
+desfase \texttt{alpha}: comparten espacio de estados y estructura de Jacobiano, y bifurcar una
+segunda clase por una diferencia de un solo parámetro solo duplicaría código.
+
+\texttt{validate\_params(K, alpha, require\_energy=False)} endurece la interfaz de librería: si
+se pide \texttt{require\_energy=True} pero \texttt{alpha != 0} o $K$ no es simétrica, se levanta
+\texttt{ValueError} explícitamente en el momento de construcción, en lugar de devolver
+silenciosamente un gradiente incorrecto más adelante.
+
+\section{\texttt{OscillatorNetwork}: topología, densificación y validación}
+\label{sec:network}
+
+\texttt{src/oscnet/core/network.py::OscillatorNetwork} encapsula $N$, la matriz de acoplamiento
+$K$, las frecuencias naturales $\omega$, el modelo y una etiqueta de topología puramente
+informativa. Provee cuatro constructores de topología:
+
+\begin{itemize}
+\item \texttt{all\_to\_all(N, K, omega, model)}: acoplamiento uniforme $K_{ij}=K$ para $i\neq j$.
+\item \texttt{ring(N, k\_neighbors, K, omega, model, seed=0)}: retícula en anillo tipo
+Watts-Strogatz con $p=0$ (sin \emph{rewiring}), cada oscilador acoplado a sus \texttt{k\_neighbors}
+vecinos más próximos a cada lado. El parámetro \texttt{seed} se expone ahora explícitamente (antes
+estaba hardcodeado a \texttt{0} sin poder sobrescribirse, inconsistencia detectada en la
+auditoría); el valor por defecto \texttt{0} preserva el comportamiento de los call sites previos
+sin cambios, y con $p=0$ la topología es de todos modos determinista dado $N$/\texttt{k\_neighbors}.
+\item \texttt{erdos\_renyi(N, p, K, omega, model, seed=None)}: grafo aleatorio $G(N,p)$ con
+acoplamiento uniforme $K$ sobre las aristas existentes.
+\item \texttt{from\_networkx(graph, omega, model, weight\_attr="weight")}: red arbitraria a partir
+de un \texttt{networkx.Graph}, leyendo pesos de arista desde el atributo indicado.
+\end{itemize}
+
+$K$ puede suministrarse como \texttt{ndarray} denso, matriz \texttt{scipy.sparse} o
+\texttt{networkx.Graph}; en los tres casos se \emph{densifica} antes de construirse la expresión
+simbólica en CasADi (\texttt{\_densify}), decisión de alcance deliberada: una construcción
+simbólica basada en listas de aristas evitaría el costo $O(N^2)$ para topologías dispersas, pero
+haría que la forma del grafo simbólico dependiera del patrón de \emph{sparsity}, rompiendo el
+diseño de ``un único grafo declarativo reutilizado para cualquier $K$ de un $N$ dado'' en el que
+se apoya toda la librería. Apto hasta algunos miles de $N$ (\texttt{README.md}, A2.1
+\S{}Limitaciones).
+
+\subsection{Validación de entradas}
+
+El constructor y \texttt{solve()} fueron endurecidos en esta sesión para levantar
+\texttt{ValueError} explícitos ante usos típicos de una librería de terceros, en lugar de fallar
+más abajo con trazas de CasADi poco legibles: \texttt{N} debe ser un entero positivo;
+\texttt{omega} debe tener exactamente \texttt{N} elementos; \texttt{method} debe ser
+\texttt{"casadi"} o \texttt{"scipy"}; \texttt{t\_span=(t0, tf)} debe satisfacer \texttt{tf > t0};
+\texttt{x0} debe tener la dimensión esperada por \texttt{model.state\_dim(N)}. Cubierto por
+\texttt{tests/test\_network\_input\_validation.py}.
+
+\section{La corrección de convención de $K_{ij}$}
+\label{sec:convencion}
+
+Este es el hallazgo central de la auditoría técnica de A2 (\texttt{.claude/auditoria\_A2\_2026-09-15.md}).
+Antes de esta sesión de hardening, \texttt{KuramotoModel.build\_vector\_field} implementaba
+\begin{equation}
+\dot\theta_i=\omega_i+\frac1N\sum_j K_{ij}\sin(\theta_j-\theta_i+\alpha),
+\label{eq:convencion_vieja}
+\end{equation}
+es decir, dividía siempre por $N$ (incluso para topologías no \emph{mean-field}, como
+\texttt{ring} o \texttt{erdos\_renyi} con $K$ arbitraria) y usaba el signo $+\alpha$. La
+\texttt{actividad\_1\_1.tex} (ec.~\texttt{eq:kuramoto\_general}) define en cambio la forma
+general \emph{sin} $1/N$ ($K_{ij}$ como fuerza de acoplamiento absoluta por vecino), y
+Sakaguchi-Kuramoto (ec.~\texttt{eq:sakaguchi\_kuramoto}) con el signo $-\alpha$.
+
+Tras confirmación explícita del criterio teórico correcto, se corrigió \texttt{core/models.py}
+a
+\begin{equation}
+\dot\theta_i=\omega_i+\sum_j K_{ij}\sin(\theta_j-\theta_i-\alpha),
+\label{eq:convencion_nueva}
+\end{equation}
+sin el $1/N$ y con $-\alpha$, junto con \texttt{energy()} (que pasó de $-\sum K_{ij}\cos(\cdot)/(2N)$
+a $-\sum K_{ij}\cos(\cdot)/2$, consistente con el cambio anterior). El modelo de Stuart-Landau
+\textbf{no se tocó}: su ecuación ya coincidía exactamente con \texttt{actividad\_1\_1.tex}
+(ec.~\texttt{eq:sl\_red}, que sí incluye $1/N$ en su propia derivación física, distinta de la
+forma general de Kuramoto), no había discrepancia que resolver ahí.
+
+\subsection{Impacto: el nuevo umbral de sincronización para $N=2$}
+
+El cambio de normalización no es cosmético: cambia la magnitud efectiva del acoplamiento en
+cualquier topología no completa en un factor $N$. Un caso concreto, re-derivado a mano en
+\texttt{tests/test\_two\_oscillator\_sync\_threshold.py}: para $N=2$, $K_{ij}=K$ ($i\neq j$),
+\begin{equation}
+\dot\theta_1=\omega_1+K\sin(\theta_2-\theta_1), \qquad
+\dot\theta_2=\omega_2+K\sin(\theta_1-\theta_2).
+\end{equation}
+Con $\phi=\theta_1-\theta_2$, $\Delta\omega=\omega_1-\omega_2$: $\dot\phi=\Delta\omega-2K\sin\phi$,
+que tiene un punto fijo (bloqueo de fase) sii $|\Delta\omega|\leq2K$, es decir
+\begin{equation}
+K_c=\frac{|\omega_1-\omega_2|}{2},
+\label{eq:kc_n2}
+\end{equation}
+frente al $K_c=|\omega_1-\omega_2|$ que regía bajo la convención anterior (con $1/N=1/2$, el
+acoplamiento efectivo por vecino era la mitad). \texttt{tests/test\_two\_oscillator\_sync\_threshold.py}
+verifica numéricamente esta frontera corregida (bloqueo por encima de $K_c$, deriva por debajo,
+frontera cerca del valor analítico). Este mismo cambio de magnitud aplica, en principio, a
+cualquier resultado ya obtenido con topologías no completas que dependa de la magnitud de $K$;
+como se discute en \S\ref{sec:a22-ep}, los resultados de A3--A6 no dependen de este cambio porque
+nunca pasaron por \texttt{core/models.py} (usan \texttt{experiments/general\_ep.py}, que nunca
+tuvo el bug de normalización, ver \S\ref{sec:a22-ep}).
+
+\subsection{Tests de regresión de convención}
+
+\texttt{tests/test\_models\_interface.py} agrega dos tests que fijan estas convenciones
+explícitamente para que no vuelvan a divergir silenciosamente:
+\texttt{test\_kuramoto\_alpha\_sign\_convention\_matches\_thesis} y
+\texttt{test\_kuramoto\_general\_coupling\_not\_normalized\_by\_N}.
+
+\section{\texttt{observables/}}
+\label{sec:observables}
+
+El paquete \texttt{src/oscnet/observables/} provee tres módulos, todos operando sobre
+trayectorias ya integradas (no acoplados a un backend de solver específico):
+
+\begin{itemize}
+\item \texttt{order\_parameter.py}: el parámetro de orden complejo de A1.1
+(ec.~\texttt{eq:parametro\_orden}), $r(t)e^{i\psi(t)}=\frac1N\sum_j e^{i\theta_j(t)}$.
+\item \texttt{energy.py}: \texttt{energy\_trajectory(theta\_traj, K)} evalúa
+$E(\theta(t))=-\frac12\sum_{ij}K_{ij}\cos(\theta_i(t)-\theta_j(t))$ para cada instante de una
+trayectoria ya muestreada; \texttt{energy\_derivative\_analytical} calcula $dE/dt$ exactamente
+vía AD de CasADi ($dE/dt=-\|\nabla E\|^2+\nabla E\cdot\omega$), reutilizando la infraestructura de
+Jacobiano ya construida para \texttt{core.step\_analysis}; \texttt{energy\_derivative\_finite\_diff}
+existe únicamente como contraste en la suite de tests, no debe alimentar el detector de
+convergencia de \texttt{synchrony.py} porque su error depende de la tasa de muestreo arbitraria
+de salida.
+\item \texttt{synchrony.py}: \texttt{detect\_phase\_locking} declara bloqueo de fase cuando
+$|dE/dt|<\text{tol}$ se sostiene de forma continua durante al menos una ventana
+\texttt{sustained\_window} hasta el final de la trayectoria (no en un único instante, que podría
+ser un cruce transitorio); \texttt{detect\_clusters} agrupa osciladores por proximidad de fase en
+el instante final vía \emph{union-find} sobre el grafo de umbral por pares.
+\end{itemize}
+
+\texttt{energy\_trajectory} tenía, hasta esta sesión, su \textbf{propia fórmula de energía
+hardcodeada e independiente} de \texttt{KuramotoModel.energy()} — un bug de duplicación
+descubierto durante el hardening (no estaba señalado en la auditoría original) que la dejaba
+desincronizada de la convención corregida en \S\ref{sec:convencion}. Se corrigió de $/(2N)$ a
+$/2$, sincronizándola con \texttt{core/models.py}; el docstring del módulo deja constancia
+explícita de que ambas fórmulas deben mantenerse en sincronía manualmente (no hay, hoy, un único
+punto de verdad compartido entre el camino simbólico de \texttt{core/} y este post-procesamiento
+puramente numérico sobre trayectorias ya calculadas).
+
+\section{Extensión a Equilibrium Propagation: \texttt{experiments/general\_ep.py}}
+\label{sec:a22-ep}
+
+\texttt{experiments/general\_ep.py} y \texttt{experiments/xor\_ep.py} son la extensión de este
+entorno de simulación que efectivamente sostiene el entrenamiento por Equilibrium Propagation de
+A3--A6 (XOR, Iris, MNIST, y toda la búsqueda de topología/arquitectura de \texttt{optimization/}).
+Implementan una red tripartita (entradas clampeadas $\thI$, ocultas libres $\thH$, salidas libres
+$\thO$, todas contra un oscilador de referencia \texttt{theta\_0=0} para los sesgos), batcheada
+sobre muestras, integrada con un RK4 de paso fijo.
+
+\subsection{Por qué se implementó por fuera de \texttt{OscillatorNetwork}}
+
+La razón declarada, ya documentada en el docstring del módulo, no cambia con esta sesión: el
+formalismo denso $N\times N$ de \texttt{OscillatorNetwork}/CasADi no tiene noción de osciladores
+``clampeados'' (fases fijadas externamente en vez de integradas), y forzaría a cada muestra de
+entrenamiento a pagar el costo de construcción simbólica $O(N^2)$ en cada una de las miles de
+relajaciones que ejecuta una sola corrida de búsqueda de arquitectura
+(\texttt{optimization/evaluation.py}). \texttt{core/network.py} deja explícitamente esta puerta
+abierta para el futuro (nada asume que todo oscilador sea dinámicamente libre), pero A2.1/A2.2 no
+implementan el soporte de unidades clampeadas — es una limitación conocida, documentada también
+en \texttt{report/INFORME\_TECNICO.md} (\S3, punto 7).
+
+\subsection{El hallazgo cerrado en esta sesión: equivalencia matemática, no solo de diseño}
+
+La auditoría original (\texttt{.claude/auditoria\_A2\_2026-09-15.md}, \S4) señaló como hallazgo
+crítico que \texttt{general\_ep.py} tiene ``su propio integrador RK4 de paso fijo, completamente
+independiente de \texttt{core/integrators.py}'', y que ``la validación de A2.1 no cubre el código
+que produce los resultados de XOR/Iris/MNIST/optimización''. El \texttt{HANDOFF.md} de la sesión
+siguiente dejó esto explícitamente como riesgo crítico sin resolver.
+
+En esta sesión se cerró ese riesgo, con dos resultados que deben distinguirse con precisión
+porque son de naturaleza distinta:
+
+\begin{enumerate}
+\item \textbf{Unificación de código} (\S\ref{sec:rk4-unificado} de A2.1): las tres copias
+independientes del álgebra de RK4 (\texttt{step\_analysis.py}, \texttt{general\_ep.py::relax},
+\texttt{xor\_ep.py::rk4\_fixed}) se refactorizaron para compartir el primitivo
+\texttt{core.integrators.rk4\_step}. Esto es un refactor de ingeniería de software: elimina
+duplicación, no cambia numéricamente nada.
+\item \textbf{Prueba formal de equivalencia de convención} (\texttt{tests/test\_general\_ep\_core\_equivalence.py},
+agregado en esta sesión, 5 tests, todos en verde): se construye una matriz de acoplamiento
+aumentada simétrica $K\in\R^{N\times N}$ que codifica exactamente los mismos pesos que
+\texttt{general\_ep.rhs}/\texttt{energy} suman (bloques I-H, I-O, H-O, sesgo H/sesgo O contra un
+nodo de tierra en fase $0$, y opcionalmente H-H/O-O de la extensión A5.2), y se compara, vía
+\texttt{core.integrators.get\_rhs\_numpy} y \texttt{KuramotoModel.energy()} \emph{reales}
+(pasando por CasADi), contra las salidas de \texttt{general\_ep.rhs}/\texttt{energy} para los
+mismos parámetros y el mismo estado. Un tercer test aísla el término de \emph{nudge}
+$-\beta\sin(\theta_o-y)$ y demuestra algebraicamente (y numéricamente) que es exactamente el
+acoplamiento de Kuramoto a un oscilador ``blanco'' virtual clampeado en la fase del \emph{target}
+$y$ con peso de arista $\beta$: $K\sin(\theta_{\text{target}}-\theta_o)=\beta\sin(y-\theta_o)=
+-\beta\sin(\theta_o-y)$.
+\end{enumerate}
+
+\begin{observacion}[Lo que este hallazgo cambia respecto de la auditoría original]
+Contra lo que \texttt{HANDOFF.md} dejaba como riesgo crítico abierto, la ecuación de acoplamiento
+de \texttt{general\_ep.py} \textbf{nunca tuvo el bug de convención} de \S\ref{sec:convencion}:
+nunca usó $1/N$ ni un signo $+\alpha$ (de hecho, \texttt{general\_ep.py} no tiene noción de
+$\alpha$ en absoluto; su acoplamiento es Kuramoto puro, $\alpha=0$ implícito). Lo que sí existía,
+y ya se corrigió, era \emph{duplicación literal de código del integrador} —tres implementaciones
+manuales del mismo RK4—, no un bug de física. Es importante no confundir ambos: la corrección de
+\S\ref{sec:convencion} en \texttt{core/models.py} es una corrección de convención matemática con
+impacto cuantificado (\S\ref{sec:convencion}); la unificación de \texttt{rk4\_step} es una
+limpieza de ingeniería de software que \emph{prueba}, mediante una prueba formal contra las
+funciones reales de \texttt{core}, que ambos caminos ya coincidían matemáticamente antes del
+refactor. La confianza en A3--A6 aumenta con esta sesión, pero por razones distintas de las que
+la auditoría original anticipaba.
+\end{observacion}
+
+\subsection{Decisión de diseño explícita: por qué \texttt{general\_ep.py} no migra al backend adaptativo}
+
+Se decidió deliberadamente \textbf{no} migrar \texttt{general\_ep.py} para usar el backend
+adaptativo CasADi/scipy de \texttt{core.integrators.solve()} en el bucle de entrenamiento de EP
+en sí. La razón es de rendimiento, no de corrección: la construcción simbólica densa $O(N^2)$ de
+CasADi (\S{}A2.1, \texttt{report/INFORME\_TECNICO.md} \S1.2) es impráctica para las miles de
+relajaciones por corrida que ejecuta \texttt{optimization/} (A5.1/A5.2, búsqueda genética/memética
+de topología); a $N=500$ una sola construcción+resolución de CasADi tarda $\sim405$s, un costo que
+no es sostenible cuando cada individuo de una población evolutiva requiere docenas de relajaciones
+completas. Se mantiene, en cambio, el \emph{stepper} de paso fijo propio de \texttt{general\_ep.py}
+(ahora compartido vía \texttt{rk4\_step}, \S\ref{sec:rk4-unificado} de A2.1), batcheado en numpy
+puro sobre todas las muestras del conjunto de entrenamiento a la vez. Esta es una decisión de
+alcance explícita, no un trabajo pendiente sin justificar: la validación numérica rigurosa de
+A2.1 (backends adaptativos, tolerancias controladas) es la referencia natural si en el futuro se
+necesitara validar el comportamiento de un sustrato físico (\texttt{substrates/}) contra una
+referencia de alta confianza, pero el propio bucle caliente de entrenamiento EP tiene requisitos
+de rendimiento incompatibles con ese camino, y así se documenta explícitamente aquí en lugar de
+dejarlo implícito.
+
+\section{Cobertura de tests}
+\label{sec:tests}
+
+Al cierre de esta actividad, \texttt{tests/} contiene 34 archivos, cubriendo desde la validación
+numérica de A2.1 (\texttt{test\_cross\_integrator\_agreement.py},
+\texttt{test\_energy\_conservation.py}, \texttt{test\_energy\_derivative.py},
+\texttt{test\_analytical\_uncoupled.py}, \texttt{test\_optimal\_fixed\_h.py},
+\texttt{test\_step\_analysis\_jacobian.py}, \texttt{test\_solver\_scaling\_smoke.py}) hasta la
+interfaz/convención de A2.2 (\texttt{test\_models\_interface.py},
+\texttt{test\_network\_input\_validation.py}, \texttt{test\_networkx\_topology.py},
+\texttt{test\_dense\_sparse\_K\_equivalence.py}, \texttt{test\_stuart\_landau\_state.py},
+\texttt{test\_two\_oscillator\_sync\_threshold.py}, \texttt{test\_synchrony\_detection.py}), la
+equivalencia con la extensión de EP (\texttt{test\_general\_ep\_core\_equivalence.py},
+\texttt{test\_general\_ep\_extension.py}), y las capas de A5/A6 construidas sobre este entorno
+(búsqueda de topología, sustratos físicos). La suite completa (\texttt{pytest tests/ -q}) pasa en
+verde con estos agregados: 169 tests en total, 0 fallos, incluidos los 5 nuevos de
+\texttt{test\_general\_ep\_core\_equivalence.py}.
+
+\section{Limitaciones y trabajo fuera de alcance}
+\label{sec:a22-limitaciones}
+
+\begin{itemize}
+\item El soporte de unidades ``clampeadas'' \textbf{no} se implementó en \texttt{core/}; la
+extensión de EP existe como código separado precisamente por esta ausencia (\S\ref{sec:a22-ep}).
+\item \texttt{observables/energy.py} mantiene una fórmula de energía duplicada manualmente
+sincronizada con \texttt{core/models.py::KuramotoModel.energy()}, en lugar de reutilizar
+directamente la expresión simbólica; se documenta el riesgo de desincronización futura en el
+propio módulo (\S\ref{sec:observables}).
+\item \texttt{pyproject.toml} sigue sin cotas superiores de versión ni lockfile, y
+\texttt{scikit-learn} (usado por el notebook de A3--A4, no por \texttt{core/}) sigue sin
+declararse como dependencia explícita — quedó deliberadamente fuera del alcance de A2, que cubre
+solo \texttt{core/}+\texttt{observables/}.
+\item No se revisaron sistemáticamente los resultados ya obtenidos en A3--A6 en busca de
+dependencia de la magnitud de $K$ bajo la convención antigua, porque, como se documenta en
+\S\ref{sec:a22-ep}, esos resultados nunca pasaron por \texttt{core/models.py} — es un punto de la
+auditoría original que la prueba de equivalencia de esta sesión permite cerrar sin necesidad de
+re-ejecutar ningún experimento de A3--A6.
+\end{itemize}
+
+\end{document}

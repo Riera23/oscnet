@@ -22,13 +22,14 @@ pip install -e .            # núcleo: casadi, numpy, scipy
 pip install -e .[viz]        # + networkx, matplotlib (topologías, gráficos)
 pip install -e .[sweep]      # + joblib (sweeps paralelos)
 pip install -e .[bench]      # + jax, diffrax, matplotlib, pandas (solo benchmarks)
+pip install -e .[notebook]   # + scikit-learn, jupyter (notebooks/xor_iris_mnist_ep.ipynb)
 pip install -e .[dev]        # + pytest
 ```
 
-Para reproducir todo (tests, ejemplos, benchmarks):
+Para reproducir todo (tests, ejemplos, benchmarks, notebooks):
 
 ```bash
-pip install -e .[viz,sweep,bench,dev]
+pip install -e .[viz,sweep,bench,notebook,dev]
 ```
 
 ## Uso mínimo
@@ -38,7 +39,7 @@ import numpy as np
 from oscnet import OscillatorNetwork, KuramotoModel
 from oscnet.observables.order_parameter import order_parameter
 
-model = KuramotoModel(alpha=0.0)  # alpha != 0 -> Sakaguchi-Kuramoto
+model = KuramotoModel(alpha=0.0)  # alpha != 0 -> Sakaguchi-Kuramoto (fase -alpha)
 net = OscillatorNetwork.all_to_all(N=10, K=3.0, omega=np.random.normal(size=10), model=model)
 
 x0 = np.random.uniform(-np.pi, np.pi, 10)
@@ -47,6 +48,16 @@ result = net.solve(x0, t_span=(0, 20), method="casadi")  # o method="scipy"
 theta = result.unpack()["theta"]       # (N, T)
 r, psi = order_parameter(theta)        # parámetro de orden de Kuramoto
 ```
+
+**Convención de `K_ij`** (Kuramoto/Sakaguchi-Kuramoto): `K_ij` es la fuerza de
+acoplamiento **absoluta por arista**, no una constante mean-field -- a
+diferencia del Kuramoto clásico "todos-con-todos", esta forma general **no
+divide por `N`**, así que `K_ij` tiene el mismo peso efectivo sin importar el
+tamaño de la red o su topología (ver `docs/actividad_1_1.tex`,
+ec. `kuramoto_general`). Quien quiera la normalización mean-field clásica
+para una red todos-con-todos debe dividir `K` por `N` explícitamente antes de
+pasarlo. El signo de fase de Sakaguchi-Kuramoto es `-alpha`
+(`sin(theta_j - theta_i - alpha)`).
 
 Stuart-Landau usa la misma interfaz (`OscillatorNetwork`/`solve`/`unpack`),
 con estado real de dimensión `2N` (`Re`/`Im` concatenados) y observables
@@ -73,7 +84,9 @@ src/oscnet/
   core/
     models.py         # OscillatorModel (ABC), KuramotoModel, StuartLandauModel
     network.py        # OscillatorNetwork (topologías: all-to-all, ring, ER, networkx)
-    integrators.py     # solve() -- backends "casadi" (CVODES) y "scipy" (RK45/Radau/LSODA)
+    integrators.py     # solve() -- backends "casadi" (CVODES) y "scipy" (RK45/Radau/LSODA);
+                        #   rk4_step() es el primitivo de paso fijo compartido por
+                        #   step_analysis.py y experiments/{general_ep,xor_ep}.py
     step_analysis.py   # radio espectral (AD exacto), traza de paso adaptativo, RK4, h_óptimo
   observables/
     order_parameter.py # r(t), psi(t)
@@ -125,15 +138,22 @@ docs/          # notas teóricas del proyecto (Kuramoto, Stuart-Landau, EP)
 pytest tests/ -v
 ```
 
-12 archivos de test cubren: contrato de la interfaz de modelos, estado
-real 2N de Stuart-Landau, umbral analítico de sincronización de 2
-osciladores (`K_c = |omega1-omega2|`, derivado explícitamente para la
-normalización 1/N de esta librería), conservación de invariantes (centroide
-de fase, energía no creciente), acuerdo entre `dE/dt` analítico y por
-diferencias finitas, acuerdo cruzado CasADi/scipy, equivalencia
-denso/disperso de K, construcción de topologías via networkx, Jacobiano
-exacto vs. diferencias finitas, orden de convergencia de la búsqueda de
-h_óptimo, detección de sincronización, y barridos paramétricos.
+34 archivos de test cubren, entre otras cosas: contrato de la interfaz de
+modelos, estado real 2N de Stuart-Landau, soluciones analíticas cerradas
+(oscilador aislado, red totalmente desacoplada, ciclo límite de
+Stuart-Landau), umbral analítico de sincronización de 2 osciladores
+(`K_c = |omega1-omega2| / 2`, re-derivado para la convención **sin**
+normalización 1/N de esta librería -- ver nota de `K_ij` arriba),
+conservación de invariantes (centroide de fase, energía no creciente),
+acuerdo entre `dE/dt` analítico y por diferencias finitas, acuerdo cruzado
+CasADi/scipy, equivalencia denso/disperso de K, construcción de topologías
+via networkx, Jacobiano exacto vs. diferencias finitas, orden de
+convergencia de la búsqueda de h_óptimo, detección de sincronización,
+barridos paramétricos, validación de entradas de `OscillatorNetwork`, y
+equivalencia formal entre el EP tripartito de `experiments/general_ep.py` y
+la convención de `KuramotoModel` sobre una red aumentada (entradas fijas +
+oscilador de tierra + blanco virtual del nudge) -- ver
+`tests/test_general_ep_core_equivalence.py`.
 
 ## Benchmarks (A2.1 y A2.1.2)
 
@@ -170,10 +190,14 @@ Radau a tolerancia estricta (rtol=atol=1e-12, N=10): diferencia máxima
   grande hereda el mismo costo de evaluación por llamada que CasADi; un RHS
   vectorizado a mano en numpy puro escala considerablemente mejor a N~2000
   (ver benchmark) pero no es el camino usado internamente por `solve()`.
-- No hay soporte de unidades "clamped" (fases fijas externamente) todavía --
-  necesario para una futura implementación de Equilibrium Propagation
-  (A5.1, fuera de alcance de este entregable), pero la interfaz está
-  diseñada para no bloquear esa extensión.
+- `OscillatorNetwork`/`KuramotoModel` no tienen una API dedicada de unidades
+  "clamped" (fases fijas externamente): `experiments/general_ep.py`
+  consigue el mismo efecto con su propia implementación batcheada
+  (osciladores clamped = fila de acoplamiento nula), probada formalmente
+  equivalente a la convención de `KuramotoModel` (ver
+  `tests/test_general_ep_core_equivalence.py`), pero mantenida separada por
+  costo: la construcción simbólica densa O(N²) de CasADi no es viable para
+  las miles de relajaciones por corrida que hace `optimization/` (A5.1/A5.2).
 - diffrax/JAX no es un backend de `solve()`; solo se usa en `benchmarks/`.
 
 ## Licencia

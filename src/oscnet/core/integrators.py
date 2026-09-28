@@ -120,6 +120,41 @@ def solve_casadi(
     )
 
 
+def rk4_step(f, x, h: float):
+    """One classic (non-adaptive) 4-stage Runge-Kutta step for the
+    autonomous system ``dx/dt = f(x)``.
+
+    This is the single shared stepping primitive behind every fixed-step
+    RK4 integrator in the library (``core.step_analysis.rk4_fixed_step``,
+    ``experiments.general_ep.relax``, ``experiments.xor_ep.rk4_fixed``) --
+    previously each hand-rolled its own copy of the k1..k4 algebra
+    independently. Extracting it here does not change any numerics (the
+    arithmetic is identical), it only removes the duplication.
+
+    ``x`` may be a plain ndarray, or a tuple/list of ndarrays for callers
+    that integrate a multi-block state without packing it into one flat
+    vector (e.g. EP's coupled ``(theta_h, theta_o)`` pair) -- ``f`` must
+    accept and return the same structure as ``x``.
+    """
+    if isinstance(x, (tuple, list)):
+        def add(a, b, scale):
+            return type(x)(ai + scale * bi for ai, bi in zip(a, b))
+
+        k1 = f(x)
+        k2 = f(add(x, k1, h / 2))
+        k3 = f(add(x, k2, h / 2))
+        k4 = f(add(x, k3, h))
+        return type(x)(
+            xi + (h / 6) * (k1i + 2 * k2i + 2 * k3i + k4i)
+            for xi, k1i, k2i, k3i, k4i in zip(x, k1, k2, k3, k4)
+        )
+    k1 = f(x)
+    k2 = f(x + (h / 2) * k1)
+    k3 = f(x + (h / 2) * k2)
+    k4 = f(x + h * k3)
+    return x + (h / 6) * (k1 + 2 * k2 + 2 * k3 + k4)
+
+
 def get_rhs_numpy(network):
     """Return a plain ``f(t, x) -> ndarray`` callable for ``network``,
     evaluated via the same CasADi-built expression used everywhere else

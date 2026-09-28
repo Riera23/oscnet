@@ -1,5 +1,17 @@
 # Estado del proyecto y cronograma final (2 semanas)
 
+> **Actualización 2026-09-20** (ver `## 4. Actualización 2026-09-20` al final
+> del documento para el detalle): el riesgo de control de versiones de la
+> Sección 1.2 quedó **resuelto** (todo commiteado, `git status` limpio desde
+> el inicio de esta sesión). Se cerró además el hallazgo crítico de A2.1/A2.2
+> (integrador propio de `general_ep.py`), se escribieron
+> `docs/actividad_2_1.tex`/`actividad_2_2.tex` (faltaban por completo), se
+> hizo la primera corrida real de A5.1/A5.2 sobre MNIST-5 (nunca se había
+> corrido), y se agregó `docs/justificacion_ep_vs_bp.tex`. El resto de esta
+> sección (1-3) es el relevamiento original del 2026-09-14 y se mantiene sin
+> tocar como referencia histórica; la lista vigente de pendientes está en la
+> Sección 4.
+
 Fecha de este relevamiento: 2026-09-14. Cubre el estado de `oscnet` tras la auditoría teórica completa (A1.1-A6.1, `auditoria_teorica.md`) y un inventario exhaustivo del código, tests, notebooks y control de versiones.
 
 ---
@@ -88,3 +100,102 @@ Supuestos explícitos: (a) se prioriza tener una tesina completa y defendible po
 - **El cuello de botella real no es de redacción sino de contenido faltante en A7.1**: si la validación con especialistas (agendada el día 1) no puede concretarse dentro de la ventana de 2 semanas por disponibilidad de terceros, esa sub-tarea de A7.1 debe marcarse explícitamente como pendiente en la tesina (sección "validación externa: en curso") en vez de bloquear el resto del cronograma.
 - Los días 6-7 y 13-14 son los únicos con margen de buffer explícito; si algún capítulo de redacción se atrasa, absorberlo ahí antes que recortar la revisión final.
 - Este cronograma asume dedicación completa (jornada de tesina) los 14 días, incluidos fines de semana; si la dedicación real es parcial, el cronograma debe re-escalarse proporcionalmente (por ejemplo, a 3-4 semanas con jornadas parciales) — avisar si ese es el caso para replanificar con esa restricción explícita.
+
+---
+
+## 4. Actualización 2026-09-20: qué falta para cerrar el proyecto (más allá de la implementación física real en el sustrato)
+
+Relevamiento hecho a pedido explícito del usuario, después de una sesión que
+cerró varios de los puntos que el cronograma del 2026-09-14 dejaba abiertos.
+Excluye deliberadamente "construir/probar el sustrato físico real" (A6.2 en
+su sentido experimental, A7.1's validación con especialistas) por pedido
+explícito — eso es un esfuerzo aparte, con dependencias externas, no algo
+que se resuelva en el código o los documentos de este repositorio.
+
+### 4.1 Resuelto en esta sesión (2026-09-20)
+
+- **Control de versiones**: el riesgo crítico de la Sección 1.2 (trabajo sin
+  commitear) ya no existe -- `git status` estaba limpio al empezar esta
+  sesión, y el commit `74c8748` ya integra A5.1/A5.2/A6.1/A6.2.
+- **Hallazgo crítico de A2.1/A2.2** (integrador RK4 propio e independiente
+  de `general_ep.py`): se extrajo un primitivo compartido
+  (`core.integrators.rk4_step`), se refactorizaron `step_analysis.py`,
+  `general_ep.py` y `xor_ep.py` para usarlo, y se agregó una prueba formal
+  (`tests/test_general_ep_core_equivalence.py`) de que la física de
+  `general_ep.py` siempre coincidió con la convención de `KuramotoModel`
+  corregida -- no había bug de convención, solo duplicación de código, ya
+  resuelta. 169 tests pasan.
+- **`docs/actividad_2_1.tex` y `actividad_2_2.tex`**: no existían (el único
+  hueco documental entre las actividades "completas"); se escribieron esta
+  sesión, con estilo y estructura consistentes con el resto de `docs/`.
+- **`pyproject.toml`/`README.md`**: cotas de versión, extra `notebook`
+  (scikit-learn/jupyter), metadata, y corrección del texto sobre la
+  convención de `K_ij` (README tenía la fórmula vieja de `K_c` y afirmaba
+  la normalización 1/N que ya no existe).
+- **Ejemplos usando la librería en vez de reimplementar**: los tres
+  ejemplos que no dependían de `general_ep` ya usaban bien la librería;
+  `examples/topology_search_validation.py` y
+  `examples/substrate_cmos_relaxation_experiment.py` se verificaron
+  funcionando después del refactor del integrador.
+- **Ejemplo Backprop vs Equilibrium Propagation** (`examples/bp_vs_ep_xor.py`):
+  MLP clásico (BP manual en NumPy) vs red de osciladores (EP vía
+  `oscnet.experiments.general_ep`), misma arquitectura y mismos 17
+  parámetros entrenables, ambos llegan a exactitud 1.00 en XOR.
+- **`docs/justificacion_ep_vs_bp.tex`**: la justificación de fondo (no
+  superficial) de por qué la tesina usa EP y no BP, apoyada en el teorema
+  ya demostrado en `actividad_3_3.tex` más el argumento estructural
+  (transporte de pesos, señal de error global) de por qué BP no es
+  físicamente realizable en los sustratos de A6.1/A6.2 mientras que EP sí,
+  con la evidencia empírica del punto anterior y sus limitaciones
+  explícitas.
+- **Primera corrida real de A5.1/A5.2 sobre MNIST-5** (nunca se había hecho):
+  ver `.claude/auditoria_A5_2026-09-20.md` y
+  `examples/mnist5_architecture_search.py`. Resultado honesto: 38.7% de
+  exactitud en test con 32% de las aristas (mejoró desde 31% ajustando la
+  fidelidad de evaluación), todavía lejos del 74.7% de la red completa.
+  Diagnóstico y próximos pasos concretos documentados, no es un resultado
+  cerrado.
+
+### 4.2 Pendiente, con acción concreta posible en este repositorio
+
+1. **Revisar y aprobar** `docs/actividad_2_1.tex`, `actividad_2_2.tex` y
+   `docs/justificacion_ep_vs_bp.tex` (recién escritos, sin compilar en
+   LaTeX real -- ver punto 2).
+2. **Compilación real en LaTeX** de los ahora 13 documentos `.tex` de
+   `docs/` (los 11 de la Sección 1.3 + los 2 nuevos de A2.1/A2.2): sigue
+   sin hacerse (esta máquina tampoco tiene `pdflatex` instalado). Todo lo
+   verificado hasta ahora es balance de `\begin`/`\end` y de llaves, no
+   una compilación real -- puede haber errores de sintaxis no detectados.
+3. **Auditar `actividad_6_2.tex`** con el mismo rigor que el resto (sigue
+   sin auditarse, ver Sección 1.3).
+4. **A5.1/A5.2, continuar la búsqueda de arquitectura**: la corrida de
+   esta sesión es un primer punto de datos honesto, no un resultado
+   cerrado. Los próximos pasos concretos (presupuesto mucho mayor corrido
+   en background, inicialización tibia desde la red todos-con-todos,
+   activar el prefiltro estructural, probar el esquema híbrido/memético)
+   están en `.claude/auditoria_A5_2026-09-20.md` Sección 5. Recién después
+   de esto tiene sentido escribir el capítulo de resultados de A5.1/A5.2
+   que el cronograma original ubicaba en el Día 8.
+5. **A7.1, la parte de análisis de datos ya existentes** (no la validación
+   con especialistas, que depende de terceros): redactar el documento
+   comparativo simulado-vs-sustrato a partir de lo que ya existe
+   (`tests/test_substrate_*.py`,
+   `examples/substrate_cmos_relaxation_experiment.py`,
+   `report/INFORME_TECNICO.md`) es una tarea de escritura/análisis que sí
+   se puede avanzar en este repositorio, independientemente de si la
+   validación externa con especialistas ya se agendó o no.
+
+### 4.3 Fuera del alcance de este repositorio (depende de terceros o es tarea del usuario)
+
+- **A7.1, validación con especialistas** (Instituto Balseiro/codirector):
+  depende de la agenda de terceros, no es algo que se resuelva con código
+  o documentos.
+- **A8.1, redacción de la tesina final**: el usuario ya indicó que la está
+  escribiendo en paralelo fuera de estas sesiones.
+- **Presentaciones** (avance interna y defensa final): el usuario ya
+  indicó que las está preparando en paralelo fuera de estas sesiones.
+- **A8.2, difusión/publicación**: de menor prioridad, no depende de nada
+  de lo de arriba.
+- **Implementación física real en el sustrato** (A6.2 en su sentido
+  experimental): excluida explícitamente de este relevamiento por pedido
+  del usuario.

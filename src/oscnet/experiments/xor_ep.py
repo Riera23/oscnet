@@ -44,6 +44,8 @@ import time
 import numpy as np
 from scipy.integrate import solve_ivp
 
+from oscnet.core.integrators import rk4_step
+
 try:
     import casadi as ca
 except ImportError:  # pragma: no cover - casadi is a core dependency
@@ -259,7 +261,8 @@ def relax(
 
 
 def rk4_fixed(f, x0, t_span, h: float):
-    """Explicit fixed-step RK4, used for the step-size (h) sensitivity study."""
+    """Fixed-step RK4 (used for the step-size (h) sensitivity study),
+    stepped via the shared ``core.integrators.rk4_step`` primitive."""
     t0, tf = t_span
     n = max(1, int(np.ceil((tf - t0) / h)))
     ts = t0 + h * np.arange(n + 1)
@@ -268,11 +271,7 @@ def rk4_fixed(f, x0, t_span, h: float):
     x = np.array(x0, dtype=float)
     for k in range(n):
         t = ts[k]
-        k1 = np.array(f(t, x))
-        k2 = np.array(f(t + h / 2, x + h / 2 * k1))
-        k3 = np.array(f(t + h / 2, x + h / 2 * k2))
-        k4 = np.array(f(t + h, x + h * k3))
-        x = x + (h / 6.0) * (k1 + 2 * k2 + 2 * k3 + k4)
+        x = rk4_step(lambda xx, _t=t: np.array(f(_t, xx)), x, h)
         xs[k + 1] = x
     return ts, xs
 

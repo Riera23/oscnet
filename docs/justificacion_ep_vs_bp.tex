@@ -1,0 +1,315 @@
+\documentclass[11pt]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish]{babel}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{geometry}
+\usepackage{enumitem}
+\usepackage{bm}
+\usepackage{graphicx}
+\usepackage{hyperref}
+\geometry{margin=2.7cm}
+
+\newtheorem{theorem}{Teorema}[section]
+\newtheorem{lemma}[theorem]{Lema}
+\newtheorem{proposition}[theorem]{Proposición}
+\newtheorem{corollary}[theorem]{Corolario}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definición}
+\newtheorem{hypothesis}[theorem]{Hipótesis}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Observación}
+
+\newcommand{\Sph}{\mathbb{S}^1}
+\newcommand{\R}{\mathbb{R}}
+
+\title{Por qué Equilibrium Propagation y no Backpropagation:\\
+justificación de fondo para esta tesina}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Este documento no repite ni re-deriva el resultado matemático central que
+justifica a Equilibrium Propagation (EP) como algoritmo de aprendizaje --
+eso ya está demostrado formalmente en \texttt{actividad\_3\_3.tex} (Teorema
+del gradiente exacto de EP en el límite $\beta\to0$, generalizado a
+$(\Sph)^N$). Lo que aporta es la pregunta que ese teorema por sí solo no
+contesta: \emph{dado que EP converge al mismo gradiente que backpropagation
+(BP), ¿por qué elegir EP como algoritmo de entrenamiento de esta tesina en
+vez de BP?} Se argumenta que la respuesta correcta no es "porque queremos
+estudiar el sistema físico" (una razón circular: no explica por qué el
+\emph{entrenamiento}, y no solo la \emph{inferencia}, debe ser físico), sino
+una razón estructural: BP requiere una infraestructura de cómputo
+(diferenciación simbólica en modo inverso, transposición explícita de los
+pesos) que ningún sustrato físico de los considerados en A6.1/A6.2 puede
+ejecutar sin un subsistema de cómputo completamente aparte, mientras que EP
+es expresable enteramente en términos de operaciones que esos sustratos ya
+saben hacer. Se acompaña con evidencia empírica propia (comparación
+MLP+BP vs. red de osciladores+EP, arquitectura y cantidad de parámetros
+igualadas, \texttt{examples/bp\_vs\_ep\_xor.py}) y con las limitaciones que
+esa evidencia deja abiertas.
+\end{abstract}
+
+\tableofcontents
+
+\section{Alcance y relación con el resto del trabajo}
+
+Este documento asume como dado el resultado de \texttt{actividad\_3\_3.tex}:
+en el límite $\beta\to0$, la regla de actualización de EP converge
+exactamente al gradiente $\partial L/\partial\lambda$ que backpropagation
+recurrente (RBP) calcularía sobre el mismo punto fijo, por unicidad de la
+derivada de una función bien definida bajo las hipótesis A1--A3 de esa
+actividad (existencia/unicidad/no degeneración del equilibrio libre) --
+equivalencia demostrada originalmente por Scellier \& Bengio (2017) para
+energías de Hopfield simétricas sobre $\R^n$, y generalizada allí a
+$(\Sph)^N$. No se repite esa demostración acá.
+
+Lo que sí se plantea acá es una pregunta distinta y anterior: \emph{si EP y
+BP calculan (en el límite) el mismo número}, ¿qué justifica, más allá de
+curiosidad académica, construir toda esta tesina (A3--A6) alrededor de EP en
+vez de simplemente entrenar redes de osciladores con BP/autodiferenciación
+estándar (que ya existe, es más simple de implementar, y converge más
+rápido en software -- ver Sección \ref{sec:evidencia})? Esta pregunta
+importa porque su respuesta es uno de los pilares argumentativos del
+informe final, y "queremos estudiar el sistema físico" no es, por sí sola,
+una respuesta completa: no explica por qué el \emph{aprendizaje}, y no solo
+la \emph{dinámica de inferencia}, necesita ocurrir físicamente.
+
+\section{Por qué "queremos estudiar el sistema físico" no alcanza}
+\label{sec:no-alcanza}
+
+Un sistema de osciladores acoplados es, computacionalmente, solo un
+sustrato más para evaluar una función parametrizada $f_\lambda(x)$ (la
+fase de salida en equilibrio, dado un patrón de entrada clampeado). Nada en
+esa afirmación impide entrenar $\lambda$ con BP estándar: se simula la
+relajación hacia el equilibrio (como ya hace
+\texttt{experiments/general\_ep.py} en su fase libre), se trata esa
+relajación como un grafo computacional diferenciable (cada paso de RK4 es
+una operación diferenciable), y se retropropaga el error a través de todos
+los pasos de integración -- exactamente lo que hacen los frameworks de
+\emph{differentiable ODE solvers} (p.\ ej.\ diffrax/JAX, ya presente en este
+repositorio como \texttt{experiments/jax\_models.py}, aunque hoy restringido
+a benchmarking, ver \texttt{core/integrators.py}). Esto es perfectamente
+viable en software, y de hecho sería más simple de implementar y más rápido
+de entrenar que EP (Sección \ref{sec:evidencia}).
+
+Si la única razón para usar EP fuera "es más fiel al sistema físico que se
+quiere estudiar", esa razón se aplicaría igual de bien a preferir BP: BP
+sobre la relajación completa \emph{también} modela con exactitud la
+dinámica física de inferencia (el forward pass es la física real, sin
+aproximar). La diferencia entre EP y BP no está en qué tan bien modelan la
+inferencia -- ahí son intercambiables, dado el Teorema de A3.3 -- sino en
+qué tan bien modela cada uno el \textbf{proceso de entrenamiento} como algo
+que el sustrato físico podría, en principio, ejecutar por sí mismo. Esa es
+la pregunta que sí depende de la elección del algoritmo, y es la que se
+desarrolla en las Secciones \ref{sec:bp-estructura}--\ref{sec:ep-estructura}.
+
+\section{Backpropagation como diferenciación simbólica de un grafo, no como física}
+\label{sec:bp-estructura}
+
+Backpropagation (en cualquiera de sus variantes -- BP clásica sobre un MLP,
+o BP a través del tiempo/BPTT sobre una relajación de $T$ pasos) calcula
+$\partial L/\partial\lambda$ mediante la regla de la cadena aplicada al
+grafo computacional del forward pass, recorrido en orden inverso. Esto
+impone tres requisitos estructurales que son independientes de si el
+\emph{forward pass} en sí es físicamente realizable:
+
+\begin{enumerate}[label=(\alph*)]
+    \item \textbf{Un segundo pase, estructuralmente distinto del primero.}
+    El forward pass evalúa $f_\lambda$; el backward pass evalúa un sistema
+    lineal distinto (el adjunto del forward), cuya estructura de flujo de
+    información es la del forward pass \emph{invertida}. No es "correr la
+    misma física dos veces" (como sí lo es EP, Sección
+    \ref{sec:ep-estructura}): es correr una computación cualitativamente
+    distinta, que debe implementarse aparte.
+
+    \item \textbf{El problema del transporte de pesos (\emph{weight
+    transport problem}).} El backward pass de BP en una capa con pesos $W$
+    usa $W^\top$ para propagar el error hacia atrás -- no $W$ mismo. En una
+    red de osciladores, "$W$" es la matriz de acoplamiento física $K_{ij}$
+    entre osciladores reales; no existe un mecanismo físico obvio por el
+    cual un sustrato analógico (CMOS, memristivo -- A6.1/A6.2) mantenga,
+    lea y aplique \emph{la transpuesta exacta} de sus propios pesos de
+    acoplamiento sin una infraestructura de cómputo digital aparte que
+    los conozca, los transponga y los reinyecte. Este problema es conocido
+    en la literatura de aprendizaje biológicamente plausible desde
+    Grossberg (1987) y sigue siendo la objeción estructural central contra
+    la plausibilidad física de BP (ver también Lillicrap et al., 2016,
+    sobre \emph{feedback alignment} como paliativo parcial, no una solución
+    que elimine el requisito de una vía de propagación de error separada).
+
+    \item \textbf{Una señal de error global, sincronizada con el grafo
+    completo.} BP requiere que el error en la salida esté disponible y se
+    propague, capa por capa, en sincronía exacta con la topología inversa
+    de la red completa. Esto es trivial en software (un intérprete
+    recorriendo un grafo en memoria) pero no es una operación que una red
+    física de osciladores acoplados realice "gratis" como parte de su
+    propia dinámica: haría falta construir, además del sustrato de
+    inferencia, un segundo sustrato (o una capa de control digital) capaz
+    de ejecutar esa propagación en modo inverso.
+\end{enumerate}
+
+Ninguno de estos tres requisitos depende de que $f_\lambda$ sea una red de
+osciladores en vez de un MLP -- son propiedades del \emph{algoritmo} BP, no
+del \emph{modelo}. Por eso migrar de "MLP simulado en software" a "red de
+osciladores simulada en software" no cambia nada respecto de estos tres
+puntos: seguiría haciendo falta, en cualquier futura implementación en
+hardware, un subsistema completo de cómputo digital dedicado exclusivamente
+a calcular gradientes -- lo cual anula buena parte del interés de estudiar
+un sustrato físico de cómputo en primer lugar.
+
+\section{Equilibrium Propagation como el mismo proceso físico, dos veces}
+\label{sec:ep-estructura}
+
+La regla de EP (Def.\ \S 2, A3.1; generalizada en A3.3) actualiza cada peso
+usando únicamente
+\[
+    \Delta K_{ij} \;\propto\; \cos(\theta_i^{\beta} - \theta_j^{\beta}) -
+    \cos(\theta_i^{0} - \theta_j^{0}),
+\]
+es decir, la diferencia de una cantidad \textbf{local a la arista
+$(i,j)$} (el coseno de la diferencia de fase de sus dos extremos) entre dos
+equilibrios: el libre ($\beta=0$) y el perturbado por el costo
+($\beta\ne0$). Esto resuelve exactamente los tres puntos de la Sección
+\ref{sec:bp-estructura}:
+
+\begin{enumerate}[label=(\alph*)]
+    \item \textbf{Un solo tipo de proceso, ejecutado dos veces.} Tanto la
+    fase libre como la fase perturbada son la \emph{misma} relajación
+    física (mismo campo vectorial, misma red, mismas ecuaciones de
+    movimiento); lo único que cambia es una condición de contorno (si la
+    salida está o no anclada débilmente al valor objetivo). Un sustrato que
+    ya sabe relajar hacia el equilibrio libre sabe, por construcción,
+    relajar hacia el equilibrio perturbado -- no hace falta implementar una
+    segunda dinámica.
+
+    \item \textbf{Sin transporte de pesos.} La regla usa $K_{ij}$
+    implícitamente (a través de las trayectorias de fase que $K_{ij}$
+    produjo), pero nunca necesita leer, transponer ni reinyectar
+    $K_{ij}^\top$: el acoplamiento físico $(i,j)$ y $(j,i)$ ya es, en un
+    oscilador de Kuramoto, la misma arista física con el mismo peso (la
+    matriz de acoplamiento es simétrica por construcción en la energía de
+    gradiente-flujo, Ec.\ de energía general de A1.1) -- no hay una
+    dirección "forward" y otra "backward" distintas que reconciliar.
+
+    \item \textbf{Sin señal de error global sincronizada.} La única señal
+    externa que EP necesita es el propio anclaje débil de la salida al
+    valor objetivo (un término de acoplamiento más, hacia un oscilador
+    virtual en la fase del target -- ver
+    \texttt{tests/test\_general\_ep\_core\_equivalence.py}, que demuestra
+    formalmente que el término de nudge de \texttt{general\_ep.py} es
+    exactamente eso). No hace falta calcular ni propagar un error
+    capa por capa: el propio proceso de relajación "distribuye" el efecto
+    del error hacia cada arista, de la misma manera física en que
+    distribuye cualquier otra perturbación de borde.
+\end{enumerate}
+
+En otras palabras: el Teorema de A3.3 dice que EP \emph{calcula el mismo
+número} que BP; esta sección argumenta que EP además \emph{calcula ese
+número usando solamente operaciones que el propio sustrato físico bajo
+estudio ya sabe ejecutar}, mientras que BP necesita, además del sustrato,
+una segunda infraestructura de cómputo simbólico ajena a él. Esta es la
+razón estructural (no estética, no "porque sí es más lindo") por la cual
+A3--A6 de esta tesina están construidas alrededor de EP: es, de los dos
+algoritmos matemáticamente equivalentes, el único candidato viable para una
+futura implementación de aprendizaje \emph{en el sustrato mismo}
+(A6.1 CMOS, A6.2 memristivo), sin un coprocesador digital dedicado a
+gradientes.
+
+\section{Evidencia empírica: MLP+BP vs.\ osciladores+EP en igualdad de condiciones}
+\label{sec:evidencia}
+
+Para no dejar esta comparación en el plano puramente teórico,
+\texttt{examples/bp\_vs\_ep\_xor.py} entrena, sobre XOR, dos modelos con
+\textbf{exactamente la misma topología y la misma cantidad de parámetros
+entrenables} (17 en ambos casos: $2\!\times\!4$ entrada-oculta,
+$4$ sesgos ocultos, $4\!\times\!1$ oculta-salida, $1$ sesgo de salida; sin
+atajo directo entrada-salida en ninguno de los dos):
+
+\begin{itemize}
+    \item Un MLP clásico (activación $\tanh$ oculta, salida sigmoide,
+    costo de entropía cruzada binaria), entrenado con backpropagation y
+    descenso por gradiente de lote completo, implementado a mano en
+    NumPy puro (sin autodiferenciación de terceros).
+    \item Una red de osciladores tripartita (entradas clampeadas, capa
+    oculta, salida), entrenada con la propia implementación de EP de la
+    librería (\texttt{oscnet.experiments.general\_ep}, no una
+    reimplementación ad-hoc para este ejemplo), con la regla simétrica de
+    dos lados de Scellier \& Bengio (2017).
+\end{itemize}
+
+Resultado: ambos modelos alcanzan exactitud de entrenamiento $1.00$ sobre
+las 4 instancias de XOR, con pérdida final del mismo orden de magnitud
+($0.0016$ para BP, $0.0017$ para EP). Esto es consistente con -- y una
+validación empírica adicional de -- el Teorema de A3.3: con la misma
+capacidad, ambos algoritmos encuentran soluciones de calidad equivalente.
+
+\subsection{Lo que esta evidencia \emph{no} muestra (limitaciones honestas)}
+
+\begin{itemize}
+    \item \textbf{EP necesitó selección multi-semilla.} Como documenta el
+    propio \texttt{general\_ep.py} ("Corner degeneracy"), anclar las
+    entradas exactamente a $\{0,\pi\}$ (la codificación antipodal de XOR)
+    hace que cada esquina de $\{0,\pi\}^2$ sea un punto estacionario
+    \emph{exacto} de la dinámica libre para cualquier peso, generando
+    mínimos espurios. El ejemplo usa 8 semillas y se queda con la de menor
+    costo final -- la misma práctica ya usada para XOR/Iris/MNIST en
+    \texttt{notebooks/xor\_iris\_mnist\_ep.ipynb}, no un ajuste ad-hoc para
+    esta comparación. BP, en este experimento, convergió de manera
+    determinística desde una única semilla.
+    \item \textbf{No es una comparación de costo computacional en
+    software.} Cada época de EP requiere 3 relajaciones completas (libre,
+    $+\beta$, $-\beta$), cada una de decenas de pasos de RK4; una época de
+    BP es un único forward+backward. En software, BP es sustancialmente
+    más barato por época. El argumento de las Secciones
+    \ref{sec:bp-estructura}--\ref{sec:ep-estructura} es sobre qué
+    algoritmo es \emph{físicamente realizable en el sustrato}, no sobre
+    cuál es más eficiente para entrenar en una GPU -- en ese último sentido
+    BP sigue siendo, y probablemente seguirá siendo, superior.
+    \item \textbf{Comparación limitada a XOR.} No se repitió sistemáticamente
+    para Iris/MNIST en este documento; los resultados existentes de EP puro
+    sobre MNIST-5/10 (notebook, sin búsqueda de arquitectura) están
+    documentados aparte y no son directamente comparables por diferir en
+    tamaño de red y presupuesto de entrenamiento.
+\end{itemize}
+
+\section{Conclusión}
+
+La elección de EP sobre BP en esta tesina no se apoya en que EP sea "mejor"
+en un sentido general de optimización -- la Sección \ref{sec:evidencia}
+muestra paridad en calidad de solución y BP con ventaja clara en costo
+computacional de simulación. Se apoya en que, de los dos algoritmos que el
+Teorema de A3.3 muestra matemáticamente equivalentes en el límite
+$\beta\to0$, EP es el único cuya regla de actualización es expresable
+enteramente en términos de la misma dinámica física que ya se está
+estudiando (relajación bajo dos condiciones de contorno, lectura local por
+arista), mientras que BP requiere un mecanismo de cómputo (diferenciación
+en modo inverso, transposición de pesos, sincronización global de una señal
+de error) que no tiene, en general, una realización física directa en los
+sustratos considerados en A6.1/A6.2. Esa es la pregunta de investigación de
+fondo de la tesina -- no "¿puede una red de osciladores aprender XOR?"
+(ambos algoritmos pueden, Sección \ref{sec:evidencia}), sino "¿puede
+\emph{aprender de una manera que el sustrato físico mismo podría, en
+principio, ejecutar}?" -- y es la razón por la cual A3--A6 se construyen
+alrededor de EP y no de BP.
+
+\begin{thebibliography}{9}
+\bibitem{scellier2017} Scellier, B., \& Bengio, Y. (2017). Equilibrium
+Propagation: Bridging the Gap between Energy-Based Models and
+Backpropagation. \emph{Frontiers in Computational Neuroscience}, 11, 24.
+\bibitem{xieseung2003} Xie, X., \& Seung, H. S. (2003). Equivalence of
+backpropagation and contrastive Hebbian learning in a layered network.
+\emph{Neural Computation}, 15(2), 441--454.
+\bibitem{grossberg1987} Grossberg, S. (1987). Competitive learning: From
+interactive activation to adaptive resonance. \emph{Cognitive Science},
+11(1), 23--63.
+\bibitem{lillicrap2016} Lillicrap, T. P., Cownden, D., Tweed, D. B., \&
+Akerman, C. J. (2016). Random synaptic feedback weights support error
+backpropagation for deep learning. \emph{Nature Communications}, 7, 13276.
+\end{thebibliography}
+
+\end{document}

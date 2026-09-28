@@ -28,7 +28,7 @@ from typing import Callable
 import numpy as np
 from scipy.integrate import solve_ivp
 
-from .integrators import build_casadi_rhs, get_rhs_numpy, _flat_K
+from .integrators import build_casadi_rhs, get_rhs_numpy, rk4_step, _flat_K
 
 
 def jacobian_spectral_radius(model, network, x0: np.ndarray) -> float:
@@ -80,9 +80,10 @@ def rk4_fixed_step(
     t_span: tuple[float, float],
     h: float,
 ) -> tuple[np.ndarray, np.ndarray]:
-    """Classic fixed-step RK4, hand-rolled as a low-level sanity-check
-    integrator (and as the method under test for ``optimal_fixed_h``).
-    Returns ``(t, x)`` with ``x`` of shape ``(state_dim, T)``.
+    """Fixed-step RK4 (low-level sanity-check integrator, and the method
+    under test for ``optimal_fixed_h``), stepped via the shared
+    ``core.integrators.rk4_step`` primitive. Returns ``(t, x)`` with ``x``
+    of shape ``(state_dim, T)``.
     """
     t0, tf = t_span
     n_steps = max(1, int(np.ceil((tf - t0) / h)))
@@ -91,13 +92,8 @@ def rk4_fixed_step(
     x = np.zeros((len(np.asarray(x0)), n_steps + 1))
     x[:, 0] = x0
     for i in range(n_steps):
-        ti, xi = t[i], x[:, i]
-        dt = t[i + 1] - ti
-        k1 = rhs_numpy_fn(ti, xi)
-        k2 = rhs_numpy_fn(ti + dt / 2, xi + dt / 2 * k1)
-        k3 = rhs_numpy_fn(ti + dt / 2, xi + dt / 2 * k2)
-        k4 = rhs_numpy_fn(ti + dt, xi + dt * k3)
-        x[:, i + 1] = xi + (dt / 6) * (k1 + 2 * k2 + 2 * k3 + k4)
+        ti, dt = t[i], t[i + 1] - t[i]
+        x[:, i + 1] = rk4_step(lambda xx, _t=ti: rhs_numpy_fn(_t, xx), x[:, i], dt)
     return t, x
 
 

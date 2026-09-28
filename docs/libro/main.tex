@@ -1,0 +1,125 @@
+\documentclass[11pt,a4paper]{report}
+
+% ===================== PAQUETES =====================
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-tabla]{babel}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{mathtools}          % \coloneqq, refinements
+\usepackage{graphicx}
+\usepackage{geometry}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{caption}
+\usepackage{titlesec}
+\usepackage{parskip}
+ 
+\geometry{margin=2.7cm}
+ 
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue!50!black,
+    citecolor=blue!50!black,
+    urlcolor=blue!50!black
+}
+ 
+\setlength{\parskip}{0.5em}
+\setlength{\parindent}{0pt}
+ 
+\titleformat{\section}{\large\bfseries}{\thesection.}{0.5em}{}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection.}{0.5em}{}
+\titleformat{\subsubsection}{\normalsize\itshape}{\thesubsubsection.}{0.5em}{}
+
+
+% ---- Entornos matemáticos ----
+\theoremstyle{plain}
+\newtheorem{theorem}{Teorema}[section]
+\newtheorem{lemma}[theorem]{Lema}
+\newtheorem{proposition}[theorem]{Proposición}
+\newtheorem{corollary}[theorem]{Corolario}
+ 
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definición}
+\newtheorem{remark}[theorem]{Observación}
+ 
+% ---- Macros de notación ----
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Scircle}{S^{1}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\btheta}{\boldsymbol{\theta}}
+\newcommand{\bs}{\boldsymbol{s}}
+\newcommand{\blambda}{\boldsymbol{\lambda}}
+\newcommand{\norm}[1]{\left\lVert#1\right\rVert}
+
+% ============================================================
+% INFORMACIÓN DEL DOCUMENTO
+% ============================================================
+
+\title{...}
+\author{...}
+\date{...}
+
+% ============================================================
+% DOCUMENTO
+% ============================================================
+
+\begin{document}
+
+\maketitle
+
+\tableofcontents
+\listoffigures
+\listoftables
+
+\chapter*{Resumen}
+\addcontentsline{toc}{chapter}{Resumen}
+% \input{capitulos/00_resumen}
+
+\chapter{Introducción}
+\input{capitulos/01_introduccion}
+
+\chapter{Estado del arte}
+\input{capitulos/02_estado_arte}
+
+
+\chapter{Fundamentos Teóricos}
+\input{capitulos/03_fundamentos_teoricos}
+
+\chapter{Metodología}
+\input{capitulos/04_metodologia}
+
+\chapter{Modelado y simulación}
+%\input{capitulos/05_modelado_simulacion}
+
+\chapter{Entrenamiento de las redes}
+%\input{capitulos/06_entrenamiento}
+
+\chapter{Experimentos computacionales}
+%\input{capitulos/07_experimentos}
+
+\chapter{Implementación física}
+%\input{capitulos/08_implementacion_fisica}
+
+\chapter{Resultados}
+%\input{capitulos/09_resultados}
+
+\chapter{Discusión}
+%\input{capitulos/10_discusion}
+
+\chapter{Conclusiones}
+%\input{capitulos/11_conclusiones}
+
+%\bibliographystyle{plain}
+%\bibliography{referencias}
+
+%\appendix
+
+%\chapter{Deducciones matemáticas}
+%\input{anexos/A_deducciones}
+
+%\chapter{Parámetros experimentales}
+%\input{anexos/B_parametros}
+
+\end{document}

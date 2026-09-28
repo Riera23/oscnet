@@ -1183,6 +1183,149 @@ Iris/MNIST debería mostrar una brecha mayor entre el híbrido y cada método pu
 de XOR.
 \end{hypothesis_exp}
 
+\section{Resultados experimentales: primera corrida sobre MNIST-5 (2026-09-20)}
+\label{sec:resultados-mnist5}
+
+Hasta la sesión del 2026-09-20, ninguno de los seis métodos del protocolo experimental de la
+Sec.~\ref{sec:experimental} había sido ejecutado sobre ningún conjunto de datos real: la
+Sec.~\ref{sec:escalabilidad} usaba MNIST exclusivamente como argumento de escalabilidad teórica
+del tamaño de $\mathcal E_{\max}$, no como experimento. Esta sección reporta la primera corrida
+real, con las mismas $784\to30$ componentes principales, $N_h=20$ y $300$ imágenes/clase de
+MNIST-5 ya validadas en \texttt{notebooks/xor\_iris\_mnist\_ep.ipynb} (línea de base de EP puro
+sobre la arquitectura todos-con-todos I-H/H-O/I-O: exactitud de test $0.747$). No es una
+ejecución de los seis métodos completos ni una validación de las seis hipótesis experimentales
+de la Sec.~\ref{sec:hipotesis-52} —eso excede el presupuesto de una sesión— sino un primer punto
+de datos honesto, con diagnóstico y próximos pasos concretos (detalle completo en
+\texttt{.claude/auditoria\_A5\_2026-09-20.md} y \texttt{examples/mnist5\_architecture\_search*.py}
+del repositorio).
+
+\subsection{Hallazgo metodológico: reproducibilidad del split train/test}
+\label{subsec:hallazgo-split}
+
+\begin{observacion}[Un \texttt{shuffle} faltante invalida la reproducibilidad del split pese a
+usar la misma semilla]
+\label{obs:shuffle-split}
+Una primera versión de los scripts de esta sesión reimplementó \texttt{stratified\_subsample}
+sin el \texttt{rng.shuffle} final que sí tiene la función homónima del notebook de referencia.
+Con la misma semilla, ambas versiones seleccionan exactamente las mismas imágenes por clase,
+pero \texttt{sklearn.train\_test\_split(..., stratify=\ldots)} calcula el split estratificado a
+partir de la \emph{posición} de cada clase dentro del arreglo, no solo de su contenido: sin el
+\texttt{shuffle} final, los bloques quedan ordenados por clase y el split resultante difiere del
+original pese al mismo \texttt{random\_state}. Esto se detectó porque la primera corrida del
+barrido de dimensionalidad (Sec.~\ref{subsec:barrido-pca}) con $N=30$ dio $0.563$ de exactitud en
+vez de $\approx0.75$; corregido el \texttt{shuffle}, $N=30$ recupera $0.737$, consistente con la
+línea base. Los resultados de esta sección ya incorporan la corrección. Se deja como advertencia
+metodológica explícita para cualquier reimplementación futura del pipeline de datos: misma
+semilla no implica mismo split si el orden de los datos de entrada difiere.
+\end{observacion}
+
+\subsection{Búsqueda de topología (A5.2): algoritmo genético con fidelidad múltiple}
+\label{subsec:resultados-topologia}
+
+Configuración: algoritmo genético (Sec.~\ref{sec:poblacion}) sobre $\mathcal E_{\max}$ con
+$|\mathcal E_{\max}|=1050$ ($N_{in}=30$, $N_h=20$, $N_{out}=5$), fidelidad de evaluación reducida
+(análoga a la fidelidad \textsc{fast} de la Sec.~\ref{sec:evaluacion-costo} pero recalibrada al
+tamaño de MNIST-5: $200$ muestras, $2$ épocas, en vez de las $16$ muestras/$1$ época del preset
+de fábrica, calibrado implícitamente para XOR/Iris), promoción de candidatos vía
+\emph{successive halving} (Sec.~\ref{subsec:evaluacion-multiple}) hacia fidelidades más altas
+para el reentrenamiento final honesto.
+
+\begin{center}
+\begin{tabular}{@{}p{6.2cm}p{2.6cm}p{2.6cm}p{2.6cm}@{}}
+\toprule
+Corrida & Aristas & Densidad & Exactitud test \\
+\midrule
+1: fidelidad de fábrica, init.\ aleatoria & 212/1050 & 20.2\% & 0.310 \\
+2: fidelidad recalibrada, init.\ aleatoria densa & 338/1050 & 32.2\% & 0.387 \\
+3: fidelidad recalibrada + arranque tibio\footnotemark{} + prefiltro estructural gratuito
+(Sec.~\ref{sec:evaluacion-costo}) & 350/1050 & 33.3\% & 0.487 \\
+\midrule
+Línea de base: EP puro, topología completa (sin búsqueda) & 1050/1050 & 100\% & 0.747 \\
+\bottomrule
+\end{tabular}
+\end{center}
+\footnotetext{Población inicial sembrada con variantes de alta densidad de la topología I-H/H-O/I-O
+exacta de la línea de base (en vez de \texttt{Bernoulli}$(\rho_0)$ puramente aleatoria sobre los
+1050 bits), más el prefiltro estructural (chequeo de conectividad I-O y de signo-suficiencia
+espectral, gratuito porque no corre EP) para descartar candidatos claramente malos antes de
+gastar presupuesto de evaluación en ellos.}
+
+Cada mejora sucesiva (recalibrar la fidelidad, luego sembrar la población cerca de una solución
+conocida y activar el prefiltro gratuito) produjo una ganancia real y monótona, confirmando que
+el ruido de la señal de \emph{fitness} a esta escala y la exploración puramente aleatoria de un
+espacio de $1050$ bits eran, ambos, factores causales genuinos de bajo desempeño —no artefactos.
+Pese a esto, ninguna de las tres corridas se acerca a la línea de base de topología completa
+($0.747$): con el presupuesto de una sesión interactiva ($\sim900$ evaluaciones equivalentes,
+$\sim11$ minutos de cómputo para la corrida 3), la búsqueda de topología \emph{todavía no
+encuentra una subred dispersa competitiva} con la red completa a esta escala. Esto no contradice
+ninguna hipótesis de la Sec.~\ref{sec:hipotesis-52} —ninguna de ellas predice que una subred
+dispersa deba superar a la red completa en exactitud pura, solo que ciertos métodos de búsqueda
+deberían superar a otros en el mismo presupuesto— pero sí dificulta evaluar todavía la Hipótesis
+experimental 6 (escalado de la ventaja híbrida), para la cual haría falta al menos un método que
+alcance una calidad razonable en este régimen de $|\mathcal E_{\max}|$.
+
+\subsection{Esquema memético (A5.1) sobre la arquitectura fija todos-con-todos}
+\label{subsec:resultados-memetico}
+
+Independientemente de la búsqueda de topología, esta sesión ejecutó por primera vez el esquema
+memético de A5.1 (población de $\lambda$ + búsqueda local por EP, Sec.~\texttt{hibrido} de A5.1;
+\texttt{optimization/memetic.py}, cuyo propio docstring registra que su evaluación empírica había
+quedado explícitamente diferida) sobre la \emph{misma} arquitectura fija todos-con-todos de la
+línea de base, para aislar el efecto del esquema de entrenamiento de $\lambda$ del de la búsqueda
+de $a$. Configuración: población de $10$ individuos, $2$ épocas de EP de búsqueda local por
+individuo, $15$ generaciones, minibatch de $200$ muestras por época de búsqueda local.
+
+Resultado: exactitud de test $0.580$, frente a $0.747$ de EP puro de un solo linaje sobre la
+misma arquitectura y el mismo dataset —un desempeño claramente \emph{peor}, no comparable ni
+superior. Diagnóstico: con presupuesto total fijo, repartirlo entre $10$ individuos que compiten
+entre sí deja a cada uno con muchas menos épocas de entrenamiento efectivas que las $70$ épocas
+dedicadas por completo a un único $\lambda$ en la línea de base (el total de épocas de EP
+efectivamente gastado por todo el esquema memético, sumado sobre las $10$ poblaciones y las
+$15$ generaciones, es del mismo orden que las $70$ épocas de la línea base, pero \emph{repartido},
+no concentrado en un solo linaje), y el cruce/mutación sobre $\lambda$ no compensó esa dilución de
+presupuesto por individuo con una exploración suficientemente más eficiente del espacio de
+parámetros continuos. Este es un resultado honesto y sobre todo instructivo, no un resultado
+nulo: sugiere que, para que el esquema memético de A5.1 tenga sentido frente a EP de un solo
+linaje, necesita —consistente con su propio análisis de costo teórico ya presentado en A5.1— un
+presupuesto \emph{mayor}, no comparable, al de EP puro, o bien una función de aptitud/selección
+que permita descartar linajes poco prometedores mucho antes en el entrenamiento (una variante de
+\emph{successive halving} aplicada a $\lambda$, análoga a la ya usada para $a$ en
+Sec.~\ref{subsec:evaluacion-multiple}, pero no implementada aquí).
+
+\subsection{Nota sobre el techo impuesto por la reducción de dimensionalidad}
+\label{subsec:barrido-pca}
+
+Como contexto para interpretar la Sec.~\ref{subsec:resultados-topologia}: un barrido
+independiente (arquitectura fija, sin búsqueda) de la cantidad de componentes principales usada
+por el pipeline de datos de MNIST-5 heredado de A4.2 ($N_{in}=30$) muestra que esa elección no es
+la que maximiza exactitud con esta arquitectura y este presupuesto de entrenamiento:
+
+\begin{center}
+\begin{tabular}{@{}rrrr@{}}
+\toprule
+$N_{in}$ (componentes PCA) & Varianza explicada & Exactitud train & Exactitud test \\
+\midrule
+10  & 54.4\% & 0.709 & 0.730 \\
+20  & 69.1\% & 0.809 & 0.810 \\
+\textbf{30 (A4.2, línea de base)} & \textbf{77.0\%} & \textbf{0.746} & \textbf{0.737} \\
+50  & 85.5\% & 0.858 & 0.860 \\
+\textbf{100} & \textbf{93.3\%} & \textbf{0.860} & \textbf{0.880} \\
+150 & 96.3\% & 0.769 & 0.737 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+El máximo está en $N_{in}=100$ ($0.880$ de exactitud en test, $+14$ puntos sobre la elección de
+$30$ componentes de A4.2), con una caída posterior en $150$ (posible sobreajuste al ruido de
+componentes de baja varianza, o presupuesto de entrenamiento insuficiente para la mayor
+dimensionalidad de entrada). Esto no invalida la elección de A4.2 —$30$ componentes fue una
+decisión razonable dado el objetivo de esa actividad (validar EP puro en un régimen tratable, no
+maximizar exactitud)— pero sí sugiere que \textbf{parte de la brecha entre las Secs.\
+\ref{subsec:resultados-topologia}--\ref{subsec:resultados-memetico} y una exactitud alta no es
+atribuible a la arquitectura ni al esquema de entrenamiento, sino a un techo impuesto aguas
+arriba por la reducción de dimensionalidad}, y que futuras corridas de A5.1/A5.2 sobre MNIST
+podrían beneficiarse de repetir este barrido antes de fijar $N_{in}$.
+
 \section{Conclusiones}
 \label{sec:conclusiones}
 
@@ -1218,10 +1361,17 @@ A3.2/A4.1/A4.2, mostrando que la topología no debe tratarse como caja negra
 suficiente de A3.2 Prop.~6.3, conectividad $I$-$O$) para reducir el costo de la búsqueda antes
 de cualquier evaluación mediante EP completo.
 
-Quedan explícitamente abiertas, para una etapa de implementación posterior: la ejecución
-computacional de los seis métodos del protocolo experimental (Sec.~\ref{sec:experimental})
-sobre la progresión XOR$\to$Iris$\to$MNIST; la validación empírica (o refutación) de las seis
-hipótesis experimentales de la Sec.~\ref{sec:hipotesis-52}; la determinación, si existe, de un
+La Sec.~\ref{sec:resultados-mnist5} reporta la primera ejecución real de esta etapa
+experimental, sobre MNIST-5 y solo dos de los seis métodos del protocolo (población con
+fidelidad múltiple, Sec.~\ref{subsec:resultados-topologia}; el esquema memético de A5.1 sobre
+arquitectura fija, Sec.~\ref{subsec:resultados-memetico}), con resultados honestos pero todavía
+lejos de la línea base de topología completa. Quedan explícitamente abiertas, para una etapa de
+implementación posterior: la ejecución de los cuatro métodos restantes del protocolo
+experimental (Sec.~\ref{sec:experimental}) —trayectoria pura, híbridos A y B, y arquitectura
+aleatoria de control— sobre MNIST, y su repetición sobre XOR/Iris para tener la progresión
+completa; la validación empírica (o refutación) de las seis hipótesis experimentales de la
+Sec.~\ref{sec:hipotesis-52} (ninguna quedó validada por la corrida de esta sesión, que solo
+ejercitó un método); la determinación, si existe, de un
 umbral de $|\mathcal E_{\max}|$ a partir del cual el híbrido población+trayectoria resulta
 ventajoso, análogo al umbral de multiestabilidad ya conjeturado en A5.1 para el esquema
 memético; la elección definitiva entre suma ponderada, restricciones duras y optimización

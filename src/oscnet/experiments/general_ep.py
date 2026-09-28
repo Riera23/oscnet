@@ -14,11 +14,31 @@ Readout: the binary absolute rule of A3.1 when ``N_out == 1`` (class 1 iff
 (``argmax_k cos(theta_o_k)``, target phase 0 for the true class and pi for
 every other) when ``N_out > 1``.
 
-Everything is batched over samples and integrated with a fixed-step RK4 in
-plain numpy, so a full training epoch over an entire dataset is a handful of
-vectorized array operations -- this is what makes running genuine
-Equilibrium Propagation (not a hand-simulated proxy) tractable up to the
-~1800-sample MNIST substitute used in A4.2.
+Everything is batched over samples and integrated with a fixed-step RK4 (the
+shared ``core.integrators.rk4_step`` primitive, stepped in plain numpy), so a
+full training epoch over an entire dataset is a handful of vectorized array
+operations -- this is what makes running genuine Equilibrium Propagation (not
+a hand-simulated proxy) tractable up to the ~1800-sample MNIST substitute
+used in A4.2.
+
+Relation to ``core.models.KuramotoModel`` (see ``tests/test_general_ep_core_equivalence.py``):
+``rhs``/``energy`` below are *not* an independent rederivation of the
+coupling law -- they are the exact same ``dtheta_i/dt = omega_i + sum_j
+K_ij sin(theta_j - theta_i)`` / ``E = -sum_{i<j} K_ij cos(theta_i-theta_j)``
+convention as ``KuramotoModel(alpha=0.0)``, specialized to a network with
+some oscillators held fixed (clamped inputs, a ground reference at
+theta=0 for the bias terms, and -- only during the nudge phase -- virtual
+target oscillators at the label phase) rather than symbolically encoded as
+zero-outgoing-row entries of one big dense ``K``. They are kept as a
+separate hand-written batched implementation rather than going through
+``OscillatorNetwork``/CasADi because that dense ``N x N`` symbolic
+formalism has no notion of "clamped" oscillators and would force each
+training sample to pay for the full ``O(N^2)`` symbolic graph on every one
+of the thousands of relaxations a single architecture-search run performs
+(see ``optimization/evaluation.py``); the equivalence test above is what
+keeps this fast path honest against the validated core convention instead
+of letting it silently drift, which is the actual risk a shared vector
+field would protect against.
 
 Corner degeneracy (relevant whenever some inputs are clamped exactly to
 ``{0, pi}``, e.g. XOR): ``theta = 0`` is an *exact* stationary point of the
@@ -66,6 +86,8 @@ identical -- verified by ``tests/test_general_ep_extension.py``.
 from __future__ import annotations
 
 import numpy as np
+
+from oscnet.core.integrators import rk4_step
 
 # ---------------------------------------------------------------------------
 # Parameters
@@ -224,19 +246,16 @@ def relax(
     traj_h = [theta_h.copy()] if record else None
     traj_o = [theta_o.copy()] if record else None
 
-    def f(th, to):
-        return rhs(theta_in, th, to, P, beta=beta, y=y)
+    def f(state):
+        return rhs(theta_in, state[0], state[1], P, beta=beta, y=y)
 
+    state = (theta_h, theta_o)
     for _ in range(n_steps):
-        k1h, k1o = f(theta_h, theta_o)
-        k2h, k2o = f(theta_h + h / 2 * k1h, theta_o + h / 2 * k1o)
-        k3h, k3o = f(theta_h + h / 2 * k2h, theta_o + h / 2 * k2o)
-        k4h, k4o = f(theta_h + h * k3h, theta_o + h * k3o)
-        theta_h = theta_h + (h / 6) * (k1h + 2 * k2h + 2 * k3h + k4h)
-        theta_o = theta_o + (h / 6) * (k1o + 2 * k2o + 2 * k3o + k4o)
+        state = rk4_step(f, state, h)
         if record:
-            traj_h.append(theta_h.copy())
-            traj_o.append(theta_o.copy())
+            traj_h.append(state[0].copy())
+            traj_o.append(state[1].copy())
+    theta_h, theta_o = state
 
     if record:
         return theta_h, theta_o, np.stack(traj_h), np.stack(traj_o)
