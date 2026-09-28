@@ -1,0 +1,1344 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ONN Animaciones — Computación con Osciladores Acoplados</title>
+<script>
+window.MathJax = { tex: { inlineMath: [['$', '$'], ['\\(', '\\)']] }, svg: { fontCache: 'global' } };
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js" id="MathJax-script" async></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js"></script>
+<style>
+:root{
+  --bg:#0D1B2A; --acc1:#E07B39; --acc2:#2ABFBF; --text:#B8D4F0;
+  --neg:#C0392B; --pos:#1B4F8A; --card:#1E3A5F;
+}
+*{box-sizing:border-box;}
+body{
+  margin:0; background:var(--bg); color:var(--text); font-family:Arial, sans-serif;
+  min-height:100vh; display:flex; flex-direction:column; align-items:center; padding:16px;
+}
+.eq, .mono{font-family:'Courier New', monospace;}
+h1,h2,h3{color:var(--text); margin:4px 0;}
+#navbar{width:min(90vw,900px); margin-bottom:10px;}
+#navbar .topRow{display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;}
+#navbar .animTitle{font-size:1.2em; font-weight:bold; color:var(--acc2);}
+#navbar .animBtns{display:flex; gap:6px; flex-wrap:wrap; margin-top:8px;}
+button{
+  background:var(--card); color:var(--text); border:1px solid #2ABFBF55; border-radius:8px;
+  padding:8px 14px; cursor:pointer; font-size:0.9em; transition:background .15s, color .15s;
+}
+button:hover{background:var(--acc2); color:#0D1B2A;}
+button.active{background:var(--acc1); color:#0D1B2A; font-weight:bold;}
+button:disabled{opacity:.4; cursor:default;}
+#stage{
+  width:min(90vw,900px); background:#0A141F; border-radius:12px; border:1px solid #2ABFBF33;
+  padding:10px; position:relative; transition:opacity .2s ease;
+}
+canvas, svg.mainsvg{ width:100%; display:block; border-radius:8px; background:#0A141F; }
+#controls{
+  width:min(90vw,900px); background:var(--card); border-radius:12px; padding:14px; margin-top:10px;
+}
+#controls .row{display:flex; flex-wrap:wrap; gap:14px; align-items:center; margin-bottom:10px;}
+#controls label{font-size:.85em; display:flex; flex-direction:column; gap:4px; min-width:160px;}
+input[type=range]{ accent-color: var(--acc2); width:180px; }
+#explain{
+  width:min(90vw,900px); background:#132840; border-radius:12px; padding:14px; margin-top:10px;
+  font-size:.92em; line-height:1.5em;
+}
+#explain .src{ color:#7fa8cc; font-size:.82em; }
+.badge{display:inline-block; padding:2px 8px; border-radius:6px; font-size:.75em; margin-left:6px;}
+.badge.pos{background:var(--pos);} .badge.neg{background:var(--neg);}
+.miniChart{width:100%; height:80px; background:#0A141F; border-radius:6px;}
+table.cmp{width:100%; border-collapse:collapse; font-size:.85em;}
+table.cmp td, table.cmp th{padding:4px 6px; border-bottom:1px solid #2ABFBF22;}
+@media (max-width:768px){
+  #controls .row{flex-direction:column; align-items:flex-start;}
+}
+</style>
+</head>
+<body>
+
+<div id="navbar">
+  <div class="topRow">
+    <div class="animTitle" id="animTitle">1. Sincronización de osciladores</div>
+    <div>
+      <button id="prevBtn">← Ant</button>
+      <button id="nextBtn">Sig →</button>
+    </div>
+  </div>
+  <div class="animBtns" id="animBtns"></div>
+</div>
+
+<div id="stage"></div>
+<div id="controls"></div>
+<div id="explain"></div>
+
+<script>
+/* ======================= UTILIDADES GLOBALES ======================= */
+
+function rk4Step(y, dt, deriv){
+  const k1 = deriv(y);
+  const k2 = deriv(y.map((v,i)=> v + 0.5*dt*k1[i]));
+  const k3 = deriv(y.map((v,i)=> v + 0.5*dt*k2[i]));
+  const k4 = deriv(y.map((v,i)=> v + dt*k3[i]));
+  return y.map((v,i)=> v + (dt/6)*(k1[i] + 2*k2[i] + 2*k3[i] + k4[i]));
+}
+
+function wrap2pi(t){ let x = t % (2*Math.PI); if(x<0) x += 2*Math.PI; return x; }
+
+function setupCanvas(canvas, cssHeight){
+  const dpr = window.devicePixelRatio || 1;
+  const rect = canvas.getBoundingClientRect();
+  const w = rect.width || canvas.parentElement.clientWidth;
+  const h = cssHeight || w*0.56;
+  canvas.style.width = w+'px';
+  canvas.style.height = h+'px';
+  canvas.width = w*dpr;
+  canvas.height = h*dpr;
+  const ctx = canvas.getContext('2d');
+  ctx.setTransform(1,0,0,1,0,0);
+  ctx.scale(dpr,dpr);
+  return {ctx, w, h};
+}
+
+function gaussianRandom(mu, sigma){
+  let u=0,v=0;
+  while(u===0) u=Math.random();
+  while(v===0) v=Math.random();
+  return mu + sigma*Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);
+}
+
+function lerp(a,b,t){ return a+(b-a)*t; }
+function clamp(x,a,b){ return Math.max(a,Math.min(b,x)); }
+
+const COLORS = {
+  bg:'#0D1B2A', acc1:'#E07B39', acc2:'#2ABFBF', text:'#B8D4F0',
+  neg:'#C0392B', pos:'#1B4F8A', card:'#1E3A5F'
+};
+
+/* =========== SOLUCIÓN ANALÍTICA REAL DEL XOR (src/oscnet/experiments/xor_ep.py::constructive_K) ===========
+   Arquitectura: θ1,θ2 entradas fijas · θ3 oculto libre · θ4 salida libre · referencia θ0≡0 (sesgos b3,b4)
+   Codificación: μ(0)=0, μ(1)=π
+   K13=K23=3, K14=K24=1, K34=-2, b3=2, b4=1  (verificado: margen de energía = 2 en los 4 patrones) */
+const XOR_K = { K13:3, K23:3, K14:1, K24:1, K34:-2, b3:2, b4:1 };
+
+function xorEnergy(th1, th2, th3, th4, K){
+  return -K.K13*Math.cos(th1-th3) - K.K23*Math.cos(th2-th3)
+         -K.K14*Math.cos(th1-th4) - K.K24*Math.cos(th2-th4)
+         -K.K34*Math.cos(th3-th4) - K.b3*Math.cos(th3) - K.b4*Math.cos(th4);
+}
+// dE/dθi = Σj Kij sin(θi-θj) + bi sin(θi)  →  θ̇i = -dE/dθi  (mismo signo que core/models.py)
+function xorGrad34(th1, th2, th3, th4, K){
+  const dE3 = K.K13*Math.sin(th3-th1) + K.K23*Math.sin(th3-th2) + K.K34*Math.sin(th3-th4) + K.b3*Math.sin(th3);
+  const dE4 = K.K14*Math.sin(th4-th1) + K.K24*Math.sin(th4-th2) + K.K34*Math.sin(th4-th3) + K.b4*Math.sin(th4);
+  return [dE3, dE4];
+}
+const XOR_PATTERNS = {
+  '00': {t1:0, t2:0, cls:0}, '01': {t1:0, t2:Math.PI, cls:1},
+  '10': {t1:Math.PI, t2:0, cls:1}, '11': {t1:Math.PI, t2:Math.PI, cls:0}
+};
+
+/* ======================= ESTADO GLOBAL ======================= */
+
+const STATE = {
+  currentAnimation: 1,
+  animations: {
+    1: { K: 0.5, N: 12, thetas: [], omegas: [], rHistory: [], paused:false, showR:true, raf:null },
+    2: { pattern:'00', eta:1.0, th3: Math.random()*2*Math.PI, th4: Math.random()*2*Math.PI, raf:null },
+    3: { epoch:0, playing:false, speed:1, raf:null },
+    4: { step:0, beta:0.35, pattern:'01', raf:null },
+    5: { mode:'compare', speed:1, raf:null, phase:0, running:false },
+    6: { active:[true,true,true,true], showEnergy:true, raf:null, trajectories:null, paused:false },
+    7: { view:'report', raf:null },
+    8: { K:0.5, dOmega:0.3, cWave:2.0, lambda:400, N:2, thetas:[0,Math.PI], omegas:[1.15,0.85],
+         waves:[], rHistory:[], phaseHist:{0:[],1:[],2:[]}, t:0, paused:false,
+         showPhasors:true, showCoupling:true, pulse:{0:0,1:0,2:0}, flash:{0:0,1:0,2:0}, raf:null }
+  }
+};
+
+const ANIM_TITLES = {
+  1: '1. Sincronización de osciladores (modelo de Kuramoto)',
+  2: '2. Paisaje de energía real del XOR analítico',
+  3: '3. Evolución de K durante el entrenamiento EP (XOR)',
+  4: '4. Protocolo EP: dos fases de relajación (XOR, β real)',
+  5: '5. BP vs EP: flujo de información',
+  6: '6. Trayectorias del XOR en el espacio de fases (θ3,θ4)',
+  7: '7. IRIS: clasificación con Equilibrium Propagation',
+  8: '8. Gotas de agua como osciladores acoplados'
+};
+
+/* ======================= NAVEGACIÓN ======================= */
+
+const N_ANIMS = 8;
+const animBtnsDiv = document.getElementById('animBtns');
+for(let i=1;i<=N_ANIMS;i++){
+  const b = document.createElement('button');
+  b.textContent = i;
+  b.dataset.anim = i;
+  b.onclick = ()=> switchAnimation(i);
+  animBtnsDiv.appendChild(b);
+}
+document.getElementById('prevBtn').onclick = ()=> switchAnimation(((STATE.currentAnimation+N_ANIMS-2)%N_ANIMS)+1);
+document.getElementById('nextBtn').onclick = ()=> switchAnimation((STATE.currentAnimation%N_ANIMS)+1);
+
+let activeCleanup = null;
+
+function switchAnimation(n){
+  if(activeCleanup) { try{ activeCleanup(); }catch(e){} activeCleanup=null; }
+  STATE.currentAnimation = n;
+  document.getElementById('animTitle').textContent = ANIM_TITLES[n];
+  [...animBtnsDiv.children].forEach(b=> b.classList.toggle('active', +b.dataset.anim===n));
+  const stage = document.getElementById('stage');
+  stage.style.opacity = 0;
+  setTimeout(()=>{
+    stage.innerHTML = '';
+    document.getElementById('controls').innerHTML = '';
+    document.getElementById('explain').innerHTML = '';
+    const initFn = window['initAnim'+n];
+    if(initFn) activeCleanup = initFn();
+    stage.style.opacity = 1;
+    if(window.MathJax && MathJax.typesetPromise) MathJax.typesetPromise();
+  }, 120);
+}
+
+/* ======================= ANIMACIÓN 1: Sincronización ======================= */
+
+function initAnim1(){
+  const st = STATE.animations[1];
+  const stage = document.getElementById('stage');
+  const canvas = document.createElement('canvas');
+  stage.appendChild(canvas);
+
+  if(st.thetas.length===0){
+    st.omegas = Array.from({length:st.N}, ()=> gaussianRandom(1.0, 0.5));
+    st.thetas = Array.from({length:st.N}, ()=> Math.random()*2*Math.PI);
+  }
+
+  const controls = document.getElementById('controls');
+  controls.innerHTML = `
+    <div class="row">
+      <label>Acoplamiento K = <span id="a1_Kval">${st.K.toFixed(2)}</span>
+        <input type="range" id="a1_K" min="0" max="3" step="0.01" value="${st.K}">
+      </label>
+      <button id="a1_reset">Reiniciar fases aleatorias</button>
+      <button id="a1_pause">${st.paused?'Reanudar':'Pausar'}</button>
+      <label style="flex-direction:row; align-items:center; gap:6px;">
+        <input type="checkbox" id="a1_showR" ${st.showR?'checked':''}> Mostrar vector de orden r
+      </label>
+    </div>
+    <canvas id="a1_rchart" class="miniChart"></canvas>
+  `;
+  document.getElementById('explain').innerHTML = `
+    <b>Modelo de Kuramoto.</b> $\\dot\\theta_i=\\omega_i+\\sum_j K_{ij}\\sin(\\theta_j-\\theta_i)$ —
+    la ecuación implementada en <span class="mono">core/models.py</span> (<span class="mono">KuramotoModel</span>),
+    aquí con acoplamiento todo-a-todos uniforme $K_{ij}=K/N$ para mostrar la transición incoherente→sincronizado.
+    El vector de orden $re^{i\\psi}=\\frac1N\\sum_i e^{i\\theta_i}$ mide la coherencia colectiva
+    (color: naranja = $\\omega_i$ lejos de la media, teal = cerca de la media).
+    <div class="src">Fuente: src/oscnet/core/models.py</div>`;
+
+  document.getElementById('a1_K').oninput = e=>{ st.K = +e.target.value; document.getElementById('a1_Kval').textContent = st.K.toFixed(2); };
+  document.getElementById('a1_reset').onclick = ()=>{ st.thetas = st.thetas.map(()=> Math.random()*2*Math.PI); st.rHistory = []; };
+  document.getElementById('a1_pause').onclick = (e)=>{ st.paused = !st.paused; e.target.textContent = st.paused?'Reanudar':'Pausar'; };
+  document.getElementById('a1_showR').onchange = e=> st.showR = e.target.checked;
+
+  const omegaMean = st.omegas.reduce((a,b)=>a+b,0)/st.N;
+  const maxDev = Math.max(...st.omegas.map(o=>Math.abs(o-omegaMean))) || 1;
+
+  let last = performance.now();
+  function frame(t){
+    const dt = Math.min((t-last)/1000, 0.05); last = t;
+    if(!st.paused){
+      st.thetas = rk4Step(st.thetas, dt*10, (th)=>{
+        return th.map((ti,i)=>{
+          let sum=0;
+          for(let j=0;j<st.N;j++) sum += Math.sin(th[j]-ti);
+          return st.omegas[i] + st.K*sum/st.N;
+        });
+      }).map(wrap2pi);
+      let sx=0, sy=0;
+      st.thetas.forEach(th=>{ sx+=Math.cos(th); sy+=Math.sin(th); });
+      const r = Math.sqrt(sx*sx+sy*sy)/st.N;
+      st.rHistory.push(r);
+      if(st.rHistory.length>200) st.rHistory.shift();
+    }
+    drawAnim1(canvas, st, omegaMean, maxDev);
+    drawMiniChart(document.getElementById('a1_rchart'), st.rHistory, 0, 1, COLORS.acc2, 'r(t)');
+    st.raf = requestAnimationFrame(frame);
+  }
+  st.raf = requestAnimationFrame(frame);
+
+  return ()=> cancelAnimationFrame(st.raf);
+}
+
+function drawAnim1(canvas, st, omegaMean, maxDev){
+  const {ctx,w,h} = setupCanvas(canvas);
+  ctx.clearRect(0,0,w,h);
+  const cx=w/2, cy=h/2, R=Math.min(w,h)*0.38;
+  ctx.strokeStyle = '#2ABFBF55'; ctx.lineWidth=1.5;
+  ctx.beginPath(); ctx.arc(cx,cy,R,0,2*Math.PI); ctx.stroke();
+
+  let sx=0, sy=0;
+  st.thetas.forEach((th,i)=>{
+    const dev = Math.abs(st.omegas[i]-omegaMean)/maxDev;
+    const col = d3.interpolateRgb(COLORS.acc2, COLORS.acc1)(dev);
+    const x = cx + R*Math.cos(th), y = cy + R*Math.sin(th);
+    ctx.strokeStyle = col; ctx.lineWidth=2;
+    ctx.beginPath(); ctx.moveTo(cx,cy); ctx.lineTo(x,y); ctx.stroke();
+    ctx.fillStyle = col;
+    ctx.beginPath(); ctx.arc(x,y,5,0,2*Math.PI); ctx.fill();
+    sx+=Math.cos(th); sy+=Math.sin(th);
+  });
+
+  if(st.showR){
+    const N = st.thetas.length;
+    const rx = sx/N, ry = sy/N;
+    ctx.strokeStyle = '#FFD966'; ctx.lineWidth=3.5;
+    ctx.beginPath(); ctx.moveTo(cx,cy); ctx.lineTo(cx+rx*R, cy+ry*R); ctx.stroke();
+    const r = Math.sqrt(rx*rx+ry*ry);
+    ctx.fillStyle = '#FFD966'; ctx.font='13px Arial';
+    ctx.fillText('r = '+r.toFixed(3), 10, 20);
+  }
+}
+
+function drawMiniChart(canvas, data, ymin, ymax, color, label){
+  const {ctx,w,h} = setupCanvas(canvas, 80);
+  ctx.clearRect(0,0,w,h);
+  ctx.strokeStyle='#2ABFBF33'; ctx.strokeRect(0.5,0.5,w-1,h-1);
+  if(data.length<2) return;
+  ctx.strokeStyle = color; ctx.lineWidth=2; ctx.beginPath();
+  data.forEach((v,i)=>{
+    const x = (i/(data.length-1))*w;
+    const y = h - ((v-ymin)/(ymax-ymin))*h;
+    if(i===0) ctx.moveTo(x,y); else ctx.lineTo(x,y);
+  });
+  ctx.stroke();
+  ctx.fillStyle = COLORS.text; ctx.font='11px monospace';
+  ctx.fillText(label+' = '+data[data.length-1].toFixed(3), 6, 14);
+}
+
+/* ======================= ANIMACIÓN 2: Paisaje de energía real (XOR) ======================= */
+
+function initAnim2(){
+  const st = STATE.animations[2];
+  const stage = document.getElementById('stage');
+  const wrap = document.createElement('div');
+  wrap.style.display='flex'; wrap.style.gap='10px'; wrap.style.flexWrap='wrap';
+  const c1 = document.createElement('canvas'); c1.style.flex='1 1 55%';
+  const c2 = document.createElement('canvas'); c2.style.flex='1 1 35%';
+  wrap.appendChild(c1); wrap.appendChild(c2);
+  stage.appendChild(wrap);
+
+  const controls = document.getElementById('controls');
+  controls.innerHTML = `
+    <div class="row">
+      <button data-p="00">x=(0,0)</button>
+      <button data-p="01">x=(0,1)</button>
+      <button data-p="10">x=(1,0)</button>
+      <button data-p="11">x=(1,1)</button>
+      <button id="a2_reset">Reiniciar posición (θ3,θ4)</button>
+    </div>
+    <div class="row">
+      <label>η (tasa de descenso) = <span id="a2_etaVal">${st.eta.toFixed(2)}</span>
+        <input type="range" id="a2_eta" min="0.1" max="2" step="0.01" value="${st.eta}">
+      </label>
+    </div>
+  `;
+  document.getElementById('explain').innerHTML = `
+    <b>Paisaje de energía — solución analítica real del XOR.</b>
+    $E=-K_{13}\\cos(\\theta_1-\\theta_3)-K_{23}\\cos(\\theta_2-\\theta_3)-K_{14}\\cos(\\theta_1-\\theta_4)-K_{24}\\cos(\\theta_2-\\theta_4)-K_{34}\\cos(\\theta_3-\\theta_4)-b_3\\cos\\theta_3-b_4\\cos\\theta_4$
+    con $K_{13}=K_{23}=3,\\ K_{14}=K_{24}=1,\\ K_{34}=-2,\\ b_3=2,\\ b_4=1$ — la solución constructiva
+    verificada en <span class="mono">xor_ep.py::constructive_K</span> (margen de energía = 2 en los 4 patrones).
+    Aquí se relajan θ3 (oculto) y θ4 (salida) simultáneamente por descenso de gradiente; el panel izquierdo
+    muestra el corte $E(\\theta_{out})$ evaluado en el θ3 actual. Clase 0 ⇒ $\\theta_4\\approx0$, clase 1 ⇒ $\\theta_4\\approx\\pi$.
+    <div class="src">Fuente: src/oscnet/experiments/xor_ep.py, docs/actividad_3_1.tex</div>`;
+
+  [...controls.querySelectorAll('button[data-p]')].forEach(b=>{
+    b.onclick = ()=>{ st.pattern = b.dataset.p; st.th3=Math.random()*2*Math.PI; st.th4=Math.random()*2*Math.PI; updateActive(); };
+  });
+  function updateActive(){
+    [...controls.querySelectorAll('button[data-p]')].forEach(b=> b.classList.toggle('active', b.dataset.p===st.pattern));
+  }
+  updateActive();
+  document.getElementById('a2_reset').onclick = ()=>{ st.th3=Math.random()*2*Math.PI; st.th4=Math.random()*2*Math.PI; };
+  document.getElementById('a2_eta').oninput = e=>{ st.eta=+e.target.value; document.getElementById('a2_etaVal').textContent=st.eta.toFixed(2); };
+
+  let last = performance.now();
+  function frame(t){
+    const dt = Math.min((t-last)/1000, 0.05); last=t;
+    const p = XOR_PATTERNS[st.pattern];
+    const [dE3, dE4] = xorGrad34(p.t1, p.t2, st.th3, st.th4, XOR_K);
+    st.th3 = wrap2pi(st.th3 - st.eta*dE3*dt*3);
+    st.th4 = wrap2pi(st.th4 - st.eta*dE4*dt*3);
+    drawAnim2Landscape(c1, st, p);
+    drawAnim2Circle(c2, st, p);
+    st.raf = requestAnimationFrame(frame);
+  }
+  st.raf = requestAnimationFrame(frame);
+  return ()=> cancelAnimationFrame(st.raf);
+}
+
+function drawAnim2Landscape(canvas, st, p){
+  const {ctx,w,h} = setupCanvas(canvas);
+  ctx.clearRect(0,0,w,h);
+  const margin=30;
+  const xs = d3.range(0, 2*Math.PI, 0.02);
+  const es = xs.map(x=> xorEnergy(p.t1, p.t2, st.th3, x, XOR_K));
+  const emin = Math.min(...es), emax = Math.max(...es);
+  function X(x){ return margin + (x/(2*Math.PI))*(w-2*margin); }
+  function Y(e){ return h-margin - ((e-emin)/(emax-emin||1))*(h-2*margin); }
+
+  ctx.strokeStyle = COLORS.acc2; ctx.lineWidth=2; ctx.beginPath();
+  xs.forEach((x,i)=>{ const px=X(x), py=Y(es[i]); if(i===0) ctx.moveTo(px,py); else ctx.lineTo(px,py); });
+  ctx.stroke();
+
+  [0, Math.PI].forEach(loc=>{
+    const e = xorEnergy(p.t1,p.t2,st.th3,loc,XOR_K);
+    ctx.fillStyle = loc<1 ? COLORS.acc2 : COLORS.acc1;
+    ctx.beginPath(); ctx.arc(X(loc), Y(e), 5, 0, 2*Math.PI); ctx.fill();
+  });
+
+  const ep = xorEnergy(p.t1,p.t2,st.th3,st.th4,XOR_K);
+  ctx.fillStyle = '#FFD966';
+  ctx.beginPath(); ctx.arc(X(st.th4), Y(ep), 7, 0, 2*Math.PI); ctx.fill();
+
+  ctx.fillStyle = COLORS.text; ctx.font='12px monospace';
+  ctx.fillText('E(θ_out | θ3 actual)  x=('+st.pattern[0]+','+st.pattern[1]+')  clase real='+p.cls, margin, 16);
+}
+
+function drawAnim2Circle(canvas, st, p){
+  const {ctx,w,h} = setupCanvas(canvas);
+  ctx.clearRect(0,0,w,h);
+  const cx=w/2, cy=h/2, R=Math.min(w,h)*0.38;
+  ctx.strokeStyle='#2ABFBF55'; ctx.beginPath(); ctx.arc(cx,cy,R,0,2*Math.PI); ctx.stroke();
+  const cls = Math.cos(st.th4) > 0 ? 0 : 1;
+  const col = cls===0 ? COLORS.acc2 : COLORS.acc1;
+  const x = cx+R*Math.cos(st.th4), y=cy+R*Math.sin(st.th4);
+  ctx.strokeStyle=col; ctx.lineWidth=3;
+  ctx.beginPath(); ctx.moveTo(cx,cy); ctx.lineTo(x,y); ctx.stroke();
+  ctx.fillStyle=col; ctx.beginPath(); ctx.arc(x,y,6,0,2*Math.PI); ctx.fill();
+  ctx.fillStyle=COLORS.text; ctx.font='12px monospace';
+  ctx.fillText('θ_out → clase predicha: '+cls, 10, h-10);
+}
+
+/* ======================= ANIMACIÓN 3: Evolución de K durante EP (XOR) — datos reales ======================= */
+
+// Corrida REAL: src/oscnet/experiments/xor_ep.py::train_ep, seed=0, kappa=1.0,
+// eta=0.6, beta=0.3, epochs=400, t_span_free=(0,10), t_span_nudged=(0,5), symmetric=True
+// (mismos hiperparámetros que notebooks/xor_equilibrium_propagation.ipynb::run_seeds_partial)
+const XOR_EP_HP = { eta:0.6, beta:0.3, epochs:400, seed:0, finalLoss:0.0096, trainAcc:1.0 };
+
+// Curva completa real de loss/accuracy, época a época (no interpolada)
+const XOR_LOSS_FULL = [0.9847,0.9788,0.9659,0.8635,0.9266,0.4994,0.4994,0.4996,0.4999,0.5004,0.5008,0.5009,0.5007,0.5004,0.5002,0.5001,0.5001,0.5002,0.5003,0.5004,0.5004,0.5005,0.5007,0.5009,0.5012,0.5016,0.5023,0.5031,0.5042,0.5057,0.5072,0.5095,0.5097,0.5177,0.5046,0.6572,0.4894,0.5355,0.5203,0.5168,0.5146,0.513,0.5116,0.5102,0.5083,0.4999,0.4831,0.4838,0.4792,0.4822,0.4782,0.5614,0.5965,1.089,0.4714,0.5655,0.6648,0.517,0.6309,0.531,0.4239,0.3009,0.6757,0.3053,0.5795,0.3962,0.5603,0.3446,0.5384,0.3194,0.4884,0.3242,0.4252,0.304,0.4022,0.2803,0.3851,0.2751,0.3623,0.2823,0.3305,0.2994,0.2884,0.3017,0.253,0.2792,0.2348,0.2546,0.2196,0.2298,0.2056,0.2051,0.1917,0.1791,0.1787,0.1538,0.1642,0.1261,0.1486,0.1014,0.1284,0.0683,0.0953,0.0626,0.045,0.0181,0.0208,0.0178,0.0176,0.0175,0.0174,0.0172,0.0171,0.017,0.0169,0.0168,0.0167,0.0166,0.0165,0.0164,0.0163,0.0162,0.0161,0.016,0.0159,0.0159,0.0158,0.0157,0.0156,0.0155,0.0155,0.0154,0.0153,0.0152,0.0152,0.0151,0.015,0.015,0.0149,0.0148,0.0148,0.0147,0.0147,0.0146,0.0145,0.0145,0.0144,0.0144,0.0143,0.0143,0.0142,0.0142,0.0141,0.0141,0.014,0.014,0.0139,0.0139,0.0138,0.0138,0.0137,0.0137,0.0136,0.0136,0.0136,0.0135,0.0135,0.0134,0.0134,0.0133,0.0133,0.0133,0.0132,0.0132,0.0132,0.0131,0.0131,0.0131,0.013,0.013,0.0129,0.0129,0.0129,0.0129,0.0128,0.0128,0.0128,0.0127,0.0127,0.0127,0.0126,0.0126,0.0126,0.0125,0.0125,0.0125,0.0125,0.0124,0.0124,0.0124,0.0123,0.0123,0.0123,0.0123,0.0122,0.0122,0.0122,0.0122,0.0121,0.0121,0.0121,0.0121,0.012,0.012,0.012,0.012,0.012,0.0119,0.0119,0.0119,0.0119,0.0118,0.0118,0.0118,0.0118,0.0118,0.0117,0.0117,0.0117,0.0117,0.0117,0.0116,0.0116,0.0116,0.0116,0.0116,0.0115,0.0115,0.0115,0.0115,0.0115,0.0114,0.0114,0.0114,0.0114,0.0114,0.0114,0.0113,0.0113,0.0113,0.0113,0.0113,0.0113,0.0112,0.0112,0.0112,0.0112,0.0112,0.0112,0.0111,0.0111,0.0111,0.0111,0.0111,0.0111,0.011,0.011,0.011,0.011,0.011,0.011,0.011,0.0109,0.0109,0.0109,0.0109,0.0109,0.0109,0.0109,0.0108,0.0108,0.0108,0.0108,0.0108,0.0108,0.0108,0.0107,0.0107,0.0107,0.0107,0.0107,0.0107,0.0107,0.0107,0.0106,0.0106,0.0106,0.0106,0.0106,0.0106,0.0106,0.0106,0.0106,0.0105,0.0105,0.0105,0.0105,0.0105,0.0105,0.0105,0.0105,0.0104,0.0104,0.0104,0.0104,0.0104,0.0104,0.0104,0.0104,0.0104,0.0103,0.0103,0.0103,0.0103,0.0103,0.0103,0.0103,0.0103,0.0103,0.0103,0.0102,0.0102,0.0102,0.0102,0.0102,0.0102,0.0102,0.0102,0.0102,0.0102,0.0101,0.0101,0.0101,0.0101,0.0101,0.0101,0.0101,0.0101,0.0101,0.0101,0.0101,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.0099,0.0099,0.0099,0.0099,0.0099,0.0099,0.0099,0.0099,0.0099,0.0099,0.0099,0.0099,0.0098,0.0098,0.0098,0.0098,0.0098,0.0098,0.0098,0.0098,0.0098,0.0098,0.0098,0.0098,0.0097,0.0097,0.0097,0.0097,0.0097,0.0097,0.0097,0.0097,0.0097,0.0097,0.0097,0.0097,0.0097,0.0096];
+const XOR_ACC_FULL = [0.5,0.5,0.5,0.5,0.5,0.75,0.75,0.75,0.75,0.75,0.75,0.75,0.75,0.75,0.75,0.75,0.75,0.75,0.75,0.75,0.75,0.75,0.75,0.75,0.75,0.75,0.75,0.75,0.75,0.75,0.75,0.75,0.75,0.75,0.75,0.75,0.75,0.75,0.75,0.75,0.75,0.75,0.75,0.75,0.75,0.75,0.75,0.75,0.75,0.75,0.75,0.75,0.75,0.25,0.75,0.75,0.5,0.75,0.75,1.0,0.75,1.0,0.5,1.0,0.5,1.0,0.5,1.0,0.75,1.0,0.75,1.0,0.75,1.0,0.75,1.0,0.75,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0];
+
+// Tabla de evolución de pesos y pérdida (subconjunto de épocas reales de la corrida anterior)
+const XOR_TRAIN_TABLE = [
+  {epoch:0,loss:0.9847,acc:0.5,K13:0.078,K14:-0.079,K23:0.307,K24:0.064,K34:-0.272,b3:0.194,b4:0.64},
+  {epoch:1,loss:0.9788,acc:0.5,K13:0.106,K14:-0.105,K23:0.281,K24:0.089,K34:-0.281,b3:0.219,b4:0.615},
+  {epoch:2,loss:0.9659,acc:0.5,K13:0.178,K14:-0.184,K23:0.213,K24:0.168,K34:-0.313,b3:0.286,b4:0.536},
+  {epoch:5,loss:0.4994,acc:0.75,K13:0.386,K14:-0.421,K23:0.176,K24:0.619,K34:-0.35,b3:0.265,b4:0.581},
+  {epoch:10,loss:0.5008,acc:0.75,K13:0.357,K14:-0.416,K23:0.211,K24:0.603,K34:-0.365,b3:0.295,b4:0.576},
+  {epoch:20,loss:0.5004,acc:0.75,K13:0.324,K14:-0.338,K23:0.282,K24:0.562,K34:-0.447,b3:0.351,b4:0.561},
+  {epoch:40,loss:0.5146,acc:0.75,K13:0.487,K14:-0.183,K23:0.506,K24:0.609,K34:-0.432,b3:0.546,b4:0.599},
+  {epoch:80,loss:0.3305,acc:1.0,K13:1.691,K14:0.319,K23:1.745,K24:0.634,K34:-1.493,b3:1.692,b4:0.601},
+  {epoch:120,loss:0.0163,acc:1.0,K13:2.176,K14:0.613,K23:2.298,K24:0.632,K34:-1.452,b3:2.29,b4:0.609},
+  {epoch:160,loss:0.0137,acc:1.0,K13:2.228,K14:0.587,K23:2.341,K24:0.604,K34:-1.4,b3:2.336,b4:0.579},
+  {epoch:200,loss:0.0123,acc:1.0,K13:2.266,K14:0.571,K23:2.374,K24:0.586,K34:-1.365,b3:2.37,b4:0.559},
+  {epoch:250,loss:0.0113,acc:1.0,K13:2.304,K14:0.557,K23:2.406,K24:0.57,K34:-1.334,b3:2.404,b4:0.542},
+  {epoch:300,loss:0.0106,acc:1.0,K13:2.336,K14:0.547,K23:2.433,K24:0.559,K34:-1.312,b3:2.433,b4:0.529},
+  {epoch:350,loss:0.0101,acc:1.0,K13:2.363,K14:0.539,K23:2.457,K24:0.55,K34:-1.294,b3:2.458,b4:0.519},
+  {epoch:399,loss:0.0096,acc:1.0,K13:2.387,K14:0.533,K23:2.477,K24:0.543,K34:-1.281,b3:2.479,b4:0.512}
+];
+
+// Pasos intra-algoritmo REALES para 2 iteraciones completas (mismo seed=0, eta=0.6, beta=0.3),
+// registrados directamente en la corrida de train_ep: para cada patrón se calcula el equilibrio
+// libre θ⁰, los dos equilibrios perturbados θ^+ (β) y θ^- (-β), el gradiente contrastivo por
+// par, y al final de la época la actualización ΔK = (η/2β)·[cos(Δθ^+) - cos(Δθ^-)] promediada.
+const XOR_INTRA_STEPS = [
+  {epoch:0,pattern:'(0,0)',target_xor:0,theta3_free:0.0283,theta4_free:-0.0246,theta3_plus:0.0147,theta4_plus:-0.0078,theta3_minus:0.0349,theta4_minus:-0.0509,loss_pattern:0.0003,predicted:0},
+  {epoch:0,pattern:'(0,1)',target_xor:1,theta3_free:2.0211,theta4_free:-0.4122,theta3_plus:2.6717,theta4_plus:-0.3379,theta3_minus:2.8143,theta4_minus:-0.1029,loss_pattern:1.9163,predicted:0},
+  {epoch:0,pattern:'(1,0)',target_xor:1,theta3_free:0.0478,theta4_free:-0.0266,theta3_plus:0.059,theta4_plus:-0.0536,theta3_minus:0.0353,theta4_minus:-0.0131,loss_pattern:1.9996,predicted:0},
+  {epoch:0,pattern:'(1,1)',target_xor:0,theta3_free:2.6245,theta4_free:-0.2122,theta3_plus:3.0632,theta4_plus:-0.0248,theta3_minus:3.027,theta4_minus:-0.0821,loss_pattern:0.0224,predicted:0},
+  {epoch:0,update:true,K_before:{K13:0.0629,K14:-0.0661,K23:0.3202,K24:0.0525,K34:-0.2678,b3:0.1808,b4:0.652},
+   K_after:{K13:0.078,K14:-0.079,K23:0.3071,K24:0.0645,K34:-0.2721,b3:0.1936,b4:0.6399}, avg_loss:0.9847},
+  {epoch:1,pattern:'(0,0)',target_xor:0,theta3_free:0.0294,theta4_free:-0.027,theta3_plus:0.0154,theta4_plus:-0.0086,theta3_minus:0.0385,theta4_minus:-0.0587,loss_pattern:0.0004,predicted:0},
+  {epoch:1,pattern:'(0,1)',target_xor:1,theta3_free:1.8208,theta4_free:-0.4732,theta3_plus:2.4719,theta4_plus:-0.4824,theta3_minus:2.6713,theta4_minus:-0.1479,loss_pattern:1.8901,predicted:0},
+  {epoch:1,pattern:'(1,0)',target_xor:1,theta3_free:0.0568,theta4_free:-0.0305,theta3_plus:0.075,theta4_plus:-0.065,theta3_minus:0.0459,theta4_minus:-0.0166,loss_pattern:1.9995,predicted:0},
+  {epoch:1,pattern:'(1,1)',target_xor:0,theta3_free:2.6015,theta4_free:-0.2243,theta3_plus:3.0558,theta4_plus:-0.0275,theta3_minus:3.0152,theta4_minus:-0.0911,loss_pattern:0.025,predicted:0},
+  {epoch:1,update:true,K_before:{K13:0.078,K14:-0.079,K23:0.3071,K24:0.0645,K34:-0.2721,b3:0.1936,b4:0.6399},
+   K_after:{K13:0.1065,K14:-0.1048,K23:0.281,K24:0.0893,K34:-0.2812,b3:0.2191,b4:0.615}, avg_loss:0.9788}
+];
+
+function initAnim3(){
+  const stage = document.getElementById('stage');
+  const lossWrap = document.createElement('div');
+  lossWrap.style.display='flex'; lossWrap.style.gap='10px'; lossWrap.style.flexWrap='wrap'; lossWrap.style.marginBottom='10px';
+  const lossC = document.createElement('canvas'); lossC.className='miniChart'; lossC.style.flex='1 1 48%';
+  const accC = document.createElement('canvas'); accC.className='miniChart'; accC.style.flex='1 1 48%';
+  lossWrap.appendChild(lossC); lossWrap.appendChild(accC);
+
+  const tableTitle1 = document.createElement('div');
+  tableTitle1.style.cssText = 'font-size:.85em; color:'+COLORS.acc2+'; margin:6px 0 4px;';
+  tableTitle1.textContent = 'Tabla 1 — evolución real de K y la pérdida (seed='+XOR_EP_HP.seed+', η='+XOR_EP_HP.eta+', β='+XOR_EP_HP.beta+')';
+
+  const tableScroll1 = document.createElement('div');
+  tableScroll1.style.cssText = 'overflow-x:auto; max-height:260px; overflow-y:auto; border:1px solid #2ABFBF33; border-radius:6px;';
+  const cols1 = ['epoch','loss','acc','K13','K14','K23','K24','K34','b3','b4'];
+  tableScroll1.innerHTML = `<table class="cmp"><thead><tr>${cols1.map(c=>`<th style="position:sticky;top:0;background:#132840;color:${COLORS.acc2}">${c}</th>`).join('')}</tr></thead>
+    <tbody>${XOR_TRAIN_TABLE.map(r=>`<tr>${cols1.map(c=>`<td class="mono">${typeof r[c]==='number' && c!=='epoch' ? r[c].toFixed(c==='acc'?2:3) : r[c]}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+
+  const tableTitle2 = document.createElement('div');
+  tableTitle2.style.cssText = 'font-size:.85em; color:'+COLORS.acc1+'; margin:14px 0 4px;';
+  tableTitle2.textContent = 'Tabla 2 — pasos intra-algoritmo reales (épocas 0 y 1, los 4 patrones XOR + actualización de K)';
+
+  const tableScroll2 = document.createElement('div');
+  tableScroll2.style.cssText = 'overflow-x:auto; max-height:280px; overflow-y:auto; border:1px solid #2ABFBF33; border-radius:6px;';
+  const cols2 = ['epoch','pattern','target_xor','theta3_free','theta4_free','theta3_plus','theta4_plus','theta3_minus','theta4_minus','loss_pattern','predicted'];
+  const bodyRows2 = XOR_INTRA_STEPS.map(r=>{
+    if(r.update){
+      const keys = Object.keys(r.K_before);
+      return `<tr style="background:#1E3A5F"><td class="mono" colspan="${cols2.length}">
+        <b>Época ${r.epoch} — actualización de K</b> (pérdida promedio=${r.avg_loss.toFixed(4)})<br>
+        ${keys.map(k=>`${k}: ${r.K_before[k].toFixed(3)} → <span style="color:${COLORS.acc2}">${r.K_after[k].toFixed(3)}</span>`).join(' &nbsp; ')}
+      </td></tr>`;
+    }
+    return `<tr>${cols2.map(c=>`<td class="mono">${typeof r[c]==='number' ? r[c].toFixed(4) : r[c]}</td>`).join('')}</tr>`;
+  }).join('');
+  tableScroll2.innerHTML = `<table class="cmp"><thead><tr>${cols2.map(c=>`<th style="position:sticky;top:0;background:#132840;color:${COLORS.acc1}">${c}</th>`).join('')}</tr></thead>
+    <tbody>${bodyRows2}</tbody></table>`;
+
+  stage.appendChild(lossWrap);
+  stage.appendChild(tableTitle1);
+  stage.appendChild(tableScroll1);
+  stage.appendChild(tableTitle2);
+  stage.appendChild(tableScroll2);
+
+  document.getElementById('controls').innerHTML = '';
+  document.getElementById('explain').innerHTML = `
+    <b>Evolución de K durante EP (XOR) — corrida real.</b> Ejecutamos
+    <span class="mono">xor_ep.py::train_ep</span> con seed=${XOR_EP_HP.seed}, $\\eta=${XOR_EP_HP.eta}$,
+    $\\beta=${XOR_EP_HP.beta}$, ${XOR_EP_HP.epochs} épocas (regla contrastiva simétrica de dos lados,
+    t_span_free=(0,10), t_span_nudged=(0,5)). Resultado real: pérdida final ${XOR_EP_HP.finalLoss},
+    accuracy=1.0 desde la época ~59. Nótese la pérdida inestable/oscilante entre épocas ~40–110
+    (la red aún no decide un atractor estable) antes de converger monótonamente — comportamiento
+    real del estimador de dos lados con β finito, no idealizado.
+    <div class="src">Fuente: corrida directa de src/oscnet/experiments/xor_ep.py::train_ep (este mismo repo)</div>`;
+
+  drawMiniChart(lossC, XOR_LOSS_FULL, 0, 1.1, COLORS.acc1, 'loss');
+  drawMiniChart(accC, XOR_ACC_FULL, 0, 1.05, COLORS.acc2, 'acc');
+
+  return ()=>{};
+}
+
+/* ======================= ANIMACIÓN 4: Protocolo EP (XOR, β real) ======================= */
+
+const STEP_LABELS4 = ['Recibir entrada','Fase libre: relajación','Perturbación en salida','Fase perturbada: relajación','Actualización de K'];
+const STEP_TEXT4 = [
+  'Los osciladores de entrada se fijan según el patrón x: μ(0)=0, μ(1)=π.',
+  'θ3 (oculto) y θ4 (salida) relajan libremente descendiendo la energía real del XOR. Al converger, se registra θ⁰.',
+  'Se aplica una perturbación −β·∂C/∂θ4 en la salida, con β=0.35 (valor real de entrenamiento). El paisaje se deforma.',
+  'Los nodos libres relajan de nuevo hacia el nuevo mínimo perturbado. Se registra θᵝ.',
+  'Se actualiza cada Kᵢⱼ: ΔKᵢⱼ = (η/β)[cos(θᵢᵝ−θⱼᵝ) − cos(θᵢ⁰−θⱼ⁰)]. Verde = refuerzo, rojo = debilitamiento.'
+];
+
+const NODES4 = [
+  {label:'θ1', x:0.15, y:0.3, type:'inp'},
+  {label:'θ2', x:0.15, y:0.7, type:'inp'},
+  {label:'θ3', x:0.55, y:0.5, type:'hid'},
+  {label:'θ4', x:0.85, y:0.5, type:'out'}
+];
+const EDGES4 = [[0,2],[1,2],[2,3],[0,3],[1,3]];
+
+function relax34(p, K, steps, dt, th3_0, th4_0, beta, nudgeSign){
+  let th3=th3_0, th4=th4_0;
+  for(let s=0;s<steps;s++){
+    const [dE3,dE4] = xorGrad34(p.t1,p.t2,th3,th4,K);
+    let g4 = dE4;
+    if(beta) g4 += beta*nudgeSign; // perturbación externa sobre la salida
+    th3 = wrap2pi(th3 - dE3*dt);
+    th4 = wrap2pi(th4 - g4*dt);
+  }
+  return [th3,th4];
+}
+
+function initAnim4(){
+  const st = STATE.animations[4];
+  const stage = document.getElementById('stage');
+  const canvas = document.createElement('canvas');
+  stage.appendChild(canvas);
+
+  const controls = document.getElementById('controls');
+  controls.innerHTML = `
+    <div class="row">
+      <button id="a4_prev">← Anterior</button>
+      <button id="a4_next">Siguiente →</button>
+    </div>
+    <div class="row">
+      <button data-p="00">x=(0,0)</button><button data-p="01">x=(0,1)</button>
+      <button data-p="10">x=(1,0)</button><button data-p="11">x=(1,1)</button>
+    </div>
+    <div class="row">
+      <label>β (perturbación) = <span id="a4_betaVal">${st.beta.toFixed(2)}</span>
+        <input type="range" id="a4_beta" min="0.01" max="1" step="0.01" value="${st.beta}">
+      </label>
+    </div>
+  `;
+  const explain = document.getElementById('explain');
+
+  function updatePatBtns(){
+    [...controls.querySelectorAll('button[data-p]')].forEach(b=> b.classList.toggle('active', b.dataset.p===st.pattern));
+  }
+  [...controls.querySelectorAll('button[data-p]')].forEach(b=>{
+    b.onclick=()=>{ st.pattern=b.dataset.p; st.step=0; updatePatBtns(); render(); };
+  });
+  updatePatBtns();
+  document.getElementById('a4_beta').oninput = e=>{ st.beta=+e.target.value; document.getElementById('a4_betaVal').textContent=st.beta.toFixed(2); render(); };
+  document.getElementById('a4_prev').onclick = ()=>{ st.step = Math.max(0, st.step-1); render(); };
+  document.getElementById('a4_next').onclick = ()=>{ st.step = Math.min(4, st.step+1); render(); };
+
+  function render(){
+    explain.innerHTML = `<b>Paso ${st.step+1}/5 — ${STEP_LABELS4[st.step]}</b><br>${STEP_TEXT4[st.step]}
+      <div class="src">K real: K13=K23=3, K14=K24=1, K34=-2, b3=2, b4=1 (xor_ep.py::constructive_K)</div>`;
+    document.getElementById('a4_prev').disabled = st.step===0;
+    document.getElementById('a4_next').disabled = st.step===4;
+    drawAnim4(canvas, st);
+    if(window.MathJax && MathJax.typesetPromise) MathJax.typesetPromise([explain]);
+  }
+  render();
+
+  function onResize(){ render(); }
+  window.addEventListener('resize', onResize);
+  return ()=> window.removeEventListener('resize', onResize);
+}
+
+function drawAnim4(canvas, st){
+  const {ctx,w,h} = setupCanvas(canvas, 420);
+  ctx.clearRect(0,0,w,h);
+
+  const graphArea = {x0:0, y0:0, w:w*0.55, h:h};
+  const landArea = {x0:w*0.58, y0:20, w:w*0.4, h:h-40};
+
+  const pts = NODES4.map(n=> ({x: graphArea.x0+n.x*graphArea.w, y: graphArea.y0+n.y*graphArea.h}));
+  const p = XOR_PATTERNS[st.pattern];
+
+  const [th3_free, th4_free] = relax34(p, XOR_K, 400, 0.03, Math.random()*2*Math.PI*0+0.2, Math.random()*2*Math.PI*0+0.2, 0, 0);
+  const nudgeSign = p.cls===0 ? -1 : 1;
+  const [th3_nudge, th4_nudge] = relax34(p, XOR_K, 400, 0.03, th3_free, th4_free, st.beta, nudgeSign);
+
+  const thetasFree = [p.t1, p.t2, th3_free, th4_free];
+  const thetasNudge = [p.t1, p.t2, th3_nudge, th4_nudge];
+
+  EDGES4.forEach(([i,j])=>{
+    ctx.strokeStyle = '#2ABFBF33'; ctx.lineWidth=2;
+    if(st.step===4){
+      const dK = (Math.cos(thetasNudge[i]-thetasNudge[j]) - Math.cos(thetasFree[i]-thetasFree[j]))/Math.max(st.beta,0.01);
+      ctx.strokeStyle = dK>=0 ? COLORS.acc2 : COLORS.neg;
+      ctx.lineWidth = 2+Math.min(4,Math.abs(dK)*3);
+    }
+    ctx.beginPath(); ctx.moveTo(pts[i].x,pts[i].y); ctx.lineTo(pts[j].x,pts[j].y); ctx.stroke();
+    if(st.step===4){
+      const mx=(pts[i].x+pts[j].x)/2, my=(pts[i].y+pts[j].y)/2;
+      const dK = (Math.cos(thetasNudge[i]-thetasNudge[j]) - Math.cos(thetasFree[i]-thetasFree[j]))/Math.max(st.beta,0.01);
+      ctx.fillStyle='#0A141F'; ctx.fillRect(mx-20,my-9,40,16);
+      ctx.fillStyle = dK>=0? COLORS.acc2:COLORS.neg; ctx.font='10px monospace'; ctx.textAlign='center';
+      ctx.fillText('ΔK='+dK.toFixed(2), mx, my+3);
+      ctx.textAlign='left';
+    }
+  });
+
+  NODES4.forEach((n,i)=>{
+    let col = COLORS.card;
+    if(n.type==='inp') col = COLORS.pos;
+    if(st.step>=1 && n.type!=='inp') col = COLORS.acc2;
+    if(st.step>=3 && n.type!=='inp') col = COLORS.acc1;
+    ctx.fillStyle = col;
+    ctx.beginPath(); ctx.arc(pts[i].x, pts[i].y, 16, 0, 2*Math.PI); ctx.fill();
+    ctx.strokeStyle='#fff2'; ctx.stroke();
+    ctx.fillStyle='#fff'; ctx.font='11px monospace'; ctx.textAlign='center';
+    ctx.fillText(n.label, pts[i].x, pts[i].y+4);
+  });
+  ctx.textAlign='left';
+
+  if(st.step===2){
+    ctx.strokeStyle = COLORS.acc1; ctx.lineWidth=2;
+    for(let rr=20; rr<40; rr+=8){
+      ctx.globalAlpha = 1-(rr-20)/20;
+      ctx.beginPath(); ctx.arc(pts[3].x, pts[3].y, rr, 0, 2*Math.PI); ctx.stroke();
+    }
+    ctx.globalAlpha=1;
+  }
+
+  ctx.strokeStyle='#2ABFBF33'; ctx.strokeRect(landArea.x0,landArea.y0,landArea.w,landArea.h);
+  const xs = d3.range(0,2*Math.PI,0.05);
+  function E(th, beta){ return xorEnergy(p.t1,p.t2,th3_free,th,XOR_K) + (beta? beta*nudgeSign*th : 0); }
+  function plotCurve(betaVal, color){
+    const es = xs.map(x=>E(x,betaVal));
+    const emin=Math.min(...es), emax=Math.max(...es);
+    ctx.strokeStyle=color; ctx.lineWidth=2; ctx.beginPath();
+    xs.forEach((x,i)=>{
+      const px = landArea.x0 + (x/(2*Math.PI))*landArea.w;
+      const py = landArea.y0+landArea.h-10 - ((es[i]-emin)/(emax-emin||1))*(landArea.h-20);
+      if(i===0) ctx.moveTo(px,py); else ctx.lineTo(px,py);
+    });
+    ctx.stroke();
+  }
+  plotCurve(0, COLORS.acc2);
+  if(st.step>=2) plotCurve(st.beta, COLORS.acc1);
+
+  function markPoint(th, betaVal, color){
+    const es = xs.map(x=>E(x,betaVal));
+    const emin=Math.min(...es), emax=Math.max(...es);
+    const e = E(th,betaVal);
+    const px = landArea.x0 + (th/(2*Math.PI))*landArea.w;
+    const py = landArea.y0+landArea.h-10 - ((e-emin)/(emax-emin||1))*(landArea.h-20);
+    ctx.fillStyle=color; ctx.beginPath(); ctx.arc(px,py,6,0,2*Math.PI); ctx.fill();
+  }
+  if(st.step>=1) markPoint(th4_free, 0, COLORS.acc2);
+  if(st.step>=3) markPoint(th4_nudge, st.beta, COLORS.acc1);
+
+  ctx.fillStyle=COLORS.text; ctx.font='12px monospace';
+  ctx.fillText('E(θ_out)', landArea.x0, landArea.y0-6);
+}
+
+/* ======================= ANIMACIÓN 5: BP vs EP ======================= */
+
+const LAYERS5 = [2,3,2];
+
+function nodePositions5(xOffset, width, height){
+  const pts=[];
+  const layerX = LAYERS5.map((_,li)=> xOffset + (li/(LAYERS5.length-1))*width);
+  LAYERS5.forEach((count,li)=>{
+    const col=[];
+    for(let k=0;k<count;k++){
+      const y = height*(k+1)/(count+1);
+      col.push({x:layerX[li], y});
+    }
+    pts.push(col);
+  });
+  return pts;
+}
+
+function initAnim5(){
+  const st = STATE.animations[5];
+  const stage = document.getElementById('stage');
+  const canvas = document.createElement('canvas');
+  stage.appendChild(canvas);
+
+  const controls = document.getElementById('controls');
+  controls.innerHTML = `
+    <div class="row">
+      <button id="a5_bp">Animar BP</button>
+      <button id="a5_ep">Animar EP</button>
+      <button id="a5_both">Comparar lado a lado</button>
+    </div>
+    <div class="row">
+      <label>Velocidad = <span id="a5_speedVal">${st.speed.toFixed(1)}</span>
+        <input type="range" id="a5_speed" min="0.2" max="3" step="0.1" value="${st.speed}">
+      </label>
+    </div>
+    <table class="cmp">
+      <tr style="color:${COLORS.acc2}"><th></th><th>BP</th><th>EP</th></tr>
+      <tr><td>Flujo</td><td style="color:${COLORS.neg}">← backward</td><td style="color:${COLORS.acc2}">local</td></tr>
+      <tr><td>Requiere</td><td>todas las activaciones</td><td>2 equilibrios (θ⁰, θᵝ)</td></tr>
+      <tr><td>Regla</td><td>ΔW=δ·h (no local)</td><td>ΔK∝cosΔθᵝ−cosΔθ⁰ (local)</td></tr>
+      <tr><td>Relación formal</td><td colspan="2">∇EP = ∇RBP (Almeida–Pineda 1987), por función implícita — válida cuenca por cuenca</td></tr>
+    </table>
+  `;
+  document.getElementById('explain').innerHTML = `
+    <b>BP vs EP.</b> En BP el gradiente de $\\Delta W_{ij}$ depende de capas lejanas (requiere
+    almacenar todas las activaciones y propagar error hacia atrás). En EP, $\\Delta K_{ij}$ depende
+    solo de los estados de $i$ y $j$ en dos equilibrios. El proyecto demuestra formalmente
+    (actividad_3_3.tex) que el gradiente de EP coincide con el de Recurrent Backpropagation
+    (Almeida–Pineda 1987) vía el teorema de la función implícita — <i>no</i> se entrenó un baseline
+    de BP en este repo, por lo que no hay una comparación numérica de wall-clock/épocas medida.
+    <div class="src">Fuente: docs/actividad_3_3.tex (teorema EP≡RBP), informe.tex</div>`;
+
+  document.getElementById('a5_speed').oninput = e=>{ st.speed=+e.target.value; document.getElementById('a5_speedVal').textContent=st.speed.toFixed(1); };
+  document.getElementById('a5_bp').onclick = ()=>{ st.mode='bp'; st.phase=0; st.running=true; };
+  document.getElementById('a5_ep').onclick = ()=>{ st.mode='ep'; st.phase=0; st.running=true; };
+  document.getElementById('a5_both').onclick = ()=>{ st.mode='compare'; st.phase=0; st.running=true; };
+
+  let last = performance.now();
+  function frame(t){
+    const dt=(t-last)/1000; last=t;
+    if(st.running) st.phase += dt*st.speed*0.6;
+    if(st.phase>2) st.phase=0;
+    drawAnim5(canvas, st);
+    st.raf = requestAnimationFrame(frame);
+  }
+  st.raf = requestAnimationFrame(frame);
+  return ()=> cancelAnimationFrame(st.raf);
+}
+
+function drawAnim5(canvas, st){
+  const {ctx,w,h} = setupCanvas(canvas, 420);
+  ctx.clearRect(0,0,w,h);
+  const halfW = w/2 - 10;
+
+  function drawNet(xOffset, width, label, mode){
+    const pts = nodePositions5(xOffset+20, width-40, h-50);
+    ctx.fillStyle = COLORS.text; ctx.font='13px Arial';
+    ctx.fillText(label, xOffset+20, 18);
+
+    for(let li=0; li<pts.length-1; li++){
+      pts[li].forEach(a=> pts[li+1].forEach(b=>{
+        ctx.strokeStyle = '#2ABFBF22'; ctx.lineWidth=1.2;
+        ctx.beginPath(); ctx.moveTo(a.x,a.y+30); ctx.lineTo(b.x,b.y+30); ctx.stroke();
+      }));
+    }
+
+    if(mode==='bp'){
+      const fwdPhase = clamp(st.phase,0,1);
+      const bwdPhase = clamp(st.phase-1,0,1);
+      if(fwdPhase>0 && fwdPhase<=1){
+        for(let li=0; li<pts.length-1; li++){
+          const segT = clamp(fwdPhase*(pts.length-1)-li,0,1);
+          if(segT>0){
+            ctx.strokeStyle = '#8ec9f5';
+            pts[li].forEach(a=> pts[li+1].forEach(b=>{
+              const mx = a.x+(b.x-a.x)*segT, my=a.y+30+(b.y-a.y)*segT;
+              ctx.lineWidth=1.5;
+              ctx.beginPath(); ctx.moveTo(a.x,a.y+30); ctx.lineTo(mx,my); ctx.stroke();
+            }));
+          }
+        }
+      }
+      if(bwdPhase>0){
+        for(let li=pts.length-1; li>0; li--){
+          const idxFromEnd = (pts.length-1)-li;
+          const segT = clamp(bwdPhase*(pts.length-1)-idxFromEnd,0,1);
+          if(segT>0){
+            ctx.strokeStyle = COLORS.neg;
+            pts[li].forEach(b=> pts[li-1].forEach(a=>{
+              const mx = b.x+(a.x-b.x)*segT, my=b.y+30+(a.y-b.y)*segT;
+              ctx.lineWidth=3;
+              ctx.beginPath(); ctx.moveTo(b.x,b.y+30); ctx.lineTo(mx,my); ctx.stroke();
+            }));
+          }
+        }
+      }
+      pts.forEach(col=> col.forEach(n=>{
+        ctx.fillStyle = COLORS.pos;
+        ctx.beginPath(); ctx.arc(n.x,n.y+30,12,0,2*Math.PI); ctx.fill();
+      }));
+      ctx.fillStyle=COLORS.text; ctx.font='11px monospace';
+      ctx.fillText('ΔW = δ·h  (no local)', xOffset+20, h-6);
+    } else {
+      const t = clamp(st.phase,0,1);
+      pts.forEach(col=> col.forEach(n=>{
+        ctx.fillStyle = COLORS.acc2;
+        ctx.beginPath(); ctx.arc(n.x,n.y+30,12,0,2*Math.PI); ctx.fill();
+      }));
+      if(t>0.4){
+        const nt = clamp((t-0.4)/0.6,0,1);
+        ctx.globalAlpha = nt*0.85;
+        pts.forEach(col=> col.forEach(n=>{
+          ctx.fillStyle = COLORS.acc1;
+          ctx.beginPath(); ctx.arc(n.x+6,n.y+30-6,12,0,2*Math.PI); ctx.fill();
+        }));
+        ctx.globalAlpha=1;
+      }
+      for(let li=0; li<pts.length-1; li++){
+        pts[li].forEach(a=> pts[li+1].forEach(b=>{
+          const mx=(a.x+b.x)/2, my=(a.y+b.y)/2+30;
+          ctx.fillStyle = t>0.4 ? COLORS.acc2 : '#2ABFBF55';
+          ctx.beginPath(); ctx.arc(mx,my,2.5,0,2*Math.PI); ctx.fill();
+        }));
+      }
+      ctx.fillStyle=COLORS.text; ctx.font='11px monospace';
+      ctx.fillText('ΔKᵢⱼ local (solo i,j)', xOffset+20, h-6);
+    }
+  }
+
+  if(st.mode==='bp'){
+    drawNet(0, w, 'Backpropagation', 'bp');
+  } else if(st.mode==='ep'){
+    drawNet(0, w, 'Equilibrium Propagation', 'ep');
+  } else {
+    drawNet(0, halfW, 'Backpropagation', 'bp');
+    drawNet(halfW+20, halfW, 'Equilibrium Propagation', 'ep');
+    ctx.strokeStyle='#2ABFBF33'; ctx.beginPath(); ctx.moveTo(w/2,0); ctx.lineTo(w/2,h); ctx.stroke();
+  }
+}
+
+/* ======================= ANIMACIÓN 6: Trayectorias XOR reales (θ3,θ4) ======================= */
+
+const PATTERNS6 = [
+  {key:'00', color:'#7fd8d8', ic:[0.3,0.3]},
+  {key:'11', color:'#2ABFBF', ic:[0.5,5.9]},
+  {key:'01', color:'#f0b088', ic:[5.9,3.0]},
+  {key:'10', color:'#E07B39', ic:[2.8,5.5]}
+];
+
+function initAnim6(){
+  const st = STATE.animations[6];
+  const stage = document.getElementById('stage');
+  const canvas = document.createElement('canvas');
+  stage.appendChild(canvas);
+
+  if(!st.trajectories) resetTraj6(st);
+
+  const controls = document.getElementById('controls');
+  controls.innerHTML = `
+    <div class="row">
+      ${PATTERNS6.map((p,i)=>`<label style="flex-direction:row; gap:6px; align-items:center;">
+        <input type="checkbox" class="a6chk" data-i="${i}" ${st.active[i]?'checked':''}> <span style="color:${p.color}">x=(${p.key[0]},${p.key[1]})</span>
+      </label>`).join('')}
+    </div>
+    <div class="row">
+      <button id="a6_reset">Reiniciar todas las trayectorias</button>
+      <button id="a6_pause">${st.paused?'Animar':'Pausar'}</button>
+      <label style="flex-direction:row; gap:6px; align-items:center;">
+        <input type="checkbox" id="a6_energy" ${st.showEnergy?'checked':''}> Mostrar mapa de energía
+      </label>
+    </div>
+  `;
+  document.getElementById('explain').innerHTML = `
+    <b>Trayectorias reales en el espacio (θ3,θ4).</b> Con la K constructiva verificada
+    (K13=K23=3, K14=K24=1, K34=-2, b3=2, b4=1), los 4 patrones del XOR convergen a 2 atractores
+    distintos: clase 0 → (θ3,θ4) cerca de bajo-energía con $\\theta_4\\approx0$; clase 1 → $\\theta_4\\approx\\pi$.
+    <div class="src">Fuente: src/oscnet/experiments/xor_ep.py::constructive_K, docs/actividad_3_1.tex</div>`;
+
+  [...controls.querySelectorAll('.a6chk')].forEach(chk=>{
+    chk.onchange = ()=>{ st.active[+chk.dataset.i] = chk.checked; };
+  });
+  document.getElementById('a6_reset').onclick = ()=> resetTraj6(st);
+  document.getElementById('a6_pause').onclick = (e)=>{ st.paused=!st.paused; e.target.textContent = st.paused?'Animar':'Pausar'; };
+  document.getElementById('a6_energy').onchange = e=> st.showEnergy = e.target.checked;
+
+  let last = performance.now();
+  function frame(t){
+    const dt = Math.min((t-last)/1000,0.05); last=t;
+    if(!st.paused){
+      PATTERNS6.forEach((p,i)=>{
+        if(!st.active[i]) return;
+        const tr = st.trajectories[i];
+        const cur = tr[tr.length-1];
+        const pat = XOR_PATTERNS[p.key];
+        const [dH,dO] = xorGrad34(pat.t1, pat.t2, cur[0], cur[1], XOR_K);
+        const nh = wrap2pi(cur[0] - dH*dt*2.5);
+        const no = wrap2pi(cur[1] - dO*dt*2.5);
+        tr.push([nh,no]);
+        if(tr.length>400) tr.shift();
+      });
+    }
+    drawAnim6(canvas, st);
+    st.raf = requestAnimationFrame(frame);
+  }
+  st.raf = requestAnimationFrame(frame);
+  return ()=> cancelAnimationFrame(st.raf);
+}
+
+function resetTraj6(st){
+  st.trajectories = PATTERNS6.map(p=> [[p.ic[0], p.ic[1]]]);
+}
+
+function drawAnim6(canvas, st){
+  const {ctx,w,h} = setupCanvas(canvas);
+  ctx.clearRect(0,0,w,h);
+  const margin=36;
+  function X(v){ return margin + (v/(2*Math.PI))*(w-2*margin); }
+  function Y(v){ return h-margin - (v/(2*Math.PI))*(h-2*margin); }
+
+  if(st.showEnergy){
+    const res=40;
+    for(let i=0;i<res;i++){
+      for(let j=0;j<res;j++){
+        const th3 = (i/res)*2*Math.PI, th4=(j/res)*2*Math.PI;
+        let minE = Infinity;
+        PATTERNS6.forEach((p,idx)=>{ if(st.active[idx]){ const pat=XOR_PATTERNS[p.key]; const e = xorEnergy(pat.t1,pat.t2,th3,th4,XOR_K); if(e<minE) minE=e; } });
+        const t = clamp((minE+6)/12,0,1);
+        ctx.fillStyle = d3.interpolateRgb('#0A141F','#123')(1-t);
+        ctx.fillRect(X(th3), Y(th4)-(h-2*margin)/res, (w-2*margin)/res+1, (h-2*margin)/res+1);
+      }
+    }
+  }
+
+  ctx.strokeStyle='#2ABFBF33'; ctx.strokeRect(margin,margin,w-2*margin,h-2*margin);
+  ctx.fillStyle=COLORS.text; ctx.font='12px monospace';
+  ctx.fillText('θ3 (oculto) →', w-margin-60, h-8);
+  ctx.save(); ctx.translate(14,margin+40); ctx.rotate(-Math.PI/2); ctx.fillText('θ4 (salida) →',0,0); ctx.restore();
+
+  PATTERNS6.forEach((p,i)=>{
+    if(!st.active[i]) return;
+    const tr = st.trajectories[i];
+    ctx.strokeStyle = p.color; ctx.lineWidth=2; ctx.beginPath();
+    tr.forEach((pt,k)=>{ const px=X(pt[0]), py=Y(pt[1]); if(k===0) ctx.moveTo(px,py); else ctx.lineTo(px,py); });
+    ctx.stroke();
+    const last = tr[tr.length-1];
+    ctx.fillStyle = p.color;
+    ctx.beginPath(); ctx.arc(X(last[0]), Y(last[1]), 5, 0, 2*Math.PI); ctx.fill();
+  });
+}
+
+/* ======================= ANIMACIÓN 7: IRIS con EP (datos reales) ======================= */
+
+// Resultados reales: notebooks/xor_iris_mnist_ep.ipynb, sección "Iris (A4.1)", general_ep.py::train_ep
+const IRIS_HP = { n_in:4, n_h:1, n_out:3, eta:1.5, beta:0.4, epochs:180, seed:1, trainN:112, testN:38 };
+const IRIS_RESULT = { trainAcc:0.884, testAcc:0.921 };
+const IRIS_CLASSES = [
+  { name:'setosa',     color:'#2ABFBF', precision:1.00, recall:1.00, f1:1.00, support:13 },
+  { name:'versicolor', color:'#7fd8d8', precision:0.81, recall:1.00, f1:0.90, support:13 },
+  { name:'virginica',  color:'#E07B39', precision:1.00, recall:0.75, f1:0.86, support:12 }
+];
+const IRIS_FEATURES = ['sépalo L','sépalo A','pétalo L','pétalo A'];
+
+function initAnim7(){
+  const st = STATE.animations[7];
+  const stage = document.getElementById('stage');
+  const canvas = document.createElement('canvas');
+  stage.appendChild(canvas);
+
+  const controls = document.getElementById('controls');
+  controls.innerHTML = `
+    <div class="row">
+      <button data-c="0">setosa</button>
+      <button data-c="1">versicolor</button>
+      <button data-c="2">virginica</button>
+    </div>
+  `;
+  document.getElementById('explain').innerHTML = `
+    <b>IRIS con Equilibrium Propagation — resultados reales.</b> Arquitectura 4→1→3
+    ($N_{in}=4$ features, $N_h=1$ oculto, $N_{out}=3$ clases; codificación de features
+    $\\theta_i=\\pi\\cdot\\tilde x_i$, normalizadas min-max). Entrenamiento real
+    ($\\eta=${IRIS_HP.eta}$, $\\beta=${IRIS_HP.beta}$, ${IRIS_HP.epochs} épocas, seed=${IRIS_HP.seed}),
+    split ${IRIS_HP.trainN}/${IRIS_HP.testN} (75/25 estratificado): <b>accuracy train=${IRIS_RESULT.trainAcc.toFixed(3)},
+    test=${IRIS_RESULT.testAcc.toFixed(3)}</b>. La readout es "one-hot de fase": objetivo θ=0 para la clase
+    correcta y θ=π para las otras dos; se predice la clase cuyo oscilador de salida tenga $\\cos\\theta$ más alto.
+    <div class="src">Fuente: notebooks/xor_iris_mnist_ep.ipynb (sección Iris, A4.1), src/oscnet/experiments/general_ep.py</div>`;
+
+  let selectedClass = 0;
+  function updateActive(){
+    [...controls.querySelectorAll('button[data-c]')].forEach(b=> b.classList.toggle('active', +b.dataset.c===selectedClass));
+  }
+  [...controls.querySelectorAll('button[data-c]')].forEach(b=>{
+    b.onclick = ()=>{ selectedClass = +b.dataset.c; updateActive(); };
+  });
+  updateActive();
+
+  let last = performance.now();
+  let t = 0;
+  function frame(ts){
+    const dt = Math.min((ts-last)/1000,0.05); last=ts;
+    t += dt;
+    drawAnim7(canvas, selectedClass, t);
+    st.raf = requestAnimationFrame(frame);
+  }
+  st.raf = requestAnimationFrame(frame);
+  return ()=> cancelAnimationFrame(st.raf);
+}
+
+function drawAnim7(canvas, selectedClass, t){
+  const {ctx,w,h} = setupCanvas(canvas, 460);
+  ctx.clearRect(0,0,w,h);
+
+  // Left: architecture graph 4-1-3 with phase-encoded input targets for selectedClass
+  const gx0=10, gx1=w*0.55;
+  const inX = gx0+40, hidX=(gx0+gx1)/2, outX=gx1-40;
+  const inYs = IRIS_FEATURES.map((_,i)=> 40 + i*(h-80)/3);
+  const hidY = h/2;
+  const outYs = IRIS_CLASSES.map((_,i)=> 60 + i*(h-120)/2);
+
+  ctx.strokeStyle='#2ABFBF33'; ctx.lineWidth=1.2;
+  inYs.forEach(iy=>{ ctx.beginPath(); ctx.moveTo(inX,iy); ctx.lineTo(hidX,hidY); ctx.stroke(); });
+  outYs.forEach(oy=>{ ctx.beginPath(); ctx.moveTo(hidX,hidY); ctx.lineTo(outX,oy); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(inX,inYs[0]); }); // no-op keep style
+  // direct input-output edges (use_io=True en el entrenamiento real)
+  inYs.forEach(iy=> outYs.forEach(oy=>{ ctx.strokeStyle='#2ABFBF14'; ctx.beginPath(); ctx.moveTo(inX,iy); ctx.lineTo(outX,oy); ctx.stroke(); }));
+
+  inYs.forEach((iy,i)=>{
+    ctx.fillStyle=COLORS.pos;
+    ctx.beginPath(); ctx.arc(inX,iy,13,0,2*Math.PI); ctx.fill();
+    ctx.fillStyle=COLORS.text; ctx.font='10px monospace'; ctx.textAlign='right';
+    ctx.fillText(IRIS_FEATURES[i], inX-18, iy+3);
+    ctx.textAlign='left';
+  });
+  ctx.fillStyle=COLORS.acc2;
+  ctx.beginPath(); ctx.arc(hidX,hidY,15,0,2*Math.PI); ctx.fill();
+  ctx.fillStyle='#fff'; ctx.font='11px monospace'; ctx.textAlign='center';
+  ctx.fillText('θ_h', hidX, hidY+4); ctx.textAlign='left';
+
+  IRIS_CLASSES.forEach((c,i)=>{
+    const isTarget = i===selectedClass;
+    const targetPhase = isTarget ? 0 : Math.PI;
+    const wobble = Math.sin(t*2+i)*0.15;
+    const shown = targetPhase + (isTarget?wobble*0.3:wobble);
+    ctx.fillStyle = isTarget ? c.color : '#2ABFBF55';
+    ctx.beginPath(); ctx.arc(outX,outYs[i],14,0,2*Math.PI); ctx.fill();
+    // phasor indicator
+    ctx.strokeStyle='#fff8'; ctx.lineWidth=2;
+    ctx.beginPath(); ctx.moveTo(outX,outYs[i]); ctx.lineTo(outX+10*Math.cos(shown), outYs[i]+10*Math.sin(shown)); ctx.stroke();
+    ctx.fillStyle=COLORS.text; ctx.font='11px monospace';
+    ctx.fillText(c.name+(isTarget?'  (objetivo θ=0)':'  (objetivo θ=π)'), outX+22, outYs[i]+4);
+  });
+
+  // Right: real classification_report bars + accuracy
+  const rx0 = w*0.6, rw = w*0.38;
+  ctx.fillStyle=COLORS.text; ctx.font='12px monospace';
+  ctx.fillText('classification_report (test, N='+IRIS_HP.testN+')', rx0, 20);
+  const barH=16, gap=34;
+  IRIS_CLASSES.forEach((c,i)=>{
+    const y0 = 40 + i*gap*3;
+    ['precision','recall','f1'].forEach((k,ki)=>{
+      const y = y0 + ki*(barH+4);
+      const val = c[k];
+      ctx.fillStyle='#0A141F'; ctx.fillRect(rx0, y, rw, barH);
+      ctx.fillStyle = i===selectedClass ? c.color : '#2ABFBF66';
+      ctx.fillRect(rx0, y, rw*val, barH);
+      ctx.fillStyle='#fff'; ctx.font='10px monospace';
+      ctx.fillText(c.name+' '+k+' = '+val.toFixed(2), rx0+4, y+barH-4);
+    });
+  });
+  ctx.fillStyle=COLORS.acc1; ctx.font='13px monospace';
+  ctx.fillText('accuracy train='+IRIS_RESULT.trainAcc.toFixed(3)+'  test='+IRIS_RESULT.testAcc.toFixed(3), rx0, h-14);
+}
+
+/* ======================= ANIMACIÓN 8: Gotas de agua como osciladores acoplados ======================= */
+
+const DROP_COLORS = ['#E07B39', '#2ABFBF', '#9B59B6'];
+
+function initAnim8(){
+  const st = STATE.animations[8];
+  const stage = document.getElementById('stage');
+  const wrap = document.createElement('div');
+  wrap.style.display='flex'; wrap.style.gap='10px'; wrap.style.flexWrap='wrap';
+  const pond = document.createElement('canvas'); pond.style.flex='1 1 60%';
+  const sideCol = document.createElement('div'); sideCol.style.flex='1 1 34%'; sideCol.style.display='flex'; sideCol.style.flexDirection='column'; sideCol.style.gap='8px';
+  const rBar = document.createElement('canvas'); rBar.style.width='100%'; rBar.style.height='26px'; rBar.style.borderRadius='6px';
+  const rChart = document.createElement('canvas'); rChart.className='miniChart';
+  const phaseChart = document.createElement('canvas'); phaseChart.className='miniChart'; phaseChart.style.height='110px';
+  sideCol.appendChild(rBar); sideCol.appendChild(rChart); sideCol.appendChild(phaseChart);
+  wrap.appendChild(pond); wrap.appendChild(sideCol);
+  stage.appendChild(wrap);
+
+  const controls = document.getElementById('controls');
+  controls.innerHTML = `
+    <div class="row">
+      <label>Acoplamiento K = <span id="a8_Kval">${st.K.toFixed(2)}</span>
+        <input type="range" id="a8_K" min="0" max="3" step="0.02" value="${st.K}">
+      </label>
+      <label>Δω (diferencia de frecuencias) = <span id="a8_dwVal">${st.dOmega.toFixed(2)}</span>
+        <input type="range" id="a8_dw" min="0" max="1" step="0.02" value="${st.dOmega}">
+      </label>
+      <label>c_wave (velocidad de onda) = <span id="a8_cwVal">${st.cWave.toFixed(2)}</span>
+        <input type="range" id="a8_cw" min="0.5" max="5" step="0.05" value="${st.cWave}">
+      </label>
+    </div>
+    <div class="row">
+      <label>λ (decaimiento espacial) = <span id="a8_lamVal">${st.lambda}</span>
+        <input type="range" id="a8_lam" min="20" max="400" step="5" value="${st.lambda}">
+      </label>
+      <button id="a8_addsrc">${st.N>2?'− Quitar tercera fuente':'+ Agregar tercera fuente'}</button>
+      <button id="a8_reset">Reiniciar fases aleatorias</button>
+      <button id="a8_pause">${st.paused?'▶':'⏸'} Pausar</button>
+    </div>
+    <div class="row">
+      <label style="flex-direction:row; align-items:center; gap:6px;"><input type="checkbox" id="a8_phasors" ${st.showPhasors?'checked':''}> Mostrar phasors</label>
+      <label style="flex-direction:row; align-items:center; gap:6px;"><input type="checkbox" id="a8_coupling" ${st.showCoupling?'checked':''}> Mostrar ondas de acoplamiento</label>
+    </div>
+  `;
+
+  const explain = document.getElementById('explain');
+  function updateExplain(r){
+    let msg;
+    if(r<0.4) msg = 'Las fuentes caen de forma independiente. Las ondas no son suficientes para coordinar los ritmos.';
+    else if(r<0.7) msg = 'Sincronización parcial emergiendo. Las fuentes comienzan a sentirse mutuamente.';
+    else msg = 'Sincronizado. Las gotas caen casi simultáneamente — la onda de cada fuente refuerza el ritmo de las demás.';
+    explain.innerHTML = `<b>Gotas como osciladores de Kuramoto.</b> ${msg}<br>
+      <span class="mono">Kᵢⱼ ∝ exp(−rᵢⱼ/λ)&nbsp;&nbsp;&nbsp;φᵢⱼ = ω̄·rᵢⱼ/c</span><br>
+      <span class="src">Kuramoto válido cuando λ ≫ rᵢⱼ (actual: λ=${st.lambda}, r₁₂≈${lastR12.toFixed(0)})</span>`;
+  }
+
+  function resizePositions(){
+    const rect = pond.getBoundingClientRect();
+    const w = rect.width || pond.parentElement.clientWidth;
+    const h = w*0.56;
+    st.pos = [ {x:w*0.22,y:h*0.5}, {x:w*0.78,y:h*0.5}, {x:w*0.5,y:h*0.28} ];
+    return {w,h};
+  }
+  let lastR12 = 0;
+  resizePositions();
+
+  document.getElementById('a8_K').oninput = e=>{ st.K=+e.target.value; document.getElementById('a8_Kval').textContent=st.K.toFixed(2); };
+  document.getElementById('a8_dw').oninput = e=>{ st.dOmega=+e.target.value; document.getElementById('a8_dwVal').textContent=st.dOmega.toFixed(2); };
+  document.getElementById('a8_cw').oninput = e=>{ st.cWave=+e.target.value; document.getElementById('a8_cwVal').textContent=st.cWave.toFixed(2); };
+  document.getElementById('a8_lam').oninput = e=>{ st.lambda=+e.target.value; document.getElementById('a8_lamVal').textContent=st.lambda; };
+  document.getElementById('a8_addsrc').onclick = (e)=>{
+    if(st.N>2){ st.N=2; e.target.textContent='+ Agregar tercera fuente'; }
+    else { st.N=3; st.thetas[2]=Math.random()*2*Math.PI; e.target.textContent='− Quitar tercera fuente'; }
+  };
+  document.getElementById('a8_reset').onclick = ()=>{ st.thetas = st.thetas.map(()=>Math.random()*2*Math.PI); st.waves=[]; st.rHistory=[]; st.phaseHist={0:[],1:[],2:[]}; st.t=0; };
+  document.getElementById('a8_pause').onclick = (e)=>{ st.paused=!st.paused; e.target.textContent=(st.paused?'▶':'⏸')+' Pausar'; };
+  document.getElementById('a8_phasors').onchange = e=> st.showPhasors=e.target.checked;
+  document.getElementById('a8_coupling').onchange = e=> st.showCoupling=e.target.checked;
+
+  let last = performance.now();
+  function frame(ts){
+    const dt = Math.min((ts-last)/1000, 0.033); last = ts;
+    const {w,h} = resizePositions();
+    const omegaMean = 1.0;
+    const N = st.N;
+    const positions = st.pos.slice(0,N);
+
+    function rij(i,j){
+      const dx = positions[i].x-positions[j].x, dy = positions[i].y-positions[j].y;
+      return Math.sqrt(dx*dx+dy*dy);
+    }
+    if(N>1) lastR12 = rij(0,1);
+
+    if(!st.paused){
+      st.omegas = [omegaMean+st.dOmega/2, omegaMean-st.dOmega/2, omegaMean];
+      const thetasBefore = st.thetas.slice(0,N);
+      const next = rk4Step(thetasBefore, dt*3, (th)=>{
+        return th.map((ti,i)=>{
+          let sum=0;
+          for(let j=0;j<N;j++){
+            if(j===i) continue;
+            const r = rij(i,j);
+            const Kij = st.K*Math.exp(-r/st.lambda);
+            const phiij = omegaMean*r/(st.cWave*140);
+            sum += Kij*Math.sin(th[j]-ti-phiij);
+          }
+          return st.omegas[i] + sum;
+        });
+      });
+      for(let i=0;i<N;i++){
+        const before = thetasBefore[i], after = next[i];
+        if(Math.floor(after/(2*Math.PI)) > Math.floor(before/(2*Math.PI))){
+          st.waves.push({sourceId:i, x:positions[i].x, y:positions[i].y, t_born:st.t});
+          if(st.waves.filter(wv=>wv.sourceId===i).length>6){
+            const idx = st.waves.findIndex(wv=>wv.sourceId===i);
+            if(idx>=0) st.waves.splice(idx,1);
+          }
+          st.pulse[i] = 1.0;
+        }
+        st.thetas[i] = after;
+      }
+      st.t += dt*3;
+
+      // detectar llegada de onda de acoplamiento
+      st.waves.forEach(wv=>{
+        const r_wave = st.cWave*140*(st.t-wv.t_born);
+        for(let i=0;i<N;i++){
+          if(i===wv.sourceId) continue;
+          const r = rij(i,wv.sourceId);
+          if(Math.abs(r_wave-r) < st.cWave*140*dt*3) st.flash[i]=1.0;
+        }
+      });
+
+      const maxDiag = 2*Math.sqrt(w*w+h*h);
+      st.waves = st.waves.filter(wv=> st.cWave*140*(st.t-wv.t_born) < maxDiag);
+
+      let sx=0, sy=0;
+      for(let i=0;i<N;i++){ sx+=Math.cos(st.thetas[i]); sy+=Math.sin(st.thetas[i]); }
+      const r = Math.sqrt(sx*sx+sy*sy)/N;
+      st.rHistory.push(r);
+      if(st.rHistory.length>600) st.rHistory.shift();
+      for(let i=0;i<3;i++){
+        if(i<N) st.phaseHist[i].push(wrap2pi(st.thetas[i]));
+        if(st.phaseHist[i].length>600) st.phaseHist[i].shift();
+      }
+      for(let i=0;i<3;i++){ st.pulse[i]=Math.max(0,st.pulse[i]-dt*3/0.2); st.flash[i]=Math.max(0,st.flash[i]-dt*3/0.15); }
+    }
+
+    drawPond8(pond, st, positions, w, h);
+    const rNow = st.rHistory.length? st.rHistory[st.rHistory.length-1] : 0;
+    drawOrderBar8(rBar, rNow);
+    drawMiniChart(rChart, st.rHistory.length?st.rHistory:[0], 0, 1, '#ffffff', 'r(t)');
+    drawPhaseChart8(phaseChart, st, N);
+    updateExplain(rNow);
+
+    st.raf = requestAnimationFrame(frame);
+  }
+  st.raf = requestAnimationFrame(frame);
+  return ()=> cancelAnimationFrame(st.raf);
+}
+
+function drawPond8(canvas, st, positions, w, h){
+  const {ctx} = setupCanvas(canvas, h);
+  ctx.fillStyle = '#0A1520';
+  ctx.fillRect(0,0,w,h);
+  ctx.strokeStyle = '#2ABFBF33';
+  ctx.strokeRect(1,1,w-2,h-2);
+
+  // ondas
+  st.waves.forEach(wv=>{
+    const r = st.cWave*140*(st.t-wv.t_born);
+    const maxR = 2*Math.sqrt(w*w+h*h);
+    const alpha = Math.pow(Math.max(0,1-r/maxR),2) * (1/Math.sqrt(r+1)) * 3;
+    if(alpha<=0.002) return;
+    ctx.strokeStyle = `rgba(42,191,191,${clamp(alpha,0,0.9)})`;
+    ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.arc(wv.x, wv.y, r, 0, 2*Math.PI); ctx.stroke();
+  });
+
+  // fuentes + phasors
+  positions.forEach((p,i)=>{
+    const color = DROP_COLORS[i];
+    if(st.showCoupling && st.flash[i]>0){
+      ctx.strokeStyle = color; ctx.globalAlpha = st.flash[i]; ctx.lineWidth=3;
+      ctx.beginPath(); ctx.arc(p.x,p.y,16,0,2*Math.PI); ctx.stroke();
+      ctx.globalAlpha=1;
+    }
+    const scale = 1 + st.pulse[i]*1.0;
+    ctx.fillStyle = color;
+    ctx.beginPath(); ctx.arc(p.x,p.y,8*scale,0,2*Math.PI); ctx.fill();
+    if(st.pulse[i]>0.3){
+      ctx.fillStyle = `rgba(255,255,255,${st.pulse[i]-0.3})`;
+      ctx.beginPath(); ctx.arc(p.x,p.y,8*scale,0,2*Math.PI); ctx.fill();
+    }
+    if(st.showPhasors){
+      const pcy = p.y-38, R=20;
+      ctx.strokeStyle='#2ABFBF55'; ctx.lineWidth=1.2;
+      ctx.beginPath(); ctx.arc(p.x,pcy,R,0,2*Math.PI); ctx.stroke();
+      ctx.strokeStyle = color; ctx.lineWidth=2.5;
+      ctx.beginPath(); ctx.moveTo(p.x,pcy); ctx.lineTo(p.x+R*Math.cos(st.thetas[i]-Math.PI/2), pcy+R*Math.sin(st.thetas[i]-Math.PI/2)); ctx.stroke();
+    }
+    ctx.fillStyle = COLORS.text; ctx.font='11px monospace'; ctx.textAlign='center';
+    ctx.fillText('fuente '+(i+1), p.x, p.y+26);
+    ctx.textAlign='left';
+  });
+}
+
+function drawOrderBar8(canvas, r){
+  const {ctx,w,h} = setupCanvas(canvas, 26);
+  ctx.clearRect(0,0,w,h);
+  ctx.fillStyle = '#0A1520'; ctx.fillRect(0,0,w,h);
+  const col = r<0.4 ? '#C0392B' : (r<0.7 ? '#E07B39' : '#2ABFBF');
+  ctx.fillStyle = col; ctx.fillRect(0,0,w*r,h);
+  ctx.strokeStyle = '#2ABFBF55'; ctx.strokeRect(0.5,0.5,w-1,h-1);
+  ctx.fillStyle = '#fff'; ctx.font='12px monospace'; ctx.textAlign='center';
+  ctx.fillText('r = '+r.toFixed(3), w/2, h/2+4);
+  ctx.textAlign='left';
+}
+
+function drawPhaseChart8(canvas, st, N){
+  const {ctx,w,h} = setupCanvas(canvas, 110);
+  ctx.clearRect(0,0,w,h);
+  ctx.fillStyle='#0A1520'; ctx.fillRect(0,0,w,h);
+  ctx.strokeStyle='#2ABFBF33'; ctx.strokeRect(0.5,0.5,w-1,h-1);
+  for(let i=0;i<N;i++){
+    const data = st.phaseHist[i];
+    if(data.length<2) continue;
+    ctx.strokeStyle = DROP_COLORS[i]; ctx.lineWidth=1.6;
+    let started=false;
+    data.forEach((v,k)=>{
+      const x = (k/(data.length-1))*w;
+      const y = h - (v/(2*Math.PI))*h;
+      const prev = data[k-1];
+      if(!started || (prev!==undefined && Math.abs(v-prev)>Math.PI)){ ctx.stroke(); ctx.beginPath(); ctx.moveTo(x,y); started=true; }
+      else ctx.lineTo(x,y);
+    });
+    ctx.stroke();
+  }
+  ctx.fillStyle=COLORS.text; ctx.font='10px monospace';
+  ctx.fillText('θᵢ mod 2π', 4, 12);
+}
+
+/* ======================= INIT ======================= */
+switchAnimation(1);
+</script>
+</body>
+</html>
