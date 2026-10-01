@@ -5,7 +5,7 @@
 \usepackage[T1]{fontenc}
 \usepackage[spanish,es-tabla]{babel}
 \usepackage{amsmath,amssymb,amsthm}
-\usepackage{mathtools}          % \coloneqq, refinements
+\usepackage{mathtools}
 \usepackage{graphicx}
 \usepackage{geometry}
 \usepackage{hyperref}
@@ -15,23 +15,33 @@
 \usepackage{caption}
 \usepackage{titlesec}
 \usepackage{parskip}
- 
+\usepackage{listings}
+\usepackage{longtable}
+
 \geometry{margin=2.7cm}
- 
+
 \hypersetup{
     colorlinks=true,
     linkcolor=blue!50!black,
     citecolor=blue!50!black,
     urlcolor=blue!50!black
 }
- 
+
 \setlength{\parskip}{0.5em}
 \setlength{\parindent}{0pt}
- 
+
 \titleformat{\section}{\large\bfseries}{\thesection.}{0.5em}{}
 \titleformat{\subsection}{\normalsize\bfseries}{\thesubsection.}{0.5em}{}
 \titleformat{\subsubsection}{\normalsize\itshape}{\thesubsubsection.}{0.5em}{}
 
+\lstset{
+    basicstyle=\ttfamily\footnotesize,
+    breaklines=true,
+    frame=single,
+    columns=fullflexible,
+    keepspaces=true,
+    showstringspaces=false
+}
 
 % ---- Entornos matemáticos ----
 \theoremstyle{plain}
@@ -39,11 +49,11 @@
 \newtheorem{lemma}[theorem]{Lema}
 \newtheorem{proposition}[theorem]{Proposición}
 \newtheorem{corollary}[theorem]{Corolario}
- 
+
 \theoremstyle{definition}
 \newtheorem{definition}[theorem]{Definición}
 \newtheorem{remark}[theorem]{Observación}
- 
+
 % ---- Macros de notación ----
 \newcommand{\R}{\mathbb{R}}
 \newcommand{\Scircle}{S^{1}}
@@ -52,14 +62,20 @@
 \newcommand{\bs}{\boldsymbol{s}}
 \newcommand{\blambda}{\boldsymbol{\lambda}}
 \newcommand{\norm}[1]{\left\lVert#1\right\rVert}
+\newcommand{\dd}{\mathrm{d}}
+\newcommand{\E}{E}
+\newcommand{\ext}{\mathrm{ext}}
 
 % ============================================================
 % INFORMACIÓN DEL DOCUMENTO
 % ============================================================
 
-\title{...}
-\author{...}
-\date{...}
+\title{\textbf{Modelado e implementación en software y hardware de redes de osciladores para resolución de problemas de clasificación}}
+\author{Licenciatura en Ciencia de Datos\\
+Facultad de Ingeniería Química, Universidad Nacional del Litoral\\[0.8em]
+Director: Matías Fernando Gerard\\
+Codirector: Leandro Tosi}
+\date{2027}
 
 % ============================================================
 % DOCUMENTO
@@ -69,57 +85,85 @@
 
 \maketitle
 
+\chapter*{Resumen}
+\addcontentsline{toc}{chapter}{Resumen}
+\input{capitulos/00_resumen}
+
 \tableofcontents
 \listoffigures
 \listoftables
 
-\chapter*{Resumen}
-\addcontentsline{toc}{chapter}{Resumen}
-% \input{capitulos/00_resumen}
+\chapter*{Notación}
+\addcontentsline{toc}{chapter}{Notación}
+\input{tabla_simbolos}
 
 \chapter{Introducción}
+\label{cap:introduccion}
 \input{capitulos/01_introduccion}
 
 \chapter{Estado del arte}
+\label{cap:estado-arte}
 \input{capitulos/02_estado_arte}
 
-
-\chapter{Fundamentos Teóricos}
+\chapter{Fundamentos teóricos}
+\label{cap:fundamentos}
 \input{capitulos/03_fundamentos_teoricos}
 
 \chapter{Metodología}
+\label{cap:metodologia}
 \input{capitulos/04_metodologia}
 
 \chapter{Modelado y simulación}
-%\input{capitulos/05_modelado_simulacion}
+\label{cap:modelado}
+\input{capitulos/05_modelado_simulacion}
 
 \chapter{Entrenamiento de las redes}
-%\input{capitulos/06_entrenamiento}
+\label{cap:entrenamiento}
+\input{capitulos/06_entrenamiento}
 
-\chapter{Experimentos computacionales}
-%\input{capitulos/07_experimentos}
+\chapter{Experimentos y resultados}
+\label{cap:experimentos}
+\input{capitulos/07_experimentos}
 
 \chapter{Implementación física}
-%\input{capitulos/08_implementacion_fisica}
-
-\chapter{Resultados}
-%\input{capitulos/09_resultados}
+\label{cap:fisica}
+\input{capitulos/08_implementacion_fisica}
 
 \chapter{Discusión}
-%\input{capitulos/10_discusion}
+\label{cap:discusion}
+\input{capitulos/09_discusion}
 
 \chapter{Conclusiones}
-%\input{capitulos/11_conclusiones}
+\label{cap:conclusiones}
+\input{capitulos/10_conclusiones}
 
-%\bibliographystyle{plain}
-%\bibliography{referencias}
+\bibliographystyle{plain}
+\bibliography{referencias}
 
-%\appendix
+\appendix
 
-%\chapter{Deducciones matemáticas}
-%\input{anexos/A_deducciones}
+\chapter{Demostraciones y deducciones}
+\label{ap:deducciones}
+\input{anexos/A_deducciones}
 
-%\chapter{Parámetros experimentales}
-%\input{anexos/B_parametros}
+\chapter{Equilibrium Propagation en tiempo continuo}
+\label{ap:ep-continuo}
+\input{anexos/B_ep_continuo}
+
+\chapter{Parámetros experimentales}
+\label{ap:parametros}
+\input{anexos/C_parametros}
+
+\chapter{Código de la librería}
+\label{ap:codigo}
+\input{anexos/D_codigo}
+
+\chapter{Resultados numéricos completos}
+\label{ap:resultados}
+\input{anexos/E_resultados}
+
+\chapter{Especificaciones de sustratos}
+\label{ap:sustratos}
+\input{anexos/F_sustratos}
 
 \end{document}

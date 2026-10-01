@@ -1,0 +1,40 @@
+% Tabla de símbolos principales. Requiere el paquete longtable en main.tex
+% (se incluye desde main.tex bajo \chapter*{Notación}).
+
+\begin{longtable}{@{}p{0.22\textwidth}p{0.72\textwidth}@{}}
+\toprule
+Símbolo & Significado \\
+\midrule
+\endhead
+$\Scircle$, $(\Scircle)^{N}$ & Círculo $\R/2\pi\mathbb{Z}$ y toro de fases de $N$ osciladores. \\
+$\theta_{i}$, $\btheta$ & Fase del oscilador $i$ y vector de fases. \\
+$\btheta_{I}$, $\btheta_{H}$, $\btheta_{O}$, $\btheta_{F}$ & Fases de entrada, ocultas, de salida y libres ($F=H\cup O$). \\
+$V_{I}$, $V_{H}$, $V_{O}$, $V_{F}$ & Conjuntos de nodos de entrada, ocultos, de salida y libres; $M_{F}=|V_{F}|$. \\
+$\omega_{i}$, $\omega$ & Frecuencia natural del oscilador $i$ y del ciclo límite. \\
+$K_{ij}$ & Peso absoluto de acoplamiento de $j$ sobre $i$, sin normalizar; $K_{ij}=K_{ji}$. \\
+$K$ & Acoplamiento global de campo medio, $K_{ij}=K/N$. \\
+$\alpha$ & Desfase de Sakaguchi--Kuramoto (se toma $\alpha=0$ en las redes entrenadas). \\
+$b_{i}$, $\theta_{0}$ & Sesgo del nodo $i$ y fase de referencia fija $\theta_{0}\equiv 0$. \\
+$\mathcal{E}$, $\mathbf{K}$, $D$, $L$ & Aristas, matriz de pesos, matriz de grados y laplaciano $L=D-\mathbf{K}$. \\
+$\ell_{k}$, $\nu_{k}$ & Autovalores del laplaciano y de la hessiana. \\
+$r$, $\psi$ & Módulo y fase del parámetro de orden. \\
+$g(\omega)$, $K_{c}$ & Densidad de frecuencias naturales y acoplamiento crítico. \\
+$Z(\theta)$, $\Gamma(\phi)$ & Función de respuesta de fase y función de acoplamiento promediada. \\
+$\varepsilon$ & Parámetro pequeño de acoplamiento débil. \\
+$E$, $\E_{\mathrm{XY}}$ & Energía de la red y energía del modelo XY. \\
+$H$ & Hessiana de la energía en un equilibrio. \\
+$\bs$, $\blambda$, $\lambda_{a}$ & Estado y parámetros entrenables de un modelo genérico basado en energía. \\
+$C$, $\mathcal{L}$ & Función de costo y pérdida evaluada en el equilibrio libre. \\
+$F_{\beta}$ & Energía perturbada $E+\beta C$. \\
+$\beta$, $\eta$ & Intensidad de nudging y tasa de aprendizaje. \\
+$\bs^{0}$, $\bs^{\beta}$ & Equilibrios libre y nudged. \\
+$x$, $y$ & Entrada y objetivo de una muestra. \\
+$N_{I}$, $N_{H}$, $N_{O}$ & Números de osciladores de entrada, ocultos y de salida; $M$ es el número de clases. \\
+$P$ & Número de parámetros entrenables de una red (pesos y sesgos). \\
+$\bar{\mathcal{L}}$ & Pérdida media sobre el conjunto de entrenamiento. \\
+$\kappa$ & Escala de acoplamiento de la solución explícita de XOR. \\
+$\gamma$, $m$ & Amortiguación e inercia del oscilador de segundo orden. \\
+$\mathcal{E}_{\max}$, $z$, $J(a)$ & Conjunto admisible de aristas, vector binario que codifica una topología y criterio que se minimiza en la búsqueda de arquitectura. \\
+$T_{0}$ & Período libre del oscilador de relajación CMOS/RC. \\
+\bottomrule
+\end{longtable}

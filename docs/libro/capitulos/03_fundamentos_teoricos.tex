@@ -1,1694 +1,988 @@
-% % ============================================================
+% ============================================================
 %  CAPÍTULO 3 — FUNDAMENTOS TEÓRICOS
 % ============================================================
 
-
- 
-%========================================
-
 \section{Introducción}
 \label{sec:intro}
+
+Los capítulos que siguen modelan redes de osciladores de fase, las entrenan con
+Equilibrium Propagation (EP) y las comparan en problemas de clasificación. Este
+capítulo reúne la teoría que esos capítulos dan por supuesta. Parte de los
+sistemas dinámicos y del ciclo límite, pasa a la descripción por fase y al modelo
+de Kuramoto, identifica la energía que gobierna la dinámica cuando el acoplamiento
+es simétrico y la frecuencia natural se anula, y llega así al algoritmo de EP y a
+su forma sobre osciladores de fase. Las demostraciones extensas se dejan en el
+Apéndice~\ref{ap:deducciones}; la formulación de EP en tiempo continuo, en el
+Apéndice~\ref{ap:ep-continuo}.
+
+La notación se fija aquí y no cambia en el resto de la tesina. Las fases forman el
+vector $\btheta\in(\Scircle)^{N}$ y la interacción entre los osciladores $i$ y $j$
+tiene un peso absoluto $K_{ij}$, sin normalizar por el número de osciladores. La
+dinámica de referencia es
+\begin{equation}
+    \dot\theta_{i} = \omega_{i} + \sum_{j=1}^{N} K_{ij}\,\sin(\theta_{j}-\theta_{i}-\alpha),
+    \label{eq:convencion-acoplamiento}
+\end{equation}
+con desfase $\alpha$ y frecuencias naturales $\omega_{i}$. Cuando se trata un campo
+medio, la normalización se escribe de forma explícita, $K_{ij}=K/N$. Para el
+aprendizaje se usan letras distintas: $\bs$ es el estado de un sistema genérico
+basado en energía y $\blambda$ el vector de parámetros entrenables, de modo que
+$\btheta$ queda reservado a las fases. Los autovalores de la hessiana se denotan
+$\nu_{k}$ y los del laplaciano de un grafo $\ell_{k}$; el símbolo $\lambda$ sin
+negrita no se usa para autovalores.
+
 % ============================================================
-
-Este capítulo establece el marco matemático y físico que sustenta los
-capítulos posteriores. La exposición sigue una progresión explícita: del
-oscilador individual como sistema dinámico autónomo, a la descripción
-reducida de fase, al modelo de Kuramoto y sus propiedades de sincronización,
-a la formulación energética que habilita la interpretación computacional, y
-finalmente al algoritmo de Equilibrium Propagation (EP) y su instancia sobre
-redes de osciladores de fase.
-
-La presentación no pretende ser una revisión exhaustiva de la teoría de
-sistemas dinámicos ni de la teoría del aprendizaje automático; su propósito
-es precisar, con progresión lógica, los conceptos y
-resultados que se invocan en los capítulos de modelado, entrenamiento y
-experimentos.
-
-% ============================================================
-\section{Sistemas Dinámicos y Osciladores}
+\section{Sistemas dinámicos y osciladores}
 \label{sec:sistemas-dinamicos}
 % ============================================================
 
 \subsection{Sistemas dinámicos continuos autónomos}
 \label{subsec:sistemas-continuos}
 
-Un \emph{sistema dinámico continuo autónomo} queda determinado por una
-ecuación diferencial ordinaria de la forma
+Un sistema dinámico continuo autónomo queda determinado por una ecuación
+diferencial ordinaria
 \begin{equation}
     \dot{x} = F(x), \qquad x \in \R^{n},
     \label{eq:ode-autonoma}
 \end{equation}
-donde $F\colon \mathbb {R}^{n} \to \mathbb {R}^{n}$ es un campo vectorial localmente
-Lipschitz y el punto denota derivada respecto al tiempo. La autonomía de
-\eqref{eq:ode-autonoma} reside en que $F$ no depende explícitamente de $t$.
-Bajo la hipótesis de regularidad mencionada, el teorema de existencia y
-unicidad de Picard--Lindelöf garantiza la existencia de una única solución
-$x(t)$ para cada condición inicial $x(0)$, al menos en un intervalo finito
-\cite{hirsch2004}. La curva $t \mapsto x(t)$ se denomina \emph{trayectoria}
-u \emph{órbita} del sistema.
+donde $F\colon \R^{n} \to \R^{n}$ es un campo vectorial localmente lipschitziano y
+el punto indica derivada respecto del tiempo $t$. Es autónomo porque $F$ no
+depende explícitamente de $t$. Por el teorema de Picard--Lindelöf existe, para
+cada condición inicial $x(0)$, una única solución $x(t)$ al menos en un
+intervalo finito \cite{hirsch2004}. La curva $t\mapsto x(t)$ se llama
+trayectoria u órbita.
 
 \subsection{Estados estacionarios y estabilidad}
 \label{subsec:estabilidad}
 
-Un punto $x^{*} \in \mathbb {R}^{n}$ es un \emph{punto de equilibrio} de
-\eqref{eq:ode-autonoma} si $F(x^{*}) = 0$. La estabilidad del equilibrio
-se clasifica del modo siguiente:
-
-\begin{itemize}
-  \item $x^{*}$ es \emph{estable en el sentido de Lyapunov} si toda
-    trayectoria que parte suficientemente cerca de $x^{*}$ permanece cerca
-    de él para todo $t > 0$.
-  \item $x^{*}$ es \emph{asintóticamente estable} si, además, converge a
-    $x^{*}$ cuando $t \to +\infty$.
-  \item $x^{*}$ es \emph{inestable} si no es estable.
-\end{itemize}
-
-El \emph{criterio lineal de estabilidad} consiste en linealizar
-\eqref{eq:ode-autonoma} alrededor de $x^{*}$:
+Un punto $x^{*}$ es un equilibrio de \eqref{eq:ode-autonoma} si $F(x^{*})=0$. Es
+estable en el sentido de Lyapunov si toda trayectoria que parte suficientemente
+cerca de $x^{*}$ permanece cerca para todo $t>0$; es asintóticamente estable si
+además converge a $x^{*}$ cuando $t\to+\infty$, e inestable si no es estable.
+Linealizando alrededor de $x^{*}$ con $u=x-x^{*}$,
 \begin{equation}
-    \dot{u} = DF(x^{*})\, u + o(\norm{u}),
+    \dot{u} = DF(x^{*})\,u + o(\norm{u}),
     \label{eq:linealizacion}
 \end{equation}
-donde $DF(x^{*})$ es la matriz jacobiana de $F$ en $x^{*}$ y
-$u = x - x^{*}$. Si todos los autovalores de $DF(x^{*})$ tienen parte real
-negativa, $x^{*}$ es asintóticamente estable \cite{khalil2002}. Un conjunto
-compacto invariante que atrae un entorno abierto de condiciones iniciales se
-denomina \emph{atractor}; los equilibrios asintóticamente estables son
-atractores puntuales.
+donde $DF(x^{*})$ es la matriz jacobiana. Si todos sus autovalores tienen parte
+real negativa, $x^{*}$ es asintóticamente estable \cite{khalil2002}; si alguno
+tiene parte real positiva, es inestable. Un conjunto compacto invariante que
+atrae un entorno abierto de condiciones iniciales es un atractor, y los
+equilibrios asintóticamente estables son atractores puntuales.
+
+\subsection{Sistemas gradiente}
+\label{subsec:sistemas-gradiente-general}
+
+Interesa aquí una clase particular. Sea $E$ una función de clase $C^{2}$ sobre
+$\R^{n}$ (o sobre un toro, cuyas coordenadas angulares localmente son
+euclídeas) y considérese el flujo
+\begin{equation}
+    \dot{s} = -\nabla E(s).
+    \label{eq:flujo-gradiente}
+\end{equation}
+A lo largo de cualquier trayectoria,
+\begin{equation}
+    \frac{\dd E}{\dd t} = \sum_{i}\frac{\partial E}{\partial s_{i}}\,\dot{s}_{i}
+    = -\norm{\nabla E(s)}^{2} \leq 0,
+    \label{eq:lyapunov}
+\end{equation}
+con igualdad solo en los puntos críticos de $E$. Así $E$ es una función de
+Lyapunov y el sistema disipa energía hasta detenerse en un equilibrio.
+\label{subsec:descenso}
+Esto no basta para asegurar que la trayectoria converja: en $\R^{n}$ podría
+escapar a lo largo de una dirección en la que $E$ no crece. Si los conjuntos de
+subnivel de $E$ son compactos (coercividad), o si el espacio de estados es
+compacto como el toro $(\Scircle)^{N}$, el principio de invariancia de LaSalle
+\cite{lasalle1960} garantiza que toda trayectoria converge al conjunto de puntos
+críticos de $E$, y a un único punto si estos son aislados.
+
+\label{subsec:linealizacion}
+La estabilidad de un equilibrio se decide con la hessiana $H=\partial^{2}E/\partial
+s^{2}(s^{*})$, que es simétrica. Linealizando \eqref{eq:flujo-gradiente},
+\begin{equation}
+    \dot{u} = -H\,u + o(\norm{u}),
+    \label{eq:sistema-linealizado}
+\end{equation}
+y, con autovalores reales $\nu_{1}\leq\cdots\leq\nu_{n}$ y autovectores
+ortonormales $v_{k}$, la parte lineal se resuelve en
+\begin{equation}
+    u(t) = \sum_{k=1}^{n} c_{k}\,v_{k}\,\mathrm{e}^{-\nu_{k}t},
+    \qquad c_{k}=v_{k}^{\top}u(0).
+    \label{eq:solucion-lineal}
+\end{equation}
+
+\begin{proposition}[Criterio espectral de estabilidad]
+\label{prop:estabilidad-espectral}
+Sea $s^{*}$ un punto crítico de $E$ y $H$ su hessiana.
+\begin{enumerate}[label=(\alph*),noitemsep]
+  \item Si $H\succ 0$, $s^{*}$ es un mínimo local estricto de $E$ y un
+    equilibrio exponencialmente estable de \eqref{eq:flujo-gradiente}.
+  \item Si $H$ tiene algún autovalor negativo, $s^{*}$ es inestable.
+  \item Si $H\succeq 0$ pero singular, el criterio lineal no decide.
+\end{enumerate}
+\end{proposition}
+
+La perturbación decae como $\mathrm{e}^{-\nu_{1}t}$, de modo que el autovalor
+mínimo fija la tasa de convergencia local; cuando $\nu_{1}$ se acerca a cero
+la relajación se vuelve lenta (desaceleración crítica, \emph{critical slowing down}), lo que encarece
+las relajaciones de EP. La demostración se sigue de \eqref{eq:solucion-lineal} y del
+teorema de linealización \cite{khalil2002}.
 
 \subsection{Ciclos límite}
 \label{subsec:ciclos-limite}
 
-Un \emph{oscilador} es un sistema dinámico cuyas trayectorias exhiben
-comportamiento periódico. El tipo de oscilación canónico en este trabajo es
-el \emph{ciclo límite estable}.
+Un oscilador es un sistema dinámico con trayectorias periódicas. El tipo de
+oscilación que interesa es el ciclo límite estable.
 
 \begin{definition}[Ciclo límite estable]
 \label{def:ciclo-limite}
-Una solución periódica $\gamma(t)$ de \eqref{eq:ode-autonoma}, con período
-mínimo $T > 0$, es un \emph{ciclo límite estable} si existe un entorno
-tubular $U$ de la órbita $\Gamma = \{\gamma(t) : t \in [0, T)\}$ tal que
-toda trayectoria que parte de $U$ converge asintóticamente a $\Gamma$
-cuando $t \to +\infty$.
+Una solución periódica $\gamma(t)$ de \eqref{eq:ode-autonoma}, de período mínimo
+$T>0$, es un ciclo límite estable si existe un entorno tubular de su órbita
+$\Sigma=\{\gamma(t): t\in[0,T)\}$ tal que toda trayectoria que parte de él
+converge asintóticamente a $\Sigma$.
 \end{definition}
 
-La estabilidad del ciclo límite se cuantifica mediante los \emph{exponentes
-de Floquet} del sistema variacional linealizado a lo largo de $\gamma(t)$.
-Para un ciclo límite estable en $\R^{n}$, exactamente un exponente de
-Floquet es nulo —el asociado a perturbaciones tangentes a la órbita— y los
-$n - 1$ restantes tienen parte real negativa \cite{guckenheimer1983}. El
-exponente nulo es consecuencia de la invarianza de traslación temporal de
-los sistemas autónomos: el vector tangente $\dot{\gamma}(t)$ satisface la
-ecuación variacional con multiplicador de Floquet unitario.
+La estabilidad se mide con los exponentes de Floquet del sistema variacional
+linealizado a lo largo de $\gamma$. En un ciclo límite estable de $\R^{n}$ uno de
+ellos es nulo, el de las perturbaciones tangentes a la órbita, y los $n-1$
+restantes tienen parte real negativa \cite{guckenheimer1983}. El exponente nulo
+proviene de la invarianza por traslación temporal de los sistemas autónomos: el
+vector $\dot\gamma(t)$ cumple la ecuación variacional con multiplicador unitario.
 
-La consecuencia práctica de esta estructura para el cómputo con osciladores
-es la siguiente. Una perturbación desplaza el estado del oscilador fuera del
-ciclo, pero la amplitud se recupera asintóticamente. Lo que permanece
-alterado, en primera aproximación, es la \emph{fase} de la oscilación: la
-posición del oscilador a lo largo de la órbita. Esta es la variable que
-transporta información en los modelos estudiados en este trabajo.
+Una perturbación desplaza el estado fuera del ciclo, pero la amplitud se
+recupera. Lo que queda alterado, en primera aproximación, es la posición sobre la
+órbita, es decir, la fase. Esa es la variable que transporta información en los
+modelos de esta tesina.
 
-\subsection{Frecuencia y fase de un oscilador con ciclo límite}
+\subsection{Frecuencia y fase}
 \label{subsec:fase-ciclo-limite}
 
-Sea $\gamma(t)$ un ciclo límite estable con período $T > 0$. La
-\emph{frecuencia natural} del oscilador es $\omega = 2\pi/T$. La variable de
-fase $\theta \in [0, 2\pi)$ se define de modo que $\theta(\gamma(t)) = \omega
-t \pmod{2\pi}$, con $\dot{\theta} = \omega$ sobre la órbita. Fuera de la
-órbita, $\theta$ se extiende a toda la cuenca de atracción $\mathcal{B}(\Gamma)$
-mediante el concepto de \emph{fase asintótica}: a cada punto
-$x \in \mathcal{B}(\Gamma)$ se asigna la fase $\theta(x)$ tal que $x(t)$ y
-$\gamma(\theta(x(t))/\omega)$ convergen asintóticamente \cite{winfree1980,
-guckenheimer1983}. Las superficies de nivel de la fase asintótica reciben el
-nombre de \emph{isocronas}.
+Sea $\gamma$ un ciclo límite estable de período $T$. Su frecuencia natural es
+$\omega=2\pi/T$ y la fase sobre la órbita se define por $\theta(\gamma(t))=\omega t
+\pmod{2\pi}$, de modo que $\dot\theta=\omega$. La fase se extiende a toda la
+cuenca de atracción $\mathcal{B}(\Sigma)$ mediante la fase asintótica: a cada
+punto $x$ se le asigna el valor $\theta(x)$ tal que $x(t)$ y
+$\gamma(\theta(x(t))/\omega)$ convergen entre sí \cite{winfree1980,guckenheimer1983}.
+Las superficies de nivel de $\theta$ se denominan isocronas.
 
 % ============================================================
-\section{Osciladores Débilmente Acoplados y Reducción de Fase}
+\section{Reducción de fase}
 \label{sec:reduccion-fase}
 % ============================================================
 
-\subsection{Motivación: de la dinámica completa a la dinámica de fase}
+\subsection{De la dinámica completa a la dinámica de fase}
 \label{subsec:motivacion-reduccion}
 
-Cuando $N$ osciladores están acoplados, el espacio de estados colectivo
-tiene dimensión $nN$, donde $n$ es la dimensión del estado individual. Para
-$N$ grande, la integración directa de este sistema es costosa y su análisis
-analítico es difícil. La \emph{teoría de reducción de fase} proporciona una
-simplificación fundamental: bajo la hipótesis de que el acoplamiento es
-débil, la dinámica colectiva puede aproximarse, con error controlado, por un
-sistema de $N$ ecuaciones escalares en las variables de fase. Las hipótesis
-precisas que justifican esta reducción se enuncian en la
-Sección~\ref{subsec:promediado}.
+Con $N$ osciladores de dimensión $n$ el estado colectivo tiene dimensión $nN$. Si
+el acoplamiento es débil, la dinámica puede aproximarse, con error controlado, por
+$N$ ecuaciones escalares en las fases. Las hipótesis que lo permiten se
+resumen en la Observación~\ref{rem:hipotesis-reduccion}; la derivación completa
+figura en el Apéndice~\ref{ap:deducciones}.
 
 \subsection{Función de respuesta de fase}
 \label{subsec:prc}
 
-Considérese un oscilador individual con ciclo límite estable, sometido a una
-perturbación débil:
+Sea un oscilador con ciclo límite estable sometido a una perturbación débil,
 \begin{equation}
-    \dot{x} = F(x) + \varepsilon\, p(t), \qquad 0 < \varepsilon \ll 1.
+    \dot{x} = F(x) + \varepsilon\, w(t), \qquad 0<\varepsilon\ll 1.
     \label{eq:oscilador-perturbado}
 \end{equation}
-Diferenciando la fase asintótica $\theta(x(t))$ respecto al tiempo y
-aplicando la regla de la cadena con \eqref{eq:oscilador-perturbado} se
-obtiene
+Por la regla de la cadena, $\dot\theta=\omega+\varepsilon\,\nabla_{x}\theta\cdot
+w(t)$. Como la trayectoria permanece a distancia $O(\varepsilon)$ del ciclo,
+el gradiente de la fase puede evaluarse sobre la órbita con un error
+$O(\varepsilon^{2})$. Se define entonces la función de respuesta de fase (PRC, por
+\emph{phase response curve})
 \begin{equation}
-    \dot{\theta} = \nabla_{x}\theta \cdot F(x)
-                  + \varepsilon\, \nabla_{x}\theta \cdot p(t)
-                  = \omega + \varepsilon\, \nabla_{x}\theta \cdot p(t).
-    \label{eq:fase-perturbada-completa}
-\end{equation}
-Como $\varepsilon$ es pequeño, la trayectoria permanece
-$O(\varepsilon)$-próxima al ciclo límite y es válido evaluar
-$\nabla_{x}\theta$ sobre la órbita $\gamma(\theta/\omega)$, incurriendo en
-un error $O(\varepsilon^{2})$. Se define así la \emph{función de respuesta
-de fase} (Phase Response Curve, PRC):
-\begin{equation}
-    Z(\theta) \coloneqq \nabla_{x}\theta\big|_{x = \gamma(\theta/\omega)},
+    Z(\theta) \coloneqq \nabla_{x}\theta\big|_{x=\gamma(\theta/\omega)},
     \label{eq:prc}
 \end{equation}
-función $2\pi$-periódica con valores en $\R^{n}$. La ecuación de fase
-reducida para el oscilador perturbado es, en consecuencia,
+$2\pi$-periódica y con valores en $\R^{n}$, y la ecuación de fase reducida es
 \begin{equation}
-    \dot{\theta} = \omega + \varepsilon\, Z(\theta) \cdot p(t)
-                  + O(\varepsilon^{2}).
+    \dot\theta = \omega + \varepsilon\, Z(\theta)\cdot w(t) + O(\varepsilon^{2}).
     \label{eq:fase-reducida}
 \end{equation}
-La PRC puede calcularse integrando la ecuación adjunta
+La PRC se calcula integrando hacia atrás en el tiempo la ecuación adjunta
 \begin{equation}
-    \dot{Z} = -[DF(\gamma(t))]^{\top} Z
+    \dot{Z} = -[DF(\gamma(t))]^{\top} Z,
     \label{eq:adjunta}
 \end{equation}
-hacia atrás en el tiempo, con la condición de normalización
-$Z(\theta) \cdot F(\gamma(\theta/\omega)) = \omega$ \cite{ermentrout2010,
-izhikevich2007}.
+con la normalización $Z(\theta)\cdot F(\gamma(\theta/\omega))=\omega$
+\cite{ermentrout2010,izhikevich2007}.
 
-\subsection{Red de osciladores débilmente acoplados y método de promediado}
+\subsection{Red de osciladores débilmente acoplados}
 \label{subsec:promediado}
 
-Considérese una red de $N$ osciladores con dinámica individual $F$ y
-acoplamientos de la forma
+Sea una red de $N$ osciladores idénticos en su dinámica, con pesos de
+interacción $w_{ij}\geq 0$ y una función de interacción $P$:
 \begin{equation}
-    \dot{x}_{i} = F(x_{i}) + \frac{\varepsilon}{N}
-                  \sum_{j=1}^{N} H(x_{i}, x_{j}),
-                  \qquad i = 1, \ldots, N,
+    \dot{x}_{i} = F(x_{i}) + \varepsilon\sum_{j=1}^{N} w_{ij}\,P(x_{i},x_{j}),
+    \qquad i=1,\dots,N.
     \label{eq:red-completa}
 \end{equation}
-donde $H$ es la función de acoplamiento y el factor $\varepsilon/N$ garantiza
-que la influencia total sobre cada oscilador sea $O(\varepsilon)$.
-Aplicando \eqref{eq:fase-reducida} a cada oscilador se obtiene
+Aplicando \eqref{eq:fase-reducida} a cada oscilador resulta
 \begin{equation}
-    \dot{\theta}_{i} = \omega_{i} + \frac{\varepsilon}{N}
-    \sum_{j=1}^{N} Z(\theta_{i}) \cdot H\!\left(\gamma\!\left(\tfrac{\theta_{i}}{\omega}\right),
-    \gamma\!\left(\tfrac{\theta_{j}}{\omega}\right)\right).
+    \dot\theta_{i} = \omega_{i} + \varepsilon\sum_{j=1}^{N} w_{ij}\,
+    Z(\theta_{i})\cdot P\bigl(\gamma(\theta_{i}/\omega),\gamma(\theta_{j}/\omega)\bigr).
     \label{eq:fases-acopladas}
 \end{equation}
-Bajo la hipótesis de que las frecuencias $\omega_{i}$ satisfacen condiciones
-de no resonancia que permiten aplicar el teorema de promediado
-\cite{sanders2007,ermentrout2010}, la dinámica en la escala de tiempo lenta
-$\tau = \varepsilon t$ se aproxima por
+Si las frecuencias están próximas y satisfacen condiciones de no resonancia, el
+teorema de promediado \cite{sanders2007,ermentrout2010} reemplaza el segundo
+miembro por su promedio sobre un período de la oscilación rápida:
 \begin{equation}
-    \dot{\theta}_{i} = \omega_{i} + \frac{1}{N}
-    \sum_{j=1}^{N} \Gamma(\theta_{j} - \theta_{i}),
+    \dot\theta_{i} = \omega_{i} + \varepsilon\sum_{j=1}^{N} w_{ij}\,
+    \Gamma(\theta_{j}-\theta_{i}),
     \label{eq:promediado}
 \end{equation}
-donde la \emph{función de acoplamiento promediada} es
+con la función de acoplamiento promediada
 \begin{equation}
-    \Gamma(\phi) = \frac{1}{2\pi}
-    \int_{0}^{2\pi} Z(\theta) \cdot H\!\left(\gamma\!\left(\tfrac{\theta}{\omega}\right),
-    \gamma\!\left(\tfrac{\theta + \phi}{\omega}\right)\right) d\theta.
+    \Gamma(\phi) = \frac{1}{2\pi}\int_{0}^{2\pi}
+    Z(\theta)\cdot P\bigl(\gamma(\theta/\omega),\gamma((\theta+\phi)/\omega)\bigr)\,\dd\theta.
     \label{eq:gamma-promediada}
 \end{equation}
-Este resultado, válido con error $O(\varepsilon)$ en intervalos de tiempo
-$O(1/\varepsilon)$, es el punto de partida para derivar el modelo de
-Kuramoto. La dependencia de $\Gamma$ únicamente de la diferencia
-$\theta_{j} - \theta_{i}$ (y no de las fases absolutas) es consecuencia del
-promediado cuando el acoplamiento posee simetría de traslación de fase.
+La aproximación tiene error $O(\varepsilon)$ en intervalos de tiempo
+$O(1/\varepsilon)$. Que $\Gamma$ dependa solo de la diferencia de fases es una
+consecuencia del promediado, sin hipótesis adicional sobre $P$. El caso de campo
+medio corresponde a $w_{ij}=1/N$, que mantiene $O(\varepsilon)$ la influencia total
+sobre cada oscilador.
 
 \begin{remark}[Hipótesis de la reducción]
 \label{rem:hipotesis-reduccion}
-La reducción de fase requiere: (i)~la existencia de un ciclo límite estable
-aislado para cada oscilador individual, (ii)~que el acoplamiento sea débil
-en el sentido $\varepsilon \ll 1$, y (iii)~condiciones de no resonancia
-entre las frecuencias. La reducción no es válida cerca de una bifurcación de
-Hopf, donde la amplitud no está esclavizada al ciclo límite, ni para
-acoplamientos cuya magnitud es comparable a la amplitud de la oscilación.
+La reducción exige un ciclo límite estable y aislado para cada oscilador,
+acoplamiento débil ($\varepsilon\ll 1$) y condiciones de no resonancia entre las
+frecuencias. No vale cerca de una bifurcación de Hopf, donde la amplitud deja de
+estar esclavizada al ciclo, ni cuando el acoplamiento es comparable a la amplitud
+de la oscilación. Con frecuencias distribuidas de forma continua la no resonancia
+no puede verificarse par a par, y el resultado se acepta en el sentido estadístico
+del límite $N\to\infty$; ese argumento es el habitual en la literatura de Kuramoto
+y no se demuestra aquí.
 \end{remark}
 
 \subsection{Truncación al primer armónico}
 \label{subsec:primer-armonico}
 
-La función $\Gamma$ es $2\pi$-periódica y admite la expansión en serie de
-Fourier
+La función $\Gamma$ es $2\pi$-periódica y se desarrolla en serie de Fourier,
 \begin{equation}
-    \Gamma(\phi) = \sum_{m=1}^{\infty}
-    \bigl[a_{m}\sin(m\phi) + b_{m}\cos(m\phi)\bigr].
+    \Gamma(\phi) = \sum_{m=1}^{\infty}\bigl[A_{m}\sin(m\phi)+B_{m}\cos(m\phi)\bigr],
     \label{eq:fourier-gamma}
 \end{equation}
-La \emph{aproximación de Kuramoto} consiste en retener únicamente el término
-$m = 1$. Esta truncación está justificada en dos situaciones: (a)~cuando el
-ciclo límite nace de una bifurcación de Hopf supercrítica, porque los
-armónicos de orden superior quedan suprimidos como potencias de la amplitud
-cerca del umbral; y (b)~para osciladores de tipo Stuart--Landau, para los
-cuales la PRC es exactamente sinusoidal \cite{kuramoto1984}. Bajo la
-hipótesis adicional de que la función de acoplamiento satisface simetría de
-reversión temporal, el coeficiente $b_{1}$ es nulo; normalizando
-$a_{1} \equiv K$ se obtiene
+donde el término constante se absorbe en las frecuencias naturales. La
+aproximación de Kuramoto conserva solo $m=1$. Se justifica cuando el ciclo nace de
+una bifurcación de Hopf supercrítica, porque los armónicos superiores decrecen
+como potencias de la amplitud cerca del umbral, y para osciladores de
+Stuart--Landau, cuya PRC es sinusoidal \cite{kuramoto1984}. Si además $\Gamma$ es
+impar, $B_{1}=0$ y
 \begin{equation}
-    \Gamma(\phi) \approx K\sin(\phi).
+    \Gamma(\phi)\approx A_{1}\sin\phi.
     \label{eq:gamma-kuramoto}
 \end{equation}
+La condición $B_{1}\neq 0$ da lugar al desfase de Sakaguchi--Kuramoto
+(Sección~\ref{subsec:sakaguchi}).
 
 % ============================================================
-\section{El Modelo de Kuramoto}
+\section{El modelo de Kuramoto}
 \label{sec:kuramoto}
 % ============================================================
 
-\subsection{Derivación y formulación}
+\subsection{Formulación}
 \label{subsec:kuramoto-derivacion}
 
-Sustituyendo \eqref{eq:gamma-kuramoto} en la dinámica promediada
-\eqref{eq:promediado}, y absorbiendo el factor $\varepsilon$ en la constante
-de acoplamiento ($K \equiv \varepsilon a_{1}$), se obtiene la ecuación de
-Kuramoto:
+Sustituir \eqref{eq:gamma-kuramoto} en \eqref{eq:promediado} y definir los pesos
+$K_{ij}\coloneqq\varepsilon\,w_{ij}A_{1}$ da la ecuación de Kuramoto en su forma
+con matriz de acoplamiento,
 \begin{equation}
-    \dot{\theta}_{i} = \omega_{i} + \frac{K}{N}
-    \sum_{j=1}^{N} \sin(\theta_{j} - \theta_{i}),
-    \qquad i = 1, \ldots, N.
-    \label{eq:kuramoto}
-\end{equation}
-
-Cada término de \eqref{eq:kuramoto} admite una interpretación precisa.
-$\theta_{i}(t) \in \Scircle = \R/2\pi\mathbb{Z}$ es la fase del oscilador $i$,
-con dinámica circular. $\omega_{i}$ es la frecuencia natural del oscilador
-$i$, modelada habitualmente como variable aleatoria extraída de una
-distribución $g(\omega)$ unimodal y simétrica. $K \in \R$ es la constante
-de acoplamiento global: para $K > 0$ el acoplamiento es excitatorio y tiende
-a igualar las fases; para $K < 0$ es inhibitorio. La normalización por $N$
-garantiza que la influencia colectiva sobre cada oscilador sea $O(K)$ con
-independencia del tamaño de la red; sin ella, el límite $N \to \infty$ sería
-singular. La distribución $g(\omega)$ se parametriza sin pérdida de
-generalidad con media $\bar{\omega} = 0$ (marco de referencia rotante
-$\varphi_{i} = \theta_{i} - \bar{\omega}t$).
-
-\subsection{Formulación generalizada con matriz de acoplamiento}
-\label{subsec:kuramoto-general}
-
-Para redes con topología arbitraria o pesos heterogéneos, el modelo de
-Kuramoto se generaliza a
-\begin{equation}
-    \dot{\theta}_{i} = \omega_{i} + \sum_{j=1}^{N}
-    K_{ij} \sin(\theta_{j} - \theta_{i}),
+    \dot\theta_{i} = \omega_{i} + \sum_{j=1}^{N} K_{ij}\sin(\theta_{j}-\theta_{i}),
     \label{eq:kuramoto-general}
 \end{equation}
-donde $K_{ij} \geq 0$ es el peso del acoplamiento del oscilador $j$ sobre el
-oscilador $i$. La distinción entre \eqref{eq:kuramoto} y
-\eqref{eq:kuramoto-general} es estructuralmente importante: en
-\eqref{eq:kuramoto} el acoplamiento es global y homogéneo; en
-\eqref{eq:kuramoto-general} la topología y la intensidad de las interacciones
-quedan determinadas por la matriz $(K_{ij})$.
+que es \eqref{eq:convencion-acoplamiento} con $\alpha=0$. Aquí $\theta_{i}\in\Scircle=\R/2\pi\mathbb{Z}$ es la fase del
+oscilador $i$, $\omega_{i}$ su frecuencia natural y $K_{ij}$ el peso con que el
+oscilador $j$ actúa sobre el $i$. Un peso positivo tiende a igualar las fases y
+uno negativo a oponerlas. En el modelo original el acoplamiento es global y
+homogéneo, $K_{ij}=K/N$, y la ecuación toma la forma
+\begin{equation}
+    \dot\theta_{i} = \omega_{i} + \frac{K}{N}\sum_{j=1}^{N}\sin(\theta_{j}-\theta_{i}),
+    \label{eq:kuramoto}
+\end{equation}
+donde el factor $1/N$ mantiene $O(K)$ la influencia colectiva sobre cada oscilador
+y hace posible el límite $N\to\infty$. Las frecuencias $\omega_{i}$ se modelan como
+variables aleatorias de una densidad $g(\omega)$ unimodal y simétrica; en el
+marco rotante $\varphi_{i}=\theta_{i}-\bar\omega t$ se toma media nula sin pérdida
+de generalidad.
+
+\subsection{Simetría del acoplamiento y sistema gradiente}
+\label{subsec:kuramoto-simetria}
+
+La distinción entre \eqref{eq:kuramoto} y \eqref{eq:kuramoto-general} importa para
+lo que sigue: en la segunda, la topología y la intensidad de cada interacción
+quedan determinadas por $(K_{ij})$.
 
 \begin{proposition}[Condición de sistema gradiente]
 \label{prop:simetria-gradiente}
-La condición $K_{ij} = K_{ji}$ (simetría de la matriz de acoplamiento) es
-necesaria y suficiente para que \eqref{eq:kuramoto-general} sea un sistema
-gradiente. Si $K_{ij} \neq K_{ji}$, la dinámica no puede escribirse como
-flujo descendente de ningún potencial escalar, lo que impide la formulación
-energética que habilita el aprendizaje mediante EP.
+Con $\omega_{i}\equiv 0$, el sistema \eqref{eq:kuramoto-general} es un sistema
+gradiente si y solo si $K_{ij}=K_{ji}$ para todo par $(i,j)$.
 \end{proposition}
 
+\begin{proof}
+Sea $f_{i}=\sum_{j}K_{ij}\sin(\theta_{j}-\theta_{i})$. Un campo suave sobre $\R^{N}$ es
+un gradiente si y solo si su jacobiana es simétrica. Para $i\neq j$,
+$\partial f_{i}/\partial\theta_{j}=K_{ij}\cos(\theta_{j}-\theta_{i})$ y
+$\partial f_{j}/\partial\theta_{i}=K_{ji}\cos(\theta_{i}-\theta_{j})$, que
+coinciden para todo $\btheta$ si y solo si $K_{ij}=K_{ji}$. La suficiencia se
+verifica de forma directa en la Sección~\ref{subsec:sistema-gradiente}.
+\end{proof}
+
+Si $K_{ij}\neq K_{ji}$ la dinámica no deriva de ningún potencial escalar y se
+pierde la formulación energética que hace posible el aprendizaje por EP. En lo
+sucesivo se supone $K_{ij}=K_{ji}\in\R$; los pesos entrenados pueden ser negativos.
+
 % ============================================================
-\section{Parámetro de Orden y Sincronización}
+\section{Parámetro de orden y sincronización}
 \label{sec:parametro-orden}
 % ============================================================
 
-\subsection{Definición y significado}
+\subsection{Definición}
 \label{subsec:parametro-def}
 
-El grado de sincronización colectiva en una red de $N$ osciladores se
-cuantifica mediante el \emph{parámetro de orden complejo}
-\cite{kuramoto1984,acebron2005}:
+El grado de sincronización colectiva se mide con el parámetro de orden complejo
+\cite{kuramoto1984,acebron2005}
 \begin{equation}
-    r(t)\, e^{i\psi(t)} = \frac{1}{N} \sum_{j=1}^{N} e^{i\theta_{j}(t)},
+    r(t)\,\mathrm{e}^{\mathrm{i}\psi(t)} = \frac{1}{N}\sum_{j=1}^{N}\mathrm{e}^{\mathrm{i}\theta_{j}(t)},
     \label{eq:parametro-orden}
 \end{equation}
-donde $r(t) \in [0,1]$ es el módulo y $\psi(t) \in [0, 2\pi)$ es la fase
-media. Geométricamente, \eqref{eq:parametro-orden} calcula el centroide del
-conjunto de vectores unitarios $\{e^{i\theta_{j}}\}$ en el plano complejo.
-Los regímenes extremos son: $r \approx 0$, estado \emph{incoherente} con
-fases distribuidas aproximadamente de modo uniforme; y $r \approx 1$, estado
-\emph{completamente sincronizado} con $\theta_{j} \approx \psi$ para todo
-$j$. Los valores intermedios $0 < r < 1$ corresponden a estados parcialmente
-coherentes, con un núcleo de osciladores bloqueados en frecuencia y una
-fracción de osciladores que rotan libremente.
+con módulo $r\in[0,1]$ y fase media $\psi$. Es el centroide de los vectores
+unitarios $\mathrm{e}^{\mathrm{i}\theta_{j}}$. El valor $r\approx 0$ corresponde a un estado
+incoherente, con fases repartidas de modo aproximadamente uniforme; $r\approx 1$, a
+un estado sincronizado con $\theta_{j}\approx\psi$; y los valores intermedios, a
+estados parcialmente coherentes, en los que un grupo de osciladores queda
+bloqueado en frecuencia y el resto rota libremente.
 
-\subsection{Reformulación de campo medio}
+\subsection{Campo medio}
 \label{subsec:campo-medio}
 
-Multiplicando \eqref{eq:parametro-orden} por $e^{-i\theta_{i}}$ y
-extrayendo la parte imaginaria se obtiene
+Multiplicando \eqref{eq:parametro-orden} por $\mathrm{e}^{-\mathrm{i}\theta_{i}}$ y tomando la
+parte imaginaria,
 \begin{equation}
-    r\sin(\psi - \theta_{i}) = \frac{1}{N}\sum_{j=1}^{N}
-    \sin(\theta_{j} - \theta_{i}).
+    r\sin(\psi-\theta_{i}) = \frac{1}{N}\sum_{j=1}^{N}\sin(\theta_{j}-\theta_{i}).
     \label{eq:campo-medio-identidad}
 \end{equation}
-Sustituyendo en \eqref{eq:kuramoto}, la ecuación de cada oscilador adopta la
-\emph{forma de campo medio}:
+Con acoplamiento global $K_{ij}=K/N$, la ecuación \eqref{eq:kuramoto} queda
 \begin{equation}
-    \dot{\theta}_{i} = \omega_{i} + Kr\sin(\psi - \theta_{i}).
+    \dot\theta_{i} = \omega_{i} + K r\sin(\psi-\theta_{i}).
     \label{eq:kuramoto-campo-medio}
 \end{equation}
-La ecuación \eqref{eq:kuramoto-campo-medio} pone de manifiesto que cada
-oscilador interactúa únicamente con el campo colectivo $(r, \psi)$, no
-directamente con los demás. La fuerza de arrastre efectiva sobre el oscilador
-$i$ es $Kr$, proporcional a la intensidad de acoplamiento y a la coherencia
-actual, lo que genera el mecanismo de retroalimentación positiva
-característico de la transición de sincronización.
+Cada oscilador interactúa solo con el campo colectivo $(r,\psi)$. La fuerza de
+arrastre $Kr$ crece con la coherencia, lo que da la retroalimentación positiva
+propia de la transición de sincronización.
 
 \subsection{Transición de sincronización}
 \label{subsec:transicion}
 
-En el límite $N \to \infty$ con distribución $g(\omega)$ unimodal y
-simétrica, el sistema exhibe una transición de fase continua en el parámetro
-$K$ \cite{acebron2005,pikovsky2001}:
-\begin{itemize}[noitemsep]
-  \item Para $K < K_{c}$: el único estado estacionario es el estado
-    incoherente $r = 0$.
-  \item Para $K > K_{c}$: surge un estado parcialmente coherente con $r > 0$.
-\end{itemize}
-El valor crítico general es
+En el límite $N\to\infty$, con $g(\omega)$ unimodal y simétrica y $K=NK_{ij}$, hay una
+transición continua en $K$ \cite{acebron2005,pikovsky2001}. Para $K<K_{c}$ el único
+estado estacionario es el incoherente, $r=0$; para $K>K_{c}$ aparece uno
+parcialmente coherente con $r>0$. El acoplamiento crítico es
 \begin{equation}
-    K_{c} = \frac{2}{\pi g(0)},
+    K_{c} = \frac{2}{\pi g(0)}.
     \label{eq:Kc}
 \end{equation}
-donde $g(0)$ es el valor de la densidad de frecuencias en su máximo.
-Para la distribución lorentziana de semi-ancho $\Delta$ se tiene
-$K_{c} = 2\Delta$ y $r = \sqrt{1 - K_{c}/K}$ para $K > K_{c}$; para la
-distribución gaussiana de varianza $\sigma^{2}$ se tiene
-$K_{c} = \sqrt{8/\pi}\,\sigma$. Cerca del umbral, $r \sim (K - K_{c})^{1/2}$,
-exponente característico de una transición de campo medio de segundo orden.
+Para una densidad lorentziana de semiancho $\Delta$ resulta $K_{c}=2\Delta$ y
+$r=\sqrt{1-K_{c}/K}$ si $K>K_{c}$; para una gaussiana de desvío $\sigma$,
+$K_{c}=\sqrt{8/\pi}\,\sigma$. Cerca del umbral $r\sim(K-K_{c})^{1/2}$, el
+exponente de una transición continua de campo medio.
 
 \begin{remark}[Papel de $r$ en el modelo computacional]
 \label{rem:r-computacional}
-El parámetro de orden $r$ cuantifica la coherencia global de la red y sirve
-como diagnóstico adicional del estado del sistema. En los capítulos
-siguientes, la clasificación se realiza mediante el valor de la fase de
-equilibrio de los osciladores de salida designados; $r$ no es la variable
-de decisión directa.
+En las redes entrenadas la clasificación no se decide con $r$ sino con las fases
+de equilibrio de los osciladores de salida. El parámetro de orden sirve como
+diagnóstico del estado de la red.
 \end{remark}
 
 % ============================================================
-\section{Formulación Energética}
-\label{sec:energia}
-% ============================================================
-
-\subsection{Sistema gradiente y función de energía}
-\label{subsec:sistema-gradiente}
-
-Cuando todos los osciladores de la red \eqref{eq:kuramoto-general} tienen la
-misma frecuencia natural ($\omega_{i} \equiv \omega$ para todo $i$), es
-posible eliminar $\omega$ pasando al marco rotante $\tilde{\theta}_{i} =
-\theta_{i} - \omega t$. En ese marco, la dinámica es
-\begin{equation}
-    \dot{\tilde{\theta}}_{i} = \sum_{j=1}^{N}
-    K_{ij}\sin(\tilde{\theta}_{j} - \tilde{\theta}_{i})
-    = -\frac{\partial E}{\partial \tilde{\theta}_{i}},
-    \label{eq:gradiente-tilde}
-\end{equation}
-donde la \emph{función de energía} es
-\begin{equation}
-    E(\theta) = -\frac{1}{2}\sum_{i=1}^{N}\sum_{j=1}^{N}
-    K_{ij}\cos(\theta_{i} - \theta_{j}).
-    \label{eq:energia}
-\end{equation}
-Para verificar \eqref{eq:gradiente-tilde} se calcula
-\begin{equation}
-    \frac{\partial E}{\partial \theta_{i}}
-    = \frac{1}{2}\sum_{j} K_{ij}\sin(\theta_{i} - \theta_{j})
-    + \frac{1}{2}\sum_{j} K_{ji}\sin(\theta_{i} - \theta_{j})
-    = \sum_{j} K_{ij}\sin(\theta_{i} - \theta_{j}),
-    \label{eq:grad-energia}
-\end{equation}
-donde se usó la simetría $K_{ij} = K_{ji}$ para combinar los dos
-sumandos. Se obtiene así $-\partial E/\partial\theta_{i} = \sum_{j}
-K_{ij}\sin(\theta_{j} - \theta_{i})$, que coincide con el miembro derecho de
-\eqref{eq:gradiente-tilde}. La simetría de $K$ es, por tanto, la condición
-necesaria y suficiente para que la dinámica sea un sistema gradiente
-(Proposición~\ref{prop:simetria-gradiente}).
-
-\subsection{Descenso monótono de la energía}
-\label{subsec:descenso}
-
-A lo largo de toda trayectoria del sistema gradiente \eqref{eq:gradiente-tilde}:
-\begin{equation}
-    \frac{dE}{dt} = \sum_{i} \frac{\partial E}{\partial \theta_{i}}\,\dot{\theta}_{i}
-    = -\sum_{i}\left(\frac{\partial E}{\partial \theta_{i}}\right)^{2}
-    = -\norm{\nabla E(\theta)}^{2} \leq 0,
-    \label{eq:lyapunov}
-\end{equation}
-con igualdad si y solo si $\nabla E(\theta) = 0$, es decir, en los puntos de
-equilibrio. La función $E$ es por tanto una función de Lyapunov estricta para
-la dinámica \eqref{eq:gradiente-tilde}: el sistema disipa energía
-monótonamente hasta alcanzar un equilibrio. Como $(\Scircle)^{N}$ es
-compacto, la hipótesis de coercividad está automáticamente satisfecha, y el
-principio de invariancia de LaSalle \cite{lasalle1960} garantiza que toda
-trayectoria converge al conjunto de puntos críticos de $E$.
-
-\begin{remark}[Restricción $\omega_{i} \equiv 0$]
-\label{rem:omega-cero}
-El descenso monótono de $E$ solo está garantizado cuando $\omega_{i} \equiv 0$
-en el marco rotante. Cuando las frecuencias relativas $\omega_{i}$ son
-heterogéneas y distintas de cero, la dinámica \eqref{eq:kuramoto-general} no
-es un sistema gradiente; $\dot{E}$ puede ser positiva y $E$ deja de ser
-función de Lyapunov. Esta restricción es estructural para la aplicabilidad
-de Equilibrium Propagation (Sección~\ref{sec:ep}), que requiere la
-convergencia a equilibrios de un sistema gradiente. En todos los experimentos
-computacionales de este trabajo se opera con $\omega_{i} \equiv 0$ para los
-osciladores libres (ocultos y de salida), conforme a esta exigencia.
-\end{remark}
-
-\subsection{Mínimos globales y locales}
-\label{subsec:minimos}
-
-Para el modelo de Kuramoto con acoplamiento uniforme $K_{ij} = K/N$ y
-$K > 0$, el mínimo global de \eqref{eq:energia} es el estado completamente
-sincronizado:
-\begin{equation}
-    E_{\min} = -\frac{K}{2N}\cdot N^{2} = -\frac{KN}{2},
-    \label{eq:emin}
-\end{equation}
-alcanzado cuando $\theta_{i} = \theta_{j}$ para todo $i, j$. En general,
-pueden existir mínimos locales correspondientes a configuraciones de bloqueo
-de fase parcial en las que la fuerza neta sobre cada oscilador es nula.
-Para la formulación \eqref{eq:energia} con pesos generales $K_{ij}$, la
-existencia y el número de mínimos locales dependen de la topología y de los
-valores de los pesos; su caracterización es relevante para el análisis de la
-capacidad computacional de la red.
-
-\subsection{Analogía con modelos energéticos}
-\label{subsec:analogia}
-
-La función de energía \eqref{eq:energia} tiene la misma estructura que el
-hamiltoniano del \emph{modelo XY clásico} de la mecánica estadística
-\cite{kosterlitz1973}:
-\begin{equation}
-    H_{\mathrm{XY}} = -\sum_{i < j} J_{ij}\cos(\theta_{i} - \theta_{j}),
-    \label{eq:hamiltoniano-XY}
-\end{equation}
-con la identificación $J_{ij} \leftrightarrow K_{ij}$. La diferencia
-principal reside en la dinámica: en la mecánica estadística de equilibrio el
-modelo XY se estudia con dinámica hamiltoniana de segundo orden o con
-dinámica de Langevin con temperatura finita; aquí la dinámica de Kuramoto es
-de primer orden (sistema gradiente, sin inercia) y determinista.
-
-La analogía con la red de Hopfield continua \cite{hopfield1982} es igualmente
-instructiva. La red de Hopfield minimiza la función de energía
-\begin{equation}
-    E_{\mathrm{Hopfield}}(s) = \frac{1}{2}\sum_{i} s_{i}^{2}
-    - \sum_{i < j} W_{ij}\,\rho(s_{i})\,\rho(s_{j})
-    - \sum_{i} b_{i}\,\rho(s_{i}),
-    \label{eq:energia-hopfield}
-\end{equation}
-donde $s_{i}$ son variables de estado reales, $W_{ij} = W_{ji}$ son los
-pesos sinápticos, $\rho$ es una función de activación no lineal y $b_{i}$
-son sesgos. La similitud estructural con \eqref{eq:energia} es directa: en
-ambos casos hay variables de estado (fases $\theta_{i}$ o voltajes $s_{i}$),
-pesos de acoplamiento simétricos ($K_{ij}$ o $W_{ij}$), y la dinámica
-desciende una función de energía cuadrática en los pesos de acoplamiento y
-no lineal en las activaciones. La diferencia es que en la red de Kuramoto
-las variables de estado son circulares ($\theta_{i} \in \Scircle$) y la no
-linealidad es el coseno; en la de Hopfield son reales y la no linealidad
-está en $\rho$. Esta correspondencia es la que permite trasladar, con las
-adaptaciones necesarias, el formalismo de EP —formulado originalmente para
-redes de Hopfield— a redes de osciladores de fase.
-
-% ============================================================
-\section{Redes de Osciladores: Topología y Sesgo}
-\label{sec:topologia}
-% ============================================================
-
-\subsection{Partición funcional de los nodos}
-\label{subsec:particion}
-
-En el contexto del aprendizaje supervisado, los osciladores de la red se
-particionan en tres grupos funcionales \cite{scellier2017,wang2021}:
-\begin{itemize}[noitemsep]
-  \item $V_{I}$: osciladores de \emph{entrada}, cuyas fases quedan fijadas
-    externamente al valor codificado desde el dato $x$. No evolucionan
-    durante la relajación.
-  \item $V_{H}$: osciladores \emph{ocultos}, que evolucionan libremente
-    bajo la dinámica de relajación y permiten representar transformaciones
-    no lineales de la entrada.
-  \item $V_{O}$: osciladores de \emph{salida}, que evolucionan libremente
-    y cuyo estado de equilibrio determina la predicción de la red.
-\end{itemize}
-Los osciladores libres son $V_{F} = V_{H} \cup V_{O}$, con
-$M_{F} = |V_{F}|$. La función de energía de la red, en la que solo los
-nodos libres actúan como variables dinámicas (los nodos de entrada son
-parámetros fijos), es
-\begin{equation}
-    E(\theta_{F};\, \theta_{I}, K, b) =
-    -\sum_{\{i,j\} \in \mathcal{E}} K_{ij}\cos(\theta_{i} - \theta_{j})
-    - \sum_{i \in V_{F}} b_{i}\cos\theta_{i},
-    \label{eq:energia-red}
-\end{equation}
-donde $\mathcal{E}$ es el conjunto de aristas del grafo de acoplamiento,
-$K_{ij}$ son los pesos (con $K_{ij} = K_{ji}$) y $b_{i}$ son los sesgos
-descritos en la sección siguiente. El sumatorio sobre $\{i,j\} \in \mathcal{E}$
-incluye todas las aristas, incluidas las que conectan nodos libres con nodos
-de entrada.
-
-\subsection{El sesgo como acoplamiento a un oscilador de referencia}
-\label{subsec:sesgo}
-
-El término de sesgo $-b_{i}\cos\theta_{i}$ en \eqref{eq:energia-red} tiene
-una interpretación estructural precisa: corresponde al acoplamiento del
-oscilador $i$ a un oscilador de referencia fijo con fase $\theta_{0} \equiv 0$.
-Explícitamente,
-\begin{equation}
-    -b_{i}\cos\theta_{i} = -b_{i}\cos(\theta_{i} - \theta_{0}),
-    \qquad \theta_{0} \equiv 0.
-    \label{eq:sesgo-referencia}
-\end{equation}
-De este modo, el sesgo no es un artificio externo, sino parte integral de la
-energía de acoplamiento: $b_{i}$ es el peso de la arista que une el oscilador
-$i$ al oscilador de referencia $\theta_{0}$. Esta interpretación es relevante
-para la regla de aprendizaje (Sección~\ref{subsec:regla-aprendizaje}): la
-actualización de $b_{i}$ sigue exactamente la misma regla que la
-actualización de cualquier $K_{ij}$.
-
-Los parámetros entrenables del sistema son, por tanto,
-\begin{equation}
-    \lambda = \bigl((K_{ij})_{\{i,j\} \in \mathcal{E}},\,
-              (b_{i})_{i \in V_{F}}\bigr)
-    \in \Lambda = \R^{|\mathcal{E}| + M_{F}}.
-    \label{eq:parametros}
-\end{equation}
-
-\subsection{Matriz de adyacencia y Laplaciano}
-\label{subsec:laplaciano}
-
-Sea $G = (V, \mathcal{E})$ el grafo no dirigido de acoplamiento, con
-$|V| = N$ nodos. La \emph{matriz de adyacencia ponderada} es
-$A \in \R^{N \times N}$ con $A_{ij} = K_{ij}$ si $\{i,j\} \in \mathcal{E}$
-y $A_{ij} = 0$ en caso contrario. La \emph{matriz de grados} es
-$D = \mathrm{diag}(d_{i})$, con $d_{i} = \sum_{j} A_{ij}$. El
-\emph{Laplaciano} del grafo es $L = D - A$, con las siguientes propiedades
-\cite{mohar1997}:
-\begin{itemize}[noitemsep]
-  \item $L$ es simétrica y semidefinida positiva cuando $K_{ij} \geq 0$.
-  \item El autovalor mínimo es $\lambda_{1} = 0$, con autovector
-    $\mathbf{1}/\sqrt{N}$ (dirección de movimiento colectivo uniforme).
-  \item La \emph{brecha espectral} $\lambda_{2} > 0$ (segundo autovalor más
-    pequeño) es positiva si y solo si el grafo es conexo; determina la tasa
-    de convergencia de perturbaciones transversales al modo sincronizado.
-\end{itemize}
-
-\subsection{Hessiana como Laplaciano aterrizado}
-\label{subsec:hessiana-laplaciano}
-
-En un equilibrio $\theta^{*} = (\theta_{F}^{*},\, \theta_{I})$ de la
-dinámica \eqref{eq:gradiente-tilde} sobre los nodos libres, la hessiana de
-$E$ restringida al bloque $V_{F}$ es \cite{schaub2012}:
-\begin{align}
-    H_{kl} &= -K_{kl}\cos(\theta_{k}^{*} - \theta_{l}^{*})\cdot
-               \mathbf{1}[\{k,l\} \in \mathcal{E}],
-               \quad k \neq l,
-    \label{eq:hessiana-fuera}\\
-    H_{kk} &= \sum_{j \neq k} K_{kj}\cos(\theta_{k}^{*} - \theta_{j}^{*})\cdot
-               \mathbf{1}[\{k,j\} \in \mathcal{E}]
-               + \underbrace{\sum_{i \in V_{I}} K_{ki}\cos(\theta_{k}^{*} - \theta_{i})
-               + b_{k}\cos\theta_{k}^{*}}_{g_{k}},
-    \label{eq:hessiana-diagonal}
-\end{align}
-donde los términos $g_{k}$ provienen de la influencia de los nodos fijos
-(entradas y oscilador de referencia) sobre los nodos libres. La estructura
-resultante es $H = L_{\mathrm{eff}} + G$, donde $L_{\mathrm{eff}}$ es el
-Laplaciano del subgrafo inducido por $V_{F}$ con pesos efectivos
-$A^{\mathrm{eff}}_{kl} = K_{kl}\cos(\theta_{k}^{*} - \theta_{l}^{*})$,
-y $G = \mathrm{diag}(g_{k})$ es la matriz diagonal de términos de
-\emph{aterrizado} provenientes de las conexiones a nodos fijos y al
-oscilador de referencia. Este \emph{Laplaciano aterrizado} es definido
-positivo bajo condiciones suficientes precisas (por ejemplo, si
-$A^{\mathrm{eff}}_{kl} \geq 0$ y $g_{k} > 0$ con el subgrafo conexo),
-garantizando la estabilidad exponencial del equilibrio.
-
-% ============================================================
-\section{Estabilidad de los Estados de Equilibrio}
-\label{sec:estabilidad}
-% ============================================================
-
-\subsection{Linealización alrededor de un equilibrio}
-\label{subsec:linealizacion}
-
-Sea $\theta_{F}^{*}$ un equilibrio de la dinámica \eqref{eq:gradiente-tilde}
-sobre los nodos libres, es decir, $\nabla_{\theta_{F}}
-E(\theta_{F}^{*}) = 0$. Escribiendo $\theta_{F}(t) = \theta_{F}^{*} + u(t)$
-con $\norm{u}$ pequeño, el sistema linealizado es
-\begin{equation}
-    \dot{u} = -H(\theta^{*})\, u + o(\norm{u}),
-    \label{eq:sistema-linealizado}
-\end{equation}
-donde $H(\theta^{*}) = \partial^{2}E/\partial\theta_{F}^{2}(\theta^{*})$ es
-la hessiana de la energía en el equilibrio. Como $H$ es simétrica, admite
-una base ortonormal de autovectores con autovalores reales
-$\lambda_{1} \leq \lambda_{2} \leq \cdots \leq \lambda_{M_{F}}$, y la
-solución del sistema lineal es
-\begin{equation}
-    u(t) = \sum_{k=1}^{M_{F}} c_{k}\, v_{k}\, e^{-\lambda_{k} t},
-    \label{eq:solucion-lineal}
-\end{equation}
-donde $v_{k}$ son los autovectores de $H$ y $c_{k} = v_{k}^{\top} u(0)$.
-
-\begin{proposition}[Criterio espectral de estabilidad]
-\label{prop:estabilidad-espectral}
-Sea $\theta_{F}^{*}$ un equilibrio aislado y $H$ la hessiana de $E$ en dicho
-equilibrio.
-\begin{enumerate}[label=(\alph*),noitemsep]
-  \item Si $H \succ 0$, entonces $\theta_{F}^{*}$ es un mínimo local
-    estricto de $E$ y un equilibrio exponencialmente estable de
-    \eqref{eq:gradiente-tilde}.
-  \item Si $H$ tiene algún autovalor negativo, $\theta_{F}^{*}$ es inestable.
-  \item Si $H \succeq 0$ pero singular, la estabilidad depende de los
-    términos de orden superior.
-\end{enumerate}
-La tasa de convergencia local hacia el equilibrio estable viene determinada
-por $\lambda_{\min}(H) > 0$: la perturbación decae como $e^{-\lambda_{\min} t}$.
-Cuando $\lambda_{\min}$ es pequeño, la convergencia se vuelve lenta
-(\emph{critical slowing down}), con implicaciones directas para el costo
-computacional de las relajaciones en EP.
-\end{proposition}
-
-\subsection{Master Stability Function}
-\label{subsec:msf}
-
-La \emph{Master Stability Function} (MSF), introducida por Pecora y Carroll
-\cite{pecora1998}, es una herramienta para analizar la estabilidad
-transversal de la variedad de sincronización completa en redes de osciladores
-idénticos con una única función de acoplamiento y constante global $\sigma$.
-En esa formulación, la estabilidad transversal puede expresarse como función
-de un parámetro complejo $\sigma\lambda_{m}$, donde $\lambda_{m}$ son los
-autovalores del Laplaciano de la red; la función maestra calcula una sola
-vez el mayor exponente de Lyapunov transversal para cada valor de
-$\sigma\lambda_{m}$.
-
-En el marco de este trabajo, las condiciones de la MSF clásica no se
-satisfacen directamente: los osciladores son heterogéneos (distintos pesos
-de acoplamiento y sesgos), el estado relevante no es la variedad de
-sincronización completa sino estados del tipo \emph{winner-take-all}, y no
-existe una constante $\sigma$ factorizable. Lo que se conserva del espíritu
-de la MSF es el análisis de estabilidad mediante el espectro de la hessiana
-$H$ alrededor del equilibrio alcanzado por relajación, según la
-Proposición~\ref{prop:estabilidad-espectral}. La conexión con el Laplaciano
-de la red es la descrita en las
-ecuaciones~\eqref{eq:hessiana-fuera}--\eqref{eq:hessiana-diagonal}.
-
-% ============================================================
-\section{Extensiones del Modelo de Kuramoto}
+\section{Extensiones del modelo}
 \label{sec:extensiones}
 % ============================================================
 
 \subsection{Modelo de Sakaguchi--Kuramoto}
 \label{subsec:sakaguchi}
 
-Sakaguchi y Kuramoto extendieron el modelo original incorporando un
-desfase $\alpha$ en la función de acoplamiento \cite{sakaguchi1986}:
+Sakaguchi y Kuramoto incorporaron un desfase $\alpha$ en el acoplamiento
+\cite{sakaguchi1986}, que es \eqref{eq:convencion-acoplamiento} con $K_{ij}=K/N$:
 \begin{equation}
-    \dot{\theta}_{i} = \omega_{i} + \frac{K}{N}
-    \sum_{j=1}^{N} \sin(\theta_{j} - \theta_{i} - \alpha),
-    \qquad \alpha \in (-\pi, \pi].
+    \dot\theta_{i} = \omega_{i} + \frac{K}{N}\sum_{j=1}^{N}\sin(\theta_{j}-\theta_{i}-\alpha),
+    \qquad \alpha\in(-\pi,\pi].
     \label{eq:sakaguchi-kuramoto}
 \end{equation}
-El parámetro $\alpha$ surge naturalmente de la teoría de reducción de fase
-cuando la función de acoplamiento promediada $\Gamma(\phi)$ retiene tanto el
-seno como el coseno de $\phi$ (coeficientes $a_{1}$ y $b_{1}$ no nulos en
-\eqref{eq:fourier-gamma}):
+El desfase aparece en la reducción de fase cuando $\Gamma$ conserva tanto el seno
+como el coseno del primer armónico:
 \begin{equation}
-    \Gamma(\phi) = a_{1}\sin\phi + b_{1}\cos\phi
-    = \sqrt{a_{1}^{2} + b_{1}^{2}}\,\sin(\phi - \alpha),
-    \qquad \tan\alpha = -b_{1}/a_{1}.
+    \Gamma(\phi) = A_{1}\sin\phi + B_{1}\cos\phi
+    = \sqrt{A_{1}^{2}+B_{1}^{2}}\,\sin(\phi-\alpha),
+    \qquad \tan\alpha=-B_{1}/A_{1}.
     \label{eq:gamma-alpha}
 \end{equation}
-El caso $\alpha = 0$ recupera \eqref{eq:kuramoto}; para $|\alpha| < \pi/2$
-el umbral crítico se modifica a $K_{c}(\alpha) = K_{c}(0)/\cos\alpha$. La
-presencia de $\alpha$ introduce una componente reactiva en el acoplamiento
-que desplaza la frecuencia del estado sincronizado. Para
-\eqref{eq:sakaguchi-kuramoto} con $\alpha \neq 0$, la dinámica no es un
-sistema gradiente; la aplicabilidad de EP queda por tanto condicionada al
-caso $\alpha = 0$, que es la elección adoptada en este trabajo.
+Con $\alpha=0$ se recupera \eqref{eq:kuramoto}. Para $|\alpha|<\pi/2$ y
+frecuencias lorentzianas el umbral pasa a ser $K_{c}(\alpha)=K_{c}(0)/\cos\alpha$,
+y el estado sincronizado adquiere una frecuencia distinta de la media de las
+naturales. Con $\alpha\neq 0$ la dinámica deja de ser un sistema gradiente, pues
+la jacobiana pierde la simetría del caso anterior, y EP deja de ser aplicable
+sin reformular. Por eso todo el trabajo se hace con $\alpha=0$.
 
-\subsection{Modelo de Stuart--Landau}
+\subsection{Oscilador de Stuart--Landau}
 \label{subsec:stuart-landau}
 
-El oscilador de Stuart--Landau es la forma normal de cualquier oscilador en
-la vecindad de una bifurcación de Hopf supercrítica \cite{kuznetsov1998}.
-En forma compleja,
+El oscilador de Stuart--Landau es la forma normal de un sistema cerca de una
+bifurcación de Hopf supercrítica \cite{kuznetsov1998}:
 \begin{equation}
-    \dot{z}_{i} = (\lambda + i\omega_{i})\,z_{i} - |z_{i}|^{2}\,z_{i},
+    \dot{z}_{i} = (a+\mathrm{i}\omega_{i})\,z_{i}-|z_{i}|^{2}z_{i},
+    \qquad z_{i}\in\mathbb{C}.
     \label{eq:stuart-landau}
 \end{equation}
-donde $z_{i} \in \mathbb{C}$, $\lambda \in \R$ controla la distancia a la
-bifurcación y $\omega_{i}$ es la frecuencia natural. Escribiendo
-$z_{i} = A_{i}(t)\,e^{i\varphi_{i}(t)}$:
-\begin{align}
-    \dot{A}_{i} &= (\lambda - A_{i}^{2})\,A_{i},
-    \label{eq:amplitud-SL}\\
-    \dot{\varphi}_{i} &= \omega_{i}.
-    \label{eq:fase-SL}
-\end{align}
-Para $\lambda > 0$ existe un ciclo límite estable de radio
-$A^{*} = \sqrt{\lambda}$; para $\lambda < 0$ el único atractor es el origen.
-Con acoplamiento difusivo complejo $\mu = |\mu|e^{i\beta}$ y en el límite de
-ciclo límite bien desarrollado ($A_{i} \approx \sqrt{\lambda}$), la dinámica
-de fase se reduce a \cite{kuramoto1984}:
+Con $z_{i}=R_{i}\mathrm{e}^{\mathrm{i}\varphi_{i}}$ se separan
+$\dot R_{i}=(a-R_{i}^{2})R_{i}$ y $\dot\varphi_{i}=\omega_{i}$. Para $a>0$ hay un
+ciclo límite estable de radio $\sqrt{a}$; para $a<0$ el único atractor es el
+origen. Con acoplamiento difusivo complejo $\mu\,\mathrm{e}^{-\mathrm{i}\alpha}$ ($\mu>0$) entre
+todos los pares y amplitud esclavizada ($a\gg\mu$), la fase obedece
 \begin{equation}
-    \dot{\theta}_{i} = \omega_{i} + \frac{|\mu|}{N}
-    \sum_{j=1}^{N} \sin(\theta_{j} - \theta_{i} + \beta)
-    - \frac{|\mu|}{N}\sum_{j=1}^{N}\sin(\beta),
+    \dot\theta_{i} = \omega_{i}+\mu\sin\alpha + \frac{\mu}{N}\sum_{j=1}^{N}\sin(\theta_{j}-\theta_{i}-\alpha),
     \label{eq:fase-SL-reducida}
 \end{equation}
-que, absorbiendo el término constante en $\omega_{i}$ e identificando
-$K = |\mu|$, reproduce el modelo de Sakaguchi--Kuramoto
-\eqref{eq:sakaguchi-kuramoto} con $\alpha = -\beta$. El modelo de
-Stuart--Landau proporciona así la justificación microscópica más directa
-de la truncación al primer armónico: la aproximación $\Gamma(\phi) \approx
-K\sin\phi$ es exacta para osciladores de Stuart--Landau en el límite
-$\lambda \to \infty$. En este trabajo, el modelo de Stuart--Landau sirve
-principalmente como motivación de la reducción al modelo de Kuramoto y como
-referencia para el régimen en que dicha reducción es válida; el marco
-computacional adoptado opera directamente sobre el modelo de fase reducido
-\eqref{eq:kuramoto-general}.
+es decir, el modelo de Sakaguchi--Kuramoto \eqref{eq:sakaguchi-kuramoto} con
+$K=\mu$ y frecuencias desplazadas en una constante. El paso intermedio está en el
+Apéndice~\ref{ap:deducciones}. Stuart--Landau justifica así la truncación al
+primer armónico, que aquí es exacta para amplitud fija, y delimita su validez:
+cerca de $a=0$ la amplitud deja de estar esclavizada y la reducción falla. El
+trabajo opera directamente sobre el modelo de fase.
 
 % ============================================================
-\section{Computación Basada en Sistemas de Energía}
+\section{Formulación energética}
+\label{sec:energia}
+% ============================================================
+
+\subsection{Sistema gradiente y función de energía}
+\label{subsec:sistema-gradiente}
+
+Sean $\omega_{i}\equiv\omega$ para todo $i$ y pesos simétricos. En el marco
+rotante $\tilde\theta_{i}=\theta_{i}-\omega t$ la dinámica \eqref{eq:kuramoto-general} es
+\begin{equation}
+    \dot{\tilde\theta}_{i} = \sum_{j}K_{ij}\sin(\tilde\theta_{j}-\tilde\theta_{i})
+    = -\frac{\partial E}{\partial\tilde\theta_{i}},
+    \label{eq:gradiente-tilde}
+\end{equation}
+con la energía
+\begin{equation}
+    E(\btheta) = -\sum_{i<j}K_{ij}\cos(\theta_{i}-\theta_{j}).
+    \label{eq:energia}
+\end{equation}
+En efecto, cada par aparece una vez y $\partial E/\partial\theta_{i}=\sum_{j}
+K_{ij}\sin(\theta_{i}-\theta_{j})$, con la simetría usada para reunir los dos
+pares que contienen a $i$. Por \eqref{eq:lyapunov}, $E$ decrece a lo largo de las
+trayectorias y, como el toro es compacto, la trayectoria converge al conjunto de
+puntos críticos de $E$.
+
+\begin{remark}[Restricción $\omega_{i}\equiv 0$]
+\label{rem:omega-cero}
+Con frecuencias heterogéneas, el término $\omega_{i}\theta_{i}$ no define una función
+en el toro, la dinámica no es un sistema gradiente y $\dot E$ puede ser positiva.
+Esta restricción es estructural para EP (Sección~\ref{sec:ep}), que requiere
+convergencia a equilibrios de un sistema gradiente. En todos los experimentos los
+osciladores libres, ocultos y de salida, tienen $\omega_{i}=0$ en el marco de
+referencia elegido.
+\end{remark}
+
+\subsection{Mínimos}
+\label{subsec:minimos}
+
+Con acoplamiento uniforme $K_{ij}=K/N$ y $K>0$, el mínimo global de
+\eqref{eq:energia} es el estado sincronizado,
+\begin{equation}
+    E_{\min}=-\frac{K}{N}\binom{N}{2}=-\frac{K(N-1)}{2},
+    \label{eq:emin}
+\end{equation}
+alcanzado con todas las fases iguales. En general existen mínimos locales que
+corresponden a bloqueos parciales de fase; su número y su profundidad dependen de
+la topología y de los pesos, y condicionan la capacidad computacional de la red.
+
+\subsection{Analogía con modelos de la física y del aprendizaje}
+\label{subsec:analogia}
+
+La energía \eqref{eq:energia} es la del modelo XY clásico de la mecánica
+estadística \cite{kosterlitz1973}, con espines continuos sobre el círculo,
+\begin{equation}
+    E_{\mathrm{XY}} = -\sum_{i<j}J_{ij}\cos(\theta_{i}-\theta_{j}),
+    \label{eq:hamiltoniano-XY}
+\end{equation}
+con $J_{ij}=K_{ij}$. Difiere en la dinámica: el modelo XY se estudia en equilibrio con
+evolución hamiltoniana o de Langevin a temperatura finita, mientras que la de
+Kuramoto es de primer orden, sin inercia y determinista. No es el modelo de Ising,
+que tiene espines binarios; la conexión con Ising aparece solo si una fuerza
+adicional obliga a las fases a tomar los valores $0$ y $\pi$.
+
+La red de Hopfield continua \cite{hopfield1982} minimiza una energía de estructura
+parecida,
+\begin{equation}
+    E_{\mathrm{H}}(s) = \frac{1}{2}\sum_{i}s_{i}^{2}
+    -\sum_{i<j}W_{ij}\,\rho(s_{i})\rho(s_{j}) - \sum_{i}b_{i}\rho(s_{i}),
+    \label{eq:energia-hopfield}
+\end{equation}
+con estados reales $s_{i}$, pesos simétricos $W_{ij}$, una activación no lineal
+$\rho$ y sesgos $b_{i}$. En ambos casos hay pesos simétricos y una dinámica que
+desciende una energía lineal en los pesos. Cambia el dominio, que aquí es circular,
+y la no linealidad, que aquí es el coseno. Esta correspondencia permite trasladar
+a osciladores el formalismo de EP, formulado originalmente para redes de tipo
+Hopfield \cite{scellier2017}.
+
+% ============================================================
+\section{Redes con entradas, salidas y sesgo}
+\label{sec:topologia}
+% ============================================================
+
+\subsection{Partición funcional de los nodos}
+\label{subsec:particion}
+
+Para el aprendizaje supervisado los osciladores se dividen en tres grupos
+\cite{scellier2017,wang2024}. Los de entrada, $V_{I}$, tienen la fase fijada desde
+el dato $x$ y no evolucionan durante la relajación. Los ocultos, $V_{H}$, evolucionan
+libremente y permiten transformaciones no lineales de la entrada. Los de salida,
+$V_{O}$, también evolucionan libremente y su equilibrio determina la predicción.
+Los osciladores libres son $V_{F}=V_{H}\cup V_{O}$, con $M_{F}=|V_{F}|$.
+
+La energía de la red, en la que solo los nodos libres son variables dinámicas, es
+\begin{equation}
+    E(\btheta_{F};\btheta_{I},\blambda) =
+    -\sum_{\{i,j\}\in\mathcal{E}}K_{ij}\cos(\theta_{i}-\theta_{j})
+    -\sum_{i\in V_{F}}b_{i}\cos\theta_{i},
+    \label{eq:energia-red}
+\end{equation}
+donde $\mathcal{E}$ es el conjunto de aristas del grafo de acoplamiento, con
+$K_{ij}=K_{ji}$, y la suma incluye las aristas entre nodos libres y nodos de
+entrada.
+
+\subsection{El sesgo como acoplamiento a una referencia}
+\label{subsec:sesgo}
+
+El término $-b_{i}\cos\theta_{i}$ equivale al acoplamiento de $i$ con un oscilador
+de referencia fijo en $\theta_{0}\equiv 0$:
+\begin{equation}
+    -b_{i}\cos\theta_{i} = -b_{i}\cos(\theta_{i}-\theta_{0}),
+    \qquad \theta_{0}\equiv 0.
+    \label{eq:sesgo-referencia}
+\end{equation}
+El sesgo es, pues, el peso de la arista que une $i$ con la referencia, y se actualiza
+con la misma regla que cualquier $K_{ij}$ (Sección~\ref{subsec:regla-aprendizaje}).
+Los parámetros entrenables son
+\begin{equation}
+    \blambda = \bigl((K_{ij})_{\{i,j\}\in\mathcal{E}},\,(b_{i})_{i\in V_{F}}\bigr)
+    \in\R^{|\mathcal{E}|+M_{F}}.
+    \label{eq:parametros}
+\end{equation}
+
+\subsection{Simetría de fase global}
+\label{subsec:simetria-global}
+
+Sin sesgos, la energía depende solo de diferencias de fase y es invariante bajo
+$\btheta\mapsto\btheta+c\mathbf{1}$ para todo $c\in\R$, con cualquier grafo y cualquier
+peso. Las consecuencias son dos. Primero, la hessiana tiene siempre el autovalor
+nulo con autovector $\mathbf{1}$, de modo que ningún equilibrio es definido positivo
+sobre el toro completo; el sesgo, o las entradas fijas, rompen la simetría. Segundo,
+para $c=\pi$ la simetría es compatible con la codificación binaria de entradas
+$\{0,\pi\}$, y eso limita qué puede leerse de una arquitectura sin sesgo: si el
+equilibrio de la entrada invertida es el equilibrio original desplazado en $\pi$,
+ninguna decodificación absoluta de la fase de salida resuelve XOR. El
+enunciado preciso y su alcance se demuestran en el Apéndice~\ref{ap:deducciones}.
+
+\subsection{Laplaciano del grafo}
+\label{subsec:laplaciano}
+
+Sea $G=(V,\mathcal{E})$ el grafo no dirigido de acoplamiento con $|V|=N$, y sea
+$\mathbf{K}=(K_{ij})$ su matriz de pesos, nula fuera de $\mathcal{E}$. Con la matriz
+de grados $D=\mathrm{diag}(d_{i})$, $d_{i}=\sum_{j}K_{ij}$, el laplaciano es
+$L=D-\mathbf{K}$ \cite{mohar1997}. Para $K_{ij}\geq 0$ es simétrico y semidefinido
+positivo, su autovalor mínimo es $\ell_{1}=0$ con autovector $\mathbf{1}/\sqrt{N}$, y
+la brecha espectral $\ell_{2}$ es positiva si y solo si el grafo es conexo.
+
+\subsection{Hessiana como laplaciano con conexión a tierra}
+\label{subsec:hessiana-laplaciano}
+
+En un equilibrio $\btheta^{*}=(\btheta_{F}^{*},\btheta_{I})$ de los nodos libres, las
+segundas derivadas de \eqref{eq:energia-red} son
+\begin{align}
+    H_{kl} &= -K_{kl}\cos(\theta_{k}^{*}-\theta_{l}^{*}),
+    \qquad k\neq l,\ \{k,l\}\in\mathcal{E},
+    \label{eq:hessiana-fuera}\\
+    H_{kk} &= \sum_{j\in V_{F}\setminus\{k\}}K_{kj}\cos(\theta_{k}^{*}-\theta_{j}^{*})
+    + g_{k},\qquad
+    g_{k}=\sum_{i\in V_{I}}K_{ki}\cos(\theta_{k}^{*}-\theta_{i})+b_{k}\cos\theta_{k}^{*},
+    \label{eq:hessiana-diagonal}
+\end{align}
+y $H_{kl}=0$ si $\{k,l\}\notin\mathcal{E}$. Por tanto $H=L_{\mathrm{ef}}+G$, donde
+$L_{\mathrm{ef}}$ es el laplaciano del subgrafo inducido por $V_{F}$ con pesos efectivos
+$K^{\mathrm{ef}}_{kl}=K_{kl}\cos(\theta_{k}^{*}-\theta_{l}^{*})$, y
+$G=\mathrm{diag}(g_{k})$ recoge las conexiones a nodos fijos y a la referencia. Para
+cualquier vector $u$,
+\begin{equation}
+    u^{\top}Hu=\sum_{\{k,l\}}K^{\mathrm{ef}}_{kl}(u_{k}-u_{l})^{2}+\sum_{k}g_{k}u_{k}^{2},
+    \label{eq:dirichlet}
+\end{equation}
+de donde $H\succ 0$ si $K^{\mathrm{ef}}_{kl}\geq 0$, $g_{k}\geq 0$ y, en cada
+componente conexa del subgrafo libre, algún $g_{k}>0$. Los pesos efectivos pueden
+ser negativos cuando dos fases conectadas difieren en más de $\pi/2$, y entonces la
+condición deja de ser suficiente. Las conexiones a tierra son las que aseguran la
+definitud: sin ellas $G=0$ y aparece el modo nulo de la
+Sección~\ref{subsec:simetria-global}.
+
+% ============================================================
+\section{Estabilidad de la red y función maestra de estabilidad}
+\label{sec:estabilidad}
+% ============================================================
+
+La Proposición~\ref{prop:estabilidad-espectral}, aplicada a la hessiana de
+\eqref{eq:hessiana-fuera}--\eqref{eq:hessiana-diagonal}, da el criterio de
+estabilidad de un equilibrio alcanzado por relajación. La tasa de convergencia
+local es $\nu_{1}(H)$, el menor autovalor de $H$.
+
+La función maestra de estabilidad (MSF), de Pecora y Carroll \cite{pecora1998},
+analiza la estabilidad transversal de la variedad de sincronización completa en
+redes de osciladores idénticos con una sola función de acoplamiento y una constante
+global $\sigma$. La estabilidad depende entonces de $\sigma\ell_{m}$, con $\ell_{m}$ los
+autovalores del laplaciano, y el mayor exponente de Lyapunov transversal se calcula
+una sola vez como función de ese argumento (formulación en el
+Apéndice~\ref{ap:deducciones}). Las redes de esta tesina no cumplen esas
+condiciones: los pesos y los sesgos son heterogéneos, los estados relevantes son del
+tipo ganador único y no sincronización completa, y no hay una constante global
+factorizable. Lo que se conserva de la MSF es la idea de decidir la estabilidad
+con el espectro de una matriz ligada al laplaciano, aquí la hessiana $H$. No se
+trata de un caso particular de la MSF sino del criterio lineal estándar para
+sistemas gradiente.
+
+% ============================================================
+\section{Cómputo con sistemas de energía}
 \label{sec:computo}
 % ============================================================
 
-\subsection{Dinámica como proceso de optimización}
+\subsection{Dinámica como optimización}
 \label{subsec:dinamica-optimizacion}
 
-Cuando la dinámica de una red satisface \eqref{eq:gradiente-tilde}, la
-evolución del sistema es matemáticamente equivalente a un proceso de descenso
-de gradiente continuo sobre la función de energía $E(\theta)$. El sistema
-converge, bajo las condiciones del principio de invariancia de LaSalle, al
-conjunto de mínimos locales de $E$. Cada condición inicial determina, a
-través de la cuenca de atracción en la que cae, a qué mínimo converge la
-trayectoria.
+Si la dinámica cumple \eqref{eq:gradiente-tilde}, la evolución es un descenso de
+gradiente continuo sobre $E$ en el toro $(\Scircle)^{M_{F}}$, con las fases de
+entrada fijas. Cada condición inicial conduce, según la cuenca de atracción en la
+que cae, a un mínimo local. El equilibrio alcanzado es la inferencia de la red para
+la entrada $x$. Si los pesos se eligen de modo que ese mínimo sea la respuesta
+correcta para cada entrada, la red resuelve el problema supervisado. Así, (i)~el
+diseño de $E$, o sea de los pesos, determina qué problema se resuelve, y (ii)~el
+aprendizaje debe ajustar $K_{ij}$ y $b_{i}$ para que el mínimo alcanzado desde
+condiciones iniciales típicas sea el correcto.
 
-Más precisamente: el proceso de relajación de la red hacia el equilibrio
-$\theta^{*}$ es un proceso de minimización del funcional $E$ sobre el toro
-$(\Scircle)^{M_{F}}$ con la métrica del flujo gradiente, sujeto a la
-condición de que las fases de entrada $\theta_{I}$ están fijadas. El punto
-de equilibrio al que converge la dinámica es la \emph{inferencia} del sistema
-para la entrada $x$. Si los pesos $K_{ij}$ se eligen de modo que el mínimo
-alcanzado corresponda a la respuesta correcta para cada entrada, la red
-resuelve el problema de aprendizaje supervisado.
-
-\subsection{Conexión con el modelo de Hopfield}
+\subsection{Relación con Hopfield}
 \label{subsec:conexion-hopfield}
 
-Hopfield mostró en 1982 que una red de neuronas con pesos simétricos y
-actualización asíncrona minimiza una función de energía cuadrática
-\cite{hopfield1982}. La red de osciladores de fase estudiada en este trabajo
-es la contraparte continua y en tiempo continuo de ese resultado: los pesos
-sinápticos $W_{ij}$ de Hopfield corresponden a los pesos de acoplamiento
-$K_{ij}$ de Kuramoto, y la función de activación no lineal $\rho$ es
-reemplazada por el coseno de la diferencia de fases.
-
-La capacidad computacional de las redes de Hopfield está acotada: el número
-de patrones que pueden almacenarse como mínimos de la energía crece
-linealmente con $N$, con una constante pequeña ($\approx 0.138N$ en la
-variante clásica \cite{amit1985}). En las redes de osciladores de fase, el
-espacio de estados es $(\Scircle)^{N}$ (un toro $N$-dimensional) en lugar
-de $\{-1, +1\}^{N}$, lo que permite en principio representar una variedad
-más rica de configuraciones, pero introduce también complejidad adicional en
-la estructura del paisaje de energía. La caracterización de la capacidad
-computacional de redes de osciladores entrenadas mediante EP es una de las
-cuestiones abordadas en los capítulos de experimentos computacionales.
-
-\subsection{El principio de dinámica como cómputo}
-\label{subsec:principio-computo}
-
-Dado un problema de decisión codificado en la función de energía
-$E(\theta; K, b)$, el sistema converge desde una condición inicial
-$\theta(0)$ a un mínimo local $\theta^{*}$ que satisface
-$\nabla E(\theta^{*}) = 0$. La solución al problema se lee sobre el estado
-de equilibrio $\theta^{*}$; su corrección depende de que el mínimo alcanzado
-corresponda al mínimo global (o a un mínimo local con el significado correcto)
-de $E$.
-
-Este principio tiene dos implicaciones para el diseño del sistema: (i)~el
-diseño de la función de energía (equivalente al diseño de los pesos $K_{ij}$)
-determina qué problema se resuelve, y (ii)~el mecanismo de aprendizaje debe
-ajustar $K_{ij}$ de modo que el mínimo alcanzado desde condiciones iniciales
-típicas corresponda a la respuesta correcta para cada entrada. El algoritmo
-de Equilibrium Propagation, desarrollado en la sección siguiente, es el
-mecanismo de aprendizaje adoptado para este ajuste.
+Hopfield mostró que una red de neuronas con pesos simétricos y actualización
+asíncrona minimiza una energía \cite{hopfield1982}. La red de fases es su análogo en
+tiempo continuo, con el coseno de la diferencia de fases en lugar de la activación.
+La capacidad de una red de Hopfield clásica está acotada: los patrones
+almacenables crecen linealmente con $N$, con una constante cercana a $0{,}14$
+\cite{amit1985}. En osciladores el espacio de estados es un toro y no
+$\{-1,+1\}^{N}$, lo que permite en principio configuraciones más variadas, a costa
+de un paisaje de energía más difícil de caracterizar.
 
 % ============================================================
 \section{Equilibrium Propagation}
 \label{sec:ep}
 % ============================================================
 
-\subsection{Motivación y contexto}
+\subsection{Motivación}
 \label{subsec:ep-motivacion}
 
-El algoritmo de retropropagación del error (\emph{backpropagation}, BP)
-calcula el gradiente de una función de pérdida respecto a los parámetros de
-una red mediante la aplicación explícita de la regla de la cadena sobre el
-grafo computacional dirigido que define el mapeo de propagación hacia
-adelante. Esta construcción presupone la existencia de un grafo acíclico y
-de un mecanismo de propagación hacia atrás estructuralmente distinto del
-mecanismo de inferencia.
+La retropropagación (BP) calcula el gradiente de una pérdida aplicando la regla de
+la cadena sobre el grafo computacional dirigido del paso hacia adelante, y
+necesita un paso hacia atrás distinto del de inferencia. Eso encaja mal con
+sustratos analógicos cuya dinámica es la evolución continua hacia un atractor, donde
+no hay grafo dirigido ni un modo físico directo de propagar el error en sentido
+inverso. Equilibrium Propagation, de Scellier y Bengio \cite{scellier2017}, obtiene
+el aprendizaje comparando dos equilibrios de la misma dinámica de relajación.
 
-Esta estructura es difícil de implementar en sistemas físicos analógicos
-cuya dinámica no es una secuencia discreta de capas, sino la evolución
-continua de un sistema dinámico hacia un atractor. En tales sustratos no
-existe una noción natural de grafo computacional dirigido ni un mecanismo
-físico directo para propagar señales de error en sentido inverso.
-
-Equilibrium Propagation, introducido por Scellier y Bengio \cite{scellier2017},
-reformula el aprendizaje como la comparación entre dos estados de equilibrio
-de la misma dinámica física de relajación, evitando la necesidad de un
-circuito de retropropagación distinto del circuito de inferencia.
-
-\subsection{Marco formal: modelos basados en energía}
+\subsection{Marco formal}
 \label{subsec:ep-marco}
 
-Sea $s \in \R^{n}$ el vector de estado de las variables libres del sistema
-(unidades ocultas y de salida) y $\theta \in \R^{p}$ el vector de parámetros
-entrenables. Un \emph{modelo basado en energía} es un sistema gobernado por
-una función de energía $E_{\theta}\colon \R^{n} \to \R$ de clase $C^{2}$ en
-$(s, \theta)$, con dinámica de relajación:
+Sea $\bs\in\R^{n}$ el estado de las variables libres y $\blambda\in\R^{p}$ el vector de
+parámetros, con componentes $\lambda_{a}$. Un modelo basado en energía es una función
+$E_{\blambda}(\bs)$ de clase $C^{2}$ en $(\bs,\blambda)$ con dinámica de relajación
 \begin{equation}
-    \frac{ds}{dt} = -\frac{\partial E_{\theta}}{\partial s}(s(t)).
+    \dot{\bs} = -\frac{\partial E_{\blambda}}{\partial \bs}(\bs).
     \label{eq:relajacion}
 \end{equation}
-Un estado $s^{*}$ con $\partial E_{\theta}/\partial s(s^{*}) = 0$ se denomina
-\emph{equilibrio}; si además la hessiana $\partial^{2}E_{\theta}/\partial
-s^{2}(s^{*})$ es definida positiva, $s^{*}$ es un mínimo local aislado y
-exponencialmente estable de \eqref{eq:relajacion}
-(Proposición~\ref{prop:estabilidad-espectral}). Como $E_{\theta}$ es función
-de Lyapunov para \eqref{eq:relajacion}
-($dE_{\theta}/dt = -\norm{\nabla_{s}E_{\theta}}^{2} \leq 0$), en espacios
-compactos como $(\Scircle)^{M_{F}}$ el principio de invariancia de LaSalle
-\cite{lasalle1960} garantiza la convergencia al conjunto de puntos críticos.
+Un equilibrio $\bs^{*}$ anula el gradiente; si la hessiana es definida positiva es
+un mínimo local aislado y exponencialmente estable
+(Proposición~\ref{prop:estabilidad-espectral}). Sobre espacios compactos como
+$(\Scircle)^{M_{F}}$ la convergencia al conjunto de puntos críticos está asegurada
+por LaSalle; en $\R^{n}$ requiere además coercividad de $E_{\blambda}$.
 
 \subsection{Energía perturbada y las dos fases}
 \label{subsec:ep-fases}
 
-Dado un par $(x, y)$ de entrada y objetivo, sea $C(s, y)$ la función de costo
-que mide la discrepancia entre el estado de las unidades de salida $V_{O}$ y
-el objetivo $y$. Se exige que $C$ sea de clase $C^{2}$ en $s$ y que no
-dependa explícitamente de los parámetros $\theta$. La \emph{energía
-perturbada} es
+Para un par $(x,y)$ de entrada y objetivo, sea $C(\bs,y)$ una función de costo de
+clase $C^{2}$ en $\bs$ que no depende de $\blambda$. La energía perturbada es
 \begin{equation}
-    F_{\beta}(s, \theta) = E_{\theta}(s) + \beta\, C(s, y), \qquad \beta \in \R.
+    F_{\beta}(\bs,\blambda) = E_{\blambda}(\bs)+\beta\,C(\bs,y),\qquad\beta\in\R.
     \label{eq:energia-perturbada}
 \end{equation}
-El parámetro $\beta$, denominado \emph{intensidad de nudging}, cuantifica
-cuánto se permite que el objetivo $y$ sesgue el equilibrio del sistema
-respecto de su relajación natural. No debe confundirse con la tasa de
-aprendizaje $\eta$: $\beta$ actúa \emph{dentro} de una relajación
-(modificando la dinámica instantánea), mientras que $\eta$ actúa
-\emph{entre} relajaciones (actualizando los parámetros).
+El parámetro $\beta$, la intensidad de \emph{nudging}, mide cuánto se deja que el
+objetivo sesgue el equilibrio dentro de una relajación; la tasa de aprendizaje
+$\eta$ actúa en cambio entre relajaciones, al actualizar los parámetros.
 
-Las dos fases de EP se definen del modo siguiente.
-
-\smallskip
-\noindent\textbf{Fase libre} ($\beta = 0$). El sistema evoluciona bajo
-\eqref{eq:relajacion} sin ninguna influencia de $y$, hasta alcanzar el
-equilibrio
+En la fase libre ($\beta=0$) el sistema relaja hasta el equilibrio
 \begin{equation}
-    s^{0}(\theta):\quad \frac{\partial E_{\theta}}{\partial s}(s^{0}(\theta)) = 0.
+    \bs^{0}(\blambda):\quad \frac{\partial E_{\blambda}}{\partial\bs}(\bs^{0})=0,
     \label{eq:equilibrio-libre}
 \end{equation}
-El estado $s^{0}(\theta)$ es la respuesta natural del sistema a la entrada
-$x$, denominado \emph{estado de inferencia}. La función de pérdida se evalúa
-sobre este equilibrio:
+que es la respuesta natural a la entrada, y la pérdida se evalúa sobre él,
 \begin{equation}
-    \mathcal{L}(\theta) \coloneqq C(s^{0}(\theta), y).
+    \mathcal{L}(\blambda)\coloneqq C(\bs^{0}(\blambda),y).
     \label{eq:perdida}
 \end{equation}
+Como $E_{\blambda}$ puede tener varios mínimos, $\bs^{0}(\blambda)$ es la rama de
+equilibrios que selecciona la relajación desde la condición inicial elegida.
 
-\noindent\textbf{Fase nudged} ($\beta \neq 0$, $|\beta|$ pequeño). El sistema
-evoluciona bajo la dinámica perturbada
+En la fase nudged ($\beta\neq 0$, $|\beta|$ pequeño) la dinámica es
 \begin{equation}
-    \frac{ds}{dt} = -\frac{\partial F_{\beta}}{\partial s}(s, \theta)
-    = -\frac{\partial E_{\theta}}{\partial s}(s)
-    - \beta\,\frac{\partial C}{\partial s}(s, y),
+    \dot{\bs} = -\frac{\partial F_{\beta}}{\partial\bs}
+    = -\frac{\partial E_{\blambda}}{\partial\bs}-\beta\,\frac{\partial C}{\partial\bs},
     \label{eq:relajacion-nudged}
 \end{equation}
-hasta alcanzar el equilibrio perturbado
+y termina en el equilibrio perturbado
 \begin{equation}
-    s^{\beta}(\theta):\quad
-    \frac{\partial F_{\beta}}{\partial s}(s^{\beta}(\theta), \theta) = 0.
+    \bs^{\beta}(\blambda):\quad
+    \frac{\partial F_{\beta}}{\partial\bs}(\bs^{\beta},\blambda)=0.
     \label{eq:equilibrio-nudged}
 \end{equation}
-La fuerza adicional $-\beta\,\partial C/\partial s$ actúa solo sobre los
-osciladores de salida ($\partial C/\partial s_{h} = 0$ para $h \in V_{H}$,
-pues $C$ no depende de las unidades ocultas) y desplaza suavemente el
-equilibrio en la dirección que reduce el costo. Por el teorema de la función
-implícita, bajo la hipótesis de que $\partial^{2}F_{\beta}/\partial
-s^{2}(s^{\beta}) \succ 0$, existe un entorno de $\beta = 0$ en el que
-$s^{\beta}(\theta)$ está unívocamente definido y es $C^{1}$ conjuntamente en
-$(\theta, \beta)$ \cite{scellier2017}. En particular, para $\beta$
-suficientemente pequeño, $s^{\beta}$ es una perturbación continua de $s^{0}$
-dentro de la misma cuenca de atracción.
+La fuerza $-\beta\,\partial C/\partial\bs$ actúa solo sobre las salidas, pues $C$
+no depende de las unidades ocultas, y desplaza el equilibrio en el sentido que
+reduce el costo. Si la hessiana de $F_{\beta}$ en $\bs^{\beta}$ es definida
+positiva, el teorema de la función implícita da, en un entorno de $\beta=0$, una
+rama $\bs^{\beta}(\blambda)$ única y de clase $C^{1}$ en $(\blambda,\beta)$
+\cite{scellier2017}, que permanece en la misma cuenca que $\bs^{0}$.
 
-\subsection{Derivación del gradiente mediante el teorema de la envolvente}
+\subsection{Gradiente exacto}
 \label{subsec:ep-gradiente}
 
-Se define la función auxiliar
-\begin{equation}
-    \Phi(\theta, \beta) \coloneqq F_{\beta}(s^{\beta}(\theta), \theta)
-    = E_{\theta}(s^{\beta}(\theta)) + \beta\, C(s^{\beta}(\theta), y).
-    \label{eq:phi}
-\end{equation}
+Sea $\Phi(\blambda,\beta)\coloneqq F_{\beta}(\bs^{\beta}(\blambda),\blambda)$. Como
+$\bs^{\beta}$ es estacionario de $F_{\beta}(\cdot,\blambda)$, el teorema de la
+envolvente da dos identidades.
 
-\begin{lemma}[Derivada de $\Phi$ respecto a $\theta$]
+\begin{lemma}[Envolvente]
 \label{lem:envolvente-theta}
-Para $\beta$ fijo:
+Para $\beta$ fijo,
 \begin{equation}
-    \frac{\partial \Phi}{\partial \theta}(\theta, \beta)
-    = \frac{\partial E_{\theta}}{\partial \theta}(s^{\beta}(\theta)).
+    \frac{\partial\Phi}{\partial\lambda_{a}}(\blambda,\beta)
+    = \frac{\partial E_{\blambda}}{\partial\lambda_{a}}(\bs^{\beta}(\blambda)).
     \label{eq:envolvente-theta}
 \end{equation}
 \end{lemma}
 
-\begin{proof}
-Por la regla de la cadena,
-$\partial\Phi/\partial\theta = (\partial F_{\beta}/\partial s)(s^{\beta},
-\theta)\cdot(\partial s^{\beta}/\partial\theta) + (\partial F_{\beta}/\partial
-\theta)(s^{\beta}, \theta)$.
-El primer sumando es nulo porque $s^{\beta}$ es estacionario de
-$F_{\beta}(\cdot, \theta)$ (condición \eqref{eq:equilibrio-nudged}). El
-segundo sumando es $\partial E_{\theta}/\partial\theta(s^{\beta})$, pues
-$C$ no depende de $\theta$.
-\end{proof}
-
-\begin{lemma}[Derivada de $\Phi$ respecto a $\beta$]
+\begin{lemma}[Envolvente en $\beta$]
 \label{lem:envolvente-beta}
-Para $\theta$ fijo:
+Para $\blambda$ fijo,
 \begin{equation}
-    \frac{\partial \Phi}{\partial \beta}(\theta, \beta)
-    = C(s^{\beta}(\theta), y).
+    \frac{\partial\Phi}{\partial\beta}(\blambda,\beta) = C(\bs^{\beta}(\blambda),y).
     \label{eq:envolvente-beta}
 \end{equation}
 \end{lemma}
 
-\begin{proof}
-Análoga al Lema~\ref{lem:envolvente-theta}: el término
-$(\partial F_{\beta}/\partial s)\cdot(\partial s^{\beta}/\partial\beta)$ se
-anula por estacionariedad, y $\partial F_{\beta}/\partial\beta = C(s, y)$
-evaluado en $s^{\beta}$.
-\end{proof}
+En ambos casos el término $(\partial F_{\beta}/\partial\bs)\cdot\partial\bs^{\beta}/\partial(\cdot)$
+es nulo porque $\partial F_{\beta}/\partial\bs=0$ en $\bs^{\beta}$, y queda la
+derivada explícita. Por eso nunca hace falta invertir la hessiana ni calcular
+$\partial\bs^{0}/\partial\blambda$.
 
-\begin{theorem}[Teorema del Gradiente de EP {\cite{scellier2017}}]
+\begin{theorem}[Gradiente de EP \cite{scellier2017}]
 \label{thm:gradiente-ep}
-Bajo las hipótesis \emph{(H1)} $E_{\theta}, C \in C^{2}$ con $C$
-independiente de $\theta$, y \emph{(H2)} la hessiana de $F_{\beta}$ en
-$s^{\beta}$ es definida positiva, se tiene:
+Si (H1) $E_{\blambda}$ y $C$ son de clase $C^{2}$ y $C$ no depende de $\blambda$, y
+(H2) la hessiana de $F_{\beta}$ en $\bs^{\beta}$ es definida positiva para $\beta$ en un
+entorno de $0$, entonces
 \begin{equation}
-    \frac{\partial \mathcal{L}}{\partial \theta}(\theta)
-    = \lim_{\beta \to 0} \frac{1}{\beta}
-    \left[
-      \frac{\partial E_{\theta}}{\partial \theta}(s^{\beta}(\theta))
-      -
-      \frac{\partial E_{\theta}}{\partial \theta}(s^{0}(\theta))
-    \right].
+    \frac{\partial\mathcal{L}}{\partial\blambda}(\blambda)
+    = \lim_{\beta\to 0}\frac{1}{\beta}
+    \left[\frac{\partial E_{\blambda}}{\partial\blambda}(\bs^{\beta}(\blambda))
+    -\frac{\partial E_{\blambda}}{\partial\blambda}(\bs^{0}(\blambda))\right].
     \label{eq:gradiente-ep}
 \end{equation}
 \end{theorem}
 
-\begin{proof}
-Se diferencia \eqref{eq:envolvente-theta} respecto a $\beta$ y
-\eqref{eq:envolvente-beta} respecto a $\theta$, y se combina usando la
-simetría de la hessiana de $E_{\theta}$ y $F_{\beta}$ (que son simétricas por
-ser $E_{\theta}, C \in C^{2}$ y el teorema de Schwarz). Se obtiene la
-igualdad
+La idea de la prueba es que los dos lemas sugieren la igualdad de las derivadas
+cruzadas de $\Phi$, que es lo que identifica el miembro derecho con el gradiente de la
+pérdida. Para no exigir $\bs^{\beta}\in C^{2}$, la demostración diferencia
+implícitamente la condición de equilibrio y verifica la igualdad
 \begin{equation}
-    \frac{\partial}{\partial\beta}
-    \left[\frac{\partial E_{\theta}(s^{\beta})}{\partial\theta_{k}}\right]
-    = \frac{\partial}{\partial\theta_{k}}\left[C(s^{\beta}(\theta), y)\right]
+    \frac{\partial}{\partial\beta}\left[\frac{\partial E_{\blambda}(\bs^{\beta})}{\partial\lambda_{a}}\right]
+    = \frac{\partial}{\partial\lambda_{a}}\bigl[C(\bs^{\beta}(\blambda),y)\bigr],
     \label{eq:igualdad-cruzada}
 \end{equation}
-para cada componente $k$ de $\theta$. Evaluando en $\beta = 0$: el miembro
-derecho es $\partial\mathcal{L}/\partial\theta_{k}$ por \eqref{eq:perdida};
-el miembro izquierdo es el límite del cociente incremental que aparece en
-\eqref{eq:gradiente-ep}. La demostración completa mediante diferenciación
-implícita de la condición de equilibrio $\partial F_{\beta}/\partial s = 0$
-se desarrolla en el Apéndice~\ref{apx:demos}.
-\end{proof}
+que evaluada en $\beta=0$ da \eqref{eq:gradiente-ep}. Se desarrolla en el
+Apéndice~\ref{ap:deducciones}. El resultado dice que el gradiente exacto de la
+pérdida se obtiene, en el límite $\beta\to 0$, evaluando el gradiente de la
+energía, no de la pérdida, en dos equilibrios.
 
-El resultado \eqref{eq:gradiente-ep} es el contenido fundamental de EP: el
-gradiente exacto de la pérdida respecto a los parámetros se obtiene, en el
-límite $\beta \to 0$, evaluando el gradiente de la energía (no de la pérdida)
-en los dos equilibrios. No se requiere en ningún momento la construcción de
-un grafo computacional inverso ni el cómputo explícito de la sensibilidad
-$\partial s^{0}/\partial\theta$.
-
-\subsection{Regla de actualización de parámetros}
+\subsection{Regla de actualización}
 \label{subsec:ep-regla}
 
-Para $\beta$ pequeño pero finito, el gradiente se aproxima como:
+Con $\beta$ pequeño pero finito,
 \begin{equation}
-    \frac{\partial\mathcal{L}}{\partial\theta}(\theta)
-    \approx \frac{1}{\beta}
-    \left[
-      \frac{\partial E_{\theta}}{\partial\theta}(s^{\beta}(\theta))
-      - \frac{\partial E_{\theta}}{\partial\theta}(s^{0}(\theta))
-    \right]
-    + O(\beta).
+    \frac{\partial\mathcal{L}}{\partial\blambda}
+    = \frac{1}{\beta}\left[\frac{\partial E_{\blambda}}{\partial\blambda}(\bs^{\beta})
+    -\frac{\partial E_{\blambda}}{\partial\blambda}(\bs^{0})\right]+O(\beta).
     \label{eq:gradiente-ep-aprox}
 \end{equation}
-El error de aproximación es $O(\beta)$ para el estimador de un solo lado, y
-$O(\beta^{2})$ si se usa la variante de nudging simétrico (evaluando
-$s^{+\beta}$ y $s^{-\beta}$ y tomando la diferencia centrada)
-\cite{scellier2017}. La actualización de los parámetros por descenso de
-gradiente es:
+El estimador de un solo lado tiene sesgo $O(\beta)$. Con nudging simétrico, que
+evalúa $\bs^{+\beta}$ y $\bs^{-\beta}$ y toma la diferencia centrada, el sesgo baja
+a $O(\beta^{2})$ \cite{scellier2017,laborieux2021}, a cambio de una relajación más
+por muestra. El descenso de gradiente con tasa $\eta>0$ da
 \begin{equation}
-    \Delta\theta = -\eta\,\frac{\partial\mathcal{L}}{\partial\theta}
-    \approx -\frac{\eta}{\beta}
-    \left[
-      \frac{\partial E_{\theta}}{\partial\theta}(s^{\beta})
-      - \frac{\partial E_{\theta}}{\partial\theta}(s^{0})
-    \right],
+    \Delta\blambda = -\eta\,\frac{\partial\mathcal{L}}{\partial\blambda}
+    \approx -\frac{\eta}{\beta}\left[\frac{\partial E_{\blambda}}{\partial\blambda}(\bs^{\beta})
+    -\frac{\partial E_{\blambda}}{\partial\blambda}(\bs^{0})\right].
     \label{eq:actualizacion}
 \end{equation}
-donde $\eta > 0$ es la tasa de aprendizaje. La regla \eqref{eq:actualizacion}
-depende únicamente de los dos estados de equilibrio $s^{0}$ y $s^{\beta}$,
-y de los valores de $\partial E_{\theta}/\partial\theta$ en esos dos puntos;
-no requiere ninguna información adicional sobre la trayectoria transitoria.
+La regla depende solo de los dos equilibrios, no de la trayectoria transitoria.
 
 % ============================================================
-\section{EP Aplicado a Redes de Osciladores de Fase}
+\section{EP en redes de osciladores de fase}
 \label{sec:ep-osciladores}
 % ============================================================
 
 \subsection{Identificación de los objetos}
 \label{subsec:ep-identificacion}
 
-La instancia de EP sobre la red de osciladores de fase resulta de la
-siguiente identificación de objetos del marco general:
-\begin{itemize}[noitemsep]
-  \item \emph{Variable de estado:} $\theta_{F} = (\theta_{i})_{i \in V_{F}}
-    \in (\Scircle)^{M_{F}}$, las fases de los nodos libres.
-  \item \emph{Parámetros entrenables:} $\lambda = ((K_{ij})_{\{i,j\}
-    \in \mathcal{E}},\, (b_{i})_{i \in V_{F}})$, los pesos de acoplamiento
-    y sesgos.
-  \item \emph{Función de energía:} $E(\theta_{F};\, \theta_{I}, \lambda)$
-    dada por \eqref{eq:energia-red}, con la entrada $\theta_{I}$ como
-    parámetro fijo.
-  \item \emph{Función de costo:} para osciladores de salida indexados por
-    $V_{O}$ y objetivo $y = (y_{k})_{k \in V_{O}}$ codificado como fases
-    objetivo,
-    \begin{equation}
-        C(\theta_{O};\, y) = \sum_{k \in V_{O}}
-        \bigl[1 - \cos(\theta_{k} - y_{k})\bigr],
-        \label{eq:costo-osciladores}
-    \end{equation}
-    función acotada en $[0, 2|V_{O}|]$, que penaliza la desviación de cada
-    oscilador de salida respecto a su fase objetivo.
-\end{itemize}
-La elección \eqref{eq:costo-osciladores} es la extensión natural de la
-distancia euclidiana al espacio circular $\Scircle$: $1 - \cos\phi \approx
-\phi^{2}/2$ para $\phi$ pequeño, de modo que \eqref{eq:costo-osciladores}
-aproxima la distancia geodésica al cuadrado para desfases pequeños y satura
-a $2$ para desfases de $\pi$. Como el espacio de estados es
-$(\Scircle)^{M_{F}}$ (compacto), la hipótesis de coercividad está
-automáticamente satisfecha y el principio de LaSalle garantiza la convergencia
-de ambas fases (libre y nudged) al conjunto de puntos críticos de $E$ y
-$F_{\beta}$, respectivamente.
+La instancia sobre osciladores identifica el estado $\bs$ con las fases libres
+$\btheta_{F}\in(\Scircle)^{M_{F}}$, los parámetros $\blambda$ con los pesos y sesgos
+de \eqref{eq:parametros}, y la energía con \eqref{eq:energia-red}, con la entrada
+$\btheta_{I}$ como parámetro fijo. Para salidas en $V_{O}$ y fases objetivo
+$y=(y_{k})_{k\in V_{O}}$, el costo es
+\begin{equation}
+    C(\btheta_{O};y) = \sum_{k\in V_{O}}\bigl[1-\cos(\theta_{k}-y_{k})\bigr],
+    \label{eq:costo-osciladores}
+\end{equation}
+acotado en $[0,2|V_{O}|]$. Reemplaza al costo euclídeo, que no está bien definido
+sobre el círculo porque $\theta$ y $\theta+2\pi$ darían valores distintos. Como
+$1-\cos\phi\approx\phi^{2}/2$ para $\phi$ pequeño, equivale al cuadrado de la
+distancia geodésica cerca del objetivo y satura en $2$ para un desfase de $\pi$.
+Al ser el toro compacto, ambas relajaciones convergen a puntos críticos de $E$ y de
+$F_{\beta}$.
 
 \subsection{Dinámica de las dos fases}
 \label{subsec:ep-dinamica}
 
-\noindent\textbf{Fase libre.} Las fases de los nodos libres evolucionan bajo:
+En la fase libre, los nodos libres obedecen
 \begin{equation}
-    \dot{\theta}_{i} = -\frac{\partial E}{\partial\theta_{i}}
-    = \sum_{j:\{i,j\} \in \mathcal{E}} K_{ij}\sin(\theta_{j} - \theta_{i})
-    - b_{i}\sin\theta_{i},
-    \qquad i \in V_{F},
+    \dot\theta_{i} = -\frac{\partial E}{\partial\theta_{i}}
+    = \sum_{j:\{i,j\}\in\mathcal{E}}K_{ij}\sin(\theta_{j}-\theta_{i})-b_{i}\sin\theta_{i},
+    \qquad i\in V_{F},
     \label{eq:dinamica-libre}
 \end{equation}
-con $\theta_{I}$ fijas según la codificación de la entrada. El equilibrio
-$\theta_{F}^{0}$ es el estado de inferencia.
-
-\noindent\textbf{Fase nudged.} A los osciladores de salida se añade la fuerza
-de nudging $-\beta\,\partial C/\partial\theta_{k}$. Como $C$ no depende de
-las unidades ocultas, solo los $k \in V_{O}$ reciben la perturbación:
+con $\btheta_{I}$ fijo; su equilibrio $\btheta_{F}^{0}$ es el estado de inferencia. En
+la fase nudged se añade, en las salidas, la fuerza $-\beta\,\partial C/\partial\theta_{k}$:
 \begin{equation}
-    \dot{\theta}_{k} = -\frac{\partial E}{\partial\theta_{k}}
-    - \beta\sin(\theta_{k} - y_{k}),
-    \qquad k \in V_{O}.
+    \dot\theta_{k} = -\frac{\partial E}{\partial\theta_{k}}-\beta\sin(\theta_{k}-y_{k}),
+    \qquad k\in V_{O}.
     \label{eq:dinamica-nudged}
 \end{equation}
-Las unidades ocultas siguen \eqref{eq:dinamica-libre} también durante la
-fase nudged, pero acopladas a las salidas que reciben la perturbación, lo
-que modifica indirectamente su equilibrio. El equilibrio nudged
-$\theta_{F}^{\beta}$ es el punto de referencia para el cálculo del gradiente.
+Las unidades ocultas siguen \eqref{eq:dinamica-libre}, pero acopladas a salidas
+perturbadas, por lo que su equilibrio cambia de forma indirecta. El equilibrio
+nudged $\btheta_{F}^{\beta}$ es el punto de comparación.
 
 \subsection{Regla de aprendizaje}
 \label{subsec:regla-aprendizaje}
 
-A partir de $\partial E/\partial K_{ij} = -\cos(\theta_{i} - \theta_{j})$ y
-$\partial E/\partial b_{i} = -\cos\theta_{i}$ (derivadas de
-\eqref{eq:energia-red}), y aplicando \eqref{eq:actualizacion}:
+Como $\partial E/\partial K_{ij}=-\cos(\theta_{i}-\theta_{j})$ y
+$\partial E/\partial b_{i}=-\cos\theta_{i}$, la regla \eqref{eq:actualizacion} queda
 \begin{align}
-    \Delta K_{ij} &= \frac{\eta}{\beta}
-    \Bigl[\cos(\theta_{i}^{\beta} - \theta_{j}^{\beta})
-          - \cos(\theta_{i}^{0} - \theta_{j}^{0})\Bigr],
+    \Delta K_{ij} &= \frac{\eta}{\beta}\Bigl[\cos(\theta_{i}^{\beta}-\theta_{j}^{\beta})
+    -\cos(\theta_{i}^{0}-\theta_{j}^{0})\Bigr],
     \label{eq:regla-K}\\
-    \Delta b_{i} &= \frac{\eta}{\beta}
-    \Bigl[\cos\theta_{i}^{\beta} - \cos\theta_{i}^{0}\Bigr],
+    \Delta b_{i} &= \frac{\eta}{\beta}\Bigl[\cos\theta_{i}^{\beta}-\cos\theta_{i}^{0}\Bigr],
     \label{eq:regla-b}
 \end{align}
-para cada arista $\{i,j\} \in \mathcal{E}$ y cada nodo libre $i \in V_{F}$.
-Las reglas \eqref{eq:regla-K}--\eqref{eq:regla-b} son de tipo
-\emph{Hebbiano contrastivo}: la actualización de cada parámetro depende
-únicamente de las dos fases directamente conectadas por ese parámetro,
-evaluadas en los dos equilibrios. La regla es local en sentido físico: no
-requiere ningún canal de comunicación global ni la propagación explícita de
-señales de error. La regla preserva automáticamente la simetría $K_{ij} =
-K_{ji}$, pues $\cos(\theta_{i}^{\beta} - \theta_{j}^{\beta}) -
-\cos(\theta_{i}^{0} - \theta_{j}^{0})$ es simétrica en $(i, j)$.
-Esta regla fue derivada para redes de osciladores de fase en
-\cite{wang2021}.
+para cada arista y cada nodo libre. Son reglas de tipo hebbiano contrastivo: cada
+peso se actualiza solo con las fases de los dos osciladores que une, en los dos
+equilibrios, sin canal global ni propagación del error. Además preservan la simetría
+$K_{ij}=K_{ji}$, porque el segundo miembro es simétrico en $(i,j)$. La regla para
+osciladores de fase fue estudiada con EP por Wang, Wanjura y Marquardt
+\cite{wang2024}.
 
 \subsection{Codificación de entrada y salida}
 \label{subsec:codificacion}
 
-La codificación de la entrada $x \in \R^{d}$ como fases se realiza mediante
-el mapeo $\phi\colon [0,1] \to [0, \pi]$, $\phi(\tilde{x}) = \pi\tilde{x}$,
-aplicado a las variables normalizadas $\tilde{x}_{i} = (x_{i} -
-x_{i}^{\min})/(x_{i}^{\max} - x_{i}^{\min}) \in [0,1]$. Esta codificación
-es afín en las variables normalizadas y satisface $\phi(0) = 0$,
-$\phi(1) = \pi$, de modo que es compatible con la codificación binaria
-antipodal $\{0, \pi\}$ cuando $x$ es binario. La salida se lee del estado de
-equilibrio $\theta_{k}^{0}$ para $k \in V_{O}$.
+Las entradas $x\in\R^{d}$ se normalizan a $\tilde x_{i}\in[0,1]$ y se codifican como
+fases $\theta_{i}=\pi\tilde x_{i}$, de modo que $0$ y $1$ van a $0$ y $\pi$; para datos
+binarios es la codificación antipodal $\{0,\pi\}$. En clasificación con varias
+clases hay un oscilador de salida por clase, con fase objetivo $0$ para la clase
+verdadera y $\pi$ para las demás, y la predicción es la clase cuyo oscilador
+maximiza $\cos\theta_{k}^{0}$. Con una sola salida binaria, la clase es $1$ si
+$\cos\theta^{0}<0$. El Capítulo~\ref{cap:metodologia} detalla la codificación de cada
+conjunto de datos.
 
-\subsection{EP continuo}
+\subsection{EP en tiempo continuo}
 \label{subsec:ep-continuo}
 
-La formulación estándar de EP opera en dos fases discretas bien separadas:
-una relajación libre hasta $\theta^{0}$, seguida de una relajación nudged
-hasta $\theta^{\beta}$, y finalmente una actualización de $\lambda$ usando la
-diferencia entre los dos equilibrios. La implementación de esta estructura en
-un sustrato físico analógico plantea una dificultad: entre las dos fases es
-necesario detener la dinámica, leer el estado $\theta^{0}$ y almacenarlo
-como punto de referencia antes de iniciar la fase nudged.
-
-La variante de EP continuo, introducida por Ernoult et al.
-\cite{ernoult2020}, elimina esta necesidad de un punto de parada discreto.
-Sea $\theta(t)$ la trayectoria durante la fase nudged, con $\theta(0) =
-\theta^{0}$ y $\theta(T) \approx \theta^{\beta}$. Aplicando el teorema
-fundamental del cálculo, para cualquier parámetro $\lambda_{a}$:
-\begin{equation}
-    \frac{\partial E}{\partial\lambda_{a}}(\theta(T))
-    - \frac{\partial E}{\partial\lambda_{a}}(\theta(0))
-    = \int_{0}^{T}
-    \frac{\partial^{2} E}{\partial\lambda_{a}\,\partial\theta}(\theta(t))
-    \cdot \dot{\theta}(t)\, dt.
-    \label{eq:ep-continuo-integral}
-\end{equation}
-Esto permite reescribir la actualización \eqref{eq:actualizacion} como un
-flujo integrado a lo largo de la propia trayectoria de relajación nudged,
-sin necesidad de almacenar $\theta^{0}$ como registro separado:
-\begin{equation}
-    \dot{\lambda}_{a}(t) = \frac{\eta}{\beta}
-    \frac{\partial^{2} E}{\partial\lambda_{a}\,\partial\theta}(\theta(t))
-    \cdot \dot{\theta}(t),
-    \label{eq:ep-continuo-regla}
-\end{equation}
-integrada simultáneamente con la dinámica de relajación
-$\dot{\theta} = -\partial F_{\beta}/\partial\theta$. Al integrar
-\eqref{eq:ep-continuo-regla} entre $0$ y $T$, el integrando es exactamente
-la derivada temporal de $\partial E/\partial\lambda_{a}(\theta(t))$, de modo
-que la actualización acumulada reproduce \eqref{eq:actualizacion} con el
-mismo error $O(\beta)$ que la versión discreta.
-
-En términos físicos, el integrando de \eqref{eq:ep-continuo-regla} solo
-requiere la señal $\dot{\theta}(t)$ (la velocidad de cambio de fase en cada
-instante), que ya está disponible en el propio estado dinámico del sustrato,
-sin que sea necesario congelar ni almacenar un snapshot del estado. Esta
-formulación es la que habilita una implementación \emph{in situ} del
-aprendizaje directamente en el hardware analógico, sin circuitería adicional
-de almacenamiento. La equivalencia formal con \eqref{eq:actualizacion} bajo
-la hipótesis de separación de escalas temporales (actualización de $\lambda$
-lenta respecto a la relajación de $\theta$) se demuestra en
-\cite{ernoult2020}.
+En la versión con dos fases la dinámica se detiene entre ellas, se lee
+$\btheta_{F}^{0}$ y se conserva como referencia antes de iniciar la fase nudged.
+Ernoult y colaboradores \cite{ernoult2020} eliminan esa necesidad: como la diferencia de
+$\partial E/\partial\lambda_{a}$ entre los dos equilibrios es la integral de su derivada
+temporal a lo largo de la trayectoria nudged, la actualización puede acumularse de
+forma continua con la señal instantánea $\dot\btheta$, sin registrar el equilibrio
+libre. La regla resultante y las condiciones en que equivale a \eqref{eq:actualizacion}
+se exponen en el Apéndice~\ref{ap:ep-continuo}. Los experimentos de esta tesina
+usan la versión de dos fases.
 
 % ============================================================
-\section{Limitaciones Teóricas}
+\section{Limitaciones teóricas}
 \label{sec:limitaciones}
 % ============================================================
 
-A continuación se sistematizan las limitaciones más relevantes del marco
-teórico establecido en este capítulo, con incidencia directa sobre los
-capítulos de experimentos y análisis.
+Varias hipótesis del marco condicionan su uso en los capítulos siguientes.
 
 \begin{enumerate}[label=\textbf{\arabic*.},leftmargin=*]
-
-  \item \textbf{Hipótesis de equilibrio.} EP se define enteramente sobre los
-    estados de equilibrio $s^{0}$ y $s^{\beta}$. El algoritmo requiere que
-    ambas relajaciones converjan efectivamente a puntos estacionarios no
-    degenerados (hessiana definida positiva). Si el sistema no converge en
-    tiempo finito, o converge a un punto de silla, la regla de aprendizaje
-    no está definida.
-
-  \item \textbf{Multiplicidad de atractores y no convexidad.} La función de
-    energía \eqref{eq:energia-red} es genéricamente no convexa sobre el toro
-    $(\Scircle)^{M_{F}}$. El Teorema del Gradiente de EP garantiza el
-    gradiente exacto de la pérdida respecto al mínimo local alcanzado; si la
-    fase libre y la fase nudged caen en cuencas distintas —lo que puede
-    ocurrir cuando $|\beta|$ no es suficientemente pequeño— la diferencia
-    entre los dos equilibrios pierde el control de error $O(\beta)$ y el
-    gradiente estimado puede ser incorrecto.
-
-  \item \textbf{Restricción a $\omega_{i} \equiv 0$.} La formulación
-    energética y la aplicabilidad de EP requieren que la dinámica de los nodos
-    libres sea un sistema gradiente puro, $\dot{\theta}_{i} = -\partial
-    E/\partial\theta_{i}$. Esto impone $\omega_{i} \equiv 0$ para los nodos
-    libres en el marco de referencia pertinente (Observación
-    \ref{rem:omega-cero}). La incorporación de heterogeneidad de frecuencias
-    naturales en los nodos libres requeriría una modificación sustancial del
-    formalismo.
-
-  \item \textbf{Sesgo del estimador para $\beta$ finito.} Para $\beta$
-    finito, la regla \eqref{eq:regla-K} introduce un sesgo sistemático
-    $O(\beta)$ en la estimación del gradiente. Este sesgo puede reducirse
-    usando la variante de nudging simétrico (error $O(\beta^{2})$) o mediante
-    un esquema de templado (\emph{annealing}) de $\beta$ con condiciones de
-    convergencia local del descenso de gradiente.
-
-  \item \textbf{Compromiso sesgo-varianza en $\beta$.} La regla
-    \eqref{eq:regla-K} divide por $\beta$. En presencia de ruido de cualquier
-    origen (térmico, de discretización, de convergencia incompleta de la
-    relajación), ese ruido se amplifica en un factor $1/\beta$. Reducir
-    $\beta$ disminuye el sesgo sistemático pero aumenta la varianza del
-    estimador.
-
-  \item \textbf{Condicionamiento de la dinámica.} La tasa de convergencia
-    local a un equilibrio es $\exp(-\lambda_{\min}(H)\,t)$. Cerca de una
-    transición de sincronización ($K \to K_{c}^{+}$), el autovalor mínimo
-    de la hessiana puede aproximarse a cero (\emph{critical slowing down}),
-    degradando el tiempo de relajación necesario y, por tanto, el costo
-    computacional de cada fase de EP.
-
-  \item \textbf{Simetría del acoplamiento.} La condición $K_{ij} = K_{ji}$
-    es necesaria para la existencia de la función de energía. En un sustrato
-    físico analógico, esta simetría puede no satisfacerse con precisión
-    arbitraria debido a asimetrías de fabricación, retardos de propagación
-    no modelados o no linealidades del sustrato. La violación de la simetría
-    introduce términos no conservativos en la dinámica que pueden producir
+  \item \textbf{Equilibrio.} EP se define sobre $\bs^{0}$ y $\bs^{\beta}$. Ambas
+    relajaciones deben converger a puntos estacionarios con hessiana definida
+    positiva; si terminan en una silla o no convergen en el tiempo disponible, la
+    regla no está definida.
+  \item \textbf{Varios atractores.} La energía \eqref{eq:energia-red} no es convexa. Si
+    las fases libre y nudged caen en cuencas distintas, lo que puede ocurrir con
+    $|\beta|$ grande, se pierde el control $O(\beta)$ del error y el gradiente
+    estimado puede ser incorrecto.
+  \item \textbf{Frecuencias nulas.} La formulación energética exige $\omega_{i}\equiv 0$
+    en los nodos libres (Observación~\ref{rem:omega-cero}); incorporar
+    heterogeneidad de frecuencias requeriría otro formalismo.
+  \item \textbf{Sesgo y varianza en $\beta$.} Con $\beta$ finito la regla
+    \eqref{eq:regla-K} tiene sesgo $O(\beta)$, reducible con nudging simétrico, pero
+    divide por $\beta$ y amplifica en $1/\beta$ el ruido de la discretización o de una
+    relajación incompleta. Reducir $\beta$ disminuye el sesgo y aumenta la
+    varianza.
+  \item \textbf{Condicionamiento.} La convergencia local es $\mathrm{e}^{-\nu_{1}t}$. Cerca
+    de una transición de sincronización $\nu_{1}$ puede acercarse a cero y el
+    tiempo de relajación crece, junto con el costo de cada fase.
+  \item \textbf{Simetría.} La energía existe solo si $K_{ij}=K_{ji}$. En un sustrato
+    físico, asimetrías de fabricación, retardos o no linealidades no modeladas
+    rompen la simetría e introducen términos no conservativos que pueden producir
     órbitas no estacionarias.
-
-  \item \textbf{Convergencia global del aprendizaje.} Las condiciones
-    suficientes de convergencia local de la secuencia $\lambda_{t}$ al
-    mínimo de la pérdida garantizan únicamente convergencia a un óptimo local
-    de $\mathcal{L}$. La convergencia al óptimo global no está garantizada,
-    dada la no convexidad de $\mathcal{L}$ como función de $\lambda$.
-
+  \item \textbf{Convergencia del aprendizaje.} Las condiciones suficientes de
+    convergencia local de la sucesión $\blambda_{t}$ suponen relajaciones exactas en
+    cada paso; con relajación truncada, el régimen real de las simulaciones, no
+    están cubiertas. Como $\mathcal{L}$ no es convexa en $\blambda$, a lo sumo se
+    alcanza un óptimo local.
 \end{enumerate}
 
-Estas limitaciones no invalidan el enfoque, pero delimitan el régimen de
-validez del marco teórico y motivan tanto los análisis de estabilidad de los
-capítulos siguientes como la comparación con métodos de optimización global
-(metaheurísticas) para la exploración del espacio de parámetros.
+Estas limitaciones acotan el régimen en que valen las garantías y motivan el análisis
+de estabilidad de los capítulos siguientes y la comparación con métodos de
+optimización global.
 
 % ============================================================
-% BIBLIOGRAFÍA
+\section{Síntesis del capítulo}
+\label{sec:sintesis-cap3}
 % ============================================================
-\newpage
-\begin{thebibliography}{99}
 
-\bibitem{acebron2005}
-Acebrón, J.\,A., Bonilla, L.\,L., Pérez~Vicente, C.\,J., Ritort, F.,
-\& Spigler, R. (2005).
-``The Kuramoto model: A simple paradigm for synchronization phenomena.''
-\textit{Reviews of Modern Physics}, 77(1), 137--185.
-
-\bibitem{amit1985}
-Amit, D.\,J., Gutfreund, H., \& Sompolinsky, H. (1985).
-``Storing infinite numbers of patterns in a spin-glass model of neural
-networks.''
-\textit{Physical Review Letters}, 55(14), 1530--1533.
-
-\bibitem{ermentrout2010}
-Ermentrout, G.\,B., \& Terman, D.\,H. (2010).
-\textit{Mathematical Foundations of Neuroscience}.
-Springer.
-
-\bibitem{ernoult2020}
-Ernoult, M., Grollier, J., Querlioz, D., Bengio, Y., \& Scellier, B. (2020).
-``Equilibrium Propagation with continual weight updates.''
-\textit{arXiv:2005.04168}.
-
-\bibitem{guckenheimer1983}
-Guckenheimer, J., \& Holmes, P. (1983).
-\textit{Nonlinear Oscillations, Dynamical Systems, and Bifurcations of
-Vector Fields}.
-Springer.
-
-\bibitem{hirsch2004}
-Hirsch, M.\,W., Smale, S., \& Devaney, R.\,L. (2004).
-\textit{Differential Equations, Dynamical Systems, and an Introduction to
-Chaos}.
-Elsevier Academic Press.
-
-\bibitem{hopfield1982}
-Hopfield, J.\,J. (1982).
-``Neural networks and physical systems with emergent collective computational
-abilities.''
-\textit{Proceedings of the National Academy of Sciences}, 79(8), 2554--2558.
-
-\bibitem{khalil2002}
-Khalil, H.\,K. (2002).
-\textit{Nonlinear Systems} (3rd ed.).
-Prentice Hall.
-
-\bibitem{kosterlitz1973}
-Kosterlitz, J.\,M., \& Thouless, D.\,J. (1973).
-``Ordering, metastability and phase transitions in two-dimensional systems.''
-\textit{Journal of Physics C: Solid State Physics}, 6(7), 1181--1203.
-
-\bibitem{kuramoto1984}
-Kuramoto, Y. (1984).
-\textit{Chemical Oscillations, Waves, and Turbulence}.
-Springer-Verlag.
-
-\bibitem{kuznetsov1998}
-Kuznetsov, Y.\,A. (1998).
-\textit{Elements of Applied Bifurcation Theory} (2nd ed.).
-Springer.
-
-\bibitem{lasalle1960}
-LaSalle, J.\,P. (1960).
-``Some extensions of Liapunov's second method.''
-\textit{IRE Transactions on Circuit Theory}, 7(4), 520--527.
-
-\bibitem{mohar1997}
-Mohar, B. (1997).
-``Some applications of Laplace eigenvalues of graphs.''
-In \textit{Graph Symmetry: Algebraic Methods and Applications},
-Springer, 225--275.
-
-\bibitem{pecora1998}
-Pecora, L.\,M., \& Carroll, T.\,L. (1998).
-``Master stability functions for synchronized coupled systems.''
-\textit{Physical Review Letters}, 80(10), 2109--2112.
-
-\bibitem{pikovsky2001}
-Pikovsky, A., Rosenblum, M., \& Kurths, J. (2001).
-\textit{Synchronization: A Universal Concept in Nonlinear Sciences}.
-Cambridge University Press.
-
-\bibitem{sakaguchi1986}
-Sakaguchi, H., \& Kuramoto, Y. (1986).
-``A soluble active rotater model showing phase transitions via mutual
-entrainment.''
-\textit{Progress of Theoretical Physics}, 76(3), 576--581.
-
-\bibitem{sanders2007}
-Sanders, J.\,A., Verhulst, F., \& Murdock, J. (2007).
-\textit{Averaging Methods in Nonlinear Dynamical Systems} (2nd ed.).
-Springer.
-
-\bibitem{schaub2012}
-Schaub, M.\,T., Lehmann, J., Yaliraki, S.\,N., \& Barahona, M. (2012).
-``Structure of complex networks: Quantifying edge-to-edge relations by
-failure-induced flow redistribution.''
-\textit{Network Science}, 2(1), 66--89.
-
-\bibitem{scellier2017}
-Scellier, B., \& Bengio, Y. (2017).
-``Equilibrium Propagation: Bridging the gap between energy-based models and
-backpropagation.''
-\textit{Frontiers in Computational Neuroscience}, 11, 24.
-
-\bibitem{wang2021}
-Wang, Y., Scellier, B., \& Bengio, Y. (2021).
-``Extending the framework of Equilibrium Propagation to coupled oscillators.''
-\textit{ICLR 2021 Spotlight}.
-
-\bibitem{winfree1980}
-Winfree, A.\,T. (1980).
-\textit{The Geometry of Biological Time}.
-Springer.
-
-\bibitem{izhikevich2007}
-Izhikevich, E.\,M. (2007).
-\textit{Dynamical Systems in Neuroscience: The Geometry of Excitability and
-Bursting}.
-MIT Press.
-
-\end{thebibliography}
-
-% ============================================================
-% APÉNDICE
-% ============================================================
-\newpage
-\appendix
-
-\section{Demostraciones extendidas}
-\label{apx:demos}
-
-Este apéndice contiene las demostraciones cuya extensión algebraica
-interrumpiría el flujo principal del Capítulo~\ref{sec:ep}. Se asume
-familiaridad con el marco formal establecido en las secciones
-\ref{subsec:ep-marco}--\ref{subsec:ep-gradiente}.
-
-% -----------------------------------------------------------
-\subsection{Demostración completa del Teorema del Gradiente de EP}
-\label{apx:demo-ep}
-% -----------------------------------------------------------
-
-\textbf{Hipótesis.} (H1) $E_{\theta}$ y $C$ son de clase $C^{2}$ en $(s,
-\theta)$ y $(\theta, \beta)$ respectivamente; $C$ no depende de $\theta$.
-(H2) La hessiana $\partial^{2}F_{\beta}/\partial s^{2}(s^{\beta}(\theta),
-\theta) \succ 0$ para $\beta$ en un entorno de $0$.
-
-\textbf{Paso 1: diferenciación implícita de la condición de equilibrio.}
-La condición de equilibrio nudged \eqref{eq:equilibrio-nudged} puede
-escribirse como $G(s, \theta, \beta) = 0$, donde
-\begin{equation}
-    G(s, \theta, \beta) \coloneqq
-    \frac{\partial F_{\beta}}{\partial s}(s, \theta)
-    = \frac{\partial E_{\theta}}{\partial s}(s) + \beta\,
-    \frac{\partial C}{\partial s}(s, y).
-    \label{apx:G}
-\end{equation}
-Por la hipótesis (H2), la matriz $\partial G/\partial s =
-\partial^{2}F_{\beta}/\partial s^{2} \succ 0$ es invertible en
-$(s^{\beta}(\theta), \theta, \beta)$. El teorema de la función implícita
-garantiza entonces que $s^{\beta}(\theta)$ es de clase $C^{1}$ conjuntamente
-en $(\theta, \beta)$, con
-\begin{align}
-    \frac{\partial s^{\beta}}{\partial \theta_{k}}
-    &= -\left(\frac{\partial^{2}F_{\beta}}{\partial s^{2}}\right)^{-1}
-       \frac{\partial^{2}E_{\theta}}{\partial s\,\partial\theta_{k}},
-    \label{apx:dsdbeta-theta}\\
-    \frac{\partial s^{\beta}}{\partial \beta}
-    &= -\left(\frac{\partial^{2}F_{\beta}}{\partial s^{2}}\right)^{-1}
-       \frac{\partial^{2}C}{\partial s^{2}}\,
-       \cdot\,[\text{primer factor evaluado en } s^{\beta}].
-    \label{apx:dsdbeta-beta}
-\end{align}
-
-\textbf{Paso 2: derivada cruzada de $\Phi$.}
-Diferenciando \eqref{eq:envolvente-theta} respecto a $\beta$:
-\begin{equation}
-    \frac{\partial^{2}\Phi}{\partial\beta\,\partial\theta_{k}}
-    = \frac{\partial^{2}E_{\theta}}{\partial s\,\partial\theta_{k}}(s^{\beta})
-      \cdot \frac{\partial s^{\beta}}{\partial\beta}.
-    \label{apx:d2Phi-bt}
-\end{equation}
-Diferenciando \eqref{eq:envolvente-beta} respecto a $\theta_{k}$:
-\begin{equation}
-    \frac{\partial^{2}\Phi}{\partial\theta_{k}\,\partial\beta}
-    = \frac{\partial C}{\partial s}(s^{\beta}, y)
-      \cdot \frac{\partial s^{\beta}}{\partial\theta_{k}}.
-    \label{apx:d2Phi-tb}
-\end{equation}
-Por el teorema de Schwarz, las dos expresiones
-\eqref{apx:d2Phi-bt}--\eqref{apx:d2Phi-tb} son iguales.
-
-\textbf{Paso 3: igualdad de derivadas cruzadas.}
-Sustituyendo \eqref{apx:dsdbeta-theta} en \eqref{apx:d2Phi-tb}:
-\begin{equation}
-    \frac{\partial^{2}\Phi}{\partial\theta_{k}\,\partial\beta}
-    = -\frac{\partial C}{\partial s}(s^{\beta})
-      \cdot \left(\frac{\partial^{2}F_{\beta}}{\partial s^{2}}\right)^{-1}
-      \frac{\partial^{2}E_{\theta}}{\partial s\,\partial\theta_{k}}(s^{\beta}).
-    \label{apx:cross1}
-\end{equation}
-Sustituyendo \eqref{apx:dsdbeta-beta} en \eqref{apx:d2Phi-bt}:
-\begin{equation}
-    \frac{\partial^{2}\Phi}{\partial\beta\,\partial\theta_{k}}
-    = -\frac{\partial^{2}E_{\theta}}{\partial s\,\partial\theta_{k}}(s^{\beta})^{\top}
-      \cdot \left(\frac{\partial^{2}F_{\beta}}{\partial s^{2}}\right)^{-1}
-      \frac{\partial C}{\partial s}(s^{\beta}).
-    \label{apx:cross2}
-\end{equation}
-Como $\partial^{2}F_{\beta}/\partial s^{2}$ es simétrica definida positiva
-por (H2), su inversa también lo es, y las expresiones
-\eqref{apx:cross1}--\eqref{apx:cross2} son iguales (son transpuestas
-escalares). Esto establece
-\eqref{eq:igualdad-cruzada}.
-
-\textbf{Paso 4: evaluación en $\beta = 0$.}
-Evaluando \eqref{eq:igualdad-cruzada} en $\beta = 0$ (donde $s^{\beta} \to
-s^{0}$):
-\begin{equation}
-    \frac{d}{d\beta}\bigg|_{\beta=0}
-    \frac{\partial E_{\theta}(s^{\beta})}{\partial\theta_{k}}
-    = \frac{\partial C(s^{0}(\theta), y)}{\partial\theta_{k}}
-    = \frac{\partial \mathcal{L}}{\partial\theta_{k}}.
-    \label{apx:final}
-\end{equation}
-Por definición de derivada,
-\begin{equation}
-    \frac{d}{d\beta}\bigg|_{\beta=0}
-    \frac{\partial E_{\theta}(s^{\beta})}{\partial\theta_{k}}
-    = \lim_{\beta \to 0}
-    \frac{1}{\beta}
-    \left[
-      \frac{\partial E_{\theta}(s^{\beta})}{\partial\theta_{k}}
-      - \frac{\partial E_{\theta}(s^{0})}{\partial\theta_{k}}
-    \right],
-    \label{apx:limite}
-\end{equation}
-que combinado con \eqref{apx:final} establece \eqref{eq:gradiente-ep}.
-\hfill$\square$
-
-% -----------------------------------------------------------
-\subsection{Reducción de Stuart--Landau al modelo de Kuramoto:
-  pasos algebraicos intermedios}
-\label{apx:demo-SL}
-% -----------------------------------------------------------
-
-Se detallan aquí los pasos intermedios de la reducción del oscilador de
-Stuart--Landau acoplado \eqref{eq:stuart-landau} al modelo de Sakaguchi--Kuramoto
-\eqref{eq:sakaguchi-kuramoto}, omitidos en la
-Sección~\ref{subsec:stuart-landau} por razones de concisión.
-
-\textbf{Sistema acoplado.} Considérese la red de $N$ osciladores de
-Stuart--Landau con acoplamiento difusivo complejo:
-\begin{equation}
-    \dot{z}_{i} = (\lambda + i\omega_{i})\,z_{i} - |z_{i}|^{2}\,z_{i}
-    + \frac{\mu}{N}\sum_{j=1}^{N}(z_{j} - z_{i}),
-    \qquad \mu = |\mu|\,e^{i\beta} \in \mathbb{C}.
-    \label{apx:SL-acoplado}
-\end{equation}
-
-\textbf{Paso 1: escritura en coordenadas polares.}
-Escribiendo $z_{i} = A_{i}\,e^{i\varphi_{i}}$ y separando partes real e
-imaginaria de \eqref{apx:SL-acoplado}:
-\begin{align}
-    \dot{A}_{i} &= (\lambda - A_{i}^{2})\,A_{i}
-    + \frac{|\mu|}{N}\sum_{j}
-    \Bigl[A_{j}\cos(\varphi_{j} - \varphi_{i} + \beta)
-          - A_{i}\cos\beta\Bigr],
-    \label{apx:SL-amplitud}\\
-    A_{i}\dot{\varphi}_{i} &= \omega_{i}\,A_{i}
-    + \frac{|\mu|}{N}\sum_{j}
-    \Bigl[A_{j}\sin(\varphi_{j} - \varphi_{i} + \beta)
-          - A_{i}\sin\beta\Bigr].
-    \label{apx:SL-fase}
-\end{align}
-
-\textbf{Paso 2: adiabatic elimination de la amplitud.}
-En el límite $\lambda \gg |\mu|/N$, la amplitud se estabiliza
-rápidamente al radio del ciclo límite perturbado: $A_{i} = \sqrt{\lambda} +
-O(|\mu|/\lambda)$. Sustituyendo $A_{i} \approx A_{j} \approx \sqrt{\lambda}$
-en \eqref{apx:SL-fase} y dividiendo por $A_{i}$:
-\begin{equation}
-    \dot{\varphi}_{i} = \omega_{i}
-    + \frac{|\mu|}{N}\sum_{j}
-    \Bigl[\sin(\varphi_{j} - \varphi_{i} + \beta) - \sin\beta\Bigr].
-    \label{apx:SL-fase-reducida}
-\end{equation}
-
-\textbf{Paso 3: absorción del término constante.}
-El término $-|\mu|\sin\beta/N \cdot \sum_{j} 1 = -|\mu|\sin\beta$
-(independiente de $j$) puede absorberse en la frecuencia natural redefinida
-$\tilde{\omega}_{i} = \omega_{i} - |\mu|\sin\beta$, recuperando exactamente
-\eqref{eq:sakaguchi-kuramoto} con $K = |\mu|$ y $\alpha = -\beta$.
-
-\textbf{Caso $\beta = 0$.} El acoplamiento difusivo real ($\mu \in \R$)
-produce $\alpha = 0$, y \eqref{apx:SL-fase-reducida} se reduce directamente
-al modelo de Kuramoto estándar \eqref{eq:kuramoto}.
-
-% -----------------------------------------------------------
-\subsection{Master Stability Function: formulación para topologías generales}
-\label{apx:demo-MSF}
-% -----------------------------------------------------------
-
-Se desarrolla aquí la formulación de la MSF \cite{pecora1998} para redes de
-osciladores idénticos, completando la discusión cualitativa de la
-Sección~\ref{subsec:msf}.
-
-\textbf{Configuración.} Considérese una red de $N$ osciladores idénticos
-$n$-dimensionales con acoplamiento difusivo homogéneo y una única constante
-global $\sigma$:
-\begin{equation}
-    \dot{x}_{i} = F(x_{i}) + \sigma \sum_{j=1}^{N} L_{ij}\, H(x_{j}),
-    \label{apx:msf-red}
-\end{equation}
-donde $L$ es el Laplaciano de la red (con $L_{ij} \leq 0$ para $i \neq j$
-y $\sum_{j}L_{ij} = 0$) y $H\colon \R^{n} \to \R^{n}$ es la función de
-acoplamiento.
-
-\textbf{Variedad de sincronización.} El estado sincronizado $s(t)$
-(solución con $x_{i}(t) = s(t)$ para todo $i$) satisface
-$\dot{s} = F(s)$, independientemente de $L$.
-
-\textbf{Perturbaciones transversales.} Escribiendo $x_{i}(t) = s(t) +
-\xi_{i}(t)$ y linalizando \eqref{apx:msf-red}:
-\begin{equation}
-    \dot{\xi}_{i} = DF(s(t))\,\xi_{i}
-    + \sigma \sum_{j} L_{ij}\, DH(s(t))\,\xi_{j}.
-    \label{apx:msf-lineal}
-\end{equation}
-Diagonalizando $L$ en la base de sus autovectores $v_{m}$ con autovalores
-$\lambda_{m}$ ($\lambda_{1} = 0$, $\lambda_{m} \leq 0$ para $m \geq 2$ si
-$\sigma > 0$), la descomposición $\xi_{i} = \sum_{m} \eta_{m}\,(v_{m})_{i}$
-desacopla \eqref{apx:msf-lineal} en $N$ ecuaciones independientes:
-\begin{equation}
-    \dot{\eta}_{m} = \bigl[DF(s(t)) + \sigma\lambda_{m}\,DH(s(t))\bigr]\,\eta_{m}.
-    \label{apx:msf-modos}
-\end{equation}
-El modo $m = 1$ ($\lambda_{1} = 0$) corresponde a perturbaciones tangentes
-a la variedad de sincronización (marginalmente estables). Los modos
-$m \geq 2$ son transversales; su estabilidad determina si la variedad de
-sincronización es atractora.
-
-\textbf{Master Stability Function.} Se define
-$\Lambda_{\max}(\alpha) \in \R$ como el máximo exponente de Lyapunov de la
-ecuación variacional
-\begin{equation}
-    \dot{\eta} = \bigl[DF(s(t)) + \alpha\,DH(s(t))\bigr]\,\eta,
-    \qquad \alpha \in \mathbb{C},
-    \label{apx:msf-variacional}
-\end{equation}
-calculada a lo largo de la trayectoria $s(t)$ del oscilador desacoplado. La
-variedad de sincronización de la red \eqref{apx:msf-red} es
-\emph{transversalmente estable} si y solo si
-\begin{equation}
-    \Lambda_{\max}(\sigma\lambda_{m}) < 0
-    \qquad \text{para todo } m \geq 2,
-    \label{apx:msf-criterio}
-\end{equation}
-condición que puede verificarse evaluando $\Lambda_{\max}$ (calculada una
-sola vez, independientemente del tamaño $N$) en los $N - 1$ valores
-$\sigma\lambda_{m}$ del espectro no nulo de $L$.
-
-\textbf{Relación con el análisis del texto principal.}
-En el marco de las redes de osciladores de Kuramoto de este trabajo, la MSF
-clásica no es aplicable directamente (véase la Observación al final de la
-Sección~\ref{subsec:msf}). Sin embargo, la idea central persiste: la
-estabilidad del equilibrio alcanzado se determina por el espectro de la
-hessiana $H = L_{\mathrm{eff}} + G$ (ecuaciones
-\eqref{eq:hessiana-fuera}--\eqref{eq:hessiana-diagonal}), que generaliza al
-marco heterogéneo la estructura espectral de la MSF para redes homogéneas.
+El capítulo fijó la notación y el modelo de fase con acoplamiento de pesos
+absolutos $K_{ij}$, mostró que con $\alpha=0$, $\omega_{i}=0$ y $K_{ij}=K_{ji}$
+la dinámica es un descenso de gradiente sobre la energía \eqref{eq:energia-red}, e
+identificó la hessiana en un equilibrio como un laplaciano con conexión a tierra, cuya
+definitud gobierna la estabilidad. Sobre esa estructura, Equilibrium Propagation
+entrega el gradiente exacto de la pérdida en el límite $\beta\to 0$ y una regla de
+actualización local para cada peso y sesgo. Quedan como condiciones para los
+capítulos siguientes la simetría de los pesos, las frecuencias nulas en los nodos
+libres, la unicidad de la cuenca de atracción y el control de $\beta$.

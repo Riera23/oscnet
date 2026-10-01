@@ -1,0 +1,266 @@
+% ============================================================
+%  CAPÍTULO 6 — ENTRENAMIENTO DE LAS REDES
+% ============================================================
+
+\label{sec:c6-intro}
+
+El capítulo~\ref{cap:fundamentos} estableció que, con frecuencias naturales nulas y pesos simétricos, la red de fases es un sistema gradiente y que Equilibrium Propagation (EP) entrega el gradiente de la pérdida a partir de dos equilibrios de esa misma dinámica. El capítulo~\ref{cap:modelado} describió cómo se integra la dinámica. Este capítulo describe el procedimiento de dos fases tal como se programó, con su costo, su lectura y su puesta en marcha, la razón por la que se eligió EP y no retropropagación, y los procedimientos que ajustan lo que EP no ajusta. EP optimiza los pesos y los sesgos para una conectividad dada; la conectividad es una variable discreta y se busca con metaheurísticas. Los resultados se presentan en el capítulo~\ref{cap:experimentos}.
+
+Se describe solo lo que el código de la librería ejecuta. Cuando el diseño inicial previó algo que no se programó, o cuando una pieza se programó pero no se ejecutó sobre los problemas grandes, se dice en el lugar correspondiente.
+
+\section{EP de dos fases sobre osciladores de fase}
+\label{sec:c6-ep}
+
+\subsection{Parámetros entrenables y pérdida media}
+\label{sec:c6-problema}
+
+La red es la tripartita del capítulo~\ref{cap:fundamentos}, con $N_{I}=|V_{I}|$ osciladores de entrada fijados por el dato, $N_{H}=|V_{H}|$ ocultos y $N_{O}=|V_{O}|$ de salida. Los parámetros entrenables son los pesos $K_{ij}$ de las aristas y un sesgo $b_{i}$ por cada oscilador libre, es decir, el vector $\blambda$ de \eqref{eq:parametros}. Con todas las aristas entrada--oculta, entrada--salida y oculta--salida presentes, su dimensión es
+\begin{equation}
+    \dim\blambda = N_{I}N_{H}+N_{I}N_{O}+N_{H}N_{O}+N_{H}+N_{O}.
+    \label{eq:c6-dim}
+\end{equation}
+Las frecuencias naturales no forman parte de $\blambda$. Los osciladores libres tienen $\omega_{i}=0$ y la energía no contiene ningún término en $\omega_{i}$, de modo que no existe una derivada $\partial\mathcal{L}/\partial\omega_{i}$ que EP pueda estimar. Con frecuencias heterogéneas la dinámica deja de ser un sistema gradiente (observación~\ref{rem:omega-cero}) y el teorema del gradiente no se aplica sin modificaciones. Por eso no se entrenó $\omega$ en ningún experimento; la sensibilidad de una red ya entrenada a una dispersión de frecuencias se trata como perturbación en el capítulo~\ref{cap:experimentos}. Los simuladores de la librería aceptan $\omega_{i}\neq 0$, pero el módulo de entrenamiento no.
+
+Dado un conjunto de entrenamiento $\{(x_{n},y_{n})\}_{n=1}^{B}$, la pérdida que se busca reducir es el promedio del costo \eqref{eq:costo-osciladores} sobre los equilibrios libres,
+\begin{equation}
+    \bar{\mathcal{L}}(\blambda)=\frac{1}{B}\sum_{n=1}^{B}C\bigl(\btheta_{O}^{0}(x_{n};\blambda),y_{n}\bigr),
+    \label{eq:c6-perdida-media}
+\end{equation}
+donde $\btheta_{O}^{0}(x_{n};\blambda)$ son las fases de salida en el equilibrio libre para la entrada $x_{n}$. Por linealidad, el gradiente de $\bar{\mathcal{L}}$ es el promedio de los gradientes por muestra que entrega el teorema~\ref{thm:gradiente-ep}.
+
+\subsection{Procedimiento de una época}
+\label{sec:c6-epoca}
+
+Una época procesa todo el conjunto de entrenamiento como un único lote, sin mezclar ni formar minilotes, y consta de cuatro pasos.
+
+\begin{enumerate}[label=(\roman*),noitemsep]
+  \item \emph{Fase libre.} Con las entradas fijas en $\btheta_{I}(x_{n})$ y $\beta=0$, se integra \eqref{eq:dinamica-libre} para todas las muestras a la vez, desde un estado inicial común, hasta el tiempo final de la fase. El resultado es $\btheta_{F}^{0}$, sobre el que se lee la predicción y se evalúa el costo.
+  \item \emph{Fases perturbadas.} Desde $\btheta_{F}^{0}$ se integra \eqref{eq:dinamica-nudged} dos veces, con $+\beta$ y con $-\beta$, y se obtienen $\btheta_{F}^{+\beta}$ y $\btheta_{F}^{-\beta}$. La fuerza $-\beta\sin(\theta_{k}-y_{k})$ equivale, salvo una constante de la energía, a un acoplamiento de peso $\beta$ de cada salida con un oscilador virtual fijo en la fase objetivo $y_{k}$; una prueba automática comprobó esa equivalencia contrastando el campo vectorial de entrenamiento con el del modelo general de la librería.
+  \item \emph{Estimación del gradiente.} Con el estimador simétrico de \eqref{eq:gradiente-ep-aprox}, el gradiente de $\bar{\mathcal{L}}$ respecto de cada parámetro es la diferencia centrada de la derivada de la energía en los dos equilibrios perturbados, promediada sobre el lote.
+  \item \emph{Actualización.} Se suma a cada parámetro el paso de descenso $-\eta$ por ese gradiente.
+\end{enumerate}
+
+Sustituyendo $\partial E/\partial K_{ij}=-\cos(\theta_{i}-\theta_{j})$ y $\partial E/\partial b_{i}=-\cos\theta_{i}$, la regla que se ejecutó es
+\begin{align}
+    \Delta K_{ij} &= \frac{\eta}{2\beta}\,\frac{1}{B}\sum_{n=1}^{B}\Bigl[\cos\bigl(\theta_{i}^{+\beta}-\theta_{j}^{+\beta}\bigr)-\cos\bigl(\theta_{i}^{-\beta}-\theta_{j}^{-\beta}\bigr)\Bigr],
+    \label{eq:c6-regla-K}\\
+    \Delta b_{i} &= \frac{\eta}{2\beta}\,\frac{1}{B}\sum_{n=1}^{B}\Bigl[\cos\theta_{i}^{+\beta}-\cos\theta_{i}^{-\beta}\Bigr],
+    \label{eq:c6-regla-b}
+\end{align}
+donde todas las fases corresponden a la muestra $n$ y, si uno de los extremos de la arista es una entrada, su fase es la misma en ambas fases perturbadas. Es la versión simétrica de \eqref{eq:regla-K}--\eqref{eq:regla-b} y conserva la localidad: cada parámetro se actualiza con las fases de los dos osciladores que conecta. El sesgo del estimador respecto del gradiente exacto pasa de $O(\beta)$ a $O(\beta^{2})$, a cambio de una relajación adicional por época. Con los valores por defecto, una época cuesta $60+2\cdot 30=120$ pasos de Runge--Kutta de cuarto orden (RK4) sobre todo el lote, es decir, 480 evaluaciones del campo vectorial.
+
+La conectividad entra en la regla mediante una máscara. Los pesos se almacenan en bloques densos de dimensión fija, uno por cada clase de arista (entrada--oculta, entrada--salida, oculta--salida y, opcionalmente, oculta--oculta y salida--salida, estos dos simétricos y de diagonal nula). Cada bloque tiene una máscara booleana $m_{ij}\in\{0,1\}$ que multiplica al peso en el campo vectorial y al paso de actualización,
+\begin{equation}
+    K_{ij}\leftarrow K_{ij}+m_{ij}\,\Delta K_{ij},
+    \label{eq:c6-mascara}
+\end{equation}
+y se aplica también a los valores iniciales. Un peso enmascarado parte de cero y no puede apartarse de él, de modo que una arista ausente queda exactamente desconectada sin recurrir a matrices de dimensión variable. Los sesgos no se enmascaran: todo oscilador libre conserva su acoplamiento con la referencia.
+
+\subsection{Costo, codificación y lectura}
+\label{sec:c6-lectura}
+
+Las entradas se codifican como fases según la sección~\ref{subsec:codificacion}. Con una sola salida la clase es $1$ si $\cos\theta_{O}^{0}<0$, y la fase objetivo es $0$ o $\pi$. Con $M$ clases hay $M$ osciladores de salida; el objetivo es $0$ para el oscilador de la clase verdadera y $\pi$ para los demás, y se predice la clase de mayor $\cos\theta_{k}^{0}$. El costo de entrenamiento es \eqref{eq:costo-osciladores}, la suma sobre todas las salidas de $1-\cos(\theta_{k}-y_{k})$. El costo y la exactitud que se registran durante el entrenamiento se evalúan sobre el equilibrio libre antes de aplicar la actualización de esa época, de modo que corresponden al estado previo de los parámetros. La exactitud de prueba se mide aparte, relajando la fase libre con los parámetros finales sobre datos no vistos.
+
+\subsection{Integración y puesta en marcha}
+\label{sec:c6-integracion}
+
+La relajación de \texttt{general\_ep} se integra con RK4 de paso fijo, escrito en NumPy y vectorizado sobre las muestras del lote; el entrenamiento no usa JAX ni diferenciación automática. Por defecto la fase libre dura $8$ unidades de tiempo en $60$ pasos, y cada fase perturbada $4$ unidades en $30$ pasos, con $\eta=0{,}5$ y $\beta=0{,}2$. El capítulo~\ref{cap:modelado} trata los integradores y el error de paso. Cada fase se trunca a un tiempo finito y no se comprueba ningún criterio de convergencia, como una cota sobre $\norm{\dot\btheta}$. Los equilibrios que entran en \eqref{eq:c6-regla-K} son, pues, estados aproximados, y el error de relajación incompleta se suma al sesgo en $\beta$ de la limitación~4 del capítulo~\ref{cap:fundamentos}. Si la hessiana tiene un autovalor mínimo pequeño, posible cerca de una transición de sincronización, la relajación puede no haber terminado al cabo del tiempo fijado sin que el procedimiento lo advierta.
+
+El estado inicial de la fase libre no es cero: las fases ocultas parten de $0{,}1$ y las de salida de $-0{,}1$. Con entradas exactamente iguales a $0$ o $\pi$, como en XOR, todo estado con fases múltiplos de $\pi$ anula todos los términos $\sin(\theta_{j}-\theta_{i})$, y $\btheta_{F}=0$ es estacionario para cualquier valor de los pesos. Lo mismo vale para cada esquina de $\{0,\pi\}^{M_{F}}$. En una esquina, además, la fuerza de perturbación $\beta\sin(\theta_{k}-y_{k})$ se anula porque el objetivo también es $0$ o $\pi$, y la regla \eqref{eq:c6-regla-K} entrega una actualización nula aunque la predicción sea errónea. El desplazamiento inicial evita partir de una esquina, pero no impide converger a una esquina estable. Por eso el entrenamiento de XOR se repitió con doce semillas de inicialización de los pesos y se conservó la corrida de menor costo de entrenamiento, una selección sobre el costo y no sobre datos de validación. En la comparación con retropropagación de la sección~\ref{sec:c6-bp} no se selecciona: se informa cada una de las ocho semillas.
+
+Existe una segunda implementación, específica de la red de cuatro osciladores de XOR (\texttt{xor\_ep}), que procesa los cuatro patrones uno por uno. Integra con los métodos adaptativos de SciPy, con tolerancias relativa $10^{-9}$ y absoluta $10^{-11}$, una fase libre de $60$ unidades y fases perturbadas de $20$. Incluye además una variante estocástica en la que la relajación es una ecuación de Langevin, con ruido de fase de desviación $\sigma=0{,}08$ y paso de Euler--Maruyama $\Delta t=0{,}01$. El ruido rompe la degeneración de las esquinas, pues un oscilador real nunca está exactamente en ellas, y recupera una señal de aprendizaje para los patrones mal clasificados. La regla de actualización es la misma; lo que cambia es la dinámica de relajación sobre la que se evalúa. Ambos módulos tienen el mismo campo vectorial; el de \texttt{general\_ep} se ejecuta con una salida y una oculta.
+
+El módulo \texttt{jax\_models} no interviene en el entrenamiento. Contiene solo el campo de Kuramoto en JAX, usado para comparar integradores en las pruebas de tiempos del capítulo~\ref{cap:modelado}. No se implementó entrenamiento por diferenciación automática a través del integrador.
+
+\subsection{Valores de los hiperparámetros}
+\label{sec:c6-hiperparametros}
+
+La tabla~\ref{tab:c6-hiperparametros} reúne los valores con que se entrenó cada problema en el cuaderno de referencia. Se fijaron por problema y el repositorio no registra un barrido sistemático de $\eta$ y $\beta$. El valor de $\eta$ para diez clases, $0{,}02$, es dos órdenes de magnitud menor que el de las otras tareas y el cuaderno no documenta la causa. La ablación sin aristas entrada--salida con diez clases usó $\eta=1{,}2$, aunque el texto del cuaderno dice reutilizar los hiperparámetros. Las semillas y el resto de los parámetros están en el apéndice~\ref{ap:parametros}.
+
+\begin{table}[t]
+\centering
+\caption{Hiperparámetros del entrenamiento con EP en el cuaderno de referencia. $T_{l}$ y $n_{l}$ son la duración y el número de pasos de RK4 de la fase libre; $T_{p}$ y $n_{p}$, los de cada fase perturbada; $s$ es la desviación típica de la inicialización gaussiana de pesos y sesgos. Los valores por defecto de la librería son $\eta=0{,}5$, $\beta=0{,}2$, $T_{l}=8$, $n_{l}=60$, $T_{p}=4$, $n_{p}=30$ y $s=0{,}5$. Todas las corridas usan lote completo.}
+\label{tab:c6-hiperparametros}
+\begin{tabular}{lrrrrrrrrr}
+\toprule
+Problema & $N_{H}$ & $\eta$ & $\beta$ & $T_{l}$ & $n_{l}$ & $T_{p}$ & $n_{p}$ & $s$ & Épocas\\
+\midrule
+XOR & 1 & $0{,}6$ & $0{,}35$ & $12$ & $80$ & $6$ & $40$ & $0{,}9$ & $250$\\
+Iris & 1 & $1{,}5$ & $0{,}4$ & $10$ & $50$ & $5$ & $25$ & $0{,}7$ & $180$\\
+MNIST, 5 clases & 20 & $1{,}2$ & $0{,}3$ & $8$ & $30$ & $4$ & $15$ & $0{,}5$ & $70$\\
+MNIST, 10 clases & 20 & $0{,}02$ & $0{,}3$ & $8$ & $30$ & $4$ & $15$ & $0{,}5$ & $60$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{El gradiente que se estima}
+\label{sec:c6-teorema}
+
+El fundamento de la regla \eqref{eq:c6-regla-K} es el teorema~\ref{thm:gradiente-ep}. Para la red de fases, con la energía \eqref{eq:energia-red} y el costo \eqref{eq:costo-osciladores}, se enuncia como sigue.
+
+\begin{theorem}[Gradiente de EP para osciladores de fase]
+\label{thm:c6-gradiente}
+Sea $\btheta_{F}^{\beta}(\blambda)$ el equilibrio de la energía perturbada $F_{\beta}=E+\beta C$, con $E$ y $C$ como en \eqref{eq:energia-red} y \eqref{eq:costo-osciladores}, y sea $\mathcal{L}(\blambda)=C(\btheta_{O}^{0}(\blambda),y)$. Si la hessiana de $F_{\beta}$ en $\btheta_{F}^{\beta}$ es definida positiva para $\beta$ en un entorno de $0$, entonces para cada arista $\{i,j\}$ y cada oscilador libre $i$
+\begin{align}
+    \frac{\partial\mathcal{L}}{\partial K_{ij}} &= \lim_{\beta\to 0}\frac{1}{\beta}\Bigl[\cos\bigl(\theta_{i}^{0}-\theta_{j}^{0}\bigr)-\cos\bigl(\theta_{i}^{\beta}-\theta_{j}^{\beta}\bigr)\Bigr],
+    \label{eq:c6-grad-K}\\
+    \frac{\partial\mathcal{L}}{\partial b_{i}} &= \lim_{\beta\to 0}\frac{1}{\beta}\Bigl[\cos\theta_{i}^{0}-\cos\theta_{i}^{\beta}\Bigr].
+    \label{eq:c6-grad-b}
+\end{align}
+\end{theorem}
+
+Resulta de aplicar el teorema~\ref{thm:gradiente-ep} a $\partial E/\partial K_{ij}=-\cos(\theta_{i}-\theta_{j})$ y $\partial E/\partial b_{i}=-\cos\theta_{i}$. La demostración, que diferencia implícitamente la condición de equilibrio para no exigir que el equilibrio perturbado sea de clase $C^{2}$, está en el apéndice~\ref{ap:deducciones}. Con el estimador simétrico $\nabla_{\blambda}\mathcal{L}\approx(1/2\beta)[\partial_{\blambda}E(\btheta^{+\beta})-\partial_{\blambda}E(\btheta^{-\beta})]$ la regla \eqref{eq:c6-regla-K} es $\Delta K_{ij}=-\eta\,\partial\bar{\mathcal{L}}/\partial K_{ij}$ más un error de orden $\eta\beta^{2}$, con las hipótesis de suavidad de las referencias \cite{scellier2017,laborieux2021}.
+
+El teorema es una igualdad en el límite $\beta\to 0$ con equilibrios exactos. La implementación usa $\beta$ finito y constante durante todo el entrenamiento (no se programó un recocido de $\beta$), equilibrios truncados y una única condición inicial por muestra, y no verifica la definitud de la hessiana. Mientras las fases libre y perturbada caigan en la misma cuenca de atracción, la estimación es la descrita; si $\beta$ es tan grande que el equilibrio perturbado cambia de cuenca, o si la relajación libre termina en una esquina degenerada como la de la sección~\ref{sec:c6-integracion}, la actualización deja de aproximar el gradiente sin que el procedimiento lo detecte. Además, la pérdida \eqref{eq:c6-perdida-media} no es convexa en $\blambda$, de modo que el descenso converge, a lo sumo, a un mínimo local.
+
+La versión de EP en tiempo continuo, que acumula la actualización a lo largo de la trayectoria perturbada con la velocidad instantánea $\dot\btheta$ y evita conservar el equilibrio libre como registro aparte, se formula en el apéndice~\ref{ap:ep-continuo}. No se implementó: todos los resultados de la tesina se obtuvieron con las dos fases discretas. Interesa para una realización física, donde detener la dinámica entre fases y almacenar un estado es costoso, y por eso se retoma en el capítulo~\ref{cap:fisica}. El apéndice precisa además la condición de separación de escalas, $\eta/\beta\ll\nu_{1}$, bajo la cual ambas formulaciones coinciden.
+
+\section{EP frente a retropropagación}
+\label{sec:c6-bp}
+
+\subsection{El argumento estructural}
+\label{sec:c6-bp-estructura}
+
+Como EP y retropropagación (BP) calculan el mismo gradiente en el límite $\beta\to 0$, y la inferencia de una red de fases es una relajación, nada impide entrenarla con BP. Basta tratar cada paso de RK4 como una operación diferenciable y retropropagar a través de ellos, o derivar implícitamente la condición de equilibrio; existen herramientas de integración diferenciable \cite{kidger2021,bradbury2018jax}. En software eso es viable, más simple de programar y, por época, más barato que EP, que exige tres relajaciones completas donde BP hace un paso hacia adelante y uno hacia atrás. Tampoco alcanza argumentar que EP «es más fiel al sistema físico», porque BP sobre la relajación completa también reproduce con exactitud la dinámica de inferencia. La diferencia está en el entrenamiento: en si el sustrato podría ejecutarlo por sí mismo.
+
+BP exige tres cosas que dependen del algoritmo y no del modelo. Una es un segundo pase estructuralmente distinto del primero: el paso hacia atrás evalúa un sistema lineal adjunto cuyo flujo de información es el del paso hacia adelante invertido, y no es la misma física ejecutada de nuevo. Otra es el transporte de pesos: el error se propaga con la transpuesta de los pesos, y en un sustrato analógico no hay un mecanismo evidente que mantenga, lea y aplique la transpuesta exacta de sus propios acoplamientos sin una infraestructura digital aparte. El problema se conoce desde Grossberg \cite{grossberg1987}, y la alineación de retroalimentación de Lillicrap y colaboradores lo atenúa sin suprimir la vía separada de propagación del error \cite{lillicrap2016}. La última es una señal de error global, sincronizada con la estructura completa del grafo, que una red de osciladores tampoco ejecuta por su dinámica.
+
+La regla de EP no requiere ninguna de las tres. Las dos fases son la misma relajación, con el mismo campo vectorial, y solo cambia una condición de contorno: que la salida esté o no anclada débilmente a la fase objetivo. La regla \eqref{eq:c6-regla-K} no usa la transpuesta, porque en el modelo de Kuramoto la arista $(i,j)$ y la $(j,i)$ son la misma arista física con el mismo peso; la simetría que para BP sería un requisito adicional es aquí una propiedad de la energía. Y la única señal externa es el anclaje de las salidas, que equivale a un acoplamiento más hacia un oscilador virtual, como se vio en la sección~\ref{sec:c6-epoca}. La equivalencia entre contraste hebbiano y BP en redes por capas se había señalado para otras dinámicas \cite{xieseung2003}, y EP reproduce los gradientes de retropropagación a través del tiempo en redes recurrentes \cite{ernoult2019}.
+
+El argumento tiene límites. No hay sustrato físico construido ni resultado de hardware en esta tesina, de modo que la afirmación de que EP es realizable en el dispositivo y BP no lo es es un razonamiento sobre la estructura de los algoritmos y no una medición. La versión de dos fases exige, además, leer y conservar el estado del equilibrio libre y controlar la intensidad de la perturbación de las salidas, es decir, cierta memoria y cierto control externo. Y la simetría de los acoplamientos, que EP aprovecha, es una exigencia seria para un dispositivo real, como señala la limitación~6 del capítulo~\ref{cap:fundamentos}. La evaluación de estas objeciones corresponde a la discusión del capítulo~\ref{cap:discusion}.
+
+\subsection{Comparación empírica en XOR}
+\label{sec:c6-bp-empirica}
+
+Se entrenó XOR con las dos reglas en condiciones igualadas. Ambos modelos tienen $2$ entradas, $4$ unidades ocultas y una salida, sin conexión directa entrada--salida, y por tanto $17$ parámetros entrenables: $8$ pesos de entrada, $4$ sesgos ocultos, $4$ pesos de salida y $1$ sesgo de salida. El modelo de BP es un perceptrón multicapa con activación $\tanh$ oculta, salida sigmoide y entropía cruzada binaria, entrenado por descenso de gradiente de lote completo, con paso $0{,}5$ durante $2\,000$ épocas y retropropagación programada a mano en NumPy. El de EP es la red de osciladores de \texttt{general\_ep} sin aristas entrada--salida, con $\eta=0{,}6$, $\beta=0{,}35$, fase libre de $12$ unidades en $80$ pasos y fases perturbadas de $6$ en $40$, durante $250$ épocas. Cada modelo se entrenó con ocho semillas de inicialización.
+
+BP clasificó correctamente los cuatro patrones en las ocho semillas y EP en tres de ocho (el capítulo~\ref{cap:experimentos} da el detalle). La comparación admite pocas lecturas. Son cuatro muestras sin datos de prueba, por lo que solo muestra que ambos pueden resolver el problema, no que generalicen igual. Las funciones de costo difieren (entropía cruzada y $1-\cos$), de modo que los valores de pérdida no son comparables. La baja tasa de éxito de EP cuenta en contra de la regla, se asocia a las esquinas degeneradas y obliga a repetir el entrenamiento con varias semillas. Los hiperparámetros de EP se tomaron del cuaderno y los de BP no se sometieron a una búsqueda documentada. No se comparó el costo de cómputo en software, donde BP es claramente más barato por época. Tampoco se repitió la comparación para Iris ni para MNIST, cuyas cifras de EP provienen de redes de tamaño y presupuesto distintos. El capítulo~\ref{cap:discusion} retoma qué permiten concluir.
+
+\section{Optimización de pesos y sesgos}
+\label{sec:c6-parametros}
+
+\subsection{Descenso con EP}
+\label{sec:c6-descenso}
+
+El procedimiento de la sección~\ref{sec:c6-ep} es un descenso de gradiente de lote completo con paso constante sobre \eqref{eq:c6-perdida-media}, cuyo gradiente se estima con EP. No hay minilotes, momento, decaimiento de pesos ni variación de $\eta$ o $\beta$ durante una corrida. El paso efectivo sobre la pérdida es $\eta$, pero el gradiente se estima dividiendo por $2\beta$, de modo que $\eta$ y $\beta$ no se eligen de forma independiente: reducir $\beta$ sin reducir el ruido de integración amplifica ese ruido en $1/\beta$ (limitación~4 del capítulo~\ref{cap:fundamentos}). El momento, Adam \cite{kingma2014} y el recocido de $\beta$ son extensiones posibles que no se ejecutaron.
+
+Los pesos y sesgos se inicializan con distribución normal de media cero y desviación típica $s$ (tabla~\ref{tab:c6-hiperparametros}). Las aristas entrada--salida pueden excluirse del modelo, de modo que toda influencia de la entrada pase por la capa oculta; en ese caso el bloque queda en cero y no se entrena. Esto se usó en la ablación que aísla el aporte de la vía directa.
+
+La regla de actualización no distingue entre aristas presentes y ausentes; la máscara \eqref{eq:c6-mascara} mantiene inmóviles a las segundas. El mismo código entrena así la red totalmente conectada y cualquiera de sus subgrafos, lo que aprovecha la búsqueda de topología de la sección~\ref{sec:c6-topologia}.
+
+\subsection{Optimización global con poblaciones: esquema memético}
+\label{sec:c6-memetico}
+
+EP es un optimizador local: a lo sumo converge a un mínimo de la cuenca en que empieza. Para explorar varias cuencas se programó un esquema memético sobre los parámetros continuos de una topología fija. Cada individuo es un conjunto completo de pesos y sesgos. Al nacer, por inicialización o por cruce, recibe $E_{\mathrm{EP}}$ épocas de EP de la sección~\ref{sec:c6-epoca} sobre un minilote, que hacen de búsqueda local. La selección es por torneo de tamaño $k$ sobre el costo \eqref{eq:c6-perdida-media} evaluado en el equilibrio libre del conjunto de entrenamiento completo, sin fase perturbada. El cruce es aritmético, coordenada a coordenada, con un coeficiente aleatorio por entrada; en los bloques simétricos se sortea un coeficiente por par no ordenado y se refleja, de modo que $K_{ij}=K_{ji}$ se cumple por construcción. La mutación suma ruido gaussiano a una fracción de las coordenadas, con desviación que decrece geométricamente desde $\sigma_{0}$ hasta $\sigma_{\min}$ a lo largo de las generaciones. Las máscaras se reaplican tras cada operador. Los mejores individuos pasan intactos a la generación siguiente y no reciben más EP, lo que hace que el mínimo de la población no crezca de una generación a otra.
+
+Dos decisiones no surgen del diseño teórico inicial. EP se aplica una sola vez a cada individuo, al nacer, y no a toda la población en cada generación; y el presupuesto real de épocas de EP se contabiliza aparte de la cota nominal $N_{\mathrm{pop}}E_{\mathrm{EP}}G_{\max}$, para comparar el esquema con EP de un único linaje en igualdad de cómputo. Los valores por defecto están en la tabla~\ref{tab:c6-busqueda}. El esquema se ejecutó una vez sobre datos reales, con la arquitectura totalmente conectada de MNIST con cinco clases.
+
+\section{Búsqueda de topología con metaheurísticas}
+\label{sec:c6-topologia}
+
+EP ajusta $\blambda$ para una conectividad dada, pero no puede ajustar la conectividad: agregar o quitar una arista cambia el dominio de $\blambda$, y la pérdida no es diferenciable respecto de una variable discreta. Se planteó entonces un problema de dos niveles. El externo busca una arquitectura $a$ en un espacio discreto; el interno obtiene con EP, para cada $a$, unos parámetros $\blambda^{*}(a)$ y mide la exactitud de la red resultante.
+
+\subsection{Codificación}
+\label{sec:c6-codificacion}
+
+Se fijan el número de entradas, de ocultos y de salidas. El conjunto de aristas admisibles $\mathcal{E}_{\max}$ contiene las cinco clases de pares que la estructura tripartita permite: oculta--oculta, entrada--oculta, oculta--salida, salida--salida y entrada--salida. Se excluyen las aristas entrada--entrada, porque las entradas no tienen dinámica. El cardinal del conjunto es
+\begin{equation}
+    |\mathcal{E}_{\max}|=\binom{N_{H}}{2}+N_{I}N_{H}+N_{H}N_{O}+\binom{N_{O}}{2}+N_{I}N_{O}.
+    \label{eq:c6-emax}
+\end{equation}
+Una arquitectura es un subconjunto $\mathcal{E}(a)\subseteq\mathcal{E}_{\max}$ y se codifica con un vector binario $z\in\{0,1\}^{|\mathcal{E}_{\max}|}$, con $z_{e}=1$ si y solo si $e\in\mathcal{E}(a)$, en un orden fijo de los cinco bloques. Se almacena un bit por arista no ordenada, de modo que la simetría y la ausencia de autobucles se cumplen por construcción. Con $N_{I}=30$, $N_{H}=20$ y $N_{O}=5$, valores que resultan de reducir cada imagen de MNIST a treinta componentes (capítulo~\ref{cap:metodologia}), $|\mathcal{E}_{\max}|=190+600+100+10+150=1\,050$. Con las $784$ entradas sin reducir, $N_{H}=12$ y $N_{O}=10$, asciende a $17\,479$, y los $2^{|\mathcal{E}_{\max}|}$ candidatos hacen inviable una búsqueda exhaustiva. El diseño inicial contemplaba que $N_{H}$ también fuera una variable de decisión, pero se mantuvo fijo en todas las búsquedas.
+
+Cada $z$ se convierte en las máscaras booleanas de la sección~\ref{sec:c6-epoca} (una por bloque de pesos), y los pesos de las aristas ausentes quedan fijos en cero. Los pesos no se heredan: cada arquitectura se entrena desde una inicialización nueva, y una arista que reaparece en un descendiente no recupera el peso que tuvo en un ancestro. La codificación conjunta de topología y pesos que se consideró en el diseño no se programó.
+
+Una arquitectura es factible si cada nodo tiene grado al menos uno (y, si se fija, a lo sumo un máximo $\Delta_{\max}$) y si existe un camino en el grafo desde cada entrada hasta cada salida, que se comprueba por búsqueda en anchura. La condición es necesaria para que la entrada influya en la salida, pero no suficiente. Opcionalmente se exige un grado mínimo mayor para los ocultos, porque un oscilador oculto con un solo vecino no integra información de más de una fuente. La reparación solo agrega aristas al azar hasta restablecer conectividad y grado mínimo; el exceso de grado se corrige quitando aristas que no sean puentes.
+
+\subsection{Evaluación de una arquitectura}
+\label{sec:c6-evaluacion}
+
+El criterio que se minimiza es la suma ponderada
+\begin{equation}
+    J(a)=\bigl(1-A(a)\bigr)+\mu_{1}\,|\mathcal{E}(a)|+\mu_{2}\,\nu_{1}\bigl(\tilde{H}(a)\bigr)^{-1}+\mu_{3}\,T_{\mathrm{rel}}(a),
+    \label{eq:c6-J}
+\end{equation}
+donde $A(a)$ es la exactitud de la fase libre tras entrenar $\blambda$ con EP, $|\mathcal{E}(a)|$ el número de aristas, $\nu_{1}(\tilde{H})$ el menor autovalor de una matriz de tipo laplaciano con conexión a tierra que se describe más abajo, y $T_{\mathrm{rel}}(a)$ la duración de la relajación libre medida en pasos. Se eligió la suma ponderada por simplicidad; las restricciones duras y el frente de Pareto con NSGA-II \cite{deb2002nsga2} se discutieron en el diseño y no se programaron.
+
+La implementación se aparta de la formulación en tres puntos. El término de desempeño es $1-A(a)$, una tasa de error, y no el costo medio \eqref{eq:c6-perdida-media} que entrega EP. Además, $A(a)$ se mide sobre las mismas muestras con que se entrenó la arquitectura, una submuestra del conjunto de entrenamiento; no hay partición de validación dentro de la búsqueda, y por eso el resultado final se reentrena y se evalúa aparte sobre datos de prueba. Por último, en todas las búsquedas ejecutadas $\mu_{2}=\mu_{3}=0$, de modo que solo están activos la tasa de error y la penalización por número de aristas. La varianza entre semillas, que el diseño proponía como quinto criterio, no se calcula. Si $\mu_{2}>0$, $\tilde{H}=D-\mathbf{K}+G$ se arma con $D=\mathrm{diag}(\sum_{j}\lvert K_{ij}\rvert)$, los pesos entrenados $\mathbf{K}$ y los sesgos en $G$. Equivale a la hessiana \eqref{eq:hessiana-diagonal} con todos los cosenos iguales a uno, es decir, en la configuración sincronizada, y no en el equilibrio real.
+
+El nivel interno usa la misma rutina de la sección~\ref{sec:c6-epoca}, con la semilla de inicialización y la submuestra fijas en el evaluador. El mismo $z$ da siempre el mismo $J$ y dos arquitecturas se comparan con igual inicialización y datos. A cambio, el resultado de cada arquitectura depende de esa única inicialización, y dos semillas distintas pueden ordenar de otro modo dos arquitecturas cercanas.
+
+El costo de una evaluación es proporcional al producto del número de épocas, de muestras, de pasos de integración y de aristas, y domina todo el procedimiento; el de los operadores genéticos es despreciable. Para acotarlo se definieron tres niveles de fidelidad (tabla~\ref{tab:c6-fidelidad}). Un presupuesto de evaluaciones equivalentes pondera cada evaluación por el peso de su fidelidad, y los algoritmos dejan de pedir evaluaciones cuando se agota, salvo la que cruza el umbral.
+
+\begin{table}[t]
+\centering
+\caption{Niveles de fidelidad de la evaluación de arquitecturas. Todos usan la fase libre de $8$ unidades y las perturbadas de $4$, con $\eta=0{,}5$ y $\beta=0{,}2$. El peso es el costo relativo con que se descuenta del presupuesto.}
+\label{tab:c6-fidelidad}
+\begin{tabular}{lrrrrr}
+\toprule
+Nivel & Épocas & Muestras & Pasos libre & Pasos perturbada & Peso\\
+\midrule
+Rápida & $1$ & $16$ & $15$ & $8$ & $0{,}25$\\
+Estándar & $5$ & $64$ & $40$ & $20$ & $1$\\
+Completa & $20$ & todas & $60$ & $30$ & $4$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Hay dos mecanismos de ahorro adicionales. Un filtro estructural sin EP rechaza de inmediato, con un $J$ grande y sin descontar presupuesto, a las arquitecturas que violan la factibilidad topológica o que fallan una comprobación de signo con pesos nominales (todas las aristas con peso uno y todos los sesgos iguales a uno, que se traduce en exigir $\tilde{H}\succ 0$). Como no hay aristas entre entradas, cada nodo factible tiene al menos una arista con un extremo libre, y la comprobación asigna sesgo nominal positivo a todo nodo libre, la segunda condición se cumple siempre que se cumple la primera y el filtro se reduce en la práctica a la factibilidad topológica. La promoción sucesiva por eliminación progresiva \cite{jamieson2016hyperband} evalúa un conjunto de candidatos con la fidelidad menor y pasa una fracción de los mejores a la siguiente, hasta la fidelidad completa. Un candidato eliminado con fidelidad baja queda descartado aunque con fidelidad alta hubiera resultado mejor, y los valores de $J$ obtenidos con fidelidades distintas no son comparables entre sí. La selección final toma el mínimo de $J$ sobre resultados que pueden provenir de fidelidades distintas, lo que es una limitación de la implementación.
+
+\subsection{Algoritmo genético}
+\label{sec:c6-ga}
+
+Como metaheurística de población se eligió un algoritmo genético \cite{goldberg1989} sobre $z$. Admite un cruce que respeta la estructura del grafo y la búsqueda evolutiva de arquitecturas lo usa para problemas de este tipo \cite{stanleymiikkulainen2002neat,realregularized2019,elsken2019nas}; un enjambre binario \cite{kennedyeberhart1997binary} introduciría una velocidad sin interpretación sobre el grafo. La población inicial se sortea con probabilidad $\rho_{0}$ por arista, y cada individuo se repara si es infactible. La aptitud es $-J$ y la selección es por torneo. El cruce por bloques hereda cada uno de los cinco bloques de $\mathcal{E}_{\max}$ completo de uno u otro padre, con probabilidad un medio por bloque; se eligió sobre el cruce por coordenada para no desarmar subestructuras ya funcionales, como un patrón de conectividad entrada--oculta. La mutación invierte cada bit de forma independiente con probabilidad $p_{m}=1/|\mathcal{E}_{\max}|$ \cite{eibensmith2015}, lo que equivale a invertir un bit por individuo en promedio, y va seguida de reparación. Un hijo que no muta no se repara, de modo que el cruce puede producir arquitecturas infactibles que se evalúan tal cual, o se descartan sin costo si el filtro estructural está activo. Se conservan los individuos de élite, cuya aptitud no se vuelve a calcular, y como la evaluación es determinista la mejor aptitud no decrece. Se registra la distancia de Hamming media como medida de diversidad. La búsqueda termina tras $G_{\max}$ generaciones, tras $G_{\mathrm{est}}$ generaciones sin mejora o al agotarse el presupuesto. Opcionalmente, al finalizar, la fracción superior de la población final se reevalúa con la escala de promoción descrita arriba y se elige el mejor resultado.
+
+\subsection{Recocido simulado}
+\label{sec:c6-sa}
+
+Como metaheurística de trayectoria se usó recocido simulado \cite{kirkpatrick1983}, con la misma idea de aceptación por temperatura pero sobre el espacio discreto de topologías. La vecindad se define con tres movimientos elementales que se sortean con probabilidades fijas: agregar una arista ausente, quitar una presente y reconectar, que quita una y agrega otra y mantiene constante $|\mathcal{E}(a)|$, con lo que aísla el efecto de la distribución de las aristas del de su cantidad. La eliminación descarta de antemano las aristas cuya quita rompería la conectividad entrada--salida o dejaría a un extremo por debajo del grado mínimo, de modo que el movimiento nunca produce una arquitectura infactible y no hace falta repararla. Un vecino se acepta con probabilidad $\min\{1,\exp[-(J'-J)/T_{t}]\}$, con enfriamiento geométrico $T_{t}=T_{0}\alpha_{T}^{t}$. La búsqueda termina cuando $T_{t}<T_{\min}$, tras $N_{\mathrm{est}}$ iteraciones sin mejorar el mejor $J$ o al agotarse el presupuesto. Con los valores por defecto ($T_{0}=1$, $\alpha_{T}=0{,}9$, $T_{\min}=10^{-3}$) la temperatura cae bajo el mínimo a las $66$ iteraciones, de modo que el tope de $2\,000$ iteraciones no interviene. Como $T_{0}=1$ es del orden de la mayor diferencia posible de la tasa de error, que está en $[0,1]$, al comienzo se acepta la mayoría de los movimientos aunque empeoren $J$.
+
+\subsection{Híbridos}
+\label{sec:c6-hibrido}
+
+El algoritmo genético explora y el recocido intensifica. Se programaron dos formas de combinarlos sobre las clases anteriores, sin reimplementar sus operadores. En el esquema A el algoritmo genético se ejecuta completo y luego se aplica recocido solo a los $N_{\mathrm{ref}}$ mejores individuos de la población final. En el esquema B, tras cada generación (o cada cierto número de ellas) se aplican $n_{\mathrm{SA}}$ pasos de recocido a los mejores individuos, y el refinado reemplaza al original si no empeora su aptitud. Cada refinamiento reinicia la temperatura en $T_{0}$ y vuelve a evaluar el punto de partida, de modo que con pocos pasos funciona más como una perturbación dirigida que como un enfriamiento. Ambos esquemas actúan sobre la topología, a diferencia del memético de la sección~\ref{sec:c6-memetico}, que actúa sobre los parámetros continuos.
+
+\begin{table}[t]
+\centering
+\caption{Valores por defecto de las metaheurísticas de la librería. $|\mathcal{E}_{\max}|$ es el cardinal de \eqref{eq:c6-emax}. En las búsquedas sobre MNIST con cinco clases se usaron $\rho_{0}=0{,}35$ y población $24$; el detalle está en el apéndice~\ref{ap:parametros}.}
+\label{tab:c6-busqueda}
+\begin{tabular}{llr}
+\toprule
+Método & Parámetro & Valor\\
+\midrule
+Algoritmo genético & Población; élite; tamaño del torneo & $20$; $2$; $3$\\
+ & Probabilidad de cruce; de mutación por bit & $0{,}9$; $1/|\mathcal{E}_{\max}|$\\
+ & Densidad inicial $\rho_{0}$ & $0{,}3$\\
+ & $G_{\max}$; $G_{\mathrm{est}}$ & $50$; $15$\\
+Recocido simulado & $T_{0}$; $\alpha_{T}$; $T_{\min}$ & $1$; $0{,}9$; $10^{-3}$\\
+ & Iteraciones máximas; $N_{\mathrm{est}}$ & $2\,000$; $50$\\
+ & Probabilidad de agregar; quitar; reconectar & $1/3$ cada una\\
+Híbrido & $N_{\mathrm{ref}}$; $n_{\mathrm{SA}}$ & $3$; $10$\\
+Memético & Población; élite; torneo & $10$; $2$; $3$\\
+ & $E_{\mathrm{EP}}$; $G_{\max}$; probabilidad de cruce & $2$; $20$; $0{,}9$\\
+ & Fracción mutada; $\sigma_{0}$; $\sigma_{\min}$ & $0{,}1$; $0{,}2$; $0{,}01$\\
+Evaluación & $\mu_{1}$; $\mu_{2}$; $\mu_{3}$ & $0{,}01$; $0$; $0$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Búsqueda por capas}
+\label{sec:c6-capas}
+
+El modelo plano tiene una sola capa oculta con $N_{H}$ fijo. Para que la profundidad y el ancho también sean variables de decisión se programó una representación paralela, con una cadena secuencial entrada $\to$ oculta$_{1}\to\cdots\to$ oculta$_{L}\to$ salida. Se fijan dos cotas, $L_{\max}$ capas y $n_{h,\max}$ osciladores por capa, y el genotipo consta de tres partes de longitud fija: un vector que indica qué capas existen, una matriz que indica qué osciladores existen en cada capa, y un vector de bits de aristas sobre los bloques admisibles. Estos son los pares dentro de cada capa, los de capas consecutivas (nunca saltos) y las conexiones directas de la entrada y hacia la salida en cada capa. Se omitieron las aristas entre salidas y las directas entrada--salida. Una arista existe si su bit vale uno y sus dos extremos están presentes; los bits de aristas con extremos ausentes se conservan en el genotipo, de modo que un descendiente pueda reactivarlos, pero se enmascaran a cero al armar la red. Se permitió conectar la entrada y la salida a cada capa, y no solo a la primera y a la última, porque con un único anclaje cualquier configuración que no activara todas las capas dejaría la entrada y la salida sin conexión y el vector de capas activas sería inerte.
+
+Para evaluar una arquitectura por capas se aplanan las capas en una sola capa oculta de $L_{\max}n_{h,\max}$ osciladores y se construyen las máscaras de modo que solo las aristas vivas conecten. El mismo entrenador de EP evalúa la arquitectura, sin aristas entrada--salida ni salida--salida. Los osciladores ausentes quedan sin acoplamientos, solo con su sesgo, y no afectan al resto. El genético, con cruce por bloques, y el recocido, con movimientos que alternan aristas, osciladores o capas seguidos de reparación, son versiones paralelas de los anteriores. La búsqueda se ejercitó únicamente sobre XOR con $L_{\max}=2$ y $n_{h,\max}=3$, para comprobar su funcionamiento, y no se aplicó a Iris ni a MNIST.
+
+\subsection{Alcance de lo ejecutado}
+\label{sec:c6-alcance}
+
+El diseño de la búsqueda de topología es más amplio que lo ejecutado, como precisó una auditoría del código y de los experimentos. Las metaheurísticas se probaron con pruebas unitarias, que comprobaron que los operadores de codificación, factibilidad, vecindad y cruce cumplen su especificación, pero hasta la auditoría no se había ejecutado ninguna sobre MNIST. Las ejecuciones sobre MNIST con cinco clases fueron tres búsquedas con el algoritmo genético solo: la primera con la fidelidad de fábrica, el nivel rápido de la tabla~\ref{tab:c6-fidelidad}; la segunda con una fidelidad recalibrada a ese problema (dos épocas, doscientas muestras, veinte pasos libres y diez perturbados) y $\rho_{0}=0{,}35$; y la tercera con esa misma fidelidad, arranque tibio, filtro estructural y mayor presupuesto. El arranque tibio se programó en los guiones de ejecución y no en la librería: inicializa la población con los bloques entrada--oculta, oculta--salida y entrada--salida completos y con variantes adelgazadas entre un $5$ y un $25\,\%$, y completa el resto al azar con densidad $0{,}35$. En los guiones de la segunda y la tercera búsqueda $\mu_{1}$ se escaló como $0{,}05/|\mathcal{E}_{\max}|$, para que la penalización por aristas mantuviera el orden de la tasa de error a cualquier escala: el valor por defecto de $0{,}01$ fue calibrado para XOR e Iris, con $|\mathcal{E}_{\max}|$ entre $5$ y $22$, y con mil aristas daría una penalización de diez, dos órdenes de magnitud sobre la tasa de error. El recocido, los híbridos y la búsqueda por capas solo se ejecutaron en comprobaciones de funcionamiento con XOR y con un conjunto sintético pequeño de tres clases, en segundos y sin comparar métodos. El esquema memético se ejecutó una vez, sobre la arquitectura totalmente conectada de MNIST con cinco clases. Las cifras de todas estas corridas están en el capítulo~\ref{cap:experimentos}.
+
+La auditoría detectó además un error que afectó a las dos primeras búsquedas sobre MNIST: la partición entre entrenamiento y prueba de los guiones no coincidía con la de la línea de base del cuaderno, porque faltaba una mezcla final del arreglo de índices antes de dividirlo. Como la partición estratificada depende de la posición de cada muestra y no solo de su contenido, el conjunto de prueba resultó distinto y las cifras de esas dos búsquedas no son comparables con la línea de base. Se corrigió y las corridas posteriores usaron la partición correcta, que es la referencia para comparar.
+
+\section{Síntesis}
+\label{sec:c6-sintesis}
+
+El entrenamiento es EP de dos fases con perturbación simétrica, programado con RK4 de paso fijo en NumPy, que estima el gradiente de la pérdida respecto de los pesos y los sesgos y actualiza con el lote completo; las frecuencias naturales permanecen nulas. El teorema del gradiente justifica la regla en el límite, y la implementación se aparta de él por el $\beta$ finito y constante, las relajaciones truncadas sin control de convergencia y las esquinas degeneradas, que se sortean con varias semillas o con ruido de fase. Frente a retropropagación, EP se eligió por un argumento estructural y no por rendimiento, y el único contraste empírico es un XOR de cuatro muestras. Para la conectividad se programaron un algoritmo genético, un recocido, dos híbridos y una variante por capas, todos con un problema anidado cuyo nivel interno es el propio EP; para los parámetros continuos, un esquema memético. Sobre los problemas grandes solo se ejecutaron el algoritmo genético con promoción de fidelidad y el memético en arquitectura fija. El capítulo siguiente presenta los resultados.

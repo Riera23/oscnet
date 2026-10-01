@@ -1,0 +1,142 @@
+Este apéndice reúne los parámetros con que se corrió cada experimento del capítulo~\ref{cap:experimentos}: datos y particiones, hiperparámetros de EP, semillas y configuración de las búsquedas. Las redes y el protocolo están definidos en el capítulo~\ref{cap:metodologia} y el algoritmo de entrenamiento en el capítulo~\ref{cap:entrenamiento}. Salvo indicación contraria, todas las relajaciones se integraron con Runge--Kutta de orden cuatro de paso fijo $h=T/n$ para un horizonte $T$ y $n$ pasos, partiendo de $\theta=0{,}1$ rad en las ocultas y $\theta=-0{,}1$ rad en las salidas; la actualización de EP fue la simétrica de dos lados, con las fases perturbadas en $+\beta$ y $-\beta$ y $\Delta\lambda=\frac{\eta}{2\beta}\bigl[\cos(\cdot)^{+}-\cos(\cdot)^{-}\bigr]$, con el lote completo en cada época. Los números se generaron con Python~3.12.7, NumPy~2.5.1, SciPy~1.18.0 y scikit-learn~1.9.0 \cite{pedregosa2011}.
+
+\section{Datos y particiones}
+\label{sec:c7-ap-datos}
+
+\begin{table}[ht]
+  \centering
+  \caption{Datos, preprocesamiento y particiones de cada experimento. \emph{Semilla de partición}: valor de \texttt{random\_state} de la partición estratificada de scikit-learn, salvo que se indique otra cosa. Todos los generadores aleatorios de datos usaron la semilla $0$.}
+  \label{tab:c7-ap-datos}
+  \small
+  \begin{tabular}{@{}p{2.6cm}p{2.0cm}p{6.6cm}p{1.6cm}@{}}
+    \toprule
+    Experimento & Entr./prueba & Preprocesamiento & Semilla de partición \\
+    \midrule
+    XOR (protocolo principal) & $60/20$ & veinte réplicas de cada patrón, con ruido gaussiano de desvío $0{,}12$ rad sumado a cada fase de entrada ($80$ muestras); fases $0$ y $\pi$ & $0$; prueba $25\,\%$ \\
+    Iris & $112/38$ & normalización mínimo--máximo por variable sobre las $150$ muestras; $\theta=\pi\tilde{x}$ & $0$; prueba $25\,\%$ \\
+    MNIST-5 & $1\,200/300$ & $300$ imágenes por clase de los dígitos $0$ a $4$, sorteadas del conjunto de $70\,000$ y barajadas; PCA con \emph{whitening} ajustada en entrenamiento ($30$ o $100$ componentes); percentiles $2$ y $98$ de entrenamiento; $\theta=\pi\tilde{z}$ & $0$; prueba $20\,\%$ \\
+    MNIST-10 & $2\,400/600$ & igual con los diez dígitos; $30$ componentes & $0$; prueba $20\,\%$ \\
+    MNIST-5 jerárquico & $600/200$ & $120$ imágenes de entrenamiento y $40$ de prueba por clase, disjuntas, sorteadas con semilla $0$; intensidades en $[0,1]$ promediadas en bloques de $2\times2$ ($14\times14$); $\theta=\pi\cdot\text{intensidad}$ & semilla $0$ del sorteo \\
+    Iris, acoplamiento no negativo & $120/30$ & igual que Iris; las $30$ muestras de prueba son las primeras de una permutación aleatoria de semilla $0$ (sin estratificar) & $0$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\section{Hiperparámetros de EP de las redes tripartitas}
+\label{sec:c7-ap-ep}
+
+\begin{table}[ht]
+  \centering
+  \caption{Hiperparámetros de las redes tripartitas entrenadas por EP. $\sigma_0$ es el desvío de la normal de media cero con que se sortearon los pesos y sesgos iniciales. Cada fila con conexión directa tiene una gemela sin ella con los mismos valores, salvo la indicada de MNIST-10. Entre paréntesis, horizonte de tiempo $T$ y número de pasos $n$ de cada relajación. La evaluación final usó el horizonte de la fase libre de cada fila, salvo en MNIST, donde se evaluó con $n=40$ pasos sobre $T=8$.}
+  \label{tab:c7-ap-ep}
+  \small
+  \begin{tabular}{@{}lcccrcccc@{}}
+    \toprule
+    Red & $N_I/N_H/N_O$ & $\sigma_0$ & Semillas & Épocas & $\eta$ & $\beta$ & Fase libre & Fase perturbada \\
+    \midrule
+    XOR            & $2/1/1$    & $0{,}9$ & $0$--$11$ & $250$ & $0{,}6$  & $0{,}35$ & $(12;\,80)$ & $(6;\,40)$ \\
+    Iris           & $4/1/3$    & $0{,}7$ & $1$       & $180$ & $1{,}5$  & $0{,}4$  & $(10;\,50)$ & $(5;\,25)$ \\
+    MNIST-5, $30$ comp.  & $30/20/5$  & $0{,}5$ & $0$ & $70$  & $1{,}2$  & $0{,}3$  & $(8;\,30)$ & $(4;\,15)$ \\
+    MNIST-5, $100$ comp. & $100/20/5$ & $0{,}5$ & $0$ & $70$  & $1{,}2$  & $0{,}3$  & $(8;\,30)$ & $(4;\,15)$ \\
+    MNIST-10, con conexión directa & $30/20/10$ & $0{,}5$ & $0$ & $60$ & $0{,}02$ & $0{,}3$ & $(8;\,30)$ & $(4;\,15)$ \\
+    MNIST-10, sin conexión directa & $30/20/10$ & $0{,}5$ & $0$ & $60$ & $1{,}2$  & $0{,}3$ & $(8;\,30)$ & $(4;\,15)$ \\
+    MNIST-10, con conexión directa, $\eta$ igual & $30/20/10$ & $0{,}5$ & $0$ & $60$ & $1{,}2$ & $0{,}3$ & $(8;\,30)$ & $(4;\,15)$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+En XOR, cada una de las doce semillas se entrenó por separado y se conservó la de menor costo final; el mismo procedimiento, con los mismos valores y el bloque entrada--salida fijo en cero, dio la variante sin conexión directa. La partición de XOR se hizo una vez y es común a las doce semillas. En Iris y MNIST, la semilla de pesos y la de partición son las de la tabla~\ref{tab:c7-ap-datos}.
+
+\section{XOR con los cuatro patrones exactos}
+\label{sec:c7-ap-xor-exacto}
+
+\begin{table}[ht]
+  \centering
+  \caption{Parámetros de los estudios de XOR con los cuatro patrones exactos $\{0,\pi\}^2$ y siete parámetros (cinco pesos y dos sesgos). Las relajaciones se integraron con Runge--Kutta de paso adaptativo (RK45) salvo las de tipo Langevin, de Euler--Maruyama.}
+  \label{tab:c7-ap-xor}
+  \small
+  \begin{tabular}{@{}p{4.2cm}p{9.2cm}@{}}
+    \toprule
+    Estudio & Parámetros \\
+    \midrule
+    Márgenes de energía & grilla de $240\times240$ puntos sobre $(\theta_3,\theta_4)\in[-\pi,\pi)^2$; $\kappa\in\{0{,}5;1;1{,}5;3;8;20\}$ sin sesgo y $\kappa\in\{0{,}3;0{,}5;1;2\}$ con sesgo \\
+    Muestreo de pesos & cuatro mil sorteos, semilla $11$; cada peso uniforme en $[-s,s]$ con $s$ elegido al azar entre $2$, $4$ y $8$; grilla de $90\times90$ para los márgenes; cinco parámetros sin sesgo y siete con sesgo \\
+    Alcanzabilidad & condición inicial $(0{,}05;-0{,}05)$, $t\in[0,60]$, $\mathrm{rtol}=10^{-9}$, $\mathrm{atol}=10^{-11}$; $\kappa\in\{0{,}5;1;2\}$ \\
+    Relajación monótona & patrón $(1,0)$, $\kappa=1$, condición inicial $(0{,}3;-0{,}2)$, $t\in[0,25]$, $\mathrm{rtol}=10^{-10}$, $\mathrm{atol}=10^{-12}$ \\
+    Sin unidad oculta & grilla de $25\times25$ valores de $(K_{14},K_{24})\in[-3,3]^2$; condición inicial $0{,}1$, $t\in[0,40]$ \\
+    EP con relajación truncada & ocho semillas ($0$ a $7$), pesos iniciales $\kappa\,\mathcal{N}(0,0{,}5^2)$ con $\kappa=1$; $\eta=0{,}6$, $\beta=0{,}3$, $400$ épocas; fase libre $t\in[0,10]$ y perturbada $t\in[0,5]$; $\mathrm{rtol}=10^{-6}$, $\mathrm{atol}=10^{-8}$; evaluación con $t\in[0,40]$ \\
+    EP con relajación ruidosa & cuatro semillas ($0$ a $3$), $\kappa=1$; $\eta=0{,}8$, $\beta=0{,}3$, $150$ épocas, $\sigma=0{,}08$, paso $0{,}01$, fase libre de duración $8$ y perturbada de duración $4$; semilla del ruido: semilla de pesos más $200$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\section{Búsqueda de arquitectura}
+\label{sec:c7-ap-busqueda}
+
+\begin{table}[ht]
+  \centering
+  \caption{Configuración de las tres corridas de búsqueda genética de topología sobre MNIST-5 ($30$ componentes, $20$ ocultas, $5$ salidas, $|\mathcal{E}_{\max}|=1\,050$) y del esquema memético sobre la topología completa. Los datos y la partición son los de MNIST-5 de la tabla~\ref{tab:c7-ap-datos}. Semilla de todos los generadores: $0$. $\mu_1=0{,}05/|\mathcal{E}_{\max}|$ en las tres corridas.}
+  \label{tab:c7-ap-busqueda}
+  \small
+  \begin{tabular}{@{}p{4.0cm}p{3.0cm}p{3.0cm}p{3.4cm}@{}}
+    \toprule
+    & Corrida 1 & Corrida 2 & Corrida 3 \\
+    \midrule
+    Población, élites, torneo & \multicolumn{3}{c}{$24$, $3$, $3$; probabilidad de cruce $0{,}9$; mutación $1/|\mathcal{E}_{\max}|$ por bit} \\
+    Fidelidad de la búsqueda & \texttt{FAST} (de fábrica): $1$ época, $16$ muestras, $15/8$ pasos & \texttt{FAST\_MNIST} (recalibrada): $2$ épocas, $200$ muestras, $20/10$ pasos & \texttt{FAST\_MNIST} \\
+    Densidad inicial $\rho_0$ & $0{,}2$ & $0{,}35$ & $0{,}35$ con siembra \\
+    Generaciones máx./estancamiento & $20/8$ & $20/10$ & $30/12$ \\
+    Presupuesto máx. (evaluaciones equivalentes) & $350$ & $600$ & $900$ \\
+    Promoción final & \multicolumn{3}{c}{\texttt{STANDARD} ($5$ épocas, $64$ muestras, $40/20$ pasos), después \texttt{FULL} ($20$ épocas, todas las muestras, $60/30$ pasos)} \\
+    Fracción promovida & $0{,}25$ & $0{,}4$ & $0{,}4$ \\
+    Prefiltro estructural & no & no & sí \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+La población inicial de la corrida 3 tuvo un individuo con la topología completa de entrada--oculta, oculta--salida y entrada--salida (sin aristas entre ocultas ni entre salidas), cuatro variantes suyas con entre $5\,\%$ y $25\,\%$ de las aristas eliminadas al azar y diecinueve individuos sorteados con probabilidad $0{,}35$ por arista. El prefiltro descarta, sin entrenar, los candidatos sin conectividad entrada--salida o con un margen espectral nominal no positivo. La arquitectura ganadora de cada corrida se reentrenó con la receta de \texttt{FULL} ($20$ épocas de lote completo, $\eta=0{,}5$, $\beta=0{,}2$, relajaciones de $60$ y $30$ pasos sobre $T=8$ y $T=4$, semilla de pesos $0$) y se evaluó con $40$ pasos sobre $T=8$; esa receta difiere de la de las redes de referencia de MNIST-5 ($70$ épocas, $\eta=1{,}2$, $\beta=0{,}3$), por lo que se corrió además la topología completa con la receta de \texttt{FULL} (sección~\ref{sec:c7-busqueda}).
+
+El esquema memético se corrió sobre la topología completa con población de $10$ individuos, $2$ élites, $2$ épocas de EP local por individuo, $15$ generaciones y minilotes de $200$ muestras, con $\eta=1{,}2$, $\beta=0{,}3$ y relajaciones de $30$ y $15$ pasos. Las validaciones de menor escala (XOR, Iris sintética y XOR en capas) usaron la fidelidad \texttt{FAST} de fábrica, penalización de aristas $\mu_1=0{,}01$ y poblaciones de diez individuos y presupuestos de $150$ (XOR), $250$ (Iris sintética) y entre $120$ y $150$ (XOR en capas) evaluaciones equivalentes, con las semillas fijadas en cada guion.
+
+\section{Robustez, amortiguación y capacidad booleana}
+\label{sec:c7-ap-robustez}
+
+\begin{table}[ht]
+  \centering
+  \caption{Parámetros de los estudios de robustez y amortiguación sobre la solución explícita de XOR con sesgo. Las relajaciones usaron Runge--Kutta de orden cuatro de paso fijo y condición inicial $(\theta_3,\theta_4)=(0{,}05;-0{,}05)$.}
+  \label{tab:c7-ap-robustez}
+  \small
+  \begin{tabular}{@{}p{3.6cm}p{9.8cm}@{}}
+    \toprule
+    Estudio & Parámetros \\
+    \midrule
+    Desajuste de frecuencia & deriva $\omega_3=\omega_4=\omega$ sumada a la dinámica libre; $h=0{,}02$, $t\in[0,60]$; grilla de $31$ valores de $\omega\in[0,3]$ para $\kappa\in\{0{,}5;1;1{,}5;2\}$; límite exacto por bisección (paso grueso $0{,}1$, tolerancia $10^{-3}$) para $\kappa\in\{0{,}25;0{,}5;0{,}75;1;1{,}5;2;3\}$; criterio: exactitud $1$ en los cuatro patrones \\
+    Desajuste de fase de entrada & $\theta_i=\mu(x_i)+\delta_i$ con $\delta_i$ uniforme en $[-\delta,\delta]$, independiente por entrada, patrón y repetición; $13$ valores de $\delta$ entre $0$ y $\pi/2$; $60$ repeticiones de los cuatro patrones por valor ($240$ relajaciones); semilla $7$; $\kappa=1$; criterio de tolerancia: exactitud $\geq0{,}99$ \\
+    Segundo orden con amortiguación & $m=1$, velocidad inicial nula, $h=0{,}01$, $t\in[0,40]$; trayectorias con $\gamma\in\{0{,}3;1;2;6\}$; tiempo de asentamiento con banda de $0{,}05$ rad respecto del valor en $t=40$, $25$ valores de $\gamma$ entre $0{,}2$ y $8$ \\
+    Ruido de fase con amortiguación & incremento gaussiano $\sigma\sqrt{h}$ sobre las fases en cada paso, $\sigma=0{,}15$; $\gamma\in\{0{,}3;1;3;8\}$; $80$ repeticiones de cada patrón (320 por $\gamma$); semilla $3$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{table}[ht]
+  \centering
+  \caption{Parámetros del estudio de las dieciséis funciones booleanas y de los estudios de arquitectura jerárquica y de acoplamiento no negativo.}
+  \label{tab:c7-ap-otros}
+  \small
+  \begin{tabular}{@{}p{3.6cm}p{9.8cm}@{}}
+    \toprule
+    Estudio & Parámetros \\
+    \midrule
+    Funciones booleanas & red $2/1/1$ con sesgo y conexión directa; $\sigma_0=0{,}8$; $150$ épocas, $\eta=0{,}7$, $\beta=0{,}25$, relajaciones con los valores por defecto ($T=8$, $60$ pasos; $T=4$, $30$ pasos); cinco semillas de pesos $0$, $1\,000$, $2\,000$, $3\,000$ y $4\,000$ por función y nivel de ruido; ruido uniforme en $[-\sigma,\sigma]$ de $\sigma\in\{0;0{,}1;0{,}3;0{,}5\}$ rad, sorteado de nuevo en cada época de entrenamiento y en cada una de las $40$ evaluaciones; éxito: exactitud $\geq0{,}99$ \\
+    Jerárquica y plana & $N_I=196$, $N_H=24$ ($16+8$ en la jerárquica), $N_O=5$; $\sigma_0=0{,}4$; $40$ épocas con minilotes de $200$ muestras (semilla de barajado $0$); $\eta=0{,}4$, $\beta=0{,}2$; relajaciones con los valores por defecto; bloque entrada--salida activo y denso en ambas \\
+    Acoplamiento no negativo, XOR & red $2/1/1$; cuatro patrones exactos; $\sigma_0=0{,}5$; $200$ épocas, $\eta=0{,}7$, $\beta=0{,}25$; ocho semillas ($0$ a $7$) \\
+    Acoplamiento no negativo, Iris & red $4/1/3$; $\sigma_0=0{,}5$; $150$ épocas, $\eta=0{,}5$, $\beta=0{,}2$; seis semillas ($0$ a $5$) \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\section{Comparación con retropropagación}
+\label{sec:c7-ap-bp}
+
+Ambos modelos se entrenaron sobre los cuatro patrones exactos de XOR, con dos entradas, cuatro ocultas, una salida y sin conexión directa, y $17$ parámetros entrenables cada uno ($2\cdot4+4$ en la capa oculta y $4\cdot1+1$ en la de salida). El perceptrón multicapa usó tangente hiperbólica en la capa oculta, salida sigmoidea y entropía cruzada binaria; pesos iniciales normales de desvío $0{,}5$ y sesgos nulos; $2\,000$ épocas de descenso por gradiente de lote completo con tasa $0{,}5$; ocho semillas ($0$ a $7$). La red de osciladores usó la red tripartita sin conexión directa con $\sigma_0=0{,}9$, $250$ épocas, $\eta=0{,}6$, $\beta=0{,}35$, fase libre de duración $12$ con $80$ pasos y fase perturbada de duración $6$ con $40$ pasos, y ocho semillas ($0$ a $7$). Los resultados por semilla están en la tabla~\ref{tab:c7-ap-bp} del apéndice~\ref{ap:resultados}.
+

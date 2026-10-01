@@ -1,0 +1,307 @@
+\section{Comparación de integradores y paso de integración}
+\label{sec:c5-ap-integradores}
+
+Datos completos de la prueba comparativa de integradores y del análisis del paso (capítulo~\ref{cap:modelado}). Una corrida por celda. Los tiempos y errores provienen del banco de pruebas ejecutado con el campo dividido por $N$, previo a la corrección de convención descrita en el capítulo.
+
+\begin{table}[ht]
+  \centering
+  \caption{Tiempo de pared (s) de cada integrador para un modelo de Kuramoto en red completa, $t\in[0,10]$, cincuenta instantes de salida, $\mathrm{rtol}=10^{-8}$, $\mathrm{atol}=10^{-10}$. El tiempo de diffrax incluye la compilación JIT. El guion indica que no se corrió. $^{\dagger}$Campo escrito en numpy puro, fuera de la biblioteca.}
+  \label{tab:c5-tiempos}
+  \begin{tabular}{@{}rrrrrr@{}}
+    \toprule
+    $N$ & CasADi & RK45 & Radau & LSODA & diffrax \\
+    \midrule
+    10   & 0,055 & 0,097 & 0,210 & 0,027 & 10,97 \\
+    50   & 0,523 & 0,633 & 5,186 & 0,619 & 2,96 \\
+    100  & 3,160 & 2,175 & 41,998 & 4,562 & 3,40 \\
+    500  & 405,09 & 68,89 & --- & --- & 4,70 \\
+    2\,000 & --- & 58,29$^{\dagger}$ & --- & --- & 8,75 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{table}[ht]
+  \centering
+  \caption{Error máximo frente a una referencia de Radau con $\mathrm{rtol}=\mathrm{atol}=10^{-12}$. La referencia no se calculó para $N\ge500$.}
+  \label{tab:c5-errores}
+  \begin{tabular}{@{}rrrrrr@{}}
+    \toprule
+    $N$ & CasADi & RK45 & Radau & LSODA & diffrax \\
+    \midrule
+    10  & $1{,}35\times10^{-6}$ & $5{,}39\times10^{-7}$ & $8{,}9\times10^{-9}$ & $1{,}8\times10^{-7}$ & $2{,}71\times10^{-5}$ \\
+    50  & $3{,}23\times10^{-7}$ & $1{,}47\times10^{-6}$ & $1{,}6\times10^{-8}$ & $8{,}1\times10^{-8}$ & $4{,}91\times10^{-5}$ \\
+    100 & $3{,}13\times10^{-6}$ & $1{,}18\times10^{-6}$ & $3{,}0\times10^{-8}$ & $1{,}0\times10^{-7}$ & $4{,}04\times10^{-5}$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Con $N=50$ y $t\in[0,20]$, el régimen de acoplamiento débil ($K=0{,}2$) requirió 190 pasos en CasADi y 218 evaluaciones del campo en RK45; el de acoplamiento fuerte cercano a la sincronización ($K=8$), 289 pasos y 752 evaluaciones.
+
+\begin{table}[ht]
+  \centering
+  \caption{Paso fijo óptimo $h$ de Runge--Kutta de orden cuatro ($\varepsilon=10^{-4}$, intervalo de búsqueda $[10^{-3},0{,}3]$) y radio espectral del jacobiano en $t=0$ según la dispersión de las frecuencias $\omega_i$ (normales de media cero); red completa con $N=10$, $K=3$, coherencia inicial $0{,}3$. Media y desvío sobre tres semillas.}
+  \label{tab:c5-dispersion}
+  \begin{tabular}{@{}rrr@{}}
+    \toprule
+    Dispersión de $\omega$ & $h$ óptimo & Radio espectral \\
+    \midrule
+    0,0 & $0{,}132\pm0{,}008$ & 1,957 \\
+    0,5 & $0{,}136\pm0{,}015$ & 1,957 \\
+    1,0 & $0{,}093\pm0{,}035$ & 1,957 \\
+    2,0 & $0{,}092\pm0{,}005$ & 1,957 \\
+    4,0 & $0{,}063\pm0{,}007$ & 1,957 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{table}[ht]
+  \centering
+  \caption{Paso adaptativo medio sobre la trayectoria y radio espectral del jacobiano en $t=0$ según la coherencia inicial, para $N=30$, $K=3$, $\omega=0$. La coherencia lograda se aparta de la buscada por fluctuaciones de tamaño finito.}
+  \label{tab:c5-r0}
+  \begin{tabular}{@{}rrrr@{}}
+    \toprule
+    $r(0)$ buscada & $r(0)$ lograda & Paso medio & Radio espectral \\
+    \midrule
+    0,00 & 0,214 & 0,221 & 1,68 \\
+    0,20 & 0,315 & 0,129 & 1,65 \\
+    0,40 & 0,412 & 0,142 & 1,81 \\
+    0,60 & 0,703 & 0,195 & 2,09 \\
+    0,80 & 0,875 & 0,188 & 2,62 \\
+    0,95 & 0,943 & 0,169 & 2,83 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{table}[ht]
+  \centering
+  \caption{Paso fijo óptimo $h$ ($\varepsilon=10^{-4}$) según la coherencia inicial $r_0$ (filas) y $K$ (columnas), red completa con $N=10$, $\omega=0$, una realización por celda. La columna $K=0{,}5$ satura el extremo superior del intervalo de búsqueda.}
+  \label{tab:c5-mapa}
+  \begin{tabular}{@{}rrrrr@{}}
+    \toprule
+    $r_0$ & $K=0{,}5$ & $K=2$ & $K=5$ & $K=10$ \\
+    \midrule
+    0,0 & 0,300 & 0,190 & 0,073 & 0,038 \\
+    0,3 & 0,300 & 0,192 & 0,056 & 0,026 \\
+    0,6 & 0,300 & 0,158 & 0,093 & 0,041 \\
+    0,9 & 0,300 & 0,223 & 0,093 & 0,045 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\section{Informes por clase de Iris y MNIST}
+\label{sec:c7-ap-clases}
+
+Las tablas dan precisión (P), exhaustividad (E) y medida F1 (F) por clase sobre las muestras de prueba, calculadas al final del entrenamiento con la semilla y la partición de la tabla~\ref{tab:c7-ap-datos} del apéndice~\ref{ap:parametros}. Cada clase de MNIST tiene $60$ muestras de prueba y cada una de Iris entre $12$ y $13$.
+
+\begin{table}[ht]
+  \centering
+  \caption{Iris, $38$ muestras de prueba, con y sin conexión directa entrada--salida. Sin ella, la red asignó las $38$ muestras a \emph{setosa}.}
+  \label{tab:c7-ap-iris}
+  \begin{tabular}{@{}lrrrrrr@{}}
+    \toprule
+    & \multicolumn{3}{c}{Con conexión directa} & \multicolumn{3}{c}{Sin conexión directa} \\
+    \cmidrule(lr){2-4}\cmidrule(lr){5-7}
+    Clase & P & E & F & P & E & F \\
+    \midrule
+    \emph{setosa}     & 1,00 & 1,00 & 1,00 & 0,34 & 1,00 & 0,51 \\
+    \emph{versicolor} & 0,81 & 1,00 & 0,90 & 0,00 & 0,00 & 0,00 \\
+    \emph{virginica}  & 1,00 & 0,75 & 0,86 & 0,00 & 0,00 & 0,00 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{table}[ht]
+  \centering
+  \caption{MNIST-5, $300$ muestras de prueba. Red con conexión directa y $30$ componentes, con $100$ componentes, y red sin conexión directa con $30$ componentes. Con $30$ componentes, el dígito $3$ no recibió ninguna asignación (P y E nulas).}
+  \label{tab:c7-ap-mnist5}
+  \begin{tabular}{@{}crrrrrrrrr@{}}
+    \toprule
+    & \multicolumn{3}{c}{$30$ comp., con} & \multicolumn{3}{c}{$100$ comp., con} & \multicolumn{3}{c}{$30$ comp., sin} \\
+    \cmidrule(lr){2-4}\cmidrule(lr){5-7}\cmidrule(lr){8-10}
+    Dígito & P & E & F & P & E & F & P & E & F \\
+    \midrule
+    $0$ & 0,73 & 0,97 & 0,83 & 0,90 & 0,92 & 0,91 & 0,20 & 0,07 & 0,10 \\
+    $1$ & 0,58 & 0,97 & 0,72 & 0,89 & 0,95 & 0,92 & 0,40 & 0,98 & 0,56 \\
+    $2$ & 0,85 & 0,83 & 0,84 & 0,85 & 0,95 & 0,90 & 0,44 & 0,07 & 0,12 \\
+    $3$ & 0,00 & 0,00 & 0,00 & 0,92 & 0,60 & 0,73 & 0,25 & 0,02 & 0,03 \\
+    $4$ & 0,94 & 0,97 & 0,95 & 0,86 & 0,98 & 0,91 & 0,49 & 0,97 & 0,65 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{table}[ht]
+  \centering
+  \caption{MNIST-10, $600$ muestras de prueba, $30$ componentes. La red con conexión directa se entrenó con $\eta=0{,}02$ y la otra con $\eta=1{,}2$ (sección~\ref{subsec:c4-hiperparametros}).}
+  \label{tab:c7-ap-mnist10}
+  \begin{tabular}{@{}crrrrrr@{}}
+    \toprule
+    & \multicolumn{3}{c}{Con conexión, $\eta=0{,}02$} & \multicolumn{3}{c}{Sin conexión, $\eta=1{,}2$} \\
+    \cmidrule(lr){2-4}\cmidrule(lr){5-7}
+    Dígito & P & E & F & P & E & F \\
+    \midrule
+    $0$ & 0,19 & 0,70 & 0,30 & 0,19 & 0,22 & 0,20 \\
+    $1$ & 0,29 & 0,17 & 0,21 & 0,35 & 0,13 & 0,19 \\
+    $2$ & 0,24 & 0,10 & 0,14 & 0,18 & 0,23 & 0,21 \\
+    $3$ & 0,19 & 0,23 & 0,21 & 0,17 & 0,17 & 0,17 \\
+    $4$ & 0,29 & 0,03 & 0,06 & 0,08 & 0,07 & 0,07 \\
+    $5$ & 0,07 & 0,02 & 0,03 & 0,17 & 0,23 & 0,20 \\
+    $6$ & 0,41 & 0,82 & 0,54 & 0,18 & 0,08 & 0,11 \\
+    $7$ & 0,36 & 0,17 & 0,23 & 0,12 & 0,12 & 0,12 \\
+    $8$ & 0,16 & 0,05 & 0,08 & 0,14 & 0,20 & 0,17 \\
+    $9$ & 0,34 & 0,32 & 0,33 & 0,30 & 0,35 & 0,33 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\section{XOR: resultados por semilla}
+\label{sec:c7-ap-xor-semillas}
+
+\begin{table}[ht]
+  \centering
+  \caption{XOR, protocolo principal (red $2/1/1$, $60$ muestras de entrenamiento y $20$ de prueba): resultado de cada una de las doce semillas de pesos, con y sin conexión directa entrada--salida. El costo es el de la última época. Las exactitudes se calcularon con la relajación libre y los pesos finales. Una semilla se cuenta como exitosa si alcanzó exactitud de entrenamiento $1{,}000$.}
+  \label{tab:c7-ap-xor-semillas}
+  \begin{tabular}{@{}rrrrrrrr@{}}
+    \toprule
+    & \multicolumn{3}{c}{Con conexión directa} & \multicolumn{3}{c}{Sin conexión directa} \\
+    \cmidrule(lr){2-4}\cmidrule(lr){5-7}
+    Semilla & Costo & Entr. & Prueba & Costo & Entr. & Prueba \\
+    \midrule
+    $0$  & $0{,}4743$ & $0{,}767$ & $0{,}70$ & $0{,}5601$ & $0{,}733$ & $0{,}80$ \\
+    $1$  & $0{,}5414$ & $0{,}733$ & $0{,}80$ & $0{,}5128$ & $0{,}750$ & $0{,}75$ \\
+    $2$  & $0{,}5403$ & $0{,}733$ & $0{,}80$ & $1{,}0000$ & $0{,}500$ & $0{,}50$ \\
+    $3$  & $\mathbf{0{,}0158}$ & $\mathbf{1{,}000}$ & $1{,}00$ & $1{,}0093$ & $0{,}583$ & $0{,}65$ \\
+    $4$  & $0{,}5077$ & $0{,}750$ & $0{,}75$ & $0{,}5242$ & $0{,}750$ & $0{,}75$ \\
+    $5$  & $0{,}5111$ & $0{,}750$ & $0{,}75$ & $\mathbf{0{,}5077}$ & $0{,}750$ & $0{,}75$ \\
+    $6$  & $0{,}4751$ & $0{,}767$ & $0{,}70$ & $0{,}5109$ & $0{,}750$ & $0{,}75$ \\
+    $7$  & $0{,}5395$ & $0{,}733$ & $0{,}80$ & $0{,}9851$ & $0{,}500$ & $0{,}50$ \\
+    $8$  & $0{,}5081$ & $0{,}750$ & $0{,}75$ & $0{,}5084$ & $0{,}750$ & $0{,}75$ \\
+    $9$  & $0{,}4747$ & $0{,}767$ & $0{,}70$ & $0{,}5402$ & $0{,}733$ & $0{,}80$ \\
+    $10$ & $0{,}2947$ & $1{,}000$ & $1{,}00$ & $0{,}5080$ & $0{,}750$ & $0{,}75$ \\
+    $11$ & $0{,}5397$ & $0{,}733$ & $0{,}80$ & $0{,}5204$ & $0{,}750$ & $0{,}75$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+En negrita, la semilla de menor costo de cada variante, que es la que se informa en el capítulo~\ref{cap:experimentos}. Con conexión directa, las semillas $3$ y $10$ alcanzan exactitud completa; sin ella, ninguna.
+
+\begin{table}[ht]
+  \centering
+  \caption{Comparación de retropropagación y EP en XOR ($4$ patrones exactos, cuatro ocultas, sin conexión directa, $17$ parámetros): exactitud y pérdida final de cada una de las ocho semillas. Las pérdidas de los dos modelos no son comparables entre sí: entropía cruzada binaria en el perceptrón y $1-\cos$ en la red de osciladores.}
+  \label{tab:c7-ap-bp}
+  \begin{tabular}{@{}rrrrr@{}}
+    \toprule
+    & \multicolumn{2}{c}{Retropropagación} & \multicolumn{2}{c}{EP} \\
+    \cmidrule(lr){2-3}\cmidrule(lr){4-5}
+    Semilla & Exactitud & Pérdida & Exactitud & Pérdida \\
+    \midrule
+    $0$ & $1{,}00$ & $0{,}0016$ & $0{,}75$ & $0{,}5016$ \\
+    $1$ & $1{,}00$ & $0{,}0025$ & $0{,}75$ & $0{,}5034$ \\
+    $2$ & $1{,}00$ & $0{,}0016$ & $0{,}75$ & $0{,}5020$ \\
+    $3$ & $1{,}00$ & $0{,}0025$ & $0{,}75$ & $0{,}5023$ \\
+    $4$ & $1{,}00$ & $0{,}0016$ & $1{,}00$ & $0{,}0017$ \\
+    $5$ & $1{,}00$ & $0{,}0022$ & $0{,}75$ & $0{,}5021$ \\
+    $6$ & $1{,}00$ & $0{,}0025$ & $1{,}00$ & $0{,}0038$ \\
+    $7$ & $1{,}00$ & $0{,}0023$ & $1{,}00$ & $0{,}0069$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\section{Funciones booleanas de dos entradas}
+\label{sec:c7-ap-booleanas}
+
+\begin{table}[ht]
+  \centering
+  \caption{Exactitud de cada una de las $16$ funciones booleanas de dos entradas según el ruido de codificación $\sigma$ (rad): mejor de cinco semillas y media entre las cinco. La tabla de verdad se da en el orden $(0,0),(0,1),(1,0),(1,1)$. La exactitud de cada semilla es el promedio sobre $40$ presentaciones con ruido nuevo. Red $2/1/1$ con sesgo y conexión directa, $150$ épocas.}
+  \label{tab:c7-ap-booleanas}
+  \footnotesize
+  \begin{tabular}{@{}llrrrrrrrr@{}}
+    \toprule
+    & & \multicolumn{4}{c}{Mejor semilla} & \multicolumn{4}{c}{Media entre semillas} \\
+    \cmidrule(lr){3-6}\cmidrule(lr){7-10}
+    Función & Tabla & $0$ & $0{,}1$ & $0{,}3$ & $0{,}5$ & $0$ & $0{,}1$ & $0{,}3$ & $0{,}5$ \\
+    \midrule
+    falso & 0000 & 1,000 & 1,000 & 1,000 & 1,000 & 0,900 & 1,000 & 1,000 & 1,000 \\
+    AND & 0001 & 1,000 & 1,000 & 1,000 & 1,000 & 0,850 & 0,849 & 0,900 & 0,900 \\
+    $x_1$ y no $x_2$ & 0010 & 1,000 & 1,000 & 1,000 & 1,000 & 0,850 & 0,800 & 0,900 & 0,900 \\
+    $x_1$ & 0011 & 1,000 & 1,000 & 1,000 & 1,000 & 0,700 & 0,700 & 0,800 & 0,800 \\
+    no $x_1$ y $x_2$ & 0100 & 1,000 & 1,000 & 1,000 & 1,000 & 0,850 & 0,949 & 0,949 & 0,950 \\
+    $x_2$ & 0101 & 1,000 & 1,000 & 1,000 & 1,000 & 0,900 & 0,999 & 1,000 & 1,000 \\
+    XOR & 0110 & 1,000 & 0,750 & 0,750 & 0,750 & 0,800 & 0,750 & 0,745 & 0,749 \\
+    OR & 0111 & 1,000 & 1,000 & 1,000 & 1,000 & 0,750 & 0,896 & 0,944 & 1,000 \\
+    NOR & 1000 & 1,000 & 1,000 & 1,000 & 1,000 & 0,850 & 0,899 & 0,900 & 0,899 \\
+    XNOR & 1001 & 0,750 & 1,000 & 0,750 & 0,750 & 0,700 & 0,749 & 0,700 & 0,700 \\
+    no $x_2$ & 1010 & 1,000 & 1,000 & 1,000 & 1,000 & 0,800 & 0,800 & 0,900 & 0,900 \\
+    no $x_1$ o $x_2$ & 1011 & 1,000 & 1,000 & 1,000 & 1,000 & 0,650 & 0,699 & 0,847 & 0,996 \\
+    no $x_1$ & 1100 & 1,000 & 1,000 & 1,000 & 1,000 & 0,900 & 0,900 & 1,000 & 1,000 \\
+    $x_1$ o no $x_2$ & 1101 & 1,000 & 1,000 & 1,000 & 1,000 & 0,850 & 0,850 & 0,999 & 0,999 \\
+    NAND & 1110 & 1,000 & 1,000 & 1,000 & 1,000 & 0,850 & 0,850 & 0,949 & 0,950 \\
+    verdadero & 1111 & 1,000 & 1,000 & 1,000 & 1,000 & 0,800 & 0,799 & 1,000 & 0,996 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\section{Búsquedas de topología de menor escala}
+\label{sec:c7-ap-validaciones}
+
+Antes de las corridas sobre MNIST-5 se ejecutaron las tres metaheurísticas (algoritmo genético, recocido simulado y el esquema híbrido B) sobre problemas pequeños, como control de que el código de búsqueda funciona de punta a punta. Es una comprobación cualitativa de segundos de duración, no una prueba comparativa: una sola corrida por método, con la fidelidad \texttt{FAST} (una época de EP sobre dieciséis muestras) y sin repeticiones, de modo que las diferencias entre métodos no son interpretables.
+
+\begin{table}[ht]
+  \centering
+  \caption{Búsquedas de topología de menor escala. $J$ es el valor del criterio de la búsqueda (pérdida más penalización de aristas), con $\mu_1=0{,}01$; la exactitud es la de entrenamiento de la arquitectura hallada; $|E|$ es su número de aristas; evaluaciones equivalentes y tiempo de pared del equipo utilizado. XOR y una versión sintética pequeña de Iris (tres clases, cuatro entradas) con topología plana; XOR con estructura en capas ($L_{\max}=2$ capas ocultas de hasta tres unidades; \emph{capas} es el número de capas ocultas activas en la arquitectura hallada).}
+  \label{tab:c7-ap-validaciones}
+  \small
+  \begin{tabular}{@{}llrrrrrr@{}}
+    \toprule
+    Problema & Método & $J$ & Exactitud & $|E|$ & Capas & Evaluaciones & Tiempo (s) \\
+    \midrule
+    XOR & genético            & $0{,}280$ & $0{,}750$ & $3$  & --- & $34{,}8$ & $3{,}0$ \\
+    XOR & recocido simulado   & $0{,}300$ & $0{,}750$ & $5$  & --- & $13{,}2$ & $1{,}2$ \\
+    XOR & híbrido B           & $0{,}280$ & $0{,}750$ & $3$  & --- & $49{,}2$ & $11{,}0$ \\
+    Iris sintética & genético          & $0{,}130$ & $1{,}000$ & $13$ & --- & $62{,}8$ & $11{,}9$ \\
+    Iris sintética & recocido simulado & $0{,}380$ & $0{,}750$ & $13$ & --- & $13{,}2$ & $1{,}7$ \\
+    Iris sintética & híbrido B         & $0{,}140$ & $1{,}000$ & $14$ & --- & $95{,}8$ & $13{,}2$ \\
+    XOR en capas & genético                    & $0{,}290$  & $0{,}750$ & $4$ & $1$ & $26{,}8$ & $3{,}3$ \\
+    XOR en capas & recocido simulado           & $0{,}4675$ & $0{,}562$ & $3$ & $1$ & $18{,}2$ & $1{,}9$ \\
+    XOR en capas & genético con promoción      & $0{,}2667$ & $0{,}783$ & $5$ & $2$ & $32{,}8$ & $4{,}5$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Ninguna búsqueda encontró una red que resolviera XOR: la mayor exactitud fue $0{,}783$ (en capas, con promoción de fidelidad) y las demás quedaron en $0{,}75$ o menos, con entre $3$ y $5$ aristas. En la versión sintética de Iris, el algoritmo genético y el híbrido llegaron a exactitud $1{,}000$ de entrenamiento con $13$ y $14$ aristas.
+
+\section{Barrido de componentes, búsqueda y arquitectura jerárquica}
+\label{sec:c7-ap-otros}
+
+\begin{table}[ht]
+  \centering
+  \caption{Barrido del número de componentes principales en MNIST-5 (red completa, $20$ ocultas, $70$ épocas, semilla $0$): reejecución y valores de la auditoría previa. Tiempo de pared de la reejecución, con otros procesos en el mismo equipo.}
+  \label{tab:c7-ap-pca}
+  \begin{tabular}{@{}rcrrrr@{}}
+    \toprule
+    $N_I$ & Varianza ($\%$) & Entr. & Prueba & Prueba (auditoría) & Tiempo (s) \\
+    \midrule
+    $10$  & $54{,}4$ & $0{,}703$ & $0{,}707$ & $0{,}730$ & $785$ \\
+    $20$  & $69{,}1$ & $0{,}743$ & $0{,}760$ & $0{,}810$ & $565$ \\
+    $30$  & $77{,}0$ & $0{,}740$ & $0{,}737$ & $0{,}737$ & $475$ \\
+    $50$  & $85{,}5$ & $0{,}840$ & $0{,}837$ & $0{,}860$ & $653$ \\
+    $100$ & $93{,}3$ & $0{,}848$ & $0{,}857$ & $0{,}880$ & $5\,784$ \\
+    $150$ & $96{,}3$ & $0{,}751$ & $0{,}747$ & $0{,}737$ & $39\,375$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{table}[ht]
+  \centering
+  \caption{Arquitectura jerárquica y plana en MNIST-5 con imágenes de $14\times14$ ($24$ ocultas, $40$ épocas, semilla $0$), con y sin el bloque entrada--salida. Reejecución; entre paréntesis, el valor de prueba de la salida guardada del cuaderno cuando existe.}
+  \label{tab:c7-ap-jerarquica}
+  \begin{tabular}{@{}llcc@{}}
+    \toprule
+    Red & Bloque entrada--salida & Entrenamiento & Prueba \\
+    \midrule
+    Jerárquica & denso & $0{,}595$ & $0{,}580$ ($0{,}575$) \\
+    Plana      & denso & $0{,}742$ & $0{,}730$ ($0{,}735$) \\
+    Jerárquica & nulo  & $0{,}358$ & $0{,}330$ \\
+    Plana      & nulo  & $0{,}433$ & $0{,}430$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
