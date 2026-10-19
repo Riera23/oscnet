@@ -41,8 +41,8 @@ def test_j_monotonic_in_mu1_edge_count_direction():
     n_dense = int(z_dense.sum())
     assert n_dense >= n_sparse
 
-    ev_mu1_0 = ArchitectureEvaluator(spec, X, y, fidelity=FAST, mu1=0.0, seed=0)
-    ev_mu1_big = ArchitectureEvaluator(spec, X, y, fidelity=FAST, mu1=10.0, seed=0)
+    ev_mu1_0 = ArchitectureEvaluator(spec, X, y, fidelity=FAST, mu1=0.0, mu2=0.0, mu3=0.0, seed=0)
+    ev_mu1_big = ArchitectureEvaluator(spec, X, y, fidelity=FAST, mu1=10.0, mu2=0.0, mu3=0.0, seed=0)
 
     r_sparse_0 = ev_mu1_0(z_sparse)
     r_dense_0 = ev_mu1_0(z_dense)
@@ -95,7 +95,7 @@ def test_eval_result_keeps_components_separate():
     X, y = _xor_data()
     rng = np.random.default_rng(3)
     z = T.random_feasible_z(spec, rng, rho0=0.4, delta_max=4, delta_min=1)
-    ev = ArchitectureEvaluator(spec, X, y, fidelity=FAST, mu1=0.05, seed=0)
+    ev = ArchitectureEvaluator(spec, X, y, fidelity=FAST, mu1=0.05, mu2=0.0, mu3=0.0, seed=0)
     r = ev(z)
     # J must decompose exactly as documented (raw components kept separate).
     expected_J = r.loss + 0.05 * r.n_edges + 0 * r.spectral_margin_inv + 0 * r.relax_time

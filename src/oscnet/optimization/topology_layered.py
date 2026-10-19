@@ -1,14 +1,12 @@
-"""Layered/sequential architecture search -- a real EXTENSION of A5.2's
-tripartite model (see ``cambios.md``, entry "Estructura en capas multiples",
-2026-09-08). Not derived from ``docs/actividad_5_2.tex``, which defines a
-single tripartite partition V_I u V_H u V_O (Def. `arquitectura`, Eq.
-`emax-tripartito`): this module adds a *parallel*, strictly additive
-representation for I -> H_1 -> ... -> H_L -> O sequential chains where both
-the number of hidden layers L and each layer's width are search variables.
-It does not touch, alter, or depend on ``topology.py``'s flat
-``TopologySpec``/``Architecture`` at all -- both coexist.
+"""Layered/sequential architecture search: a parallel, strictly additive
+representation for I -> H_1 -> ... -> H_L -> O sequential chains, where
+both the number of hidden layers L and each layer's width are search
+variables -- distinct from ``topology.py``'s flat tripartite model (a
+single I/H/O partition with no layer structure). It does not touch, alter,
+or depend on ``topology.py``'s flat ``TopologySpec``/``Architecture`` at
+all -- both coexist.
 
-Encoding ("supernet + activity mask", per cambios.md): fix external capacity
+Encoding ("supernet + activity mask"): fix external capacity
 hyperparameters ``l_max`` (max number of hidden layers) and ``n_h_max`` (max
 width per layer) -- NOT searched, just bounds on the fixed-length genotype,
 exactly like plain ``n_h`` bounds the flat model. A candidate's genotype is
@@ -20,8 +18,8 @@ then three fixed-length parts (``LayeredGenotype``):
    (one H_l-H_l per slot), strictly-consecutive inter-hidden blocks
    (H_l-H_{l+1} for adjacent slots only, never a skip), and a direct
    I-H_l / H_l-O block per slot (see the "any entry/any exit" deviation
-   documented in ``LayeredTopologySpec.__post_init__`` and in cambios.md --
-   needed so variable depth L stays functional; a single fixed I-H_0 and
+   documented in ``LayeredTopologySpec.__post_init__`` -- needed so
+   variable depth L stays functional; a single fixed I-H_0 and
    H_{l_max-1}-O anchor would force full activation of every slot whenever
    L_max>1). No O-O, no I-I, no flat-model I-O skip block.
 
@@ -29,9 +27,8 @@ An edge bit is only "live" (actually wired into the network) if z_e=1 AND
 both endpoint nodes are present (I/O nodes always present; H node (l,h)
 present iff layer l is active AND node h is active within it) -- raw bits
 for absent endpoints are kept (not cleared) so GA mutation/crossover can
-"remember" them across generations, mirroring Def. `codificacion-mixta`'s
-K_ij rationale, but they are always masked to zero when building masks for
-``general_ep``.
+"remember" them across generations, but they are always masked to zero when
+building masks for ``general_ep``.
 """
 
 from __future__ import annotations
@@ -89,10 +86,9 @@ class LayeredTopologySpec:
             intra_blocks.append(name)
             block(name, (((("H", l, i), ("H", l, j))) for i, j in combinations(range(self.n_h_max), 2)))
 
-        # Inter-layer blocks. Deviation from the literal "L_max+1 blocks,
-        # I only anchors slot 0, O only anchors slot L_max-1" phrasing --
-        # documented in cambios.md ("Estructura en capas multiples"): with
-        # a SINGLE fixed I-H_0 block and a single fixed H_{Lmax-1}-O block,
+        # Inter-layer blocks. Deviation from a naive "L_max+1 blocks, I only
+        # anchors slot 0, O only anchors slot L_max-1" scheme: with a SINGLE
+        # fixed I-H_0 block and a single fixed H_{Lmax-1}-O block,
         # any layer_active configuration that does not activate *every*
         # slot from 0 to l_max-1 severs I-O connectivity entirely (deviating
         # slots in the middle, or dropping either literal endpoint slot,
@@ -132,8 +128,7 @@ class LayeredTopologySpec:
     @property
     def n_h_flat(self) -> int:
         """Flattened hidden-node capacity l_max*n_h_max -- the size of the
-        single ``theta_h`` layer ``general_ep`` is given (option (a) of the
-        wiring decision in cambios.md)."""
+        single ``theta_h`` layer ``general_ep`` is given."""
         return self.l_max * self.n_h_max
 
     def h_offset(self, l: int) -> int:
@@ -459,7 +454,7 @@ def random_feasible_flat(
 
 # ---------------------------------------------------------------------------
 # Masks for general_ep: flatten the layered chain into ONE theta_h of size
-# l_max*n_h_max (wiring decision (a) of cambios.md) -- W_ih/W_ho/W_hh built
+# l_max*n_h_max -- W_ih/W_ho/W_hh built
 # as block-structured masked matrices over that flattened space; the mask
 # only ever sets bits for (a) live intra-layer edges within a slot's own
 # offset range, and (b) live inter-layer edges between *adjacent* slots'
@@ -503,9 +498,9 @@ def z_to_masks(spec: LayeredTopologySpec, flat: np.ndarray) -> dict[str, np.ndar
 # ---------------------------------------------------------------------------
 # Neighborhood operators (SA): add/remove/rewire edge (over live-relevant
 # bits) plus activity-toggle moves (toggle a node, toggle a layer) -- the
-# latter are an EXTENSION beyond ``topology.py``'s operator set, needed here
-# because otherwise SA could never change L or per-layer width at all (see
-# cambios.md). Unlike ``topology.py``'s pre-check-before-accept style, these
+# latter go beyond ``topology.py``'s operator set, needed here because
+# otherwise SA could never change L or per-layer width at all. Unlike
+# ``topology.py``'s pre-check-before-accept style, these
 # operators propose-then-repair (repair() restores feasibility
 # unconditionally afterward) -- a documented simplification, since
 # pre-checking feasibility of an activity toggle would require re-deriving
@@ -565,7 +560,7 @@ def propose_neighbor(
 
 
 def block_crossover(spec: LayeredTopologySpec, flat1: np.ndarray, flat2: np.ndarray, rng: np.random.Generator, p_c: float) -> tuple[np.ndarray, np.ndarray]:
-    """Eq. `cruce-bloques` generalized: each of the 3*l_max+2 crossover
+    """Block crossover generalized: each of the 3*l_max+2 crossover
     units (layer_active, one node_active per slot, one intra edge block per
     slot, one inter edge block per adjacent pair) is inherited whole from
     one parent or the other."""
@@ -623,7 +618,7 @@ class LayeredArchitectureEvaluator:
     X: np.ndarray
     y: np.ndarray
     fidelity: FidelityConfig = STANDARD
-    mu1: float = 0.01  # edge-count penalty weight
+    mu1: float = 0.002  # see evaluation.ArchitectureEvaluator's calibration comment
     mu1_layers: float = 0.0  # optional extra penalty on number of active layers
     seed: int = 0
     budget: EvaluationBudget | None = None

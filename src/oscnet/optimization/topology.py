@@ -1,25 +1,23 @@
-"""Architecture/topology encoding, feasibility and neighborhood operators.
-
-Implements A5.2 Sec. 1 ("Planteamiento del problema de diseno arquitectonico")
-and Sec. 2 ("Codificacion de arquitecturas"):
+"""Architecture/topology encoding, feasibility and neighborhood operators
+for a tripartite (input/hidden/output) oscillator network.
 
 - ``TopologySpec`` + ``build_emax``: the tripartite admissible edge superset
-  E_max of Eq. `emax-tripartito` (five blocks H-H, I-H, H-O, O-O, I-O, in that
-  fixed order) and its cardinality Eq. `cardinalidad-emax`.
-- ``encode``/``decode``: the binary encoding of Def. `codificacion-binaria`,
+  E_max (five blocks H-H, I-H, H-O, O-O, I-O, in that fixed order) and its
+  cardinality.
+- ``encode``/``decode``: a binary edge-presence encoding, with
   ``decode(encode(a)) == a`` for any topology that is a subgraph of E_max.
-- ``is_feasible``/``repair``: the feasibility set A_fact of Sec.
-  "Restricciones fisicas y estructurales" (no self-loops -- guaranteed by
-  construction of E_max, never actually violated --, symmetry -- guaranteed
-  by storing one bit per *unordered* edge --, I-O connectivity, degree bounds
-  Delta_min/Delta_max). The K_ij in [K_min, K_max] constraint of that section
-  concerns the continuous parameters lambda, not the discrete topology z, and
-  is therefore enforced where lambda lives (``general_ep`` / the evaluator),
-  not here -- documented simplification, not an omission.
-- ``add_edge``/``remove_edge``/``rewire_edge``: the three neighborhood
-  operators of Sec. "Metaheuristica de trayectoria" (Eq. `vecindad-general`),
-  used directly by both the SA trajectory search (``trajectory.py``) and,
-  structurally, by GA bit-flip mutation (``genetic.py``).
+- ``is_feasible``/``repair``: the feasibility set (no self-loops --
+  guaranteed by construction of E_max, never actually violated --, symmetry
+  -- guaranteed by storing one bit per *unordered* edge --, I-O
+  connectivity, degree bounds Delta_min/Delta_max). A ``K_ij`` range
+  constraint on the continuous weights is NOT enforced here: it concerns
+  the continuous parameters lambda, not the discrete topology z, so it
+  belongs where lambda lives (``general_ep`` / the evaluator) -- a
+  documented simplification, not an omission.
+- ``add_edge``/``remove_edge``/``rewire_edge``: the three structural
+  neighborhood operators used directly by both the SA trajectory search
+  (``trajectory.py``) and, structurally, by GA bit-flip mutation
+  (``genetic.py``).
 
 Deliberately pure numpy/stdlib (BFS via a small adjacency-list helper): this
 module runs inside the hot loop of GA/SA, so no hard networkx dependency is
@@ -39,9 +37,8 @@ import numpy as np
 # E_max construction (Eq. emax-tripartito / Eq. cardinalidad-emax)
 # ---------------------------------------------------------------------------
 
-# Fixed block order, matching the order in which Eq. emax-tripartito lists
-# the five admissible edge classes: H-H, I-H, H-O, O-O, I-O. This is also the
-# order used by block crossover (Eq. cruce-bloques).
+# Fixed block order over the five admissible edge classes: H-H, I-H, H-O,
+# O-O, I-O. This is also the order used by GA block crossover.
 BLOCK_ORDER: tuple[str, ...] = ("HH", "IH", "HO", "OO", "IO")
 
 # A node is identified globally as (partition, local_index), partition in
@@ -55,12 +52,10 @@ Edge = tuple[Node, Node]
 class TopologySpec:
     """Fixed problem dimensions (N_I, N_h, N_O) and the derived E_max.
 
-    ``N_h`` is treated as fixed per Sec. `mnist-52`'s remark that varying
-    N_h is a definitional possibility not developed as a search dimension
-    here (stretch goal, not required); architecture search targets E for
-    fixed (N_I, N_h, N_O), exactly the "vector binario z" primary
-    representation the spec commits to (Sec. `codificacion`, closing
-    paragraph).
+    ``N_h`` is treated as fixed: the search targets the edge set E for a
+    given (N_I, N_h, N_O), encoded as the binary vector ``z`` over E_max.
+    Varying N_h itself is a possible extension, not developed here as a
+    search dimension.
     """
 
     n_in: int
@@ -239,11 +234,10 @@ def is_feasible(
     are actually checked here.
 
     ``delta_min_h`` (default ``None`` = disabled, reproducing prior
-    behaviour exactly) is an EXTENSION beyond Sec. `restricciones`'s generic
-    Delta_min (A5.2 does not itself distinguish a per-partition minimum
-    degree): a separate, typically stricter minimum in-degree/aggregation
-    requirement applying only to ``H``-partition nodes, motivated by the
-    empirical finding (see cambios.md) that a hidden oscillator with only
+    behaviour exactly) is a separate, typically stricter minimum
+    in-degree/aggregation requirement applying only to ``H``-partition
+    nodes (the generic ``delta_min`` applies uniformly to every partition),
+    motivated by the empirical finding that a hidden oscillator with only
     one neighbor never aggregates information from more than one source and
     is therefore representationally inert for any interaction-requiring
     task, even though it trivially satisfies the generic ``delta_min>=1``

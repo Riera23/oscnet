@@ -1,10 +1,9 @@
 """Population metaheuristic: genetic algorithm over z in {0,1}^|E_max|.
 
-Implements A5.2 Sec. "Metaheuristica de poblacion: algoritmo genetico"
-(Sec. `poblacion`) in full: Bernoulli(rho0) initialization with feasibility
-repair, fitness = -J(a), tournament selection, block crossover (Eq.
-`cruce-bloques`, one of the five E_max blocks inherited whole from one
-parent), bit-flip mutation p_m=1/|E_max| (Eiben & Smith) interpreted
+Bernoulli(rho0) initialization with feasibility repair, fitness = -J(a),
+tournament selection, block crossover (one of the five E_max blocks
+inherited whole from one parent), bit-flip mutation p_m=1/|E_max|
+(Eiben & Smith) interpreted
 structurally as add/remove edge followed by repair, elitism
 (N_elite individuals carried over unmodified, so max fitness is
 non-decreasing), mean pairwise Hamming diversity tracking, and termination
@@ -79,7 +78,7 @@ def _tournament(rng: np.random.Generator, fitness: np.ndarray, k: int) -> int:
 
 
 def _block_crossover(spec: topo.TopologySpec, z1: np.ndarray, z2: np.ndarray, rng: np.random.Generator, p_c: float):
-    """Eq. cruce-bloques: each of the five E_max blocks is inherited whole
+    """Block crossover: each of the five E_max blocks is inherited whole
     from parent 1 or parent 2 (child roles swap between the two children)."""
     c1, c2 = z1.copy(), z2.copy()
     if rng.random() >= p_c:
@@ -124,10 +123,10 @@ class PopulationOptimizer:
         self.budget = budget
         self.rng = np.random.default_rng(config.seed)
         self.p_m = config.p_mutation if config.p_mutation is not None else 1.0 / spec.n_emax
-        # Successive-halving promotion (Sec. evaluacion-costo): optional,
-        # end-of-run only -- see cambios.md 2026-09-08 "Promocion progresiva
-        # de fidelidad" for why end-of-run (not per-generation) was chosen.
-        # Independent from ``evaluator`` (which stays at one fixed, usually
+        # Successive-halving promotion: optional, end-of-run only -- applied
+        # once to the final population rather than per-generation, to avoid
+        # paying the higher-fidelity ladder's cost on every intermediate
+        # generation. Independent from ``evaluator`` (which stays at one fixed, usually
         # cheap fidelity for the whole GA search): ``promotion`` re-ranks the
         # top ``promote_fraction`` of the *final* population through a
         # separate, higher-fidelity ladder before reporting the final winner.

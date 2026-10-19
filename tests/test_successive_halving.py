@@ -157,9 +157,14 @@ def test_ga_end_of_run_promotion_reports_highest_fidelity_best():
     bits = (X > np.pi).astype(int)
     y = (bits[:, 0] ^ bits[:, 1]).astype(int)
 
-    search_evaluator = ArchitectureEvaluator(spec, X, y, fidelity=FAST, mu1=0.01, seed=0)
+    # mu2/mu3=0 here: this test is about the fidelity-ladder/promotion
+    # mechanics, not about evaluator scalarization -- at this small a spec
+    # (n_in=2,n_h=2,n_out=1), many architectures have a non-positive-definite
+    # grounded Laplacian, so a nonzero mu2 would swamp J with the capped
+    # spectral_margin_inv penalty and obscure the behavior under test.
+    search_evaluator = ArchitectureEvaluator(spec, X, y, fidelity=FAST, mu1=0.01, mu2=0.0, mu3=0.0, seed=0)
     promotion = SuccessiveHalvingEvaluator(
-        spec=spec, X=X, y=y,
+        spec=spec, X=X, y=y, mu2=0.0, mu3=0.0,
         config=SuccessiveHalvingConfig(fidelities=(FAST, STANDARD), promote_fraction=(0.5,)),
         seed=1,
     )

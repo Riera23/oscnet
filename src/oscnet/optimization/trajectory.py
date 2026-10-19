@@ -1,17 +1,14 @@
 """Trajectory metaheuristic: simulated annealing over z in {0,1}^|E_max|.
 
-Implements A5.2 Sec. "Metaheuristica de trayectoria: busqueda local"
-(Sec. `trayectoria`): the three structural neighborhood operators
-(``add_edge``/``remove_edge``/``rewire_edge`` of ``topology.py``, Eq.
-`vecindad-general`), Metropolis acceptance on J (Eq. `metropolis`),
-geometric cooling T_t = T_0 * alpha_T^t, and termination on T_t < T_min or
-N_stall iterations without improving the running-best J.
+The three structural neighborhood operators (``add_edge``/``remove_edge``/
+``rewire_edge`` of ``topology.py``), Metropolis acceptance on J, geometric
+cooling T_t = T_0 * alpha_T^t, and termination on T_t < T_min or N_stall
+iterations without improving the running-best J.
 
 ``remove_edge`` (via ``topology.py``) rejects moves that would break I-O
-connectivity *before* acceptance is even considered (per the spec: "verificable
-... mediante DFS antes de aceptar el movimiento, evitando asi generar
-individuos infactibles por construccion en lugar de repararlos ex post"),
-so no feasibility repair step is needed here, unlike in the GA's mutation.
+connectivity *before* acceptance is even considered (checked via DFS ahead
+of the move, rather than repairing an infeasible result after the fact), so
+no feasibility repair step is needed here, unlike in the GA's mutation.
 
 Reproducibility: all randomness flows through one ``numpy.random.Generator``
 seeded from ``SAConfig.seed``.
@@ -62,7 +59,7 @@ class SAResult:
 
 
 def metropolis_accept(delta_J: float, T: float, rng: np.random.Generator) -> bool:
-    """Eq. metropolis: accept with probability min(1, exp(-delta_J/T)).
+    """Metropolis acceptance rule: accept with probability min(1, exp(-delta_J/T)).
     Exposed standalone (used internally by ``TrajectoryOptimizer.run`` and
     directly testable): as T -> 0 only delta_J <= 0 is ever accepted; as
     T -> infinity every move is accepted with probability -> 1."""
@@ -89,10 +86,10 @@ class TrajectoryOptimizer:
         self.config = config
         self.budget = budget
         self.rng = np.random.default_rng(config.seed)
-        # Same fidelity-ladder mechanism as PopulationOptimizer (see
-        # cambios.md 2026-09-08): here applied to a *single* candidate, the
-        # running best, before it is reported -- "al menos la reevaluacion
-        # final del mejor individuo a fidelidad mayor" from the task spec.
+        # Same fidelity-ladder mechanism as PopulationOptimizer, applied
+        # here to a *single* candidate (the running best) before it is
+        # reported, so the final answer gets at least one higher-fidelity
+        # re-evaluation.
         self.promotion = promotion
 
     def _eval(self, z: np.ndarray) -> float:

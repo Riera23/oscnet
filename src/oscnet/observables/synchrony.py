@@ -1,6 +1,6 @@
 """Phase-locking detection and phase clustering.
 
-Convergence criterion (explicit, per A2.2 requirement): the trajectory is
+Convergence criterion (made explicit here): the trajectory is
 declared phase-locked once ``|dE/dt| < tol`` holds continuously for at
 least ``sustained_window`` time units up to the end of the trajectory --
 not just at a single instant (which could be a transient crossing).

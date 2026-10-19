@@ -1,22 +1,21 @@
-"""Hybrid population + trajectory search over topologies (A5.2 Sec.
-`hibrido-topologia`).
+"""Hybrid population + trajectory search over topologies: GA and SA both
+operating on the discrete architecture ``z`` (distinct from ``memetic.py``'s
+scheme, which combines a population + EP local search on the *continuous*
+weights for a fixed architecture).
 
 Both schemes are built strictly on top of ``genetic.PopulationOptimizer``'s
 and ``trajectory.TrajectoryOptimizer``'s public API (``step``/``run``): this
 module never reimplements selection, crossover, mutation, or the Metropolis
-acceptance rule, per the outer instructions' "keep GA and SA as decoupled
-reusable components" requirement, and per Observacion `dos-hibridos`
-(distinct from A5.1's memetic scheme, which combined AG on lambda with EP;
-here both AG and SA operate on the discrete architecture a).
+acceptance rule, keeping GA and SA as decoupled reusable components.
 
-- Scheme A (Eq. `esquema-a-topologia`): run the GA to completion, then run
-  SA only on the ``n_refinar`` best individuals of the final population, as
-  a post-processing refinement pass.
-- Scheme B (Eq. `esquema-b-topologia`): each GA generation, after the
-  standard GA operators (via ``PopulationOptimizer.step``), run ``n_sa``
-  steps of SA on a subset (elite or top-k, size <= n_refinar) of that
-  generation's best individuals, replacing them with the refined result
-  before the next generation.
+- Scheme A: run the GA to completion, then run SA only on the
+  ``n_refinar`` best individuals of the final population, as a
+  post-processing refinement pass.
+- Scheme B: each GA generation, after the standard GA operators (via
+  ``PopulationOptimizer.step``), run ``n_sa`` steps of SA on a subset
+  (elite or top-k, size <= n_refinar) of that generation's best
+  individuals, replacing them with the refined result before the next
+  generation.
 """
 
 from __future__ import annotations

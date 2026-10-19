@@ -1,57 +1,46 @@
-"""Memetic scheme (A5.1 Sec. `hibrido`, "Formalizacion teorica de la
-arquitectura elegida: esquema (B), memetico") -- the FIRST implementation
-of this scheme. A5.1 formalizes it in full (representation, objective,
-local-search/EP role, metaheuristic role, exploration/exploitation split,
-cost, parallelization, elitism/monotonicity) but explicitly defers its
-implementation and empirical evaluation to A5.2 (Sec. "Estatus del
-esquema": "no se han ejecutado experimentos... Su implementacion y
-evaluacion empirica se difieren explicitamente a A5.2"). This module is
-that deferred implementation.
+"""Memetic weight optimization: a population of continuous weight sets
+cooperating via EP (local search / exploitation) + selection/crossover/
+mutation (exploration), for one FIXED architecture.
 
-Scope, per the text's own restriction (subsection "Formalizacion teorica...",
-"Representacion de una solucion"): the topology E is FIXED in this scheme --
-it is NOT explored here (that is ``oscnet.optimization.genetic``'s job, over
-z). ``MemeticOptimizer`` optimizes the *continuous* parameters
-lambda=(K,b) -- here, a full ``general_ep``-style parameter dict P -- for one
-fixed architecture, using a population of P's cooperating via EP (local
-search / exploitation) + selection/crossover/mutation (exploration).
+Scope: the topology E is fixed in this scheme -- it is NOT explored here
+(that is ``oscnet.optimization.genetic``'s job, over the discrete vector
+``z``). ``MemeticOptimizer`` optimizes only the *continuous* parameters
+lambda=(K,b) -- here, a full ``general_ep``-style parameter dict P -- for
+one fixed architecture, using a population of P's.
 
-What is implemented, matching the text's own division of labor exactly:
+What is implemented:
 
-- **Representacion**: each individual is a complete ``general_ep`` parameter
-  dict P=(W_ih, W_io, W_ho, W_hh, W_oo, b_h, b_o) for a fixed (n_in, n_h,
-  n_out) and fixed sparsity masks (optional, A5.2 extension) -- ``N_pop``
-  such individuals.
-- **Que queda a cargo de EP**: ``E_EP`` epochs of ``general_ep.train_epoch``
+- **Representation**: each individual is a complete ``general_ep``
+  parameter dict P=(W_ih, W_io, W_ho, W_hh, W_oo, b_h, b_o) for a fixed
+  (n_in, n_h, n_out) and fixed sparsity masks (optional) -- ``N_pop`` such
+  individuals.
+- **EP's role**: ``E_EP`` epochs of ``general_ep.train_epoch``
   (free+nudged relaxation) per individual, on a minibatch of the dataset --
   EP itself is reused verbatim, never reimplemented.
-- **Que queda a cargo de la metaheuristica**: tournament selection over
-  L-bar evaluated via ``general_ep.evaluate``'s free-phase relaxation (no
-  extra nudged relaxation needed for selection, per the text), arithmetic
-  crossover, additive-Gaussian mutation with a decreasing-scale schedule,
-  elitism.
-- **Simetria**: W_hh/W_oo (when active) are full symmetric zero-diagonal
+- **The metaheuristic's role**: tournament selection over L-bar evaluated
+  via ``general_ep.evaluate``'s free-phase relaxation (no extra nudged
+  relaxation needed for selection), arithmetic crossover, additive-Gaussian
+  mutation with a decreasing-scale schedule, elitism.
+- **Symmetry**: W_hh/W_oo (when active) are full symmetric zero-diagonal
   matrices in ``general_ep``'s P (see ``general_ep._symmetric_zero_diag``,
   used in ``rhs``/``ep_update``/``energy``). Crossover and mutation on these
   blocks only ever draw one random value per *unordered* pair (upper
   triangle) and mirror it to the lower triangle, so K_ij=K_ji is preserved
   by construction, never merely repaired after the fact.
-- **Enmascarado**: architecture masks (``mask_ih``/``mask_io``/``mask_ho``/
-  ``mask_hh``/``mask_oo``, A5.2 extension) are re-applied after every
-  crossover and mutation step, mirroring the masking discipline
+- **Masking**: architecture masks (``mask_ih``/``mask_io``/``mask_ho``/
+  ``mask_hh``/``mask_oo``) are re-applied after every crossover and
+  mutation step, mirroring the masking discipline
   ``general_ep._apply_mask`` already established for ``init_params``/
   ``ep_update`` -- a masked-out (architecturally absent) entry can never be
   reactivated by a genetic operator.
-- **Presupuesto**: total EP epochs actually spent, plus the nominal
-  N_pop*E_EP*G_max cost the text's own "Costo computacional" paragraph
-  describes (an upper bound assuming the whole population is retrained every
-  generation), so a caller can compare this scheme against a plain
+- **Budget**: total EP epochs actually spent, plus the nominal
+  N_pop*E_EP*G_max cost of retraining the whole population every generation
+  (an upper bound), so a caller can compare this scheme against a plain
   single-individual EP baseline on equal footing.
-- **Reproducibilidad**: a single ``numpy.random.Generator`` seeded from
+- **Reproducibility**: a single ``numpy.random.Generator`` seeded from
   ``MemeticConfig.seed``; no global ``np.random`` state is touched.
 
-Design decisions not literally fixed by the text (see cambios.md for the
-full rationale, dated alongside this module's introduction):
+Design decisions:
 
 1. **Crossover type**: arithmetic (per-coordinate convex combination), not
    uniform swap -- chosen because it composes naturally with the symmetry
@@ -62,12 +51,11 @@ full rationale, dated alongside this module's introduction):
    from ``sigma0`` (generation 0) to ``sigma_min`` (generation ``g_max``).
 3. **Elitism freezes elites completely** (excluded from EP local search too,
    not just from crossover/mutation, between the generation they become
-   elite and the one after): this is what makes
-   ``min_p Lbar(lambda_t^(p))`` *deterministically* non-increasing in t (an
-   elite's recorded loss can never be revisited by a possibly-unlucky
-   minibatch EP step), mirroring exactly how ``genetic.PopulationOptimizer``
-   guarantees fitness monotonicity (elites are copied with their fitness,
-   never re-evaluated).
+   elite and the one after): this is what makes the best individual's loss
+   *deterministically* non-increasing over generations (an elite's recorded
+   loss can never be revisited by a possibly-unlucky minibatch EP step),
+   mirroring exactly how ``genetic.PopulationOptimizer`` guarantees fitness
+   monotonicity (elites are copied with their fitness, never re-evaluated).
 4. **EP is applied once, at the moment an individual is created** (initial
    random init, or freshly produced by crossover+mutation), rather than to
    the whole population every generation: functionally equivalent under (3)
@@ -91,9 +79,8 @@ from oscnet.experiments import general_ep as ep
 
 @dataclass(frozen=True)
 class EPRecipe:
-    """The EP hyperparameters used for every local-search epoch (Sec.
-    `hiperparametros`'s eta/beta schedule, here held fixed for simplicity --
-    see cambios.md)."""
+    """The EP hyperparameters used for every local-search epoch (eta/beta
+    schedule, held fixed for simplicity)."""
 
     eta: float = 0.5
     beta: float = 0.2
@@ -141,13 +128,13 @@ class MemeticResult:
     history: list[MemeticGenerationRecord] = field(default_factory=list)
     final_population: list[dict] = field(default_factory=list)
     final_losses: np.ndarray | None = None
-    total_ep_epochs: int = 0  # actually spent (this module's design, see cambios.md point 4)
-    nominal_ep_epochs: int = 0  # N_pop * E_EP * G_max, the text's own worst-case formula
+    total_ep_epochs: int = 0  # actually spent (design decision 4 above)
+    nominal_ep_epochs: int = 0  # N_pop * E_EP * G_max, the worst-case formula
 
 
 # ---------------------------------------------------------------------------
 # Block bookkeeping: which P-dict blocks are symmetric/zero-diagonal, and
-# their corresponding mask key (A5.2 extension)
+# their corresponding mask key
 # ---------------------------------------------------------------------------
 
 _SYMMETRIC_BLOCKS = {"W_hh", "W_oo"}
@@ -243,9 +230,8 @@ def mutate(P: dict, rng: np.random.Generator, rate: float, sigma: float, masks: 
 
 @dataclass
 class MemeticOptimizer:
-    """A5.1 scheme (B), memetic EP+population training of lambda for one
-    FIXED architecture. See module docstring for the exact scope and design
-    decisions."""
+    """Memetic EP+population training of lambda for one FIXED architecture.
+    See module docstring for the exact scope and design decisions."""
 
     n_in: int
     n_h: int
@@ -257,6 +243,7 @@ class MemeticOptimizer:
     masks: dict | None = None  # mask_ih/io/ho/hh/oo (None entries = dense)
     use_hh: bool = False
     use_oo: bool = False
+    seed_P: dict | None = None  # if given, individual 0 starts here instead of random init
 
     def __post_init__(self) -> None:
         self.rng = np.random.default_rng(self.config.seed)
@@ -330,10 +317,18 @@ class MemeticOptimizer:
         total_epochs = 0
 
         # Initial population: each individual undergoes E_EP epochs of local
-        # search "at birth" (design decision 4).
+        # search "at birth" (design decision 4). If `seed_P` is given
+        # (unified-search stage 4: seeding from the stage-2 SA proxy's
+        # winner for this architecture), individual 0 starts there instead
+        # of at a random init -- strictly cheaper than discovering that same
+        # neighborhood of weight space again from scratch.
         pop: list[dict] = []
         for p in range(cfg.n_pop):
-            P = self._init_individual(seed=int(self.rng.integers(0, 2**31 - 1)))
+            if p == 0 and self.seed_P is not None:
+                P = _copy_P(self.seed_P)
+                _apply_masks(P, self.masks)
+            else:
+                P = self._init_individual(seed=int(self.rng.integers(0, 2**31 - 1)))
             total_epochs += self._local_search(P)
             pop.append(P)
         losses = np.array([self._loss(P, self.X, self.y)[0] for P in pop])

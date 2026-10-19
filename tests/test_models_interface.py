@@ -60,6 +60,28 @@ def test_validate_params_raises_on_nonzero_alpha_when_energy_required():
         model.validate_params(K_sym, require_energy=True)
 
 
+def test_stuart_landau_coupling_is_normalized_by_N():
+    """Deliberate, documented convention difference from KuramotoModel:
+    Stuart-Landau's diffusive coupling IS divided by N (standard diffusive-
+    coupling normalization for amplitude-phase oscillator networks), unlike
+    Kuramoto's absolute per-edge K_ij (see
+    test_kuramoto_general_coupling_not_normalized_by_N and the scale-
+    convention note in StuartLandauModel's docstring). Regression test
+    locking in this decision so it is not "fixed" by accident later."""
+    rng_K = np.array([[0.0, 1.0, 1.0], [1.0, 0.0, 1.0], [1.0, 1.0, 0.0]])
+    omega = np.zeros(3)
+    x = np.array([1.0, 0.0, 0.0, 0.0, 0.0, 0.0])  # z0=1, z1=z2=0
+
+    model = StuartLandauModel(lam=1.0, mu=0.6)
+    f = model.rhs_numpy(x, rng_K, omega, N=3)
+
+    # Closed form for oscillator 0 (re component): dz0/dt real part =
+    # (lam - |z0|^2)*re0 + (mu/N) * sum_j K_0j (re_j - re_0), omega=0.
+    local_re0 = (model.lam - 1.0) * 1.0
+    coupling_re0 = (model.mu / 3) * ((0.0 - 1.0) + (0.0 - 1.0))  # j=1,2 both re_j=0, re_0=1
+    assert f[0] == pytest.approx(local_re0 + coupling_re0, abs=1e-12)
+
+
 def test_stuart_landau_energy_always_undefined():
     model = StuartLandauModel(lam=1.0, mu=0.5)
     K_sym = np.array([[0, 1, 1], [1, 0, 1], [1, 1, 0]], dtype=float)

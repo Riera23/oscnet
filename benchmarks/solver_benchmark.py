@@ -1,9 +1,9 @@
-"""A2.1 solver benchmark: CasADi/CVODES vs. scipy (RK45/Radau/LSODA) vs.
-diffrax (JAX), with quantitative wall-time, error, invariant-conservation,
-and stiff-vs-weak-coupling comparisons. See report/INFORME_TECNICO.md for
-the narrative discussion of these results.
+"""Solver benchmark: numpy RHS + scipy vs. CasADi/CVODES vs. diffrax (JAX),
+with quantitative wall-time, error, invariant-conservation, and
+stiff-vs-weak-coupling comparisons. See the README's "Design decisions" and
+"Benchmarks" sections for the narrative discussion of these results.
 
-Scoping decisions made explicit here (see report for full justification):
+Scoping decisions made explicit here:
 
 - Wall time is swept over N in {10, 50, 100, 500} for all three backends
   (using the library's own get_rhs_numpy for scipy, i.e. scipy is measured

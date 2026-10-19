@@ -1,34 +1,35 @@
-"""Architecture evaluator: J(a) via the bilevel EP integration of A5.2.
+"""Architecture evaluator: scalar cost J(a) for a candidate topology,
+obtained by actually training its continuous weights via Equilibrium
+Propagation (a bilevel problem: the outer search picks the discrete
+architecture a, the inner loop trains lambda*(a)).
 
 Implements:
 
-- Sec. "Funcion de evaluacion de una arquitectura" (Eq. `vector-criterios`,
-  Eq. `suma-ponderada`): the multicriterion vector F(a) and its weighted-sum
-  scalarization J(a) = Lbar(a,lambda*(a)) + mu1|E(a)| + mu2*lambda_min(H)^-1
-  + mu3*T_relax(a), adopted as the "formulacion de trabajo" (Observacion
-  `no-eleccion-jf`). Seed-variance (the fifth F(a) component) is left to the
-  caller running the evaluator across multiple seeds -- it is expensive and
-  the spec explicitly frames it as a diagnostic computed "sobre semillas",
-  not part of a single evaluation.
-- Sec. `evaluacion-costo` ("Evaluacion rapida de arquitecturas: fidelidad
-  multiple"): three fidelity presets (FAST/STANDARD/FULL), tagged on every
-  result.
-- Sec. `integracion-ep` (Eq. `problema-anidado`): lambda*(a) is obtained by
-  calling the existing ``oscnet.experiments.general_ep`` machinery
-  (``init_params``, ``train_epoch``, ``evaluate``) -- EP itself is never
-  reimplemented here.
-- The "presupuesto de evaluaciones" (evaluations budget) shared across
-  GA/SA/hybrid (outer instructions Sec. 9-10).
+- The multicriterion cost vector F(a) and its weighted-sum scalarization
+  ``J(a) = Lbar(a, lambda*(a)) + mu1*|E(a)| + mu2*lambda_min(H)^-1 +
+  mu3*T_relax(a)``, adopted as a single working scalarization rather than
+  carrying all of F(a) through the search unreduced. Seed-variance (a
+  natural fifth criterion) is left to the caller running the evaluator
+  across multiple seeds -- it is expensive and is better treated as a
+  diagnostic computed over several runs, not part of a single evaluation.
+- Three fidelity presets (FAST/STANDARD/FULL, see ``FidelityConfig``),
+  tagged on every result, trading EP training depth for evaluation cost.
+- ``lambda*(a)`` is obtained by calling the existing
+  ``oscnet.experiments.general_ep`` machinery (``init_params``,
+  ``train_epoch``, ``evaluate``) -- EP itself is never reimplemented here.
+- An evaluations budget shared across GA/SA/hybrid/memetic searches (see
+  ``EvaluationBudget``).
 
-Spectral margin: A3.2 Prop. 5.1 / A4.1 Prop. 6.1 define the grounded
-Laplacian H = D - A + G for a *fixed* all-to-all tripartite topology. No
-existing helper in ``oscnet.core``/``oscnet.observables`` builds H for an
-arbitrary sparse subgraph with an explicit ground-coupling vector (searched
-via ``grep`` for "laplacian"/"grounded"/"spectral" -- only
-``core.step_analysis.jacobian_spectral_radius`` exists, which is a generic
+Spectral margin: for a *fixed* all-to-all tripartite topology, the grounded
+Laplacian ``H = D - A + G`` relates the network's bias/ground structure to
+whether its energy landscape has a well-posed (positive-definite) minimum.
+No existing helper in ``oscnet.core``/``oscnet.observables`` builds ``H``
+for an arbitrary sparse subgraph with an explicit ground-coupling vector
+(the closest is ``core.step_analysis.jacobian_spectral_radius``, a generic
 CasADi Jacobian spectral radius of the *dynamics*, not this specific
-D-A+G construction), so ``grounded_laplacian`` below is a new minimal
-implementation local to this package, not a duplication of anything found.
+``D - A + G`` construction), so ``grounded_laplacian`` below is a new
+minimal implementation local to this package, not a duplicate of anything
+elsewhere in the library.
 """
 
 from __future__ import annotations
@@ -45,7 +46,7 @@ from . import topology as topo
 from .memetic import EPRecipe, MemeticConfig, MemeticOptimizer, MemeticResult
 
 # ---------------------------------------------------------------------------
-# Evaluation budget (outer Sec. 9/10, "Presupuesto de evaluaciones")
+# Evaluation budget (shared across GA/SA/hybrid/memetic searches)
 # ---------------------------------------------------------------------------
 
 
@@ -102,7 +103,7 @@ FIDELITIES: dict[str, FidelityConfig] = {"fast": FAST, "standard": STANDARD, "fu
 
 
 # ---------------------------------------------------------------------------
-# Grounded Laplacian / spectral margin (A3.2 Prop. 5.1, A4.1 Prop. 6.1)
+# Grounded Laplacian / spectral margin
 # ---------------------------------------------------------------------------
 
 
@@ -110,9 +111,10 @@ def grounded_laplacian(K: np.ndarray, ground_mask: np.ndarray | None = None, g: 
     """H = D - A + G for a weighted adjacency ``K`` (symmetric, zero diagonal).
 
     D = diag(sum_j |K_ij|) (degree by absolute coupling strength), A = K
-    (weighted adjacency), G = diag(g) the ground-coupling vector (e.g. the
-    bias ``b_i`` of Eq. `energia-general-52`, zero for nodes without a
-    ground term such as clamped inputs). ``ground_mask``, if given, zeroes
+    (weighted adjacency), G = diag(g) the ground-coupling vector (e.g. each
+    free oscillator's bias strength to the ground reference in
+    ``experiments.general_ep``, zero for nodes without a ground term such
+    as clamped inputs). ``ground_mask``, if given, zeroes
     ``g`` outside it (nodes not coupled to ground). New minimal
     implementation local to ``oscnet.optimization`` -- see module
     docstring.
@@ -129,7 +131,9 @@ def grounded_laplacian(K: np.ndarray, ground_mask: np.ndarray | None = None, g: 
 
 
 def spectral_margin(H: np.ndarray) -> float:
-    """lambda_min(H), the spectral margin of Eq. `vector-criterios`."""
+    """lambda_min(H): positive iff the grounded Laplacian is positive
+    definite, i.e. the network's energy landscape has a unique well-posed
+    minimum (the margin by which it clears singularity)."""
     return float(np.min(np.linalg.eigvalsh(H)))
 
 
@@ -168,16 +172,14 @@ def free_to_full_K(spec: topo.TopologySpec, P: dict) -> tuple[np.ndarray, np.nda
 
 # ---------------------------------------------------------------------------
 # Structural pre-filter ("fidelity 0"): O(|E(a)|) checks on the topology
-# alone, no EP/training at all. Grounded directly in A5.2's own Observacion
-# `no-caja-negra` (Sec. `aplicacion`): I-O connectivity and the
-# grounded-Laplacian sign-sufficiency criterion (A3.2 Prop. 5.3: "A_kl y g_k
-# mayoritariamente no negativos garantiza H succ 0") are both checkable
-# without training anything, and the text explicitly recommends using them
-# as feasibility filters BEFORE any costly EP evaluation. The concrete
-# "fidelity 0" plumbing here (as a 4th, cheaper-than-FAST stage ahead of
-# FAST/STANDARD/FULL) and the tightened ``delta_min_h`` default used with it
-# are this session's own engineering choices, not literally spelled out in
-# the .tex -- see cambios.md.
+# alone, no EP/training at all. I-O connectivity and the grounded-Laplacian
+# sign-sufficiency criterion (an all-nonnegative coupling/ground assignment
+# is *sufficient* for a positive-definite H, see ``spectral_margin``) are
+# both checkable without training anything, so they make a cheap feasibility
+# filter to run BEFORE any costly EP evaluation. This "fidelity 0" stage
+# (cheaper than FAST, ahead of FAST/STANDARD/FULL) and the tightened
+# ``delta_min_h`` default used with it are this library's own engineering
+# addition, not a requirement derived from EP theory itself.
 # ---------------------------------------------------------------------------
 
 
@@ -199,16 +201,16 @@ def structural_prefilter(
        ``require_spectral_sign_ok``): builds a NOMINAL grounded Laplacian
        assuming every live edge carries a fixed positive nominal coupling
        K_ij=1 and every free (H/O) node has ground bias g_i=1, and checks
-       ``spectral_margin(...) > 0``. This is the sign-sufficiency criterion
-       of A3.2 Prop. 5.3 ("K, g mayoritariamente no negativos garantiza
-       H succ 0") evaluated at its own best case (all-nonnegative by
-       construction). It is a NECESSARY-condition-style proxy for "this
+       ``spectral_margin(...) > 0``. This is the general sign-sufficiency
+       criterion (an all-nonnegative coupling/ground assignment is
+       sufficient for a positive-definite H) evaluated at its own best
+       case (all-nonnegative by construction). It is a proxy for "this
        topology is *capable of* a stable, well-posed equilibrium under some
        all-nonnegative coupling assignment" -- it is emphatically NOT a
        guarantee that the actual trained K (of arbitrary sign, from EP) will
-       satisfy H succ 0: sign-sufficiency itself is only sufficient, not
-       necessary, for H succ 0 (A3.2 Prop. 5.3's own framing), so a
-       topology that fails this nominal check might still admit a
+       satisfy H succ 0: sign-sufficiency is only a sufficient, not a
+       necessary, condition for H succ 0, so a topology that fails this
+       nominal check might still admit a
        PD H after training with a different (non-uniform-sign) K, and a
        topology that passes it is not thereby guaranteed a trained result.
        It is used here purely as a cheap pre-filter to reject architectures
@@ -257,7 +259,7 @@ def structural_prefilter(
 
 
 # ---------------------------------------------------------------------------
-# Result dataclass: raw components kept separate (outer Sec. 9)
+# Result dataclass: raw components kept separate, not pre-reduced to J alone
 # ---------------------------------------------------------------------------
 
 
@@ -284,7 +286,7 @@ class EvalResult:
 class ArchitectureEvaluator:
     """Callable ``evaluator(z) -> EvalResult``: decodes ``z`` into masks,
     trains lambda*(a) via ``general_ep`` for the given fidelity, and returns
-    the scalarized J(a) (Eq. `suma-ponderada`) plus every raw component.
+    the scalarized J(a) plus every raw component.
 
     Increments ``budget`` (if given) by ``fidelity.weight`` on every call and
     raises nothing when the budget is already exhausted -- callers (GA/SA/
@@ -293,9 +295,9 @@ class ArchitectureEvaluator:
     (simplifies bookkeeping without ever silently skipping an evaluation the
     caller explicitly requested).
 
-    ``prefilter`` (default ``False``, EXTENSION beyond A5.2's own three named
-    fidelities FAST/STANDARD/FULL -- see ``structural_prefilter`` and
-    cambios.md): when enabled, every call first runs the zero-cost
+    ``prefilter`` (default ``False``, a 4th fidelity stage ahead of
+    FAST/STANDARD/FULL -- see ``structural_prefilter``): when enabled,
+    every call first runs the zero-cost
     ``structural_prefilter`` check (``O(|E(a)|)``, no EP at all) and, if it
     fails, returns immediately with ``fidelity="prefilter_reject"`` and a
     large failing ``J`` -- crucially, WITHOUT calling ``budget.spend(...)``,
@@ -308,9 +310,38 @@ class ArchitectureEvaluator:
     X: np.ndarray  # (n_samples, n_in) inputs
     y: np.ndarray  # (n_samples,) integer labels
     fidelity: FidelityConfig = STANDARD
-    mu1: float = 0.01  # edge-count penalty weight
-    mu2: float = 0.0  # spectral-margin^-1 penalty weight (default off, expensive)
-    mu3: float = 0.0  # relax-time penalty weight (default off)
+    # mu1/mu2/mu3 calibrated empirically by
+    # benchmarks/calibrate_evaluator_weights.py: sample random feasible
+    # architectures at a realistic problem size (Iris-shaped, n_in=4,
+    # n_h=4, n_out=3), evaluate at FAST fidelity, measure each raw term's
+    # actual range, and pick mu_i so mu_i * range(raw_i) is ~15% of the
+    # loss range -- a tie-breaking penalty, not one that can dominate
+    # accuracy. Single-problem-size, single-seed-batch calibration (not a
+    # full sweep across datasets/sizes): a reasoned starting point,
+    # replacing the previous mu1=0.01 (unjustified, and shown to DOMINATE
+    # the loss at realistic sizes: at n_in=20,n_h=12,n_out=5,
+    # mu1*n_edges could reach ~4.8 against a loss range of ~2) and
+    # mu2=mu3=0 (mu2 was disabled as "expensive", which is false at the
+    # sizes this library uses -- measured ~0.06ms/eval at N=40; mu3's
+    # `relax_time` used to be `fidelity.steps_free`, a constant
+    # independent of `z`, making mu3 a complete no-op regardless of its
+    # value -- now `steps_free * n_edges`, a real compute-cost proxy).
+    #
+    # Known fragility found while enabling mu2: at very small specs (e.g.
+    # n_in=2, n_h=2, n_out=1), many architectures have a non-positive-
+    # definite grounded Laplacian, so `spectral_margin_inv` saturates at
+    # its cap (see below) for most candidates and can swamp J uniformly,
+    # muting the loss signal the search is actually supposed to optimize.
+    # `spectral_margin_inv` is capped at a large-but-finite value (not
+    # literal inf) specifically so this degrades gracefully (a uniformly
+    # large but still comparable penalty) rather than producing inf/nan in
+    # J; tests that are not about this penalty explicitly pass mu2=0 to
+    # isolate what they test (see tests/test_evaluator.py,
+    # tests/test_successive_halving.py). Set mu2=0 explicitly for very
+    # small specs until a size-aware calibration exists.
+    mu1: float = 0.002
+    mu2: float = 0.006
+    mu3: float = 0.00013
     seed: int = 0
     budget: EvaluationBudget | None = None
     use_io: bool = True
@@ -377,9 +408,19 @@ class ArchitectureEvaluator:
         if self.mu2 != 0.0:
             K, g = free_to_full_K(self.spec, P)
             lam_min = spectral_margin(grounded_laplacian(K, g=g))
-            spectral_inv = 1.0 / lam_min if lam_min > 1e-12 else float("inf")
+            # Capped at a large but finite value (not literal inf): with mu2
+            # now enabled by default, an unbounded value here would make J
+            # itself inf for a near-singular network, destroying ranking
+            # between "bad" candidates instead of just penalizing them
+            # heavily. 1e-6 floor -> spectral_inv capped at 1e6.
+            spectral_inv = 1.0 / max(lam_min, 1e-6)
 
-        relax_time = float(self.fidelity.steps_free)
+        # See the mu1/mu2/mu3 comment above: this used to be
+        # `float(self.fidelity.steps_free)`, independent of `z`, making
+        # `mu3` a complete no-op regardless of its value. Scaling by
+        # `n_edges` at least makes it a real (if still uncalibrated)
+        # architecture-dependent compute-cost proxy.
+        relax_time = float(self.fidelity.steps_free) * n_edges
 
         J = eval_loss + self.mu1 * n_edges + self.mu2 * spectral_inv + self.mu3 * relax_time
 
@@ -409,15 +450,13 @@ class ArchitectureEvaluator:
 
 @dataclass(frozen=True)
 class SuccessiveHalvingConfig:
-    """Fidelity ladder + promotion fractions for successive-halving (Sec.
-    `evaluacion-costo`, "Entrenamiento parcial mediante EP y promocion de
-    candidatos": "estructura identica a un torneo de eliminacion
-    progresiva"). Default is a literal 3-rung halving ladder: evaluate the
-    whole candidate set at FAST, keep the top 50% for STANDARD, keep the top
-    50% of *those* (25% of the original set) for FULL, and report the best
-    FULL result -- concentrating the expensive near-full-EP budget on a
-    shrinking shortlist, exactly per the spec's framing. Not a bias-free
-    selection (Observacion `sesgo-fidelidad`): a candidate that looks worse
+    """Fidelity ladder + promotion fractions for successive-halving, an
+    elimination-tournament structure for partial EP training. Default is a
+    literal 3-rung halving ladder: evaluate the whole candidate set at FAST,
+    keep the top 50% for STANDARD, keep the top 50% of *those* (25% of the
+    original set) for FULL, and report the best FULL result --
+    concentrating the expensive near-full-EP budget on a shrinking
+    shortlist. Not a bias-free selection: a candidate that looks worse
     than the promotion cutoff at a low fidelity is eliminated even if it
     would have ranked better at a higher one -- this is a known, documented
     limitation, not something this mechanism tries to correct.
@@ -458,9 +497,9 @@ class SuccessiveHalvingEvaluator:
     X: np.ndarray
     y: np.ndarray
     config: SuccessiveHalvingConfig = field(default_factory=SuccessiveHalvingConfig)
-    mu1: float = 0.01
-    mu2: float = 0.0
-    mu3: float = 0.0
+    mu1: float = 0.002  # see ArchitectureEvaluator's mu1/mu2/mu3 comment
+    mu2: float = 0.006
+    mu3: float = 0.00013
     seed: int = 0
     budget: EvaluationBudget | None = None
     use_io: bool = True
@@ -527,10 +566,10 @@ def as_J(result) -> float:
 
 
 # ---------------------------------------------------------------------------
-# Memetic final retrain (A5.1 Sec. hibrido, scheme B) as a replacement for
-# an ad hoc "N random lambda_0 seeds, keep the one with lowest final EP cost"
-# brute-force retrain of an already-selected architecture. See cambios.md
-# for why this belongs here rather than in ArchitectureEvaluator: the
+# Memetic final retrain, as a replacement for an ad hoc "N random lambda_0
+# seeds, keep the one with lowest final EP cost" brute-force retrain of an
+# already-selected architecture. This belongs here rather than in
+# ArchitectureEvaluator because the
 # per-candidate path used inside the GA/SA/hybrid search loop is meant to
 # stay cheap and simple (many candidates, low fidelity); this function is
 # specifically the more expensive, more reliable FINAL retrain of one

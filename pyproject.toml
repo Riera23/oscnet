@@ -43,7 +43,7 @@ Repository = "https://github.com/Riera23/oscnet"
 viz = ["networkx>=3.0,<4.0", "matplotlib>=3.7,<4.0"]
 # Parallel parameter sweeps.
 sweep = ["joblib>=1.3,<2.0"]
-# Benchmark-only third alternative (see A2.1 report) -- not a solve() backend.
+# Benchmark-only third alternative (see benchmarks/solver_benchmark.py) -- not a solve() backend.
 bench = ["jax>=0.4,<0.6", "jaxlib>=0.4,<0.6", "diffrax>=0.6,<0.7", "matplotlib>=3.7,<4.0", "pandas>=2.0,<3.0"]
 # Datasets/preprocessing used by notebooks/xor_iris_mnist_ep.ipynb
 # (train_test_split, PCA, fetch_openml, load_iris, classification_report).

@@ -1,24 +1,25 @@
-"""Adaptive and fixed step-size analysis (A2.1.2).
+"""Adaptive and fixed step-size analysis tools.
 
-Scope and design decisions (see report for full discussion):
+Scope and design decisions:
 
 - **Jacobian / spectral radius**: computed via CasADi's exact algorithmic
   differentiation of the vector field (``casadi.jacobian``), not finite
-  differences. This is the one place CasADi's AD is used in this module.
+  differences. This is the one place CasADi's AD is used in this module --
+  see ``core.integrators`` module docstring for why CasADi is scoped down to
+  exact-AD use sites like this one rather than being a ``solve()`` backend.
 - **Accepted-step trace h(t)**: extracted from scipy's ``solve_ivp`` (its
   ``sol.t`` *is* the accepted-step sequence when called without
   ``t_eval``/``dense_output``). CVODES's internal step sequence is not
   exposed through CasADi's Python ``integrator()`` API -- only aggregate
   stats (``nsteps`` etc.) are available via ``.stats()`` -- so this module
   does not attempt to reconstruct it from CasADi; scipy is the sole source
-  of the step trace, and CasADi is restricted to the Jacobian/spectral-radius
-  role above (report decision #4).
+  of the step trace.
 - **Fixed-step reference**: a hand-rolled RK4 (``rk4_fixed_step``) is the
   method under test in ``optimal_fixed_h``'s bisection search; the
   high-precision reference trajectory it is compared against should be
   produced by scipy's Radau at very tight tolerance (rtol=atol~1e-12) --
   see ``benchmarks/step_analysis_report.py`` for where that reference is
-  built and cross-checked once against CasADi CVODES (report decision #5).
+  built and cross-checked once against CasADi CVODES.
 """
 
 from __future__ import annotations
@@ -119,7 +120,7 @@ def optimal_fixed_h(
     high-precision reference state at arbitrary query times), found by
     bisection over ``h_bracket = (h_min, h_max)``.
 
-    Definition of "optimal" (explicit, per report decision #5): the largest
+    Definition of "optimal" (made explicit here): the largest
     h such that ``global_error(h) < epsilon``. Assumes error is monotonic
     (non-decreasing) in h over the bracket, which is the expected/typical
     behavior for a convergent fixed-step method -- not re-derived here.

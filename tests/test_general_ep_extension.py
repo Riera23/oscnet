@@ -147,3 +147,41 @@ def test_count_params_and_weight_norms_backward_compatible():
     P = G.init_params(2, 2, 1, seed=0)
     norms = G.weight_norms(P)
     assert norms["W_hh"] == 0.0 and norms["W_oo"] == 0.0
+
+
+def test_omega_h_omega_o_default_none_reproduces_zero_omega_exactly():
+    """Regression test for the 2026-10-17 omega_h/omega_o extension (added
+    to study natural-frequency-dispersion sensitivity, see
+    notebooks/sustrato_rlc_kuramoto.ipynb): the default (None) must
+    reproduce the library's original fixed-omega=0 behaviour bit for bit."""
+    n_in, n_h, n_out = 2, 3, 1
+    rng = np.random.default_rng(0)
+    P = G.init_params(n_in, n_h, n_out, seed=0)
+    theta_in = rng.uniform(-np.pi, np.pi, size=(4, n_in))
+    theta_h = rng.uniform(-np.pi, np.pi, size=(4, n_h))
+    theta_o = rng.uniform(-np.pi, np.pi, size=(4, n_out))
+
+    dh_default, do_default = G.rhs(theta_in, theta_h, theta_o, P)
+    dh_explicit_zero, do_explicit_zero = G.rhs(
+        theta_in, theta_h, theta_o, P, omega_h=np.zeros(n_h), omega_o=np.zeros(n_out)
+    )
+    np.testing.assert_allclose(dh_default, dh_explicit_zero)
+    np.testing.assert_allclose(do_default, do_explicit_zero)
+
+
+def test_omega_h_omega_o_actually_changes_dynamics():
+    n_in, n_h, n_out = 2, 3, 1
+    rng = np.random.default_rng(1)
+    P = G.init_params(n_in, n_h, n_out, seed=0)
+    theta_in = rng.uniform(-np.pi, np.pi, size=(4, n_in))
+    theta_h = rng.uniform(-np.pi, np.pi, size=(4, n_h))
+    theta_o = rng.uniform(-np.pi, np.pi, size=(4, n_out))
+
+    dh0, do0 = G.rhs(theta_in, theta_h, theta_o, P)
+    dh1, do1 = G.rhs(theta_in, theta_h, theta_o, P, omega_h=np.array([0.5, -0.3, 0.1]), omega_o=np.array([0.7]))
+    assert not np.allclose(dh0, dh1)
+    assert not np.allclose(do0, do1)
+    # omega enters additively (dtheta_i/dt = omega_i + coupling), so the
+    # difference must equal omega exactly.
+    np.testing.assert_allclose(dh1 - dh0, np.broadcast_to([0.5, -0.3, 0.1], dh0.shape))
+    np.testing.assert_allclose(do1 - do0, np.broadcast_to([0.7], do0.shape))
