@@ -8,7 +8,8 @@ dist/
 .venv*/
 
 # Reference-material PDFs (books/papers) for thesis writing: kept locally,
-# not committed (copyright, repo-size).
-docs/bibliografia/
-docs/escritura_tesina/
+# not committed (copyright, repo-size). Tracking .md files in these folders
+# (e.g. a missing-references list) is still fine.
+docs/bibliografia/*.pdf
+docs/escritura_tesina/*.pdf
 

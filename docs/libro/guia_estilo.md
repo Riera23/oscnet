@@ -1,4 +1,4 @@
-# Guía de estilo de la tesina
+# Guía de estilo del trabajo final
 
 Complementa `docs/pautas_escritura.md`. Es la lista de verificación de las etapas revisar y pulir de cada capítulo.
 
@@ -32,7 +32,7 @@ Complementa `docs/pautas_escritura.md`. Es la lista de verificación de las etap
 
 ## Figuras, tablas y citas
 - Solo las necesarias. Leyenda completa y autocontenida. El texto no repite lo que ya está en la tabla.
-- Toda afirmación que no sea de conocimiento general ni resultado propio lleva cita. Sistema numérico uniforme (`plain`). No inventar referencias.
+- Toda afirmación que no sea de conocimiento general ni resultado propio lleva cita. Sistema numérico uniforme, ordenado por orden de aparición en el texto (`unsrt`), no alfabético. No inventar referencias; toda cita debe poder verificarse contra la fuente real (ver `docs/bibliografia/faltantes.md` para lo pendiente de conseguir).
 - Cada cifra se traza a un notebook, script o JSON del repositorio.
 
 ## Cuerpo y apéndices

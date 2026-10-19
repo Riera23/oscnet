@@ -5,7 +5,7 @@ Este apéndice describe la organización del paquete \texttt{oscnet} (directorio
 \section{Mapa de módulos}
 \label{sec:c-ap-mapa}
 
-El paquete se divide en cinco subpaquetes. \texttt{core} contiene el modelo de osciladores y los integradores; \texttt{observables} las magnitudes calculadas sobre trayectorias; \texttt{experiments} las redes entrenadas con Equilibrium Propagation (EP) para XOR, Iris y MNIST; \texttt{optimization} la búsqueda de topología; y \texttt{substrates} la réplica en sustrato físico simulado del capítulo~\ref{cap:fisica}. El subpaquete \texttt{experiments} es independiente de \texttt{core}: implementa su propio campo vectorial por lotes y su propio integrador de Runge--Kutta de paso fijo, y no reutiliza los integradores de \texttt{core}.
+El paquete se divide en cinco subpaquetes. \texttt{core} contiene el modelo de osciladores, la representación de unidades clampeadas y los integradores; \texttt{observables} las magnitudes calculadas sobre trayectorias; \texttt{experiments} las redes entrenadas con Equilibrium Propagation (EP) para XOR, Iris y MNIST; \texttt{optimization} la búsqueda de topología; y \texttt{substrates} la réplica en sustrato físico simulado del capítulo~\ref{cap:fisica}. El subpaquete \texttt{experiments} reutiliza el campo vectorial y el integrador de Runge--Kutta de paso fijo de \texttt{core} (en particular el soporte nativo de unidades clampeadas), en vez de mantener su propia implementación paralela.
 
 \begin{table}[t]
   \centering
@@ -16,15 +16,14 @@ El paquete se divide en cinco subpaquetes. \texttt{core} contiene el modelo de o
     \toprule
     Módulo & Elementos principales & Función \\
     \midrule
-    \texttt{core/models.py} & \texttt{KuramotoModel}, \texttt{StuartLandauModel} & Campos vectoriales simbólicos en CasADi \\
-    \texttt{core/network.py} & \texttt{OscillatorNetwork} & Número de nodos, matriz de acoplamiento, frecuencias naturales, modelo y topología \\
-    \texttt{core/integrators.py} & \texttt{solve}, \texttt{solve\_casadi}, \texttt{solve\_scipy}, \texttt{rk4\_step} & Interfaz unificada de integración con CasADi/CVODES y SciPy \\
+    \texttt{core/models.py} & \texttt{KuramotoModel}, \texttt{StuartLandauModel} & Campos vectoriales simbólicos en CasADi, con soporte de primera clase para unidades clampeadas \\
+    \texttt{core/network.py} & \texttt{OscillatorNetwork} & Número de nodos, matriz de acoplamiento, frecuencias naturales, modelo, topología y máscara de unidades clampeadas \\
+    \texttt{core/integrators.py} & \texttt{solve}, \texttt{solve\_casadi}, \texttt{solve\_scipy}, \texttt{rk4\_step}, \texttt{get\_rhs\_numpy\_batched\_clamped} & Interfaz de integración con CasADi/CVODES y SciPy, más un campo vectorial numpy por lotes para unidades clampeadas usado por \texttt{experiments/general\_ep.py} \\
     \texttt{core/step\_analysis.py} & \texttt{rk4\_fixed\_step}, \texttt{optimal\_fixed\_h}, \texttt{sweep\_r0\_K\_heatmap} & Análisis de paso adaptativo y fijo \\
     \texttt{observables/order\_parameter.py} & \texttt{order\_parameter} & Parámetro de orden $r(t)$ y fase media $\psi(t)$ \\
     \texttt{observables/energy.py} & \texttt{energy\_trajectory}, \texttt{energy\_derivative\_analytical} & Energía a lo largo de una trayectoria y su derivada \\
     \texttt{observables/synchrony.py} & \texttt{detect\_phase\_locking}, \texttt{detect\_clusters} & Detección de bloqueo de fase y de grupos \\
-    \texttt{experiments/general\_ep.py} & \texttt{init\_params}, \texttt{rhs}, \texttt{relax}, \texttt{ep\_update}, \texttt{train\_epoch}, \texttt{evaluate} & Red tripartita (entrada, oculta, salida) entrenada con EP, por lotes \\
-    \texttt{experiments/xor\_ep.py} & \texttt{encode}, \texttt{relax}, \texttt{energy\_landscape} & Formulación original de XOR como sincronización de fase \\
+    \texttt{experiments/general\_ep.py} & \texttt{init\_params}, \texttt{rhs}, \texttt{relax}, \texttt{ep\_update}, \texttt{train\_epoch}, \texttt{evaluate} & Red tripartita (entrada, oculta, salida) entrenada con EP, por lotes; admite modelo de oscilador intercambiable (Kuramoto o Sakaguchi-Kuramoto) y dispersión de frecuencia natural \\
     \texttt{experiments/jax\_models.py} & \texttt{kuramoto\_rhs\_jax}, \texttt{solve\_diffrax\_kuramoto} & Implementación independiente en JAX para contraste \\
     \texttt{experiments/sensitivity.py} & \texttt{sweep} & Barridos de $K$, $\omega$, $N$ y topología, con paralelismo opcional \\
     \texttt{optimization/topology.py} & \texttt{TopologySpec}, \texttt{Architecture}, \texttt{repair}, \texttt{add\_edge} & Codificación binaria de la topología, factibilidad y vecindad \\
