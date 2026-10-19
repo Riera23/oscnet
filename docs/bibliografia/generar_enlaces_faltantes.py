@@ -27,6 +27,13 @@ BACKED = {
     "hoppensteadt2000", "grollier2020", "scellier2017", "wang2024",
     "strogatz2000", "hopfield1982", "khalil2002", "pecora1998",
     "pikovsky2001", "winfree1980", "sakaguchi1986",
+    "kennedyeberhart1997binary", "amit1985", "kuznetsov1998",
+    "stanleymiikkulainen2002neat", "lasalle1960", "ignatov2015",
+    "laborieux2021", "eibensmith2015", "izhikevich2007",
+    "jamieson2016hyperband", "mohar1997", "ernoult2019", "pineda1987",
+    "minsky1969", "rageau2025", "yi2018", "shukla2014", "kosterlitz1973",
+    "sanders2007", "movellan1991", "xieseung2003", "lillicrap2016",
+    "stern2021", "realregularized2019", "uci",
 }
 
 
