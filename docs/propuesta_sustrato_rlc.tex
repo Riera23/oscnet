@@ -176,7 +176,15 @@ No tiene sentido armar la red completa de entrada. El plan que proponemos es inc
 
 \begin{enumerate}
 \item \textbf{Un oscilador aislado.} Verificar que el tanque con resistencia negativa sostiene una oscilación estable, medir el ciclo límite y comparar $\omega_0$ medido contra $1/\sqrt{LC}$ nominal. Esto ya da una primera estimación de $\varepsilon$ real del circuito, que es el parámetro que justifica (o no) la reducción a Stuart-Landau/Kuramoto del Apartado 3.
-\item \textbf{Dos osciladores acoplados resistivamente.} Medir el umbral de sincronización en función de $R_{ij}$ y del desajuste de frecuencia entre los dos tanques, y comparar contra la predicción analítica de Kuramoto de dos osciladores ($K_c = |\Delta\omega|/2$ en esta convención sin normalizar por $N$). Es la verificación más directa y barata de que el circuito se porta como la ecuación que derivamos.
+\item \textbf{Dos osciladores acoplados resistivamente.} Medir el umbral de sincronización en función de $R_{ij}$ y del desajuste de frecuencia entre los dos tanques, y comparar contra la predicción analítica de Kuramoto de dos osciladores. Para $N=2$ la ecuación de la Sección~3 da $\dot\theta_1=\omega_1+K\sin(\theta_2-\theta_1)$ y $\dot\theta_2=\omega_2+K\sin(\theta_1-\theta_2)$ (acoplamiento simétrico, sin normalizar por $N$, como en todo este documento). Restando ambas y escribiendo $\varphi=\theta_1-\theta_2$, $\Delta\omega=\omega_1-\omega_2$,
+\begin{equation}
+\dot\varphi = \Delta\omega - 2K\sin\varphi,
+\end{equation}
+porque $\sin(\theta_2-\theta_1)-\sin(\theta_1-\theta_2)=-2\sin\varphi$. Un punto fijo ($\dot\varphi=0$, los dos osciladores bloqueados en una diferencia de fase constante) existe si y solo si $|\Delta\omega|\le 2K$, es decir
+\begin{equation}
+K_c = \frac{|\Delta\omega|}{2}.
+\end{equation}
+Es la verificación más directa y barata de que el circuito se porta como la ecuación que derivamos.
 \item \textbf{La red XOR completa (cinco osciladores: dos entradas clampeadas, un oculto, una salida, más el nodo de tierra).} Con las conductancias de acoplamiento fijadas a mano en la solución ya entrenada en simulación (no hace falta implementar el entrenamiento en esta etapa), verificar que la red converge a la fase de salida correcta para los cuatro patrones de XOR.
 \item \textbf{Repetir con conductancias entrenadas en banco}, si el paso anterior funciona: implementar el ciclo libre/nudge/nudge y la regla de actualización, aunque sea en un esquema semi-automatizado (ajuste manual o con un microcontrolador leyendo las fases y actualizando potenciómetros digitales).
 \item \textbf{Barrido de desajuste de frecuencia}, variando intencionalmente $L$ o $C$ de algún tanque (o usando componentes con tolerancia conocida), para contrastar contra la Figura~\ref{fig:omega}.
