@@ -139,6 +139,21 @@ narrativa respecto a la primera corrida:
 `docs/propuesta_sustrato_rlc.tex` y las dos figuras (`sensibilidad_omega.png`,
 `sakaguchi_sweep.png`) actualizados con esta reinterpretación.
 
+**Actualizado 2026-10-22**: se cerró la pregunta que había quedado abierta
+sobre Sakaguchi con la arquitectura mínima (`n_h=1`), donde no se veía
+caída de exactitud con `alpha` creciente porque el paisaje degenerado de
+esa arquitectura dominaba la señal. Se repitió el barrido con `n_h=3`
+(mismo protocolo, hiperparámetros ya validados para esa arquitectura, 30
+semillas por valor de `alpha`): la tasa base de éxito sube de ~3% a ~27% en
+`alpha=0`, y con ese margen sí aparece una caída monótona clara de la
+fracción que llega al óptimo global (0,267 → 0 entre `alpha=0` y
+`alpha=0,4-0,6`). Confirma que la pérdida de estructura de gradiente para
+`alpha≠0` tiene un costo medible en la tasa de éxito del entrenamiento — la
+ausencia de efecto con `n_h=1` era una limitación de esa arquitectura
+específica, no una refutación del argumento teórico. Resultado documentado
+en `docs/propuesta_sustrato_rlc.tex` (nueva Figura `sakaguchi_sweep_nh3.png`)
+y en `notebooks/sustrato_rlc_kuramoto.ipynb` (apéndice nuevo).
+
 ## Explícitamente fuera de este objetivo
 
 La implementación física real en sustrato (A6.2 en sentido experimental)
