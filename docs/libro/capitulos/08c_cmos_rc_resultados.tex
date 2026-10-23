@@ -1,0 +1,95 @@
+Antes de elegir el tanque RLC (sección~\ref{sec:rlc-resultados}) se exploró el oscilador de relajación CMOS/RC como sustrato principal, por la madurez de su fabricación y la disponibilidad de instrumentación (sección~\ref{cap:fisica}). Se construyó una réplica simulada a partir de las ecuaciones del circuito, y los resultados de esa exploración se reportan acá con el mismo detalle que los del sustrato elegido, porque son parte de lo aprendido y motivan en parte la elección posterior del RLC: la reducción a una ecuación de fase tipo Kuramoto, trivial para el tanque RLC (sección~\ref{subsec:c8-rlc-reduccion}), no se pudo derivar para el oscilador de relajación, cuya forma de onda no es senoidal, y la correspondencia tuvo que evaluarse numéricamente, con un resultado que terminó siendo negativo.
+
+\subsection{Modelo del circuito}
+\label{subsec:c8-cmos-modelo}
+
+No se usó un simulador de circuitos de tipo SPICE. Se resolvieron las ecuaciones del multivibrador astable con comparador de histéresis mediante un integrador por eventos construido sobre \texttt{scipy.integrate.solve\_ivp}. El estado de cada oscilador $i$ es la tensión del capacitor $V_{C,i}$ y el signo $s_i\in\{-1,+1\}$ de la salida del comparador, que conmuta cuando $V_{C,i}$ alcanza $\pm V_{\mathrm{th},i}=\pm\beta_{\mathrm{fb},i}V_{\mathrm{sat}}$. Aquí $V_{\mathrm{sat}}$ es la tensión de saturación del comparador y $\beta_{\mathrm{fb}}=R_1/(R_1+R_2)$ la razón de realimentación que fija el umbral. Entre conmutaciones la dinámica es lineal,
+\begin{equation}
+  C_i\frac{\dd V_{C,i}}{\dd t}=\frac{s_iV_{\mathrm{sat}}-V_{C,i}}{R_i}+g_0V_{\mathrm{sat}}\,b_i,
+  \label{eq:c8-rc}
+\end{equation}
+donde $b_i$ es el sesgo entrenado, acoplado a un nodo de referencia que nunca conmuta, y $g_0$ es una transconductancia de referencia. Sin sesgo, el período libre tiene forma cerrada,
+\begin{equation}
+  T_0=2RC\ln\frac{1+\beta_{\mathrm{fb}}}{1-\beta_{\mathrm{fb}}}.
+  \label{eq:c8-periodo}
+\end{equation}
+Con $R=10\,\mathrm{k}\Omega$, $C=10\,\mathrm{nF}$ y $\beta_{\mathrm{fb}}=0{,}5$ resulta $T_0=219{,}7\,\mu\mathrm{s}$. Una prueba automática compara el período simulado con la ecuación~\eqref{eq:c8-periodo} y la coincidencia es de $10^{-6}$ en error relativo.
+
+El sistema es híbrido y no una ecuación de fase: el estado es una tensión y la conmutación es un evento discreto. La reducción a una ecuación de fase mediante la curva de respuesta de fase no se derivó. Para un oscilador de relajación esa respuesta es muy distinta de una senoide, por lo que no se supuso una función de acoplamiento $\sin$; la correspondencia con el modelo de Kuramoto y EP se evaluó numéricamente, como se describe más abajo. Las entradas fijadas no son osciladores libres sino ondas cuadradas de período $T_0$ y desfase $0$ o $\pi$, que codifican la clase igual que en el entrenamiento digital. La fase de cada oscilador libre se mide como lo haría un contador conectado a la salida del comparador, a partir de los flancos de subida:
+\begin{equation}
+  \theta_i(t)=2\pi\,\frac{t-t^{\uparrow}_{\mathrm{ult}}}{T_{\mathrm{est}}},\qquad T_{\mathrm{est}}=t^{\uparrow}_{\mathrm{ult}}-t^{\uparrow}_{\mathrm{ant}},
+  \label{eq:c8-protofase}
+\end{equation}
+con $t^{\uparrow}_{\mathrm{ult}}$ y $t^{\uparrow}_{\mathrm{ant}}$ los dos últimos flancos de subida. Es una protofase, lineal en el tiempo dentro de cada ciclo por construcción. La clase se decodifica con la misma regla que en el caso digital: $\cos\theta_o<0$ para una salida y $\operatorname*{arg\,max}_k\cos\theta_{o,k}$ para varias.
+
+\subsection{Mapeo de parámetros y mecanismo de acoplamiento}
+\label{subsec:c8-cmos-mapeo}
+
+El mapeo traslada los parámetros entrenados $W_{ih}$, $W_{ho}$, $W_{io}$, $b_h$ y $b_o$ del capítulo~\ref{cap:entrenamiento} a enlaces programables de la red física. Cada enlace se modela como una celda de transconductancia con signo, programada digitalmente. Se ensayaron dos realizaciones. En la primera, el enlace inyecta una corriente sostenida proporcional al signo actual del nodo emisor. En la segunda, inspirada en los osciladores acoplados por pulsos \cite{mirollo1990}, el enlace aplica un salto instantáneo de tensión al receptor en el instante en que el emisor conmuta,
+\begin{equation}
+  \Delta V_i=\kappa\,V_{\mathrm{th},i}\,W_{ij}\,s_j^{\mathrm{nuevo}},\qquad \kappa=g_0R,
+  \label{eq:c8-pulso}
+\end{equation}
+con $s_j^{\mathrm{nuevo}}$ el signo del emisor después de conmutar. El sesgo sigue siendo una corriente continua, porque el nodo de referencia no conmuta y no hay instante en el que aplicar un pulso. El modo por pulsos es el predeterminado del código; el de corriente sostenida se conserva para reproducir la comparación. En todos los experimentos $\kappa=0{,}1$, es decir $g_0=0{,}1/R$. Las entradas fijadas y el empuje de EP usan el mismo mecanismo: el empuje hacia la fase objetivo $y_k$ es una entrada fijada adicional a fase $y_k$, acoplada a la salida $k$ con peso $\pm\beta$, que es el término $-\beta\sin(\theta_o-y)$ del modelo ideal. La ganancia de los saltos es proporcional a $V_{\mathrm{th},i}$ y por tanto a la ventana de conmutación de cada receptor.
+
+\subsection{Ruido y dispersión de componentes}
+\label{sec:c8-ruido}
+
+Se implementaron cinco no idealidades con causa física concreta. La dispersión de fabricación de $R$ y $C$ es una desviación uniforme, de hasta la tolerancia, sobre cada valor nominal. El desajuste de calibración perturba de forma independiente cada entrada de una matriz simétrica, como lo harían dos canales de conversión digital-analógica por enlace que nada obliga a ser iguales, y rompe $K_{ij}=K_{ji}$. La cuantización redondea los pesos a un conversor de $n$ bits con rango $\pm w_{\max}$. Una variación gaussiana de la tensión inicial de cada capacitor representa los transitorios de encendido. El retardo finito del comparador produce un sobrepaso medible del umbral.
+
+En la evaluación de la red completa se aplicaron la dispersión de $R$ y $C$ y la cuantización. El desajuste de calibración y la variación de condiciones iniciales tienen pruebas unitarias propias (cota de la perturbación, pérdida de simetría), pero no se conectaron a la simulación de la red, de modo que su efecto sobre la clasificación no se midió. No se modelaron el ruido térmico ni los desplazamientos de tensión de un amplificador operacional real.
+
+\subsection{Entrenamiento externo: pesos entrenados en simulación ideal y transferidos}
+\label{sec:c8-externo}
+
+En el esquema externo el aprendizaje ocurre por completo en el modelo ideal del capítulo~\ref{cap:entrenamiento} y el sustrato solo ejecuta la inferencia. Se entrenó una red XOR con $N_{I}=2$, $N_H=3$, $N_{O}=1$, semilla uno, escala inicial $0{,}7$, $\eta=0{,}5$, $\beta=0{,}3$ y $200$ épocas; la exactitud digital fue de $100\,\%$. Se eligió $N_H=3$ porque la red mínima ($N_H=1$), con los pesos obtenidos con la semilla diez, dio predicciones que cambiaban con la duración de la relajación. Los pesos se serializan a un archivo y se cargan en el banco físico simulado, con $\kappa=0{,}1$ y sin dispersión de componentes.
+
+\begin{table}[t]
+  \centering
+  \caption{Transferencia de una red XOR entrenada en el modelo ideal ($N_H=3$) al banco CMOS/RC simulado con acoplamiento por pulsos y $\kappa=0{,}1$. La predicción física fue la misma para duraciones de relajación de $15$, $30$, $45$ y $60$ períodos naturales.}
+  \label{tab:c8-casoa}
+  \begin{tabular}{ccccc}
+    \toprule
+    $x_1$ & $x_2$ & clase & predicción digital & predicción física \\
+    \midrule
+    0 & 0 & 0 & 0 & 0 \\
+    0 & 1 & 1 & 1 & 0 \\
+    1 & 0 & 1 & 1 & 1 \\
+    1 & 1 & 0 & 0 & 1 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+La exactitud física fue de $50\,\%$ frente a $100\,\%$ digital (tabla~\ref{tab:c8-casoa}). La red física calcula de forma estable la función «copiar $x_1$», no la función entrenada. La estabilidad frente a la duración de la relajación es condición previa a cualquier medida de exactitud: con acoplamiento por corriente sostenida la predicción cambiaba con el tiempo de relajación, y una medición de $75\,\%$ tomada en un solo instante resultó un artefacto de esa inestabilidad.
+
+\subsubsection{Diagnóstico de la discrepancia}
+
+Una hipótesis es que el sesgo y las entradas desintonizan la frecuencia de los osciladores libres hasta un punto en que el acoplamiento no puede enganchar sus fases. Se la contrastó midiendo el período de cada oscilador libre con $W_{ho}=0$, bajo su propio sesgo y entrada. Con los pesos de $N_H=1$ (semilla diez), el oscilador oculto tuvo un período de $1{,}33\,T_0$ con corriente sostenida y de $1{,}00\,T_0$ con pulsos; el de salida, $1{,}006\,T_0$ y $1{,}00\,T_0$. Con los pesos de $N_H=3$, los cuatro períodos estuvieron entre $0{,}992\,T_0$ y $1{,}021\,T_0$ con ambos mecanismos. El cambio de mecanismo elimina el desajuste de frecuencia en la red mínima, pero la red de $N_H=3$ no presentaba desajuste apreciable, de modo que la discrepancia de la tabla~\ref{tab:c8-casoa} no se explica por ese motivo. Su causa no se determinó. Las candidatas son la forma no senoidal de la respuesta de fase y el modo de aplicar los saltos, pero ninguna se puso a prueba.
+
+Una advertencia de método: el intervalo medio entre flancos reunidos de los tres osciladores ocultos es $T_0/3$ y da un falso desajuste de $-66{,}7\,\%$ aunque ningún período difiera de $T_0$. Las mediciones de período deben hacerse oscilador por oscilador, como se hizo acá.
+
+\subsubsection{Robustez de la transferencia}
+
+Se perturbaron $R$ y $C$ con tolerancias uniformes de $1$, $5$ y $10\,\%$ (cinco realizaciones cada una, $g_0=0{,}1/\bar R$, con $\bar R$ la media de las resistencias) y se cuantizaron los pesos a $8$, $6$, $4$ y $3$ bits con $w_{\max}=1{,}206$, el mayor valor absoluto de los parámetros. Con $1\,\%$ la exactitud física fue de $50\,\%$ en las cinco realizaciones. Con $5\,\%$ fue de $50$, $50$, $50$, $25$ y $75\,\%$, y con $10\,\%$ de $25$, $50$, $75$, $50$ y $25\,\%$. La cuantización a $8$, $6$ y $4$ bits no cambió las predicciones; con $3$ bits la predicción fue $(1,0,1,1)$, de exactitud $25\,\%$. Como la línea base ya es de $50\,\%$ y la función que calcula la red no es XOR, estas cifras miden cuánto se mueve una respuesta incorrecta, no cuánto degrada la dispersión una respuesta correcta, y no permiten afirmar robustez del esquema.
+
+\subsection{Entrenamiento interno: relajaciones físicas y actualización externa}
+\label{sec:c8-interno}
+
+En el esquema interno las tres relajaciones de cada muestra (libre y empujada con $\pm\beta$) se ejecutan en el banco simulado, y las fases medidas se entregan a la misma regla de actualización del capítulo~\ref{cap:entrenamiento}. La actualización se calcula fuera del sustrato. Es la aproximación algorítmica de EP: solo las relajaciones son físicas. Cada relajación parte de las condiciones iniciales del capacitor y no del estado libre alcanzado, y las empujadas son más cortas ($10$ períodos) que la libre ($15$). No hay forma de procesar un lote en paralelo, de modo que el costo por época es de tres relajaciones físicas por muestra, secuenciales.
+
+Se usó la red mínima ($N_H=1$) con $\eta=0{,}6$, $\beta=0{,}35$, diez épocas sobre las cuatro muestras de XOR y semilla inicial dos. El costo, medido como $\sum_k(1-\cos(\theta_{o,k}-y_k))$ promediado sobre las muestras en la relajación libre, tomó los valores $1{,}05$; $1{,}09$; $1{,}00$; $1{,}00$; $0{,}99$; $0{,}99$; $0{,}87$; $0{,}67$; $0{,}92$ y $1{,}09$, y la exactitud fue de $50\,\%$ salvo una época con $75\,\%$. Con las semillas tres y cuatro el costo final fue de $0{,}74$ (inicial $0{,}68$) y de $0{,}80$ (inicial $1{,}07$), con exactitudes entre $25$ y $75\,\%$. La red no aprendió XOR en ninguna de las tres corridas. El costo de una red sin información es próximo a uno, y las trayectorias oscilan alrededor de ese valor. El entrenamiento interno se ejecuta de punta a punta sobre el sustrato simulado, pero su capacidad de reducir el costo no quedó establecida; además, la red mínima es la que dio predicciones inestables en la subsección anterior, lo que afecta la interpretación de la exactitud medida.
+
+\subsection{Elemento memristivo en un enlace}
+\label{sec:c8-memristor}
+
+El enlace memristivo se modeló con la deriva iónica lineal de Strukov et al. \cite{strukov2008} y una función de ventana de Joglekar \cite{joglekar2009}:
+\begin{equation}
+  \frac{\dd x}{\dd t}=\frac{\mu_vR_{\mathrm{on}}}{D^2}\,i(t)\,\bigl[1-(2x-1)^{2p}\bigr],\qquad R(x)=R_{\mathrm{on}}x+R_{\mathrm{off}}(1-x),
+  \label{eq:c8-memristor}
+\end{equation}
+con $x\in[0,1]$ la posición normalizada de la frontera dopada y los parámetros de Strukov ($R_{\mathrm{on}}=100\,\Omega$, $R_{\mathrm{off}}=16\,\mathrm{k}\Omega$, $D=10\,\mathrm{nm}$, $\mu_v=10^{-14}\,\mathrm{m^2\,V^{-1}\,s^{-1}}$, $p=1$). La señal de EP, $(\cos\Delta_+-\cos\Delta_-)/(2\beta)$ con $\Delta_\pm$ la diferencia de fase entre los nodos del enlace en los equilibrios empujados, se convierte en una corriente $i=\eta_i(\cos\Delta_+-\cos\Delta_-)/(2\beta)$, con $\eta_i$ una ganancia de corriente, aplicada durante un pulso sobre el estado $x$ en lugar de reescribir un registro digital. La prueba automática verifica que el signo del cambio de $x$ coincide con el de la regla matemática, pero no su magnitud: con $100\,\mu\mathrm{A}$ desde $x=0{,}5$, un pulso de $1\,\mu\mathrm{s}$ cambia $x$ en $1{,}0\times10^{-6}$, uno de $1\,\mathrm{ms}$ en $1{,}0\times10^{-3}$ y uno de $10\,\mathrm{ms}$ en $1{,}0\times10^{-2}$. Además, la conductancia de un memristor es positiva, por lo que un peso con signo exigiría un par diferencial que no se modeló, y el enlace no se acopló a la red de osciladores. No existe ninguna simulación de una red memristiva entrenando con EP.
+
+\subsection{Síntesis de la exploración CMOS/RC}
+\label{sec:c8-cmos-sintesis}
+
+Se construyó una réplica simulada del oscilador de relajación CMOS/RC a partir de las ecuaciones del circuito, cuyo período libre coincide con la forma cerrada a $10^{-6}$. La red XOR entrenada en el modelo ideal y transferida al banco simulado alcanzó un bloqueo de fase estable pero calculó otra función ($50\,\%$ de exactitud frente a $100\,\%$), sin que el desajuste de frecuencia lo explique. El entrenamiento interno se ejecutó sobre el sustrato simulado sin reducir el costo de forma sistemática. Nada de esto se midió sobre hardware. Estos resultados, junto con la imposibilidad de derivar una reducción de fase cerrada para este oscilador (subsección~\ref{subsec:c8-cmos-modelo}), motivaron explorar el tanque RLC de la sección~\ref{sec:rlc-resultados}, que sí admite esa derivación y alcanzó exactitud perfecta en XOR.
