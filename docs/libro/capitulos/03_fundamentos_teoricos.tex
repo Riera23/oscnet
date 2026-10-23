@@ -7,13 +7,17 @@
 
 Los capítulos que siguen modelan redes de osciladores de fase, las entrenan con
 Equilibrium Propagation (EP) y las comparan en problemas de clasificación. Este
-capítulo reúne la teoría que esos capítulos dan por supuesta. Parte de los
-sistemas dinámicos y del ciclo límite, pasa a la descripción por fase y al modelo
-de Kuramoto, identifica la energía que gobierna la dinámica cuando el acoplamiento
-es simétrico y la frecuencia natural se anula, y llega así al algoritmo de EP y a
-su forma sobre osciladores de fase. Las demostraciones extensas se dejan en el
-Apéndice~\ref{ap:deducciones}; la formulación de EP en tiempo continuo, en el
-Apéndice~\ref{ap:ep-continuo}.
+capítulo reúne la teoría que esos capítulos dan por supuesta, en dos partes.
+La primera (secciones~\ref{sec:sistemas-dinamicos} a~\ref{sec:ep-osciladores}) parte de
+los sistemas dinámicos y del ciclo límite, pasa a la descripción por fase y al
+modelo de Kuramoto, identifica la energía que gobierna la dinámica cuando el
+acoplamiento es simétrico y la frecuencia natural se anula, y llega así al
+algoritmo de EP y a su forma sobre osciladores de fase. La segunda
+(sección~\ref{cap:entrenamiento}, al cierre del capítulo) describe la receta de
+entrenamiento tal como se programó y las metaheurísticas que ajustan la
+conectividad, una variable que EP no optimiza. Las demostraciones extensas se
+dejan en el Apéndice~\ref{ap:deducciones}; la formulación de EP en tiempo
+continuo, como sección de ese mismo apéndice.
 
 La notación se fija aquí y no cambia en el resto de este trabajo. Las fases forman el
 vector $\btheta\in(\Scircle)^{N}$ y la interacción entre los osciladores $i$ y $j$

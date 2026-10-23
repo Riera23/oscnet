@@ -158,7 +158,7 @@ Dos decisiones no surgen del diseño teórico inicial. EP se aplica una sola vez
 \section{Búsqueda de topología con metaheurísticas}
 \label{sec:c6-topologia}
 
-EP ajusta $\blambda$ para una conectividad dada, pero no puede ajustar la conectividad: agregar o quitar una arista cambia el dominio de $\blambda$, y la pérdida no es diferenciable respecto de una variable discreta. Se planteó entonces un problema de dos niveles. El externo busca una arquitectura $a$ en un espacio discreto; el interno obtiene con EP, para cada $a$, unos parámetros $\blambda^{*}(a)$ y mide la exactitud de la red resultante.
+EP ajusta $\blambda$ para una conectividad dada, pero no puede ajustar la conectividad: agregar o quitar una arista cambia el dominio de $\blambda$, y la pérdida no es diferenciable respecto de una variable discreta. Se planteó entonces un problema de dos niveles. El externo busca una arquitectura $a$ en un espacio discreto; el interno obtiene con EP, para cada $a$, unos parámetros $\blambda^{*}(a)$ y mide la exactitud de la red resultante. El esquema finalmente adoptado es un algoritmo genético que busca, a la vez, la profundidad, el ancho de cada capa y la conectividad (sección~\ref{sec:c6-capas}), evaluando cada candidato con una corrida completa de EP, sin ningún sustituto barato del entrenamiento. Las subsecciones siguientes describen primero el esquema plano de una sola capa oculta, con el que se obtuvieron los resultados de arquitectura del capítulo~\ref{cap:experimentos}, y las metaheurísticas alternativas que se probaron sobre él.
 
 \subsection{Codificación}
 \label{sec:c6-codificacion}
