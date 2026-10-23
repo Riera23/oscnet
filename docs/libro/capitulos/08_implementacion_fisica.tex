@@ -1,6 +1,6 @@
 Las secciones anteriores de este capítulo trataron la red de osciladores como un objeto matemático y numérico. Esta sección examina qué hace falta para que esa misma red, entrenada con Equilibrium Propagation (EP), se ejecute sobre un sustrato físico: los criterios de selección, la comparación entre familias de dispositivos y la elección de un tanque RLC activo tipo van der Pol como sustrato principal. Los resultados de simulación del sustrato elegido están en la sección~\ref{sec:rlc-resultados}; los de banco, en la sección~\ref{sec:resultados-hardware}.
 
-\section{Criterios de selección}
+\subsection{Criterios de selección}
 \label{sec:c8-seleccion}
 
 El formalismo del capítulo~\ref{cap:fundamentos} y de la sección~\ref{cap:entrenamiento} impone requisitos a cualquier sustrato. Cada nodo debe tener un ciclo límite estable cuya fase esté bien definida. El acoplamiento debe poder expresarse, al menos en un régimen de operación, como gradiente de una energía, lo que exige $K_{ij}=K_{ji}$ y pesos de ambos signos. Hace falta un acoplamiento programable a una referencia de fase fija, que realiza el sesgo. La fase debe ser una variable continua en $\Scircle$ para la codificación de Iris y MNIST. Por último, el sustrato debe admitir dos relajaciones con la misma ley dinámica, una de ellas con el término de empuje $-\beta\,\partial C/\partial\theta$ sobre las salidas, y una regla de actualización que dependa solo de las fases de los dos nodos de cada enlace en ambos equilibrios.
@@ -33,11 +33,11 @@ De la revisión surgen dos observaciones. La primera es que oscilar y sincroniza
 
 Con esos criterios y los recursos del proyecto (cómputo propio e instrumentación de banco estándar) se descartaron las uniones Josephson, que exigen temperaturas por debajo de unos $4\,\mathrm{K}$ para niobio, y los sistemas químicos, cuyos períodos de segundos a minutos son incompatibles con cientos de relajaciones por época. Los STNO y la fotónica paramétrica quedaron como referencias conceptuales: los primeros por su frecuencia del orden del gigahercio y su fuerte no isocronía, la segunda porque binariza la fase. Se descartó también el oscilador de relajación CMOS/RC, por no admitir una reducción de fase cerrada a la ecuación de Kuramoto (su forma de onda no es senoidal) y por una transferencia incorrecta de los pesos entrenados en una exploración previa. Los osciladores de VO$_2$ \cite{shukla2014} quedaron como alternativa condicionada a disponer de dispositivos y no se simularon. El enlace memristivo \cite{strukov2008} quedó descartado como línea de acoplamiento porque su conductancia es siempre positiva y un peso con signo exigiría un par diferencial no modelado. Se eligió como sustrato principal el tanque $LC$ activo tipo van der Pol (sección~\ref{sec:c8-rlc}), que sí admite la reducción de fase cerrada y con el que se obtuvo exactitud perfecta en XOR (sección~\ref{sec:rlc-resultados}). La elección se apoya en el principio de funcionamiento, en la reducción analítica y en el resultado de simulación; no en una demostración experimental, que es lo que falta completar (sección~\ref{sec:resultados-hardware}).
 
-\section{El sustrato elegido: tanque RLC activo}
+\subsection{El sustrato elegido: tanque RLC activo}
 \label{sec:c8-rlc}
 
 \input{capitulos/08a_sustrato_rlc}
 
-\section{Síntesis}
+\subsection{Síntesis}
 
 Esta sección fijó un criterio de selección de sustrato a partir de los requisitos del formalismo y de los recursos del proyecto, comparó siete familias de dispositivos y eligió el tanque RLC activo tipo van der Pol, por ser el único que admite una reducción de fase cerrada hasta la ecuación de Kuramoto, derivada completa en la sección~\ref{sec:c8-rlc}. Los resultados de simulación del sustrato RLC están en la sección~\ref{sec:rlc-resultados}; la validación en banco, pendiente al cierre de este trabajo, en la sección~\ref{sec:resultados-hardware}.

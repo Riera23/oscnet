@@ -1,6 +1,8 @@
+\label{cap:modelado}
+
 El capítulo~\ref{cap:fundamentos} fijó el modelo matemático y la sección~\ref{cap:metodologia} el plan de trabajo. Esta sección describe el software que los convierte en un simulador: la representación de los modelos de osciladores, los integradores, las mediciones con que se los eligió y las pruebas de que el código integra las ecuaciones previstas. Las ecuaciones de Kuramoto, de Sakaguchi--Kuramoto y de Stuart--Landau, la energía y el parámetro de orden se toman del capítulo~\ref{cap:fundamentos} sin rederivarlas. El entrenamiento por Equilibrium Propagation usa un integrador propio, por las razones de la sección~\ref{sec:c5-decisiones}, y se trata en la sección~\ref{cap:entrenamiento}.
 
-\section{Abstracción de modelos y redes}
+\subsection{Abstracción de modelos y redes}
 \label{sec:c5-modelos}
 
 La biblioteca (\texttt{oscnet}) separa el campo vectorial de la red que lo usa. Una clase abstracta, \texttt{OscillatorModel}, exige cuatro operaciones: la dimensión del estado para $N$ osciladores, una expresión simbólica de CasADi \cite{andersson2019} para el campo vectorial $f(x;K,\omega)$, una función que convierte una trayectoria cruda en magnitudes físicas (como mínimo las fases) y, de manera opcional, la energía. Los integradores y los observables solo usan esa interfaz, de modo que una dinámica nueva no obliga a tocar el código de integración. El campo se construye una vez por valor de $N$ y se reutiliza para cualquier $K$ y $\omega$ del tamaño correspondiente.
@@ -28,14 +30,14 @@ igual a \eqref{eq:energia}, y $\dot\theta=\omega-\nabla E$. El método \texttt{e
 
 \texttt{OscillatorNetwork} agrupa $N$, la matriz $K$, las frecuencias $\omega$ y el modelo. Ofrece constructores para redes completas con acoplamiento uniforme, anillos regulares (vecinos a cada lado, sin reconexión), grafos de Erdős--Rényi y grafos arbitrarios de \texttt{networkx} con pesos de arista. La matriz puede entregarse densa, dispersa o como grafo, pero se convierte siempre a densa antes de construir el grafo simbólico. El constructor y el método \texttt{solve} validan el tamaño de $\omega$ y de $K$, el orden de \texttt{t\_span}, la dimensión del estado inicial y el nombre del integrador, con mensajes de error propios en lugar de las trazas de CasADi.
 
-\section{Integradores y elección del backend}
+\subsection{Integradores y elección del backend}
 \label{sec:c5-integradores}
 
 Se consideraron tres alternativas. CasADi con el integrador CVODES de SUNDIALS \cite{hindmarsh2005sundials} es un método multipaso adaptativo (BDF o Adams) que opera sobre la construcción simbólica del campo y da, sin costo adicional, jacobianos y gradientes exactos por diferenciación algorítmica del mismo grafo. La función \texttt{solve\_ivp} de scipy \cite{virtanen2020} ofrece RK45 (explícito), Radau (implícito) y LSODA (con cambio automático entre Adams y BDF). diffrax, sobre JAX \cite{kidger2021,bradbury2018jax}, aporta el par de Dormand y Prince de orden cinco \cite{dormand1980} con control de paso PID y compilación JIT. Además se usa un Runge--Kutta clásico de paso fijo, que no es candidato a integrador general sino herramienta de análisis (sección~\ref{sec:c5-paso}) y paso básico del entrenamiento.
 
 La biblioteca adopta CasADi/CVODES como integrador por defecto y scipy como segundo integrador de primera clase, ambos con tolerancias $\mathrm{rtol}=10^{-8}$ y $\mathrm{atol}=10^{-10}$. CasADi se eligió por la diferenciación exacta, que aprovechan el análisis del paso y la derivada de la energía; scipy, porque permite validar la integración de forma independiente y es la única vía para obtener la sucesión de pasos aceptados, que CVODES no expone en la interfaz de Python de CasADi. Para que ambos resuelvan la misma ecuación, el backend de scipy no reimplementa el campo: evalúa la función de CasADi en cada paso, y el Runge--Kutta de paso fijo hace lo propio. La ecuación documentada y la resuelta no pueden divergir, a costa del despacho de CasADi en cada evaluación. diffrax no es un backend de \texttt{solve}: se mantiene una reimplementación independiente solo para la prueba comparativa, porque mantener dos versiones de cada modelo se juzgó una carga mayor que el beneficio.
 
-\subsection{Prueba comparativa}
+\subsubsection{Prueba comparativa}
 
 La prueba integró $N$ fases con frecuencias normales y fases iniciales uniformes en $(-\pi,\pi]$, en una red completa con $t\in[0,10]$ y cincuenta instantes de salida. El tiempo de pared para $N\in\{10,50,100,500\}$ figura completo en el apéndice~\ref{ap:resultados} (tabla~\ref{tab:c5-tiempos}) y se resume en la figura~\ref{fig:c5-tiempos}. Hasta $N=100$ CasADi, RK45 y LSODA están en el mismo orden de magnitud (a $N=100$, 3,2\,s, 2,2\,s y 4,6\,s); Radau es un orden mayor (42,0\,s), porque scipy estima su jacobiano por diferencias finitas sobre un campo ya caro, y no se corrió a $N=500$. A $N=500$ CasADi tarda 405\,s, scipy RK45 69\,s y diffrax 4,7\,s. A $N=2\,000$, donde CasADi no se corrió, RK45 con el campo escrito en numpy puro tardó 58\,s y diffrax 8,8\,s. El tiempo de diffrax a $N=10$ (11,0\,s) es casi todo compilación. Las mediciones son de una sola corrida por celda, y el tiempo de CasADi lo domina la construcción del grafo simbólico, cuyo tamaño crece como $N^2$ (cada $\sin(\theta_j-\theta_i-\alpha)$ es un nodo), no la integración.
 
@@ -50,7 +52,7 @@ En exactitud, frente a una referencia de Radau con $\mathrm{rtol}=\mathrm{atol}=
 
 Estas mediciones y las del análisis del paso son anteriores a la corrección de convención de la sección~\ref{sec:c5-modelos}. En ese momento el campo de CasADi dividía por $N$, y el de diffrax y el de numpy del banco de pruebas lo siguen haciendo; los tiempos corresponden, por tanto, a $K_{ij}=1/N$ y no a $K_{ij}=1$ como sería hoy. Una repetición parcial con el código actual, a $N=100$, dio para CasADi 4,0\,s con $K_{ij}=1/N$ y 3,6\,s con $K_{ij}=1$, pero para RK45 de scipy 2,1\,s y 12,9\,s: el costo de scipy depende del acoplamiento efectivo, y la figura~\ref{fig:c5-tiempos} no debe extrapolarse a acoplamientos de orden uno sin normalizar. No se repitió la prueba completa. Lo que no cambia es la conclusión sobre la escala: el costo simbólico denso de CasADi crece como $N^2$ y deja de ser práctico en unos cientos de osciladores.
 
-\section{Paso de integración}
+\subsection{Paso de integración}
 \label{sec:c5-paso}
 
 El módulo de análisis del paso reúne tres herramientas: el radio espectral exacto del jacobiano $\partial f/\partial x$ en un estado dado, obtenido con la diferenciación de CasADi; la sucesión de pasos aceptados por \texttt{solve\_ivp}; y una búsqueda por bisección del mayor paso fijo $h$ para el que un Runge--Kutta de orden cuatro mantiene el error global por debajo de una tolerancia $\varepsilon$ frente a la referencia de Radau. Ese paso fijo es el que usa el entrenamiento, de ahí el interés.
@@ -66,7 +68,7 @@ Con $N=30$, $\omega=0$ y $K=3$ en una red completa, el paso aceptado crece de ma
 
 El paso fijo óptimo con $\varepsilon=10^{-4}$, en una grilla de $4\times4$ valores de coherencia inicial y de $K$ con $N=10$, disminuyó al crecer $K$: de $0{,}16$--$0{,}22$ para $K=2$ a $0{,}026$--$0{,}045$ para $K=10$ (tabla~\ref{tab:c5-mapa}). Para $K=0{,}5$ quedó en el extremo superior del intervalo de búsqueda ($0{,}3$) y no informa. Con respecto a la dispersión de las frecuencias, el radio espectral en $t=0$ resultó igual ($1{,}957$) para todas las dispersiones, como corresponde a que $\omega_i$ sea un sumando constante que desaparece al derivar. Sin embargo, el paso óptimo medio sobre tres semillas bajó de $0{,}132$ con dispersión nula a $0{,}063$ con dispersión $4$ (tabla~\ref{tab:c5-dispersion}): la heterogeneidad de frecuencias afecta la rigidez acumulada a lo largo de la trayectoria y no la linealización inicial. Con el tamaño de la red, y una sola realización por punto, el paso óptimo ($0{,}142$, $0{,}133$, $0{,}073$ y $0{,}118$ para $N=5$, $10$, $20$ y $40$) no mostró una ley clara ni con $N$ ni con el radio espectral, y no se afirma ninguna. Estos barridos también son anteriores a la corrección de convención: los valores de $K$ indicados son los del campo con $1/N$, y habría que repetirlos para expresarlos con $K_{ij}$ absoluta.
 
-\section{Validación}
+\subsection{Validación}
 \label{sec:c5-validacion}
 
 El repositorio tiene 169 pruebas automáticas. Las que conciernen a este capítulo son las siguientes.
@@ -89,7 +91,7 @@ se calcula en el código por diferenciación exacta y coincide con la derivada p
 
 Queda una debilidad conocida: la energía de una trayectoria ya calculada está escrita a mano, sin pasar por CasADi, y debe mantenerse sincronizada con el método \texttt{energy} de \texttt{KuramotoModel}; no hay un único punto de verdad.
 
-\section{Decisiones de diseño relevantes para los experimentos}
+\subsection{Decisiones de diseño relevantes para los experimentos}
 \label{sec:c5-decisiones}
 
 Dos decisiones condicionan lo que sigue. Primero, $K$ es siempre densa: aunque el llamador entregue una matriz dispersa o un grafo, se densifica. Una construcción simbólica por listas de aristas evitaría el costo cuadrático en topologías ralas, pero el grafo dependería del patrón de ceros y se perdería la propiedad de reutilizar un único grafo para cualquier $K$ de un $N$ dado. La topología queda entonces como ceros en $K$; en las búsquedas de arquitectura del capítulo~\ref{cap:experimentos} es una máscara binaria sobre bloques densos de tamaño fijo.
@@ -98,7 +100,7 @@ Segundo, el entrenamiento no pasa por \texttt{OscillatorNetwork}. Los experiment
 
 JAX solo se usa en la reimplementación del campo para la prueba comparativa. diffrax se conserva como candidato porque permitiría derivar a través de la propia integración, capacidad que no se ejercitó en este trabajo. Esa reimplementación todavía divide por $N$ y usa $+\alpha$, de modo que no refleja la convención actual de \texttt{KuramotoModel}.
 
-\section{Síntesis}
+\subsection{Síntesis}
 \label{sec:c5-sintesis}
 
 El simulador se apoya en una interfaz de modelos con dos implementaciones, Kuramoto con desfase y Stuart--Landau, sobre una red de acoplamiento denso cuya convención (intensidad absoluta por arista, desfase con signo negativo) se corrigió y se fijó con pruebas. Se eligieron CasADi/CVODES y scipy como integradores. La prueba comparativa mostró que CasADi deja de ser práctico alrededor de los quinientos osciladores (405\,s frente a 4,7\,s de diffrax), y el análisis del paso, que el paso fijo óptimo del Runge--Kutta disminuye al crecer el acoplamiento y la dispersión de frecuencias. La validación incluye soluciones cerradas, el umbral $K_{\mathrm{c}}=|\omega_1-\omega_2|/2$ y la derivada de la energía. Las mediciones de tiempo y de paso son anteriores a la corrección de convención y conviene repetirlas antes de usar sus valores absolutos.

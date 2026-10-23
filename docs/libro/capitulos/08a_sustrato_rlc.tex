@@ -1,9 +1,9 @@
-\subsection{Por qué un tanque RLC activo}
+\subsubsection{Por qué un tanque RLC activo}
 \label{subsec:c8-rlc-porque}
 
 Entre las familias revisadas (tabla~\ref{tab:c8-familias}) se eligió, como sustrato principal, un tanque $LC$ con resistencia negativa, del tipo van der Pol. La razón no es que sea el sustrato definitivo: es que admite una reducción analítica completa, desde las ecuaciones del circuito hasta la ecuación de Kuramoto usada en el resto de este trabajo, sin pasar por una simulación numérica intermedia. Esa reducción permite además comparar directamente Kuramoto puro con Sakaguchi--Kuramoto, porque el ángulo de Sakaguchi $\alpha$ aparece con un origen físico concreto: la fase de la impedancia de acoplamiento.
 
-\subsection{El oscilador: un tanque LC con resistencia negativa}
+\subsubsection{El oscilador: un tanque LC con resistencia negativa}
 \label{subsec:c8-rlc-oscilador}
 
 Un tanque $LC$ pasivo no sostiene una oscilación: sin una fuente que compense las pérdidas resistivas, cualquier oscilación decae. Hace falta la versión activa, un tanque $LC$ en paralelo con un elemento de resistencia negativa (un diodo túnel o un conversor de impedancia negativa con un amplificador operacional), con una curva corriente-tensión
@@ -23,7 +23,7 @@ con $I_i$ la corriente por el inductor. Con $\omega_{0,i} = 1/\sqrt{L_i C_i}$ y 
 \end{equation}
 con $\varepsilon_i = g_1/(\omega_{0,i} C_i)$ chico cuando la resistencia negativa es débil frente a la reactancia del tanque, y $x_0^2 = 3g_1/g_3$.
 
-\subsection{De van der Pol a Kuramoto}
+\subsubsection{De van der Pol a Kuramoto}
 \label{subsec:c8-rlc-reduccion}
 
 Para $\varepsilon_i$ chico se aplica el método de promediado del apéndice~\ref{sec:ap-promediado}: escribiendo $x_i(t) \approx \operatorname{Re}[z_i(t)\,e^{\mathrm{i}\omega_{0,i}t}]$, con $z_i(t)$ la envolvente compleja que varía lento, y promediando sobre un ciclo, un oscilador aislado con frecuencia natural $\omega_{0,i} = \omega_{\mathrm{ref}} + \Delta\omega_i$ obedece la ecuación de Stuart--Landau,
@@ -40,12 +40,12 @@ En el límite de relajación rápida de amplitud ($\lambda$ grande frente al aco
 \end{equation}
 con $K_{ij} = \mu_{ij}\sqrt\lambda$ y $\alpha = \varphi_{ij}$: la ecuación de Kuramoto (o de Sakaguchi--Kuramoto si $\alpha\neq0$) ya usada en todo este trabajo. Acoplamiento puramente resistivo da $\alpha=0$; agregar una reactancia a la rama de acoplamiento da $\alpha\neq0$, fijado por la razón entre las partes reactiva y resistiva de esa impedancia.
 
-\subsection{Mapeo de la red al circuito}
+\subsubsection{Mapeo de la red al circuito}
 \label{subsec:c8-rlc-mapeo}
 
 La arquitectura entrenada (sección~\ref{cap:metodologia}) se mapea directamente: cada oscilador oculto o de salida es un tanque RLC activo; los pesos de acoplamiento $K_{ij}$ son las conductancias $1/R_{ij}$ entre nodos; las unidades clampeadas (entradas fijas) se obtienen por \emph{injection locking}, alimentando ese nodo con una fuente externa a la frecuencia natural de la red y con la fase del dato de entrada, de amplitud bastante mayor que la propia del tanque para dominar su dinámica; la tierra o sesgo es un nodo adicional, también clampeado, en fase de referencia $\theta=0$, acoplado resistivamente a cada oscilador libre, con el mismo rol que las entradas pero con el acoplamiento como sesgo entrenable. El entrenamiento no cambia: se deja relajar la red libre, se mide la fase de salida, se inyecta una perturbación chica hacia la fase objetivo y se deja relajar de nuevo con el signo de la perturbación invertido, y la diferencia entre ambos equilibrios da la regla de actualización de cada conductancia (Equilibrium Propagation, sección~\ref{cap:entrenamiento}).
 
-\subsection{Umbral de sincronización de dos osciladores}
+\subsubsection{Umbral de sincronización de dos osciladores}
 \label{subsec:c8-rlc-kc}
 
 Para $N=2$ la ecuación~\eqref{eq:c8-rlc-kuramoto} da $\dot\theta_1=\omega_1+K\sin(\theta_2-\theta_1)$ y $\dot\theta_2=\omega_2+K\sin(\theta_1-\theta_2)$. Restando y escribiendo $\varphi=\theta_1-\theta_2$, $\Delta\omega=\omega_1-\omega_2$,

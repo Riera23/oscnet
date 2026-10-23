@@ -1,0 +1,111 @@
+\label{sec:metaheuristicas}
+
+\subsection{Búsqueda de topología con metaheurísticas}
+\label{sec:c6-topologia}
+
+EP ajusta $\blambda$ para una conectividad dada, pero no puede ajustar la conectividad: agregar o quitar una arista cambia el dominio de $\blambda$, y la pérdida no es diferenciable respecto de una variable discreta. Se planteó entonces un problema de dos niveles. El externo busca una arquitectura $a$ en un espacio discreto; el interno obtiene con EP, para cada $a$, unos parámetros $\blambda^{*}(a)$ y mide la exactitud de la red resultante. El esquema finalmente adoptado es un algoritmo genético que busca, a la vez, la profundidad, el ancho de cada capa y la conectividad (sección~\ref{sec:c6-capas}), evaluando cada candidato con una corrida completa de EP, sin ningún sustituto barato del entrenamiento. Lo que sigue describe primero el esquema plano de una sola capa oculta, con el que se obtuvieron los resultados de arquitectura del capítulo~\ref{cap:experimentos}, y las metaheurísticas alternativas que se probaron sobre él.
+
+\subsubsection{Codificación}
+\label{sec:c6-codificacion}
+
+Se fijan el número de entradas, de ocultos y de salidas. El conjunto de aristas admisibles $\mathcal{E}_{\max}$ contiene las cinco clases de pares que la estructura tripartita permite: oculta--oculta, entrada--oculta, oculta--salida, salida--salida y entrada--salida. Se excluyen las aristas entrada--entrada, porque las entradas no tienen dinámica. El cardinal del conjunto es
+\begin{equation}
+    |\mathcal{E}_{\max}|=\binom{N_{H}}{2}+N_{I}N_{H}+N_{H}N_{O}+\binom{N_{O}}{2}+N_{I}N_{O}.
+    \label{eq:c6-emax}
+\end{equation}
+Una arquitectura es un subconjunto $\mathcal{E}(a)\subseteq\mathcal{E}_{\max}$ y se codifica con un vector binario $z\in\{0,1\}^{|\mathcal{E}_{\max}|}$, con $z_{e}=1$ si y solo si $e\in\mathcal{E}(a)$, en un orden fijo de los cinco bloques. Se almacena un bit por arista no ordenada, de modo que la simetría y la ausencia de autobucles se cumplen por construcción. Con $N_{I}=30$, $N_{H}=20$ y $N_{O}=5$, valores que resultan de reducir cada imagen de MNIST a treinta componentes (sección~\ref{cap:metodologia}), $|\mathcal{E}_{\max}|=190+600+100+10+150=1\,050$. Con las $784$ entradas sin reducir, $N_{H}=12$ y $N_{O}=10$, asciende a $17\,479$, y los $2^{|\mathcal{E}_{\max}|}$ candidatos hacen inviable una búsqueda exhaustiva. El diseño inicial contemplaba que $N_{H}$ también fuera una variable de decisión, pero se mantuvo fijo en todas las búsquedas.
+
+Cada $z$ se convierte en las máscaras booleanas de la sección~\ref{sec:c6-epoca} (una por bloque de pesos), y los pesos de las aristas ausentes quedan fijos en cero. Los pesos no se heredan: cada arquitectura se entrena desde una inicialización nueva, y una arista que reaparece en un descendiente no recupera el peso que tuvo en un ancestro. La codificación conjunta de topología y pesos que se consideró en el diseño no se programó.
+
+Una arquitectura es factible si cada nodo tiene grado al menos uno (y, si se fija, a lo sumo un máximo $\Delta_{\max}$) y si existe un camino en el grafo desde cada entrada hasta cada salida, que se comprueba por búsqueda en anchura. La condición es necesaria para que la entrada influya en la salida, pero no suficiente. Opcionalmente se exige un grado mínimo mayor para los ocultos, porque un oscilador oculto con un solo vecino no integra información de más de una fuente. La reparación solo agrega aristas al azar hasta restablecer conectividad y grado mínimo; el exceso de grado se corrige quitando aristas que no sean puentes.
+
+\subsubsection{Evaluación de una arquitectura}
+\label{sec:c6-evaluacion}
+
+El criterio que se minimiza es la suma ponderada
+\begin{equation}
+    J(a)=\bigl(1-A(a)\bigr)+\mu_{1}\,|\mathcal{E}(a)|+\mu_{2}\,\nu_{1}\bigl(\tilde{H}(a)\bigr)^{-1}+\mu_{3}\,T_{\mathrm{rel}}(a),
+    \label{eq:c6-J}
+\end{equation}
+donde $A(a)$ es la exactitud de la fase libre tras entrenar $\blambda$ con EP, $|\mathcal{E}(a)|$ el número de aristas, $\nu_{1}(\tilde{H})$ el menor autovalor de una matriz de tipo laplaciano con conexión a tierra que se describe más abajo, y $T_{\mathrm{rel}}(a)$ la duración de la relajación libre medida en pasos. Se eligió la suma ponderada por simplicidad; las restricciones duras y el frente de Pareto con NSGA-II \cite{deb2002nsga2} se discutieron en el diseño y no se programaron.
+
+La implementación se aparta de la formulación en tres puntos. El término de desempeño es $1-A(a)$, una tasa de error, y no el costo medio \eqref{eq:c6-perdida-media} que entrega EP. Además, $A(a)$ se mide sobre las mismas muestras con que se entrenó la arquitectura, una submuestra del conjunto de entrenamiento; no hay partición de validación dentro de la búsqueda, y por eso el resultado final se reentrena y se evalúa aparte sobre datos de prueba. Por último, en todas las búsquedas ejecutadas $\mu_{2}=\mu_{3}=0$, de modo que solo están activos la tasa de error y la penalización por número de aristas. La varianza entre semillas, que el diseño proponía como quinto criterio, no se calcula. Si $\mu_{2}>0$, $\tilde{H}=D-\mathbf{K}+G$ se arma con $D=\mathrm{diag}(\sum_{j}\lvert K_{ij}\rvert)$, los pesos entrenados $\mathbf{K}$ y los sesgos en $G$. Equivale a la hessiana \eqref{eq:hessiana-diagonal} con todos los cosenos iguales a uno, es decir, en la configuración sincronizada, y no en el equilibrio real.
+
+El nivel interno usa la misma rutina de la sección~\ref{sec:c6-epoca}, con la semilla de inicialización y la submuestra fijas en el evaluador. El mismo $z$ da siempre el mismo $J$ y dos arquitecturas se comparan con igual inicialización y datos. A cambio, el resultado de cada arquitectura depende de esa única inicialización, y dos semillas distintas pueden ordenar de otro modo dos arquitecturas cercanas.
+
+El costo de una evaluación es proporcional al producto del número de épocas, de muestras, de pasos de integración y de aristas, y domina todo el procedimiento; el de los operadores genéticos es despreciable. Para acotarlo se definieron tres niveles de fidelidad (tabla~\ref{tab:c6-fidelidad}). Un presupuesto de evaluaciones equivalentes pondera cada evaluación por el peso de su fidelidad, y los algoritmos dejan de pedir evaluaciones cuando se agota, salvo la que cruza el umbral.
+
+\begin{table}[t]
+\centering
+\caption{Niveles de fidelidad de la evaluación de arquitecturas. Todos usan la fase libre de $8$ unidades y las perturbadas de $4$, con $\eta=0{,}5$ y $\beta=0{,}2$. El peso es el costo relativo con que se descuenta del presupuesto.}
+\label{tab:c6-fidelidad}
+\begin{tabular}{lrrrrr}
+\toprule
+Nivel & Épocas & Muestras & Pasos libre & Pasos perturbada & Peso\\
+\midrule
+Rápida & $1$ & $16$ & $15$ & $8$ & $0{,}25$\\
+Estándar & $5$ & $64$ & $40$ & $20$ & $1$\\
+Completa & $20$ & todas & $60$ & $30$ & $4$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Hay dos mecanismos de ahorro adicionales. Un filtro estructural sin EP rechaza de inmediato, con un $J$ grande y sin descontar presupuesto, a las arquitecturas que violan la factibilidad topológica o que fallan una comprobación de signo con pesos nominales (todas las aristas con peso uno y todos los sesgos iguales a uno, que se traduce en exigir $\tilde{H}\succ 0$). Como no hay aristas entre entradas, cada nodo factible tiene al menos una arista con un extremo libre, y la comprobación asigna sesgo nominal positivo a todo nodo libre, la segunda condición se cumple siempre que se cumple la primera y el filtro se reduce en la práctica a la factibilidad topológica. La promoción sucesiva por eliminación progresiva \cite{jamieson2016hyperband} evalúa un conjunto de candidatos con la fidelidad menor y pasa una fracción de los mejores a la siguiente, hasta la fidelidad completa. Un candidato eliminado con fidelidad baja queda descartado aunque con fidelidad alta hubiera resultado mejor, y los valores de $J$ obtenidos con fidelidades distintas no son comparables entre sí. La selección final toma el mínimo de $J$ sobre resultados que pueden provenir de fidelidades distintas, lo que es una limitación de la implementación.
+
+\subsubsection{Algoritmo genético}
+\label{sec:c6-ga}
+
+Como metaheurística de población se eligió un algoritmo genético \cite{goldberg1989} sobre $z$. Admite un cruce que respeta la estructura del grafo, como en NEAT \cite{stanleymiikkulainen2002neat}; otros métodos de búsqueda evolutiva de arquitecturas prescinden del cruce y usan solo mutación \cite{realregularized2019}, enfoque que la revisión de \cite{elsken2019nas} ubica junto al anterior. Un enjambre binario \cite{kennedyeberhart1997binary} introduciría una velocidad sin interpretación sobre el grafo. La población inicial se sortea con probabilidad $\rho_{0}$ por arista, y cada individuo se repara si es infactible. La aptitud es $-J$ y la selección es por torneo. El cruce por bloques hereda cada uno de los cinco bloques de $\mathcal{E}_{\max}$ completo de uno u otro padre, con probabilidad un medio por bloque; se eligió sobre el cruce por coordenada para no desarmar subestructuras ya funcionales, como un patrón de conectividad entrada--oculta. La mutación invierte cada bit de forma independiente con probabilidad $p_{m}=1/|\mathcal{E}_{\max}|$ \cite{eibensmith2015}, lo que equivale a invertir un bit por individuo en promedio, y va seguida de reparación. Un hijo que no muta no se repara, de modo que el cruce puede producir arquitecturas infactibles que se evalúan tal cual, o se descartan sin costo si el filtro estructural está activo. Se conservan los individuos de élite, cuya aptitud no se vuelve a calcular, y como la evaluación es determinista la mejor aptitud no decrece. Se registra la distancia de Hamming media como medida de diversidad. La búsqueda termina tras $G_{\max}$ generaciones, tras $G_{\mathrm{est}}$ generaciones sin mejora o al agotarse el presupuesto. Opcionalmente, al finalizar, la fracción superior de la población final se reevalúa con la escala de promoción descrita arriba y se elige el mejor resultado.
+
+\subsubsection{Recocido simulado}
+\label{sec:c6-sa}
+
+Como metaheurística de trayectoria se usó recocido simulado \cite{kirkpatrick1983}, con la misma idea de aceptación por temperatura pero sobre el espacio discreto de topologías. La vecindad se define con tres movimientos elementales que se sortean con probabilidades fijas: agregar una arista ausente, quitar una presente y reconectar, que quita una y agrega otra y mantiene constante $|\mathcal{E}(a)|$, con lo que aísla el efecto de la distribución de las aristas del de su cantidad. La eliminación descarta de antemano las aristas cuya quita rompería la conectividad entrada--salida o dejaría a un extremo por debajo del grado mínimo, de modo que el movimiento nunca produce una arquitectura infactible y no hace falta repararla. Un vecino se acepta con probabilidad $\min\{1,\exp[-(J'-J)/T_{t}]\}$, con enfriamiento geométrico $T_{t}=T_{0}\alpha_{T}^{t}$. La búsqueda termina cuando $T_{t}<T_{\min}$, tras $N_{\mathrm{est}}$ iteraciones sin mejorar el mejor $J$ o al agotarse el presupuesto. Con los valores por defecto ($T_{0}=1$, $\alpha_{T}=0{,}9$, $T_{\min}=10^{-3}$) la temperatura cae bajo el mínimo a las $66$ iteraciones, de modo que el tope de $2\,000$ iteraciones no interviene. Como $T_{0}=1$ es del orden de la mayor diferencia posible de la tasa de error, que está en $[0,1]$, al comienzo se acepta la mayoría de los movimientos aunque empeoren $J$.
+
+\subsubsection{Híbridos}
+\label{sec:c6-hibrido}
+
+El algoritmo genético explora y el recocido intensifica. Se programaron dos formas de combinarlos sobre las clases anteriores, sin reimplementar sus operadores. En el esquema A el algoritmo genético se ejecuta completo y luego se aplica recocido solo a los $N_{\mathrm{ref}}$ mejores individuos de la población final. En el esquema B, tras cada generación (o cada cierto número de ellas) se aplican $n_{\mathrm{SA}}$ pasos de recocido a los mejores individuos, y el refinado reemplaza al original si no empeora su aptitud. Cada refinamiento reinicia la temperatura en $T_{0}$ y vuelve a evaluar el punto de partida, de modo que con pocos pasos funciona más como una perturbación dirigida que como un enfriamiento. Ambos esquemas actúan sobre la topología, a diferencia del memético de la sección~\ref{sec:c6-memetico}, que actúa sobre los parámetros continuos.
+
+\begin{table}[t]
+\centering
+\caption{Valores por defecto de las metaheurísticas de la librería. $|\mathcal{E}_{\max}|$ es el cardinal de \eqref{eq:c6-emax}. En las búsquedas sobre MNIST con cinco clases se usaron $\rho_{0}=0{,}35$ y población $24$; el detalle está en el apéndice~\ref{ap:parametros}.}
+\label{tab:c6-busqueda}
+\begin{tabular}{llr}
+\toprule
+Método & Parámetro & Valor\\
+\midrule
+Algoritmo genético & Población; élite; tamaño del torneo & $20$; $2$; $3$\\
+ & Probabilidad de cruce; de mutación por bit & $0{,}9$; $1/|\mathcal{E}_{\max}|$\\
+ & Densidad inicial $\rho_{0}$ & $0{,}3$\\
+ & $G_{\max}$; $G_{\mathrm{est}}$ & $50$; $15$\\
+Recocido simulado & $T_{0}$; $\alpha_{T}$; $T_{\min}$ & $1$; $0{,}9$; $10^{-3}$\\
+ & Iteraciones máximas; $N_{\mathrm{est}}$ & $2\,000$; $50$\\
+ & Probabilidad de agregar; quitar; reconectar & $1/3$ cada una\\
+Híbrido & $N_{\mathrm{ref}}$; $n_{\mathrm{SA}}$ & $3$; $10$\\
+Memético & Población; élite; torneo & $10$; $2$; $3$\\
+ & $E_{\mathrm{EP}}$; $G_{\max}$; probabilidad de cruce & $2$; $20$; $0{,}9$\\
+ & Fracción mutada; $\sigma_{0}$; $\sigma_{\min}$ & $0{,}1$; $0{,}2$; $0{,}01$\\
+Evaluación & $\mu_{1}$; $\mu_{2}$; $\mu_{3}$ & $0{,}01$; $0$; $0$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsubsection{Búsqueda por capas}
+\label{sec:c6-capas}
+
+El modelo plano tiene una sola capa oculta con $N_{H}$ fijo. Para que la profundidad y el ancho también sean variables de decisión se programó una representación paralela, con una cadena secuencial entrada $\to$ oculta$_{1}\to\cdots\to$ oculta$_{L}\to$ salida. Se fijan dos cotas, $L_{\max}$ capas y $n_{h,\max}$ osciladores por capa, y el genotipo consta de tres partes de longitud fija: un vector que indica qué capas existen, una matriz que indica qué osciladores existen en cada capa, y un vector de bits de aristas sobre los bloques admisibles. Estos son los pares dentro de cada capa, los de capas consecutivas (nunca saltos) y las conexiones directas de la entrada y hacia la salida en cada capa. Se omitieron las aristas entre salidas y las directas entrada--salida. Una arista existe si su bit vale uno y sus dos extremos están presentes; los bits de aristas con extremos ausentes se conservan en el genotipo, de modo que un descendiente pueda reactivarlos, pero se enmascaran a cero al armar la red. Se permitió conectar la entrada y la salida a cada capa, y no solo a la primera y a la última, porque con un único anclaje cualquier configuración que no activara todas las capas dejaría la entrada y la salida sin conexión y el vector de capas activas sería inerte.
+
+Para evaluar una arquitectura por capas se aplanan las capas en una sola capa oculta de $L_{\max}n_{h,\max}$ osciladores y se construyen las máscaras de modo que solo las aristas vivas conecten. El mismo entrenador de EP evalúa la arquitectura, sin aristas entrada--salida ni salida--salida. Los osciladores ausentes quedan sin acoplamientos, solo con su sesgo, y no afectan al resto. El genético, con cruce por bloques, y el recocido, con movimientos que alternan aristas, osciladores o capas seguidos de reparación, son versiones paralelas de los anteriores. La búsqueda se ejercitó únicamente sobre XOR con $L_{\max}=2$ y $n_{h,\max}=3$, para comprobar su funcionamiento, y no se aplicó a Iris ni a MNIST.
+
+\subsubsection{Alcance de lo ejecutado}
+\label{sec:c6-alcance}
+
+El diseño de la búsqueda de topología es más amplio que lo ejecutado, como precisó una auditoría del código y de los experimentos. Las metaheurísticas se probaron con pruebas unitarias, que comprobaron que los operadores de codificación, factibilidad, vecindad y cruce cumplen su especificación, pero hasta la auditoría no se había ejecutado ninguna sobre MNIST. Las ejecuciones sobre MNIST con cinco clases fueron tres búsquedas con el algoritmo genético solo: la primera con la fidelidad de fábrica, el nivel rápido de la tabla~\ref{tab:c6-fidelidad}; la segunda con una fidelidad recalibrada a ese problema (dos épocas, doscientas muestras, veinte pasos libres y diez perturbados) y $\rho_{0}=0{,}35$; y la tercera con esa misma fidelidad, arranque tibio, filtro estructural y mayor presupuesto. El arranque tibio se programó en los guiones de ejecución y no en la librería: inicializa la población con los bloques entrada--oculta, oculta--salida y entrada--salida completos y con variantes adelgazadas entre un $5$ y un $25\,\%$, y completa el resto al azar con densidad $0{,}35$. En los guiones de la segunda y la tercera búsqueda $\mu_{1}$ se escaló como $0{,}05/|\mathcal{E}_{\max}|$, para que la penalización por aristas mantuviera el orden de la tasa de error a cualquier escala: el valor por defecto de $0{,}01$ fue calibrado para XOR e Iris, con $|\mathcal{E}_{\max}|$ entre $5$ y $22$, y con mil aristas daría una penalización de diez, dos órdenes de magnitud sobre la tasa de error. El recocido, los híbridos y la búsqueda por capas solo se ejecutaron en comprobaciones de funcionamiento con XOR y con un conjunto sintético pequeño de tres clases, en segundos y sin comparar métodos. El esquema memético se ejecutó una vez, sobre la arquitectura totalmente conectada de MNIST con cinco clases. Las cifras de todas estas corridas están en el capítulo~\ref{cap:experimentos}.
+
+La auditoría detectó además un error que afectó a las dos primeras búsquedas sobre MNIST: la partición entre entrenamiento y prueba de los guiones no coincidía con la de la línea de base del cuaderno, porque faltaba una mezcla final del arreglo de índices antes de dividirlo. Como la partición estratificada depende de la posición de cada muestra y no solo de su contenido, el conjunto de prueba resultó distinto y las cifras de esas dos búsquedas no son comparables con la línea de base. Se corrigió y las corridas posteriores usaron la partición correcta, que es la referencia para comparar.
+
+\subsection{Síntesis}
+\label{sec:c6-sintesis}
+
+Para la conectividad se programaron un algoritmo genético, un recocido, dos híbridos y una variante por capas, todos con un problema anidado cuyo nivel interno es el propio EP; para los parámetros continuos, un esquema memético. El esquema finalmente adoptado, el genético por capas con EP completo como evaluador, solo se ejercitó sobre XOR; sobre los problemas grandes se ejecutaron el algoritmo genético plano con promoción de fidelidad y el memético en arquitectura fija. El capítulo siguiente presenta los resultados.
