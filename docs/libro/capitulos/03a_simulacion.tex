@@ -273,7 +273,7 @@ Pregunta & Factor que se varía & OE \\
 Las filas mezclan dos tipos de comparación. Las ablaciones propiamente dichas (conexión directa, sesgo, oculta, componentes principales, acoplamiento no negativo) quitan o modifican un componente y dejan todo lo demás igual, de modo que la diferencia se atribuye a ese componente. Las comparaciones entre arquitecturas (jerárquica frente a plana, subredes dispersas frente a la densa, EP frente a retropropagación) cambian varias cosas a la vez y solo sostienen conclusiones sobre la configuración completa, no sobre un factor. OE1 y OE2 no figuran en la tabla porque se atienden en los capítulos~\ref{cap:fundamentos} y \ref{cap:modelado}. La comparación con redes convencionales de OE6 se limitó, en los experimentos propios, a XOR con retropropagación.
 
 % ============================================================
-\subsection{Síntesis}
+\subsection{Síntesis de los problemas y el protocolo}
 \label{sec:c4-sintesis}
 % ============================================================
 
@@ -381,7 +381,7 @@ Segundo, el entrenamiento no pasa por \texttt{OscillatorNetwork}. Los experiment
 
 JAX solo se usa en la reimplementación del campo para la prueba comparativa. diffrax se conserva como candidato porque permitiría derivar a través de la propia integración, capacidad que no se ejercitó en este trabajo. Esa reimplementación todavía divide por $N$ y usa $+\alpha$, de modo que no refleja la convención actual de \texttt{KuramotoModel}.
 
-\subsection{Síntesis}
+\subsection{Síntesis del simulador}
 \label{sec:c5-sintesis}
 
 El simulador se apoya en una interfaz de modelos con dos implementaciones, Kuramoto con desfase y Stuart--Landau, sobre una red de acoplamiento denso cuya convención (intensidad absoluta por arista, desfase con signo negativo) se corrigió y se fijó con pruebas. Se eligieron CasADi/CVODES y scipy como integradores. La prueba comparativa mostró que CasADi deja de ser práctico alrededor de los quinientos osciladores (405\,s frente a 4,7\,s de diffrax), y el análisis del paso, que el paso fijo óptimo del Runge--Kutta disminuye al crecer el acoplamiento y la dispersión de frecuencias. La validación incluye soluciones cerradas, el umbral $K_{\mathrm{c}}=|\omega_1-\omega_2|/2$ y la derivada de la energía. Las mediciones de tiempo y de paso son anteriores a la corrección de convención y conviene repetirlas antes de usar sus valores absolutos.

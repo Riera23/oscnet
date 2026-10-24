@@ -1,5 +1,5 @@
 % ============================================================
-\subsection{Equilibrium Propagation}
+\subsection{Formulación general}
 \label{sec:ep}
 % ============================================================
 
@@ -288,7 +288,7 @@ de estabilidad de los capítulos siguientes y la comparación con métodos de
 optimización global.
 
 % ============================================================
-\subsection{Síntesis del capítulo}
+\subsection{Síntesis de la formulación}
 \label{sec:sintesis-cap3}
 % ============================================================
 
@@ -460,7 +460,7 @@ EP es un optimizador local: a lo sumo converge a un mínimo de la cuenca en que 
 
 Dos decisiones no surgen del diseño teórico inicial. EP se aplica una sola vez a cada individuo, al nacer, y no a toda la población en cada generación; y el presupuesto real de épocas de EP se contabiliza aparte de la cota nominal $N_{\mathrm{pop}}E_{\mathrm{EP}}G_{\max}$, para comparar el esquema con EP de un único linaje en igualdad de cómputo. Los valores por defecto están en la tabla~\ref{tab:c6-busqueda}. El esquema se ejecutó una vez sobre datos reales, con la arquitectura totalmente conectada de MNIST con cinco clases.
 
-\subsection{Síntesis}
+\subsection{Síntesis del entrenamiento}
 \label{sec:c6-sintesis-ep}
 
 El entrenamiento es EP de dos fases con perturbación simétrica, programado con RK4 de paso fijo en NumPy, que estima el gradiente de la pérdida respecto de los pesos y los sesgos y actualiza con el lote completo; las frecuencias naturales permanecen nulas. El teorema del gradiente justifica la regla en el límite, y la implementación se aparta de él por el $\beta$ finito y constante, las relajaciones truncadas sin control de convergencia y las esquinas degeneradas, que se sortean con varias semillas o con ruido de fase. Frente a retropropagación, EP se eligió por un argumento estructural y no por rendimiento, y el único contraste empírico es un XOR de cuatro muestras.
