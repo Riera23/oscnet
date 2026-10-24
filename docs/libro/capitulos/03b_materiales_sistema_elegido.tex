@@ -98,6 +98,15 @@ porque $\sin(\theta_2-\theta_1)-\sin(\theta_1-\theta_2)=-2\sin\varphi$. Un punto
 \end{equation}
 Esta es la cantidad que el banco de dos osciladores (sección~\ref{sec:resultados-hardware}) mide directamente, como primera verificación de que el circuito se comporta según la ecuación~\eqref{eq:c8-rlc-kuramoto}.
 
+\subsection{Implementación física}
+\label{sec:c8-implementacion-fisica}
+
+\textbf{Pendiente.} Esta sección describe la construcción del sustrato, no sus mediciones (que van en la sección~\ref{sec:resultados-hardware}): el circuito completo por red (componentes, valores, topología de acoplamiento), los criterios de selección de componentes reales a partir de los valores obtenidos del mapeo de pesos entrenados, y los pasos de montaje y puesta en marcha en banco.
+
+Al cierre de este trabajo hay avanzado lo siguiente. La red XOR y la red de Iris están simuladas en un entorno de circuitos (Falstad, \texttt{docs/spice/}) con los pesos entrenados ya cargados, y cuentan con una representación gráfica ordenada del circuito --no solo una captura de pantalla del simulador-- que muestra cada oscilador, cada resistor de acople con su signo y su valor, y la referencia de tierra (\texttt{docs/spice/circuit\_viewer.html}). Esa representación incluye, para ambas redes, los valores reales de cada componente ($L$, $C$, los resistores del conversor de impedancia negativa y los de acople) y una estimación conservadora de la impedancia total que cada fuente debe entregar, para chequear que no la satura.
+
+Falta construir el circuito en banco (protoboard o placa), con los componentes cuyos valores ya están calculados, y medirlo según el plan de validación incremental de la sección~\ref{subsec:c8-rlc-kc} (oscilador aislado, par acoplado, red completa). También falta decidir, a partir de la disponibilidad comercial de los valores calculados, si hace falta volver a entrenar la red con los valores de componente discretos realmente disponibles en vez de los continuos que entrega el entrenamiento.
+
 \subsection{Síntesis}
 
-Esta sección fijó un criterio de selección de sustrato a partir de los requisitos del formalismo y de los recursos del proyecto, comparó siete familias de dispositivos y eligió el tanque RLC activo tipo van der Pol, por ser el único que admite una reducción de fase cerrada hasta la ecuación de Kuramoto, derivada completa en la sección~\ref{sec:c8-rlc}. Los resultados de simulación del sustrato RLC están en la sección~\ref{sec:rlc-resultados}; la validación en banco, pendiente al cierre de este trabajo, en la sección~\ref{sec:resultados-hardware}.
+Esta sección fijó un criterio de selección de sustrato a partir de los requisitos del formalismo y de los recursos del proyecto, comparó siete familias de dispositivos y eligió el tanque RLC activo tipo van der Pol, por ser el único que admite una reducción de fase cerrada hasta la ecuación de Kuramoto, derivada completa en la sección~\ref{sec:c8-rlc}. La representación gráfica del circuito y el cálculo de componentes y de impedancias (sección~\ref{sec:c8-implementacion-fisica}) ya están hechos; falta construirlo en banco. Los resultados de simulación del sustrato RLC están en la sección~\ref{sec:rlc-resultados}; la validación en banco, pendiente al cierre de este trabajo, en la sección~\ref{sec:resultados-hardware}.
