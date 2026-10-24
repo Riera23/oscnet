@@ -40,7 +40,8 @@ def _run(cmd: list[str], cwd: Path, log_tail: int = 40) -> bool:
     con exito; si falla, imprime las ultimas lineas de salida para diagnosticar."""
     print(f"  $ {' '.join(cmd)}   (en {cwd})")
     proc = subprocess.run(
-        cmd, cwd=cwd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True
+        cmd, cwd=cwd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+        text=True, encoding="utf-8", errors="replace",
     )
     if proc.returncode != 0:
         print(f"  -> FALLÓ (código {proc.returncode}). Últimas {log_tail} líneas:")
