@@ -65,7 +65,7 @@
 \title{%
   \textbf{Modelado e implementación en software y hardware de redes de
   osciladores acoplados para resolución de problemas de clasificación}\\[0.4em]
-  \large Plan de Trabajo de Tesina ---
+  \large Plan de Trabajo ---
   Licenciatura en Ciencia de Datos
 }
 \author{}
@@ -128,7 +128,7 @@ de energía cuyos mínimos corresponden a configuraciones favorecidas
 por las interacciones de la red, lo que establece un vínculo formal
 entre dinámica, optimización y cómputo físico.
 
-Esta perspectiva resulta atractiva para el desarrollo de sistemas de
+Esta perspectiva abre una vía para sistemas de
 aprendizaje automático en los que parte del procesamiento se realice
 de forma intrínseca en el propio sustrato físico. Sin embargo, para
 que una red dinámica pueda emplearse como sistema computacional no
@@ -156,7 +156,7 @@ sistema sin requerir una dinámica de retropropagación independiente,
 lo que la convierte en una alternativa relevante para implementaciones
 físicas de redes dinámicas.
 
-La presente tesina propone estudiar este paradigma mediante el
+El presente trabajo propone estudiar este enfoque mediante el
 modelado, la simulación, el entrenamiento y la validación de redes de
 osciladores acoplados, empleando EP como mecanismo principal de
 aprendizaje. El estudio comprende tanto el análisis de las propiedades
@@ -167,10 +167,10 @@ de parámetros y la reducción de la arquitectura. A partir de la
 validación computacional, se busca establecer un puente hacia una
 implementación física que incorpore las restricciones y no idealidades
 propias de un sustrato real, y analice la brecha entre el modelo ideal
-y el sistema implementado. El trabajo evalúa, así, no solo si una red
-de osciladores puede resolver una tarea computacional, sino también
-bajo qué condiciones su dinámica puede constituir un mecanismo de
-cómputo físicamente realizable.
+y el sistema implementado. El trabajo evalúa si una red
+de osciladores puede resolver una tarea computacional y bajo qué
+condiciones su dinámica puede constituir un mecanismo de cómputo
+físicamente realizable.
 
 % =========== SECCIÓN 2 ==========================
 \section{Objetivos}
@@ -227,14 +227,6 @@ físico concreto.
 
 \end{enumerate}
 
-Respecto de la formulación original de este plan, los objetivos
-específicos sexto y séptimo (comparación cuantitativa con el sustrato
-físico, por un lado, y redacción del documento final, por otro) se
-fusionaron en el OE6 actual: la comparación cuantitativa quedó
-subordinada, en la práctica, a lo que el equipamiento disponible
-permitió medir con rigor, y ambas tareas se reportan juntas en el
-documento final.
-
 % =========== SECCIÓN 3 ==========================
 \section{Antecedentes}
 
@@ -260,9 +252,9 @@ ciclo límite.
 Desde la perspectiva del cómputo con osciladores, la revisión de Csaba
 y Porod~\cite{csaba2020} y la de Todri-Sanial et
 al.~\cite{todrisanial2024} reúnen las formas de codificar y procesar
-información con redes oscilatorias acopladas --entre ellas los
+información con redes oscilatorias acopladas, entre ellas los
 osciladores de relajación CMOS/RC, antecedente directo del sustrato
-RLC activo que se deriva en este trabajo-- y señalan como limitación
+RLC activo que se deriva en este trabajo, y señalan como limitación
 común que los pesos de acoplamiento se programan con un circuito
 externo, no con un mecanismo propio del dispositivo. La analogía
 formal entre la energía de Kuramoto y la de los modelos de
@@ -271,12 +263,12 @@ aprendizaje basados en la minimización de energía.
 
 El problema de entrenar estas redes fue abordado por Scellier y
 Bengio~\cite{scellier2017}, quienes mostraron que es posible obtener
-gradientes exactos ---en el límite de perturbación infinitesimal---
+gradientes exactos, en el límite de perturbación infinitesimal,
 comparando dos estados de equilibrio de un mismo sistema basado en
 energía; extensiones posteriores generalizaron la regla a dinámicas
 que no derivan de una energía~\cite{scellier2018vf} y la vincularon
 con redes resistivas no lineales entrenables como hardware analógico
-end-to-end~\cite{kendall2020}. En una línea emparentada, el
+\textit{end-to-end}~\cite{kendall2020}. En una línea emparentada, el
 aprendizaje contrastivo local se realizó directamente sobre redes
 físicas de resistores variables~\cite{stern2021,dillavou2022}, sin
 osciladores. Wang, Wanjura y Marquardt~\cite{wang2024} entrenaron con
@@ -297,11 +289,10 @@ clasificación de la red; el conjunto de Iris~\cite{fisher1936} y
 subconjuntos de MNIST extienden la evaluación a problemas
 multiclase de dimensión creciente. Para la búsqueda de topología y de
 parámetros se recurre a metaheurísticas de población y de
-trayectoria ya establecidas --el algoritmo genético de
-Goldberg~\cite{goldberg1989}, el recocido simulado de Kirkpatrick,
-Gelatt y Vecchi~\cite{kirkpatrick1983}, el cruce que preserva
+trayectoria ya establecidas: el algoritmo genético de
+Goldberg~\cite{goldberg1989}, el cruce que preserva
 estructura de NEAT~\cite{stanleymiikkulainen2002neat} y el frente de
-Pareto de NSGA-II~\cite{deb2002nsga2}--, aplicadas aquí a la topología
+Pareto de NSGA-II~\cite{deb2002nsga2}, aplicadas aquí a la topología
 de una red de osciladores y no a un problema de optimización
 combinatoria genérico. Por último, el memristor~\cite{chua1971},
 realizado físicamente por Strukov et
@@ -320,15 +311,15 @@ experimentación computacional pueden motivar ajustes en el modelo,
 en los parámetros de entrenamiento o en la arquitectura seleccionada.
 
 % ----------- 4.1 -----------------------------------
-\subsection{Etapa 1 --- Análisis y formalización matemática}
+\subsection{Etapa 1. Análisis y formalización matemática}
 
 Esta etapa comprende la derivación del modelo de Kuramoto desde
 primeros principios y su formulación energética, la construcción
 formal de EP sobre $\mathbb{R}^n$ y sobre $(\mathcal{S}^1)^N$, la
 resolución analítica del problema XOR sobre la arquitectura mínima, y
 la elaboración de un catálogo comparativo de arquitecturas
-alternativas. La validación es interna: cada resultado se establece
-mediante demostración formal.
+alternativas. Cada resultado se establece mediante demostración
+formal, sin depender de un experimento computacional.
 
 Las actividades concretas son:
 \begin{itemize}[itemsep=2pt]
@@ -345,7 +336,7 @@ Las actividades concretas son:
 \end{itemize}
 
 % ----------- 4.2 -----------------------------------
-\subsection{Etapa 2 --- Entorno de simulación}
+\subsection{Etapa 2. Entorno de simulación}
 
 Desarrollo de un entorno computacional reutilizable para la
 integración numérica de las ecuaciones de relajación de fase mediante
@@ -359,29 +350,27 @@ Las actividades concretas son:
   \item \textbf{A2.1.} Implementación de un solucionador numérico
     para sistemas de ecuaciones diferenciales ordinarias acopladas
     (Runge--Kutta de orden 4 y métodos adaptativos).
-  \item \textbf{A2.2.} Construcción de la biblioteca de simulación
+  \item \textbf{A2.2.} Construcción de la librería de simulación
     reutilizable para redes de osciladores de tamaño variable.
 \end{itemize}
 
 % ----------- 4.3 -----------------------------------
-\subsection{Etapa 3 --- Experimentación computacional: clasificación}
+\subsection{Etapa 3. Experimentación computacional: clasificación}
 
 Aplicación del entorno de simulación a tareas de clasificación de
 complejidad creciente.
 
 \begin{itemize}[itemsep=2pt]
-  \item \textbf{XOR} (completado): verificación numérica de la
+  \item \textbf{XOR}: verificación numérica de la
     solución analítica y de la regla de aprendizaje aplicada.
 
-  \item \textbf{Iris} (completado): extensión a $M = 3$ clases
+  \item \textbf{Iris}: extensión a $M = 3$ clases
     mediante codificación \emph{one-hot} de la salida y codificación
-    de fase continua de la entrada; determinación, mediante un
-    certificado computacional de separabilidad lineal, de la
+    de fase continua de la entrada; determinación de la
     necesidad de al menos una unidad oculta; entrenamiento mediante
     EP y análisis de estabilidad de los equilibrios alcanzados.
 
-  \item \textbf{MNIST (subconjuntos)} (completado): extensión a
-    subconjuntos de cinco y de diez clases, con reducción dimensional
+  \item \textbf{MNIST (subconjuntos)}: extensión a subconjuntos de cinco y de diez clases, con reducción dimensional
     de la entrada por componentes principales, dado que cada variable
     de entrada requiere un oscilador dedicado. La exactitud obtenida
     disminuye con el número de clases y no es competitiva con la de
@@ -514,12 +503,12 @@ La actividad concreta es:
 \subsection{Etapa 8 --- Redacción y documentación}
 
 Integración de los resultados analíticos, computacionales y
-experimentales en el documento final de tesina, incluyendo una
+experimentales en el documento final, incluyendo una
 discusión crítica de limitaciones y líneas de trabajo futuro.
 
 Las actividades concretas son:
 \begin{itemize}[itemsep=2pt]
-  \item \textbf{A8.1.} Redacción del documento de tesina y
+  \item \textbf{A8.1.} Redacción del documento final y
     preparación de la síntesis comparativa.
   \item \textbf{A8.2.} Difusión o publicación de resultados.
 \end{itemize}
@@ -527,7 +516,7 @@ Las actividades concretas son:
 % ----------- 4.9 -----------------------------------
 \subsection{Líneas de trabajo futuro}
 
-Quedan fuera del alcance de esta tesina, y se proponen como líneas de
+Quedan fuera del alcance de este trabajo, y se proponen como líneas de
 extensión, los siguientes temas.
 
 \textbf{Montaje físico de Iris.} La red de Iris se validó en
@@ -539,7 +528,7 @@ trabajo.
 \textbf{Mecanismos de autoajuste de parámetros físicos.} El desarrollo
 de algoritmos de compensación activa capaces de corregir de forma
 autónoma variaciones de componentes, ruido, dispersión de parámetros
-o deriva temporal en el sustrato físico. La presente tesina se limita
+o deriva temporal en el sustrato físico. Este trabajo se limita
 a caracterizar estas no idealidades y a analizar su efecto sobre el
 desempeño, sin implementar mecanismos de compensación activa.
 
@@ -556,10 +545,9 @@ ensayar el esquema con solapamiento.
 redes de osciladores a problemas con variables de salida continuas
 ---regresión, aproximación de funciones--- así como a otras tareas de
 aprendizaje en las que la dinámica de la red pueda emplearse para
-representar y procesar magnitudes continuas. Esta extensión permitiría
-analizar en qué medida el paradigma de cómputo basado en osciladores
-puede trascender la separación entre clases discretas y constituir un
-marco general para el aprendizaje computacional.
+representar y procesar magnitudes continuas, no solo una clase
+discreta, y ver qué tan bien se adapta el esquema de osciladores y EP
+a ese tipo de problema.
 
 % =========== SECCIÓN 5 ==========================
 \section{Factibilidad}
@@ -705,11 +693,6 @@ Goldberg, D.~E. (1989).
 \textit{Genetic Algorithms in Search, Optimization, and Machine
 Learning}.
 Addison-Wesley, Reading, MA.
-
-\bibitem{kirkpatrick1983}
-Kirkpatrick, S., Gelatt, C.~D., \& Vecchi, M.~P. (1983).
-``Optimization by simulated annealing.''
-\textit{Science}, 220(4598), 671--680.
 
 \bibitem{stanleymiikkulainen2002neat}
 Stanley, K.~O., \& Miikkulainen, R. (2002).
