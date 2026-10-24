@@ -242,7 +242,7 @@ $\partial E/\partial\lambda_{a}$ entre los dos equilibrios es la integral de su 
 temporal a lo largo de la trayectoria nudged, la actualización puede acumularse de
 forma continua con la señal instantánea $\dot\btheta$, sin registrar el equilibrio
 libre. La regla resultante y las condiciones en que equivale a \eqref{eq:actualizacion}
-se exponen en el apéndice~\ref{ap:ep-continuo}. Los experimentos de este trabajo
+se exponen en la sección~\ref{ap:ep-continuo}. Los experimentos de este trabajo
 usan la versión de dos fases.
 
 % ============================================================
@@ -416,7 +416,7 @@ Resulta de aplicar el teorema~\ref{thm:gradiente-ep} a $\partial E/\partial K_{i
 
 El teorema es una igualdad en el límite $\beta\to 0$ con equilibrios exactos. La implementación usa $\beta$ finito y constante durante todo el entrenamiento (no se programó un recocido de $\beta$), equilibrios truncados y una única condición inicial por muestra, y no verifica la definitud de la hessiana. Mientras las fases libre y perturbada caigan en la misma cuenca de atracción, la estimación es la descrita; si $\beta$ es tan grande que el equilibrio perturbado cambia de cuenca, o si la relajación libre termina en una esquina degenerada como la de la sección~\ref{sec:c6-integracion}, la actualización deja de aproximar el gradiente sin que el procedimiento lo detecte. Además, la pérdida \eqref{eq:c6-perdida-media} no es convexa en $\blambda$, de modo que el descenso converge, a lo sumo, a un mínimo local.
 
-La versión de EP en tiempo continuo, que acumula la actualización a lo largo de la trayectoria perturbada con la velocidad instantánea $\dot\btheta$ y evita conservar el equilibrio libre como registro aparte, se formula en el apéndice~\ref{ap:ep-continuo}. No se implementó: todos los resultados de este trabajo se obtuvieron con las dos fases discretas. Interesa para una realización física, donde detener la dinámica entre fases y almacenar un estado es costoso, y por eso se retoma en la sección~\ref{cap:fisica}. El apéndice precisa además la condición de separación de escalas, $\eta/\beta\ll\nu_{1}$, bajo la cual ambas formulaciones coinciden.
+La versión de EP en tiempo continuo, que acumula la actualización a lo largo de la trayectoria perturbada con la velocidad instantánea $\dot\btheta$ y evita conservar el equilibrio libre como registro aparte, se formula en la sección~\ref{ap:ep-continuo}. No se implementó: todos los resultados de este trabajo se obtuvieron con las dos fases discretas. Interesa para una realización física, donde detener la dinámica entre fases y almacenar un estado es costoso, y por eso se retoma en la sección~\ref{cap:fisica}. Esa sección precisa además la condición de separación de escalas, $\eta/\beta\ll\nu_{1}$, bajo la cual ambas formulaciones coinciden.
 
 \subsection{EP frente a retropropagación}
 \label{sec:c6-bp}
