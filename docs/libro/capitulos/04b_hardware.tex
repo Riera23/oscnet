@@ -4,7 +4,7 @@
 
 \label{sec:c8-hw-intro}
 
-Esta sección reporta las mediciones sobre el sustrato RLC, primero en un entorno de circuitos (ngspice, con el mismo netlist que generan los archivos de Falstad en \texttt{docs/spice/}), siguiendo el plan de validación incremental de la sección~\ref{subsec:c8-rlc-kc}: oscilador aislado, par acoplado y umbral de sincronización $K_c=|\Delta\omega|/2$, y la red XOR e Iris completas con los pesos entrenados cargados; y después en un banco físico construido para la red XOR (sección~\ref{sec:c8-hw-banco}). Iris no se implementó en banco; eso queda como trabajo pendiente (sección~\ref{sec:comparacion-sim-hw}).
+Esta sección reporta las mediciones sobre el sustrato RLC, primero en un entorno de circuitos (ngspice, con el mismo netlist que generan los archivos de Falstad en \texttt{docs/spice/}), siguiendo el plan de validación incremental de la sección~\ref{subsec:c8-rlc-kc}: oscilador aislado, par acoplado y umbral de sincronización $K_c=|\Delta\omega|/2$, y la red XOR e Iris completas con los pesos entrenados cargados; y después en un montaje físico construido para la red XOR (sección~\ref{sec:c8-hw-montaje}). Iris no se implementó en un montaje físico; eso queda como trabajo pendiente (sección~\ref{sec:comparacion-sim-hw}).
 
 \subsection{Oscilador aislado: período libre}
 \label{sec:c8-hw-periodo}
@@ -58,26 +58,26 @@ $(1,1)$ & $+0{,}282$ & $0$ & $0$ & $650\,\mathrm{ms}$ \\
 
 Las fases de $(0,1)$ y $(1,0)$ coinciden exactamente, como exige la simetría $K_{13}=K_{23}$, $K_{14}=K_{24}$ de la red ante el intercambio de sus dos entradas. El tiempo de asentamiento no es el mismo para los cuatro patrones: $(1,1)$ tarda más del triple que $(0,0)$ en entrar en la banda de $5^\circ$, con unos $650$ ciclos de la portadora de $1\,005\,\mathrm{Hz}$. No se investigó la causa de esa diferencia; es consistente con que la relajación parte de la misma condición inicial para los cuatro patrones y cada uno converge por un camino distinto en el espacio de fases.
 
-\subsection{Banco físico: red XOR}
-\label{sec:c8-hw-banco}
+\subsection{Montaje físico: red XOR}
+\label{sec:c8-hw-montaje}
 
-\textbf{[Sección a completar con los datos de banco.]} Se construyó un circuito físico de la red XOR con los componentes y valores de \texttt{docs/spice/circuit\_viewer.html} ($R$, $L$, $C$ y el amplificador operacional del conversor de impedancia negativa y de los inversores de peso). Reemplazar lo siguiente por los datos reales de banco, siguiendo el mismo plan de validación incremental que en el circuito simulado (oscilador aislado, par acoplado y umbral de sincronización, red completa):
+\textbf{[Sección a completar con los datos del montaje.]} Se construyó un circuito físico de la red XOR con los componentes y valores de \texttt{docs/spice/circuit\_viewer.html} ($R$, $L$, $C$ y el amplificador operacional del conversor de impedancia negativa y de los inversores de peso). Reemplazar lo siguiente por los datos reales del montaje, siguiendo el mismo plan de validación incremental que en el circuito simulado (oscilador aislado, par acoplado y umbral de sincronización, red completa):
 
 \begin{itemize}[leftmargin=2.2em]
     \item Componentes efectivamente usados (valores comerciales más cercanos a los calculados, si difieren) y fotografía o esquema del armado: \textbf{[pendiente]}.
-    \item Período libre medido de cada oscilador del banco, contra el nominal $\omega_{0,i}/2\pi$ y contra el medido en ngspice ($1\,005{,}17\,\mathrm{Hz}$): \textbf{[pendiente]}.
-    \item Umbral de sincronización $K_c$ medido del par acoplado del banco, contra $K_c=|\Delta\omega|/2$ y contra el resultado de ngspice (tabla~\ref{tab:c8-hw-kc}): \textbf{[pendiente]}.
-    \item Fase de salida y bit decodificado por patrón de XOR, con la misma tabla que la~\ref{tab:c8-hw-xor} pero con los valores de banco, y la exactitud resultante sobre los cuatro patrones: \textbf{[pendiente]}.
-    \item Tiempo de asentamiento de cada patrón en el banco, contra los de la tabla~\ref{tab:c8-hw-xor}: \textbf{[pendiente]}.
+    \item Período libre medido de cada oscilador del montaje, contra el nominal $\omega_{0,i}/2\pi$ y contra el medido en ngspice ($1\,005{,}17\,\mathrm{Hz}$): \textbf{[pendiente]}.
+    \item Umbral de sincronización $K_c$ medido del par acoplado del montaje, contra $K_c=|\Delta\omega|/2$ y contra el resultado de ngspice (tabla~\ref{tab:c8-hw-kc}): \textbf{[pendiente]}.
+    \item Fase de salida y bit decodificado por patrón de XOR, con la misma tabla que la~\ref{tab:c8-hw-xor} pero con los valores del montaje, y la exactitud resultante sobre los cuatro patrones: \textbf{[pendiente]}.
+    \item Tiempo de asentamiento de cada patrón en el montaje, contra los de la tabla~\ref{tab:c8-hw-xor}: \textbf{[pendiente]}.
     \item Cualquier desvío respecto de lo simulado y, si lo hay, una hipótesis de causa (tolerancia de componentes, temperatura, ruido de la fuente, offset del amplificador operacional): \textbf{[pendiente]}.
 \end{itemize}
 
 \subsection{Red de Iris}
 \label{sec:c8-hw-iris}
 
-Con los pesos entrenados de la sección~\ref{sec:c7-iris} cargados en la red (cuatro entradas, una oculta, tres salidas, con cada peso mapeado a un resistor $R=R_U/|K|$, $R_U=2{,}5\,\mathrm{k}\Omega$, y cada peso negativo realizado con un inversor), se simuló una muestra de prueba de cada clase. El circuito clasificó las tres muestras correctamente ($3/3$) y coincidió, patrón por patrón, con la clase que predice el modelo de fase pura sin componentes discretos: ambos acuerdan en las tres muestras, con fases de salida que difieren del modelo de fase en menos de $0{,}5\,\mathrm{rad}$ en el peor caso. Iris no se implementó en banco físico (sección~\ref{sec:c8-hw-banco}).
+Con los pesos entrenados de la sección~\ref{sec:c7-iris} cargados en la red (cuatro entradas, una oculta, tres salidas, con cada peso mapeado a un resistor $R=R_U/|K|$, $R_U=2{,}5\,\mathrm{k}\Omega$, y cada peso negativo realizado con un inversor), se simuló una muestra de prueba de cada clase. El circuito clasificó las tres muestras correctamente ($3/3$) y coincidió, patrón por patrón, con la clase que predice el modelo de fase pura sin componentes discretos: ambos acuerdan en las tres muestras, con fases de salida que difieren del modelo de fase en menos de $0{,}5\,\mathrm{rad}$ en el peor caso. Iris no se implementó en un montaje físico (sección~\ref{sec:c8-hw-montaje}).
 
 \subsection{Síntesis}
 \label{sec:c8-hw-sintesis}
 
-El circuito completo, con el amplificador operacional del conversor de impedancia negativa y de los inversores de peso modelados explícitamente (no el modelo de fase idealizado), reprodujo los tres resultados que la reducción analítica de la sección~\ref{sec:c8-rlc} predice: el período libre coincide con el nominal dentro de la corrección esperada por la no linealidad, el umbral de sincronización escala con $\Delta\omega$ como predice $K_c=|\Delta\omega|/2$, y las redes XOR e Iris con los pesos entrenados decodifican correctamente los patrones ensayados. Los valores de cada componente, sus frecuencias asociadas y la impedancia que cada fuente debe entregar están en \texttt{docs/spice/circuit\_viewer.html}; todas las impedancias resultaron muy por debajo de la que la fuente puede entregar sin saturarse (el caso más exigente, en XOR, es de $250\,\Omega$ con una fuente de $2\,\mathrm{V}$, unos $8\,\mathrm{mA}$). Sobre esa base se construyó un banco físico de la red XOR (sección~\ref{sec:c8-hw-banco}), cuyos resultados completan esta sección; Iris queda pendiente de implementación en banco.
+El circuito completo, con el amplificador operacional del conversor de impedancia negativa y de los inversores de peso modelados explícitamente (no el modelo de fase idealizado), reprodujo los tres resultados que la reducción analítica de la sección~\ref{sec:c8-rlc} predice: el período libre coincide con el nominal dentro de la corrección esperada por la no linealidad, el umbral de sincronización escala con $\Delta\omega$ como predice $K_c=|\Delta\omega|/2$, y las redes XOR e Iris con los pesos entrenados decodifican correctamente los patrones ensayados. Los valores de cada componente, sus frecuencias asociadas y la impedancia que cada fuente debe entregar están en \texttt{docs/spice/circuit\_viewer.html}; todas las impedancias resultaron muy por debajo de la que la fuente puede entregar sin saturarse (el caso más exigente, en XOR, es de $250\,\Omega$ con una fuente de $2\,\mathrm{V}$, unos $8\,\mathrm{mA}$). Sobre esa base se construyó un montaje físico de la red XOR (sección~\ref{sec:c8-hw-montaje}), cuyos resultados completan esta sección; Iris queda pendiente de implementación en un montaje físico.
