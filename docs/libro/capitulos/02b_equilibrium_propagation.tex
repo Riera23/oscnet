@@ -130,7 +130,7 @@ implícitamente la condición de equilibrio y verifica la igualdad
     \label{eq:igualdad-cruzada}
 \end{equation}
 que evaluada en $\beta=0$ da \eqref{eq:gradiente-ep}. Se desarrolla en el
-Apéndice~\ref{ap:deducciones}. El resultado dice que el gradiente exacto de la
+apéndice~\ref{ap:deducciones}. El resultado dice que el gradiente exacto de la
 pérdida se obtiene, en el límite $\beta\to 0$, evaluando el gradiente de la
 energía, no de la pérdida, en dos equilibrios.
 
@@ -242,7 +242,7 @@ $\partial E/\partial\lambda_{a}$ entre los dos equilibrios es la integral de su 
 temporal a lo largo de la trayectoria nudged, la actualización puede acumularse de
 forma continua con la señal instantánea $\dot\btheta$, sin registrar el equilibrio
 libre. La regla resultante y las condiciones en que equivale a \eqref{eq:actualizacion}
-se exponen en el Apéndice~\ref{ap:ep-continuo}. Los experimentos de este trabajo
+se exponen en el apéndice~\ref{ap:ep-continuo}. Los experimentos de este trabajo
 usan la versión de dos fases.
 
 % ============================================================
@@ -306,15 +306,13 @@ libres, la unicidad de la cuenca de atracción y el control de $\beta$.
 %  FUNDAMENTOS TEÓRICOS — EQUILIBRIUM PROPAGATION
 % ============================================================
 
-\label{cap:entrenamiento}
-\label{sec:c6-intro}
-
 Sobre esa base, y con la integración que describió la sección~\ref{cap:modelado}, esta sección detalla el procedimiento de dos fases tal como se programó, con su costo, su lectura y su puesta en marcha, la razón por la que se eligió EP y no retropropagación, y los procedimientos que ajustan lo que EP no ajusta. EP optimiza los pesos y los sesgos para una conectividad dada; la conectividad es una variable discreta y se busca con metaheurísticas (sección~\ref{sec:metaheuristicas}). Los resultados se presentan en el capítulo~\ref{cap:experimentos}.
 
 Se describe solo lo que el código de la librería ejecuta. Cuando el diseño inicial previó algo que no se programó, o cuando una pieza se programó pero no se ejecutó sobre los problemas grandes, se dice en el lugar correspondiente.
 
 \subsection{EP de dos fases sobre osciladores de fase}
 \label{sec:c6-ep}
+\label{cap:entrenamiento}
 
 \subsubsection{Parámetros entrenables y pérdida media}
 \label{sec:c6-problema}

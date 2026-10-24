@@ -164,7 +164,7 @@ Con $N$ osciladores de dimensión $n$ el estado colectivo tiene dimensión $nN$.
 el acoplamiento es débil, la dinámica puede aproximarse, con error controlado, por
 $N$ ecuaciones escalares en las fases. Las hipótesis que lo permiten se
 resumen en la Observación~\ref{rem:hipotesis-reduccion}; la derivación completa
-figura en el Apéndice~\ref{ap:deducciones}.
+figura en el apéndice~\ref{ap:deducciones}.
 
 \subsubsection{Función de respuesta de fase}
 \label{subsec:prc}
@@ -263,7 +263,7 @@ impar, $B_{1}=0$ y
     \label{eq:gamma-kuramoto}
 \end{equation}
 La condición $B_{1}\neq 0$ da lugar al desfase de Sakaguchi--Kuramoto
-(Sección~\ref{subsec:sakaguchi}).
+(sección~\ref{subsec:sakaguchi}).
 
 % ============================================================
 \subsection{El modelo de Kuramoto}
@@ -314,7 +314,7 @@ un gradiente si y solo si su jacobiana es simétrica. Para $i\neq j$,
 $\partial f_{i}/\partial\theta_{j}=K_{ij}\cos(\theta_{j}-\theta_{i})$ y
 $\partial f_{j}/\partial\theta_{i}=K_{ji}\cos(\theta_{i}-\theta_{j})$, que
 coinciden para todo $\btheta$ si y solo si $K_{ij}=K_{ji}$. La suficiencia se
-verifica de forma directa en la Sección~\ref{subsec:sistema-gradiente}.
+verifica de forma directa en la sección~\ref{subsec:sistema-gradiente}.
 \end{proof}
 
 Si $K_{ij}\neq K_{ji}$ la dinámica no deriva de ningún potencial escalar y se
@@ -434,7 +434,7 @@ todos los pares y amplitud esclavizada ($a\gg\mu$), la fase obedece
 \end{equation}
 es decir, el modelo de Sakaguchi--Kuramoto \eqref{eq:sakaguchi-kuramoto} con
 $K=\mu$ y frecuencias desplazadas en una constante. El paso intermedio está en el
-Apéndice~\ref{ap:deducciones}. Stuart--Landau justifica así la truncación al
+apéndice~\ref{ap:deducciones}. Stuart--Landau justifica así la truncación al
 primer armónico, que aquí es exacta para amplitud fija, y delimita su validez:
 cerca de $a=0$ la amplitud deja de estar esclavizada y la reducción falla. El
 trabajo opera directamente sobre el modelo de fase.
@@ -469,7 +469,7 @@ puntos críticos de $E$.
 \label{rem:omega-cero}
 Con frecuencias heterogéneas, el término $\omega_{i}\theta_{i}$ no define una función
 en el toro, la dinámica no es un sistema gradiente y $\dot E$ puede ser positiva.
-Esta restricción es estructural para EP (Sección~\ref{sec:ep}), que requiere
+Esta restricción es estructural para EP (sección~\ref{sec:ep}), que requiere
 convergencia a equilibrios de un sistema gradiente. En todos los experimentos los
 osciladores libres, ocultos y de salida, tienen $\omega_{i}=0$ en el marco de
 referencia elegido.
@@ -554,7 +554,7 @@ de referencia fijo en $\theta_{0}\equiv 0$:
     \label{eq:sesgo-referencia}
 \end{equation}
 El sesgo es, pues, el peso de la arista que une $i$ con la referencia, y se actualiza
-con la misma regla que cualquier $K_{ij}$ (Sección~\ref{subsec:regla-aprendizaje}).
+con la misma regla que cualquier $K_{ij}$ (sección~\ref{subsec:regla-aprendizaje}).
 Los parámetros entrenables son
 \begin{equation}
     \blambda = \bigl((K_{ij})_{\{i,j\}\in\mathcal{E}},\,(b_{i})_{i\in V_{F}}\bigr)
@@ -574,7 +574,7 @@ para $c=\pi$ la simetría es compatible con la codificación binaria de entradas
 $\{0,\pi\}$, y eso limita qué puede leerse de una arquitectura sin sesgo: si el
 equilibrio de la entrada invertida es el equilibrio original desplazado en $\pi$,
 ninguna decodificación absoluta de la fase de salida resuelve XOR. El
-enunciado preciso y su alcance se demuestran en el Apéndice~\ref{ap:deducciones}.
+enunciado preciso y su alcance se demuestran en el apéndice~\ref{ap:deducciones}.
 
 \subsubsection{Laplaciano del grafo}
 \label{subsec:laplaciano}
@@ -614,7 +614,7 @@ componente conexa del subgrafo libre, algún $g_{k}>0$. Los pesos efectivos pued
 ser negativos cuando dos fases conectadas difieren en más de $\pi/2$, y entonces la
 condición deja de ser suficiente. Las conexiones a tierra son las que aseguran la
 definitud: sin ellas $G=0$ y aparece el modo nulo de la
-Sección~\ref{subsec:simetria-global}.
+sección~\ref{subsec:simetria-global}.
 
 % ============================================================
 \subsection{Estabilidad de la red y función maestra de estabilidad}
@@ -632,7 +632,7 @@ redes de osciladores idénticos con una sola función de acoplamiento y una cons
 global $\sigma$. La estabilidad depende entonces de $\sigma\ell_{m}$, con $\ell_{m}$ los
 autovalores del laplaciano, y el mayor exponente de Lyapunov transversal se calcula
 una sola vez como función de ese argumento (formulación en el
-Apéndice~\ref{ap:deducciones}). Las redes de este trabajo no cumplen esas
+apéndice~\ref{ap:deducciones}). Las redes de este trabajo no cumplen esas
 condiciones: los pesos y los sesgos son heterogéneos, los estados relevantes son del
 tipo ganador único y no sincronización completa, y no hay una constante global
 factorizable. Lo que se conserva de la MSF es la idea de decidir la estabilidad
