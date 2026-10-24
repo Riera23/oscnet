@@ -138,12 +138,11 @@ El esquema memético se corrió sobre la topología completa con población de $
 \section{Comparación con retropropagación}
 \label{sec:c7-ap-bp}
 
-Ambos modelos se entrenaron sobre los cuatro patrones exactos de XOR, con dos entradas, cuatro ocultas, una salida y sin conexión directa, y $17$ parámetros entrenables cada uno ($2\cdot4+4$ en la capa oculta y $4\cdot1+1$ en la de salida). El perceptrón multicapa usó tangente hiperbólica en la capa oculta, salida sigmoidea y entropía cruzada binaria; pesos iniciales normales de desvío $0{,}5$ y sesgos nulos; $2\,000$ épocas de descenso por gradiente de lote completo con tasa $0{,}5$; ocho semillas ($0$ a $7$). La red de osciladores usó la red tripartita sin conexión directa con $\sigma_0=0{,}9$, $250$ épocas, $\eta=0{,}6$, $\beta=0{,}35$, fase libre de duración $12$ con $80$ pasos y fase perturbada de duración $6$ con $40$ pasos, y ocho semillas ($0$ a $7$). Los resultados por semilla están en la tabla~\ref{tab:c7-ap-bp} del apéndice~\ref{ap:resultados}.
-
-\label{ap:resultados}
+Ambos modelos se entrenaron sobre los cuatro patrones exactos de XOR, con dos entradas, cuatro ocultas, una salida y sin conexión directa, y $17$ parámetros entrenables cada uno ($2\cdot4+4$ en la capa oculta y $4\cdot1+1$ en la de salida). El perceptrón multicapa usó tangente hiperbólica en la capa oculta, salida sigmoidea y entropía cruzada binaria; pesos iniciales normales de desvío $0{,}5$ y sesgos nulos; $2\,000$ épocas de descenso por gradiente de lote completo con tasa $0{,}5$; ocho semillas ($0$ a $7$). La red de osciladores usó la red tripartita sin conexión directa con $\sigma_0=0{,}9$, $250$ épocas, $\eta=0{,}6$, $\beta=0{,}35$, fase libre de duración $12$ con $80$ pasos y fase perturbada de duración $6$ con $40$ pasos, y ocho semillas ($0$ a $7$). Los resultados por semilla están en la tabla~\ref{tab:c7-ap-bp} del apéndice~\ref{ap:parametros} (sección~\ref{ap:resultados}).
 
 \subsection{Comparación de integradores y paso de integración}
 \label{sec:c5-ap-integradores}
+\label{ap:resultados}
 
 Datos completos de la prueba comparativa de integradores y del análisis del paso (sección~\ref{cap:modelado}). Una corrida por celda. Los tiempos y errores provienen del banco de pruebas ejecutado con el campo dividido por $N$, previo a la corrección de convención descrita en esa sección.
 
