@@ -1,3 +1,69 @@
-\textbf{Pendiente.} Esta sección reporta las mediciones sobre el sustrato RLC simulado en un entorno de circuitos (Falstad) y, si se completa a tiempo, sobre un banco físico real, siguiendo el plan de validación incremental de la sección~\ref{subsec:c8-rlc-kc} (oscilador aislado, par acoplado y umbral de sincronización $K_c=|\Delta\omega|/2$, red XOR completa con pesos fijados a mano, red entrenada en banco).
+% ============================================================
+%  CAPÍTULO 4 — RESULTADOS Y DISCUSIONES — HARDWARE
+% ============================================================
 
-Al momento de escribir esta sección ya están simulados, en el entorno de circuitos de Falstad, los cuatro patrones de XOR y al menos un caso de Iris (netlists en \texttt{docs/spice/}), con formas de onda extraídas y graficadas (\texttt{docs/spice/xor\_waveforms.png}). Falta: redactar el informe de esas simulaciones con las mediciones correspondientes (período libre de cada oscilador comparado contra $\omega_{0,i}=1/\sqrt{L_iC_i}$ nominal, umbral de sincronización del par acoplado comparado contra $K_c=|\Delta\omega|/2$~\eqref{eq:c8-rlc-kc}, fase de salida de cada patrón comparada con la fase objetivo) mostrando además el cálculo completo de los pesos entrenados que se cargaron en el circuito; y, a continuación, la implementación física real en banco.
+\label{sec:c8-hw-intro}
+
+Esta sección reporta las mediciones sobre el sustrato RLC en un entorno de circuitos (ngspice, con el mismo netlist que generan los archivos de Falstad en \texttt{docs/spice/}), siguiendo el plan de validación incremental de la sección~\ref{subsec:c8-rlc-kc}: oscilador aislado, par acoplado y umbral de sincronización $K_c=|\Delta\omega|/2$, y la red XOR e Iris completas con los pesos entrenados cargados. No hay todavía mediciones de un circuito físico construido; eso queda como trabajo pendiente (sección~\ref{sec:comparacion-sim-hw}).
+
+\subsection{Oscilador aislado: período libre}
+\label{sec:c8-hw-periodo}
+
+Un tanque aislado ($L=1\,\mathrm{mH}$, $C=25\,\mathrm{\mu F}$, NIC con $R_F=40\,\Omega$, $R_A=R_B=1\,\mathrm{k}\Omega$) osciló con un período libre medido de $1\,005{,}17\,\mathrm{Hz}$, contra $1\,006{,}58\,\mathrm{Hz}$ de la frecuencia nominal $\omega_{0}/2\pi=1/(2\pi\sqrt{LC})$: una diferencia de $0{,}14\,\%$, del orden esperado para la corrección de frecuencia por la no linealidad cúbica de la ecuación de van der Pol~\eqref{eq:c8-rlc-vdp}, no por un error de componente.
+
+\subsection{Par acoplado: umbral de sincronización}
+\label{sec:c8-hw-kc}
+
+Para verificar la ecuación~\eqref{eq:c8-rlc-kc} hace falta un par con $\Delta\omega$ conocido. Se armaron dos tanques con la inductancia de uno desajustada un $2\,\%$, un $5\,\%$ y un $10\,\%$ respecto del otro, se midió el $\Delta\omega$ real de cada par (con los dos tanques aislados, sin acoplar) y se buscó, con una relajación transitoria de $0{,}6\,\mathrm{s}$ y una condición de enganche basada en la deriva relativa de fase entre ambos osciladores, el valor crítico del resistor de acople $R_c$ por bisección.
+
+La conversión de un valor de $R$ a una constante de acoplamiento $K$ en las unidades de la ecuación de Kuramoto depende de una elección de diseño (la escala $R_U$ con que se mapean los pesos entrenados a resistores, sección~\ref{subsec:c8-rlc-mapeo}), así que lo que se puede contrastar directamente con el circuito es la \emph{forma} de la ley, no un valor absoluto independiente: $K_c$ debe crecer linealmente con $\Delta\omega$, porque $K\propto 1/R$. La tabla~\ref{tab:c8-hw-kc} muestra que la conductancia crítica $G_c=1/R_c$ dividida por $\Delta\omega$ es constante dentro de un $1{,}9\,\%$ en todo el rango ensayado, un factor cinco en $\Delta\omega$: la proporcionalidad que predice $K_c=|\Delta\omega|/2$ se verifica en el circuito completo (NIC con amplificador operacional, no el modelo de fase idealizado).
+
+\begin{table}[h]
+\centering
+\caption{Umbral de sincronización del par acoplado: desajuste de inductancia, diferencia de frecuencia libre medida y conductancia crítica de acople $G_c=1/R_c$ hallada por bisección en ngspice.}
+\label{tab:c8-hw-kc}
+\begin{tabular}{cccc}
+\toprule
+Desajuste de $L$ & $\Delta\omega$ (rad/s) & $R_c$ ($\Omega$) & $G_c/\Delta\omega$ ($\mu$S por rad/s) \\
+\midrule
+$2\,\%$  & $62{,}3$  & $648{,}6$ & $24{,}74$ \\
+$5\,\%$  & $152{,}4$ & $260{,}3$ & $25{,}20$ \\
+$10\,\%$ & $294{,}4$ & $135{,}2$ & $25{,}13$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+No se buscó la constante de proporcionalidad absoluta entre $G_c/\Delta\omega$ y el factor $1/2$ de la ecuación~\eqref{eq:c8-rlc-kc}, porque exige calibrar $\lambda$ (la ganancia neta que fija el radio del ciclo límite) y el factor de conversión de unidad de peso a conductancia por separado, y no es necesario para lo que esta verificación buscaba: confirmar que el circuito reproduce la dependencia funcional de $K_c$ con $\Delta\omega$ que predice la reducción de la sección~\ref{subsec:c8-rlc-reduccion}.
+
+\subsection{Red XOR completa}
+\label{sec:c8-hw-xor}
+
+Con los pesos de la solución construida en la sección~\ref{cap:metodologia} ($K_{13}=K_{23}=3$, $K_{14}=K_{24}=1$, $K_{34}=-2$, $b_3=2$, $b_4=1$, mapeados a resistores con $R=R_U/|K|$, $R_U=1\,\mathrm{k}\Omega$, y el peso negativo $K_{34}$ realizado con dos inversores de amplificador operacional), la red resolvió los cuatro patrones de XOR con decodificación correcta ($4/4$), con fases de salida medidas en una ventana de $0{,}1\,\mathrm{s}$ al final de una relajación de $0{,}8\,\mathrm{s}$:
+
+\begin{table}[h]
+\centering
+\caption{XOR en el circuito completo (ngspice): fase de salida medida, bit decodificado y tiempo de asentamiento (primer instante a partir del cual la fase medida en ventanas sucesivas queda dentro de $5^\circ$ del valor final).}
+\label{tab:c8-hw-xor}
+\begin{tabular}{ccccc}
+\toprule
+Patrón & Fase medida (rad) & Bit & Esperado & Asentamiento \\
+\midrule
+$(0,0)$ & $+0{,}055$ & $0$ & $0$ & $200\,\mathrm{ms}$ \\
+$(0,1)$ & $-1{,}770$ & $1$ & $1$ & $300\,\mathrm{ms}$ \\
+$(1,0)$ & $-1{,}770$ & $1$ & $1$ & $300\,\mathrm{ms}$ \\
+$(1,1)$ & $+0{,}282$ & $0$ & $0$ & $650\,\mathrm{ms}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Las fases de $(0,1)$ y $(1,0)$ coinciden exactamente, como exige la simetría $K_{13}=K_{23}$, $K_{14}=K_{24}$ de la red ante el intercambio de sus dos entradas. El tiempo de asentamiento no es el mismo para los cuatro patrones: $(1,1)$ tarda más del triple que $(0,0)$ en entrar en la banda de $5^\circ$, con unos $650$ ciclos de la portadora de $1\,005\,\mathrm{Hz}$. No se investigó la causa de esa diferencia; es consistente con que la relajación parte de la misma condición inicial para los cuatro patrones y cada uno converge por un camino distinto en el espacio de fases.
+
+\subsection{Red de Iris}
+\label{sec:c8-hw-iris}
+
+Con los pesos entrenados de la sección~\ref{sec:c7-iris} cargados en la red (cuatro entradas, una oculta, tres salidas, con cada peso mapeado a un resistor $R=R_U/|K|$, $R_U=2{,}5\,\mathrm{k}\Omega$, y cada peso negativo realizado con un inversor), se simuló una muestra de prueba de cada clase. El circuito clasificó las tres muestras correctamente ($3/3$) y coincidió, patrón por patrón, con la clase que predice el modelo de fase pura sin componentes discretos: ambos acuerdan en las tres muestras, con fases de salida que difieren del modelo de fase en menos de $0{,}5\,\mathrm{rad}$ en el peor caso.
+
+\subsection{Síntesis}
+\label{sec:c8-hw-sintesis}
+
+El circuito completo, con el amplificador operacional del conversor de impedancia negativa y de los inversores de peso modelados explícitamente (no el modelo de fase idealizado), reprodujo los tres resultados que la reducción analítica de la sección~\ref{sec:c8-rlc} predice: el período libre coincide con el nominal dentro de la corrección esperada por la no linealidad, el umbral de sincronización escala con $\Delta\omega$ como predice $K_c=|\Delta\omega|/2$, y las redes XOR e Iris con los pesos entrenados decodifican correctamente los patrones ensayados. Los valores de cada componente, sus frecuencias asociadas y la impedancia que cada fuente debe entregar están en \texttt{docs/spice/circuit\_viewer.html}; todas las impedancias resultaron muy por debajo de la que la fuente puede entregar sin saturarse (el caso más exigente, en XOR, es de $250\,\Omega$ con una fuente de $2\,\mathrm{V}$, unos $8\,\mathrm{mA}$). Falta construir el circuito en banco y repetir estas mismas mediciones sobre un dispositivo real, lo que queda pendiente al cierre de este trabajo (sección~\ref{sec:comparacion-sim-hw}).
