@@ -268,10 +268,7 @@ comparando dos estados de equilibrio de un mismo sistema basado en
 energía; extensiones posteriores generalizaron la regla a dinámicas
 que no derivan de una energía~\cite{scellier2018vf} y la vincularon
 con redes resistivas no lineales entrenables como hardware analógico
-\textit{end-to-end}~\cite{kendall2020}. En una línea emparentada, el
-aprendizaje contrastivo local se realizó directamente sobre redes
-físicas de resistores variables~\cite{stern2021,dillavou2022}, sin
-osciladores. Wang, Wanjura y Marquardt~\cite{wang2024} entrenaron con
+\textit{end-to-end}~\cite{kendall2020}. Wang, Wanjura y Marquardt~\cite{wang2024} entrenaron con
 EP redes de osciladores de fase con acoplamiento de tipo XY, evaluadas
 en XOR y en MNIST, y Rageau y Grollier~\cite{rageau2025} estudiaron la
 sincronización de redes entrenadas con EP bajo distintos regímenes de
@@ -299,6 +296,15 @@ realizado físicamente por Strukov et
 al.~\cite{strukov2008}, se consideró y descartó como elemento de
 acoplamiento con signo en el sustrato físico, por admitir solo
 conductancias positivas.
+
+Ninguno de estos antecedentes caracteriza cómo cambia la exactitud de
+una red de osciladores con la densidad de sus conexiones cuando se
+entrena con EP real: Wang, Wanjura y Marquardt y Rageau y Grollier
+fijan la topología a mano, y las revisiones de Csaba y Porod y de
+Todri-Sanial et al. no entrenan ninguna red. Tampoco se encontró un
+estudio que responda si esa relación depende de la dificultad del
+problema. Esa es la pregunta que este trabajo responde con evidencia, en la
+Etapa~4.
 
 % =========== SECCIÓN 4 ==========================
 \section{Actividades y metodología}
@@ -395,33 +401,47 @@ Las actividades concretas son:
 % ----------- 4.4 -----------------------------------
 \subsection{Etapa 4. Aprendizaje y optimización}
 
-Estudio sistemático del entrenamiento mediante EP: sensibilidad al
-parámetro de perturbación $\beta$, protocolos de recocido,
-tasa de aprendizaje y número de épocas. Se incorpora además la
-exploración de metaheurísticas (algoritmo genético, recocido
-simulado e híbridos de ambos) para la sintonización de aspectos no
-diferenciables de la topología, y se evalúan esquemas que combinen
-la optimización por gradiente ---para pesos, vía EP--- con
-metaheurísticas para la topología. Un objetivo transversal es la
-búsqueda de arquitecturas de complejidad mínima razonable, en el
-sentido caracterizado analíticamente para XOR en la Etapa~1 y
-extendido empíricamente a Iris y MNIST. La validación compara el
-costo de cada esquema (dimensión del espacio de pesos, número de
-evaluaciones) frente a la exactitud alcanzada. El resultado de esta
+Los pesos $K_{ij}$ y los sesgos $b_i$ se optimizaron por gradiente
+mediante EP; las frecuencias naturales $\omega_i$ no, porque la
+formulación energética las exige nulas en los nodos libres y EP no
+tiene un gradiente respecto de ellas. Para la topología, que EP no
+ajusta por ser una variable discreta, se probaron varias
+metaheurísticas (algoritmo genético, recocido simulado e híbridos de
+ambos) tratando cada arista posible como un bit; el algoritmo genético
+fue el único que se corrió sobre datos reales a escala (MNIST-5),
+evaluando cada arquitectura candidata con una corrida completa de EP,
+sin ningún sustituto barato del entrenamiento. El resultado de esa
 búsqueda fue, en su mayor parte, negativo: ninguna subred hallada
 igualó a la red completa entrenada con el mismo presupuesto de
 entrenamiento, lo que se documenta en el trabajo junto con las
-condiciones de comparación que lo explican.
+condiciones de comparación que lo explican. El esquema finalmente
+adoptado --profundidad y ancho de capa también como variables de
+decisión, además de la conectividad, evaluado siempre con EP
+completo-- se corrió en XOR, MNIST-5 y MNIST-10.
+
+El resultado central de la etapa es otro: no la búsqueda de una
+arquitectura puntual, sino la caracterización de cómo cambia la
+exactitud de prueba con la densidad de conexiones de la red bajo EP
+real, en los cuatro problemas (XOR, Iris, MNIST-5 y MNIST-10). Para
+cada nivel de densidad se muestrearon varias arquitecturas aleatorias
+factibles (conectividad y grado mínimo garantizados por reparación,
+sin ninguna búsqueda dirigida) y se entrenó cada una desde cero,
+repitiendo con varias semillas para tener media, desvío y rango por
+nivel. El resultado: \textbf{[dato pendiente]}; el punto a partir del
+cual la exactitud empieza a caer de forma clara \textbf{[se corre /
+no se corre, dato pendiente]} hacia densidades más altas a medida que
+crece la dificultad del problema.
 
 Las actividades concretas son:
 \begin{itemize}[itemsep=2pt]
   \item \textbf{A4.1.} Implementación de optimización por gradiente
-    sobre $K_{ij}$ y $b_i$ mediante EP (las frecuencias naturales
-    $\omega_i$ no se optimizaron, porque la formulación energética
-    las exige nulas en los nodos libres).
+    sobre $K_{ij}$ y $b_i$ mediante EP.
   \item \textbf{A4.2.} Implementación de metaheurísticas para
-    topologías no diferenciables y comparación de ambos enfoques en
-    términos de calidad de solución y costo computacional.
+    topologías no diferenciables; búsqueda de arquitectura con EP
+    completo como evaluador sobre MNIST-5 y MNIST-10.
+  \item \textbf{A4.3.} Caracterización de la frontera
+    densidad-exactitud bajo EP real, en XOR, Iris, MNIST-5 y
+    MNIST-10.
 \end{itemize}
 
 % ----------- 4.5 -----------------------------------
@@ -641,17 +661,6 @@ Scellier, B. (2020).
 ``Training end-to-end analog neural networks with Equilibrium
 Propagation.''
 arXiv:2006.01981.
-
-\bibitem{stern2021}
-Stern, M., Hexner, D., Rocks, J.~W., \& Liu, A.~J. (2021).
-``Supervised learning in physical networks: From machine learning to
-learning machines.''
-\textit{Physical Review X}, 11, 021045.
-
-\bibitem{dillavou2022}
-Dillavou, S., Stern, M., Liu, A.~J., \& Durian, D.~J. (2022).
-``Demonstration of decentralized physics-driven learning.''
-\textit{Physical Review Applied}, 18, 014040.
 
 \bibitem{wang2024}
 Wang, Q., Wanjura, C.~C., \& Marquardt, F. (2024).
