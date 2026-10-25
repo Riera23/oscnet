@@ -372,10 +372,8 @@ complejidad creciente.
 
   \item \textbf{MNIST (subconjuntos)}: extensión a subconjuntos de cinco y de diez clases, con reducción dimensional
     de la entrada por componentes principales, dado que cada variable
-    de entrada requiere un oscilador dedicado. La exactitud obtenida
-    disminuye con el número de clases y no es competitiva con la de
-    una red convencional; las causas de esa brecha se caracterizan en
-    el documento final.
+    de entrada requiere un oscilador dedicado.
+
 \end{itemize}
 
 La validación combina exactitud de clasificación, verificación del
@@ -395,7 +393,7 @@ Las actividades concretas son:
 \end{itemize}
 
 % ----------- 4.4 -----------------------------------
-\subsection{Etapa 4 --- Aprendizaje y optimización}
+\subsection{Etapa 4. Aprendizaje y optimización}
 
 Estudio sistemático del entrenamiento mediante EP: sensibilidad al
 parámetro de perturbación $\beta$, protocolos de recocido,
@@ -532,15 +530,6 @@ o deriva temporal en el sustrato físico. Este trabajo se limita
 a caracterizar estas no idealidades y a analizar su efecto sobre el
 desempeño, sin implementar mecanismos de compensación activa.
 
-\textbf{Arquitecturas jerárquicas con conectividad local.} La
-reducción dimensional previa a MNIST limita el tamaño de entrada que
-la red puede recibir. Una red de osciladores organizada en capas con
-conectividad local y solapada, análoga a un campo receptivo
-convolucional, podría escalar mejor que una capa oculta densa sobre
-una entrada reducida; una primera exploración con parches sin
-solapar no mostró ventaja sobre la red plana, lo que motiva
-ensayar el esquema con solapamiento.
-
 \textbf{Extensión a otras tareas de aprendizaje.} La aplicación de las
 redes de osciladores a problemas con variables de salida continuas
 ---regresión, aproximación de funciones--- así como a otras tareas de
@@ -558,8 +547,8 @@ se cuenta con acceso a la infraestructura del Instituto de
 Investigación en Señales, Sistemas e Inteligencia Computacional
 (sinc(i)-UNL/CONICET), donde desarrolla sus actividades el director
 de este trabajo. Dicha infraestructura incluye recursos de cómputo
-de alto desempeño ---unidades de procesamiento gráfico (GPU) y
-capacidad de almacenamiento--- que permiten llevar a cabo la
+de alto desempeño: unidades de procesamiento gráfico (GPU) y
+capacidad de almacenamiento, que permiten llevar a cabo la
 experimentación numérica de mayor escala (en particular, la extensión
 a subconjuntos de MNIST). Para la etapa de implementación física, se
 contó con acceso a la infraestructura del Instituto de Física del
