@@ -28,6 +28,13 @@
 %       pendiente.
 %    6. Tono impersonal; sin cronograma por etapa; se agrega una
 %       fecha estimada de finalización.
+%
+%  Corrección posterior: este documento es un plan previo al
+%  desarrollo del trabajo, no un reporte de resultados. Las Etapas
+%  4-6 volvieron a redactarse en tiempo prospectivo ("se hará",
+%  "se seleccionará"), sin reportar resultados, sustratos ya
+%  elegidos ni el IFIS como un hecho consumado salvo en la mención
+%  puntual de acceso a esa infraestructura (sección Factibilidad).
 % ============================================================
 
 \documentclass[11pt,a4paper]{article}
@@ -241,9 +248,8 @@ universal aplicable a sistemas físicos, químicos y biológicos, y
 Strogatz~\cite{strogatz2000} reconstruyó la deducción autoconsistente
 del modelo y su relación con el análisis de bifurcaciones. La
 variante de Sakaguchi y Kuramoto~\cite{sakaguchi1986}, que incorpora
-un desfasaje en la interacción, es la que el sustrato físico elegido
-en este trabajo realiza de forma natural a través de la fase de la
-impedancia de acoplamiento. Ashwin, Coombes y Nicks~\cite{ashwin2016}
+un desfasaje en la interacción, es relevante para la selección del
+sustrato físico que se hará en la Etapa~5. Ashwin, Coombes y Nicks~\cite{ashwin2016}
 extendieron el formalismo a redes oscilatorias con relevancia en
 neurociencia, e Izhikevich~\cite{izhikevich2007} estableció las bases
 para interpretar la neurona biológica como oscilador no lineal con
@@ -253,8 +259,8 @@ Desde la perspectiva del cómputo con osciladores, la revisión de Csaba
 y Porod~\cite{csaba2020} y la de Todri-Sanial et
 al.~\cite{todrisanial2024} reúnen las formas de codificar y procesar
 información con redes oscilatorias acopladas, entre ellas los
-osciladores de relajación CMOS/RC, antecedente directo del sustrato
-RLC activo que se deriva en este trabajo, y señalan como limitación
+osciladores de relajación CMOS/RC, un antecedente directo a considerar
+en la selección del sustrato físico de este trabajo, y señalan como limitación
 común que los pesos de acoplamiento se programan con un circuito
 externo, no con un mecanismo propio del dispositivo. La analogía
 formal entre la energía de Kuramoto y la de los modelos de
@@ -291,11 +297,7 @@ Goldberg~\cite{goldberg1989}, el cruce que preserva
 estructura de NEAT~\cite{stanleymiikkulainen2002neat} y el frente de
 Pareto de NSGA-II~\cite{deb2002nsga2}, aplicadas aquí a la topología
 de una red de osciladores y no a un problema de optimización
-combinatoria genérico. Por último, el memristor~\cite{chua1971},
-realizado físicamente por Strukov et
-al.~\cite{strukov2008}, se consideró y descartó como elemento de
-acoplamiento con signo en el sustrato físico, por admitir solo
-conductancias positivas.
+combinatoria genérico.
 
 Ninguno de estos antecedentes caracteriza cómo cambia la exactitud de
 una red de osciladores con la densidad de sus conexiones cuando se
@@ -303,8 +305,7 @@ entrena con EP real: Wang, Wanjura y Marquardt y Rageau y Grollier
 fijan la topología a mano, y las revisiones de Csaba y Porod y de
 Todri-Sanial et al. no entrenan ninguna red. Tampoco se encontró un
 estudio que responda si esa relación depende de la dificultad del
-problema. Esa es la pregunta que este trabajo responde con evidencia, en la
-Etapa~4.
+problema.
 
 % =========== SECCIÓN 4 ==========================
 \section{Actividades y metodología}
@@ -312,9 +313,7 @@ Etapa~4.
 El trabajo se organiza en ocho etapas metodológicas que combinan
 análisis matemático, desarrollo de software y, en su tramo final,
 experimentación física. Aunque se presentan de forma secuencial,
-varias etapas se ejecutan de manera iterativa: los resultados de la
-experimentación computacional pueden motivar ajustes en el modelo,
-en los parámetros de entrenamiento o en la arquitectura seleccionada.
+varias etapas se ejecutan de manera iterativa o paralela.
 
 % ----------- 4.1 -----------------------------------
 \subsection{Etapa 1. Análisis y formalización matemática}
@@ -349,7 +348,7 @@ integración numérica de las ecuaciones de relajación de fase mediante
 el método de Runge--Kutta de cuarto orden y la ejecución de la regla
 de actualización de EP sobre topologías arbitrarias. La validación se
 realiza contrastando la convergencia numérica de los equilibrios con
-las soluciones analíticas obtenidas en la Etapa~1 (caso XOR).
+las soluciones analíticas obtenidas en la Etapa~1.
 
 Las actividades concretas son:
 \begin{itemize}[itemsep=2pt]
@@ -401,36 +400,18 @@ Las actividades concretas son:
 % ----------- 4.4 -----------------------------------
 \subsection{Etapa 4. Aprendizaje y optimización}
 
-Los pesos $K_{ij}$ y los sesgos $b_i$ se optimizaron por gradiente
+Los pesos $K_{ij}$ y los sesgos $b_i$ se optimizarán por gradiente
 mediante EP; las frecuencias naturales $\omega_i$ no, porque la
 formulación energética las exige nulas en los nodos libres y EP no
 tiene un gradiente respecto de ellas. Para la topología, que EP no
-ajusta por ser una variable discreta, se probaron varias
-metaheurísticas (algoritmo genético, recocido simulado e híbridos de
-ambos) tratando cada arista posible como un bit; el algoritmo genético
-fue el único que se corrió sobre datos reales a escala (MNIST-5),
-evaluando cada arquitectura candidata con una corrida completa de EP,
-sin ningún sustituto barato del entrenamiento. El resultado de esa
-búsqueda fue, en su mayor parte, negativo: ninguna subred hallada
-igualó a la red completa entrenada con el mismo presupuesto de
-entrenamiento, lo que se documenta en el trabajo junto con las
-condiciones de comparación que lo explican. El esquema finalmente
-adoptado --profundidad y ancho de capa también como variables de
-decisión, además de la conectividad, evaluado siempre con EP
-completo-- se corrió en XOR, MNIST-5 y MNIST-10.
-
-El resultado central de la etapa es otro: no la búsqueda de una
-arquitectura puntual, sino la caracterización de cómo cambia la
-exactitud de prueba con la densidad de conexiones de la red bajo EP
-real, en los cuatro problemas (XOR, Iris, MNIST-5 y MNIST-10). Para
-cada nivel de densidad se muestrearon varias arquitecturas aleatorias
-factibles (conectividad y grado mínimo garantizados por reparación,
-sin ninguna búsqueda dirigida) y se entrenó cada una desde cero,
-repitiendo con varias semillas para tener media, desvío y rango por
-nivel. El resultado: \textbf{[dato pendiente]}; el punto a partir del
-cual la exactitud empieza a caer de forma clara \textbf{[se corre /
-no se corre, dato pendiente]} hacia densidades más altas a medida que
-crece la dificultad del problema.
+ajusta por ser una variable discreta, se explorarán metaheurísticas
+(algoritmo genético, recocido simulado e híbridos de ambos), evaluando
+cada arquitectura candidata con EP completo, sin sustitutos baratos
+del entrenamiento. Sobre esa base se caracterizará cómo cambia la
+exactitud de prueba con la densidad de conexiones de la red, en los
+cuatro problemas (XOR, Iris, MNIST-5 y MNIST-10), y si el punto a
+partir del cual la exactitud empieza a caer depende de la dificultad
+del problema.
 
 Las actividades concretas son:
 \begin{itemize}[itemsep=2pt]
@@ -438,32 +419,25 @@ Las actividades concretas son:
     sobre $K_{ij}$ y $b_i$ mediante EP.
   \item \textbf{A4.2.} Implementación de metaheurísticas para
     topologías no diferenciables; búsqueda de arquitectura con EP
-    completo como evaluador sobre MNIST-5 y MNIST-10.
+    completo como evaluador.
   \item \textbf{A4.3.} Caracterización de la frontera
     densidad-exactitud bajo EP real, en XOR, Iris, MNIST-5 y
     MNIST-10.
 \end{itemize}
 
 % ----------- 4.5 -----------------------------------
-\subsection{Etapa 5 --- Diseño y modelado físico}
+\subsection{Etapa 5. Diseño y modelado físico}
 
-Selección de un sustrato físico de implementación entre siete
-familias de dispositivos revisadas, y construcción de la
-correspondencia explícita entre las variables del modelo matemático
----fases $\theta_i$, acoplamientos $K_{ij}$ y sesgos--- y las
-magnitudes físicas del sistema elegido: un tanque $LC$ con
-resistencia negativa, del tipo van der Pol, derivado hasta la
-ecuación de Kuramoto (y de Sakaguchi--Kuramoto, con el desfasaje de
-la impedancia de acoplamiento como origen físico del ángulo de
-Sakaguchi). Se incorporan a la simulación las no idealidades
-relevantes del sustrato elegido --dispersión de frecuencias
-naturales entre osciladores, error de fase en la entrada y
-amortiguación-- para obtener una simulación físicamente realista
-previa al montaje experimental, primero en un modelo de fase pura y
-después en un entorno de circuitos (con el amplificador operacional
-del conversor de impedancia negativa modelado explícitamente). Se
-define asimismo el protocolo experimental: tareas a replicar,
-mediciones a realizar y criterios de éxito.
+Se seleccionará un sustrato físico de implementación entre varias
+familias de dispositivos candidatas, y se construirá la
+correspondencia entre las variables del modelo matemático --fases
+$\theta_i$, acoplamientos $K_{ij}$ y sesgos-- y las magnitudes físicas
+del sustrato elegido. Se incorporarán a la simulación las no
+idealidades relevantes de ese sustrato (dispersión de frecuencias
+naturales, error de fase de entrada, amortiguación), primero en un
+modelo de fase pura y después en un entorno de circuitos, y se
+definirá el protocolo experimental: tareas a replicar, mediciones a
+realizar y criterios de éxito.
 
 Las actividades concretas son:
 \begin{itemize}[itemsep=2pt]
@@ -475,7 +449,7 @@ Las actividades concretas son:
 \end{itemize}
 
 % ----------- 4.6 -----------------------------------
-\subsection{Etapa 6 --- Implementación experimental}
+\subsection{Etapa 6. Implementación experimental}
 
 Montaje y caracterización del sustrato físico seleccionado, y
 ejecución de al menos una de las tareas de clasificación previamente
@@ -484,12 +458,9 @@ físico se realiza de forma computacional: los pesos se obtienen en
 simulación y se transfieren al montaje, mapeados a los componentes
 mediante la correspondencia de la Etapa~5.
 
-A diferencia de lo previsto originalmente, el montaje se realizó en
-el Instituto de Física del Litoral (IFIS) para la red XOR; la red de
-Iris no se implementó en un montaje físico. El contraste de los
-resultados con especialistas, previsto con el Instituto Balseiro,
-queda pendiente y se completará con especialistas de ambos institutos
-(IFIS y Balseiro).
+Se implementará la red en el sustrato físico seleccionado para XOR,
+en el Instituto de Física del Litoral (IFIS), y se validarán los
+resultados con especialistas del Instituto Balseiro y del IFIS.
 
 Las actividades concretas son:
 \begin{itemize}[itemsep=2pt]
@@ -498,11 +469,11 @@ Las actividades concretas son:
     la red XOR, en el IFIS.
   \item \textbf{A6.2.} Réplica experimental de la tarea de XOR con
     los pesos entrenados, con medición de la decodificación por
-    patrón; réplica en Iris, pendiente.
+    patrón.
 \end{itemize}
 
 % ----------- 4.7 -----------------------------------
-\subsection{Etapa 7 --- Análisis comparativo}
+\subsection{Etapa 7. Análisis comparativo}
 
 Comparación cuantitativa entre los resultados obtenidos en
 simulación de fase pura, en un entorno de circuitos y en el montaje
@@ -512,13 +483,11 @@ tiempo de asentamiento de la relajación.
 La actividad concreta es:
 \begin{itemize}[itemsep=2pt]
   \item \textbf{A7.1.} Análisis comparativo cuantitativo entre
-    resultados simulados y experimentales para XOR, junto con una
-    instancia de contraste con especialistas del IFIS y del
-    Instituto Balseiro.
+    resultados simulados y experimentales para XOR.
 \end{itemize}
 
 % ----------- 4.8 -----------------------------------
-\subsection{Etapa 8 --- Redacción y documentación}
+\subsection{Etapa 8. Redacción y documentación}
 
 Integración de los resultados analíticos, computacionales y
 experimentales en el documento final, incluyendo una
@@ -543,16 +512,16 @@ implementó en un montaje físico. Extender a Iris el mismo
 procedimiento ya aplicado a XOR es la continuación más directa del
 trabajo.
 
-\textbf{Mecanismos de autoajuste de parámetros físicos.} El desarrollo
-de algoritmos de compensación activa capaces de corregir de forma
-autónoma variaciones de componentes, ruido, dispersión de parámetros
-o deriva temporal en el sustrato físico. Este trabajo se limita
-a caracterizar estas no idealidades y a analizar su efecto sobre el
-desempeño, sin implementar mecanismos de compensación activa.
+\textbf{Equilibrium Propagation en tiempo continuo.} Este trabajo
+entrena con la versión de EP de dos fases discretas (una relajación
+libre y otra perturbada). La formulación de EP en tiempo continuo
+evitaría esa separación en iteraciones, ajustando los pesos de forma
+continua a medida que el propio sustrato físico relaja; queda como
+extensión implementarla y llevarla a un sustrato físico.
 
-\textbf{Extensión a otras tareas de aprendizaje.} La aplicación de las
-redes de osciladores a problemas con variables de salida continuas
----regresión, aproximación de funciones--- así como a otras tareas de
+\textbf{Extensión a otras tareas de aprendizaje.} La aplicación 
+de las redes de osciladores a problemas con variables de 
+salida continuas como regresión, aproximación de funciones, predicción, así como a otras tareas de
 aprendizaje en las que la dinámica de la red pueda emplearse para
 representar y procesar magnitudes continuas, no solo una clase
 discreta, y ver qué tan bien se adapta el esquema de osciladores y EP
@@ -571,9 +540,8 @@ de alto desempeño: unidades de procesamiento gráfico (GPU) y
 capacidad de almacenamiento, que permiten llevar a cabo la
 experimentación numérica de mayor escala (en particular, la extensión
 a subconjuntos de MNIST). Para la etapa de implementación física, se
-contó con acceso a la infraestructura del Instituto de Física del
-Litoral (IFIS), donde se montó y caracterizó el sustrato RLC para la
-red XOR. El contraste de los resultados con especialistas del
+cuenta con acceso a la infraestructura del Instituto de Física del
+Litoral (IFIS). El contraste de los resultados con especialistas del
 dominio, previsto con el Instituto Balseiro, donde desarrolla sus
 actividades el codirector, se completará con especialistas de ambos
 institutos.
@@ -702,17 +670,6 @@ Deb, K., Pratap, A., Agarwal, S., \& Meyarivan, T. (2002).
 ``A fast and elitist multiobjective genetic algorithm: NSGA-II.''
 \textit{IEEE Transactions on Evolutionary Computation}, 6(2),
 182--197.
-
-\bibitem{chua1971}
-Chua, L.~O. (1971).
-``Memristor---the missing circuit element.''
-\textit{IEEE Transactions on Circuit Theory}, 18(5), 507--519.
-
-\bibitem{strukov2008}
-Strukov, D.~B., Snider, G.~S., Stewart, D.~R., \& Williams, R.~S.
-(2008).
-``The missing memristor found.''
-\textit{Nature}, 453, 80--83.
 
 \bibitem{fisher1936}
 Fisher, R.~A. (1936).
