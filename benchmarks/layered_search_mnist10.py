@@ -5,9 +5,13 @@ the metaheuristics chapter does not have a gap between the two MNIST
 subsets: MNIST real via sklearn fetch_openml, 10 classes, 300 images/class,
 80/20 split, PCA 784->30 whitened, phase encoding by [2,98] percentile.
 
-The flat scheme used N_H=20 in a single hidden layer; here the search can
-place those 20 oscillators across up to 2 layers, so l_max=2, n_h_max=10
-(2*10=20, same total budget as the flat baseline) keeps the comparison fair.
+First attempt (N_COMPONENTS=30, n_h_max=10, 20-oscillator budget) gave a
+near-chance result (test=0.113 vs 0.10 chance): the 30-component PCA basis
+is likely an information bottleneck for 10-class separation, and MNIST-10
+shares the same hidden budget as MNIST-5 while having twice the outputs.
+Widened per user decision: N_COMPONENTS=100, l_max=3, n_h_max=18
+(up to 3*18=54-oscillator budget) -- matches the widened
+pareto_densidad_exactitud.py mnist10 config (n_in=100, n_h=35).
 
 Run: python benchmarks/layered_search_mnist10.py
 """
@@ -33,10 +37,10 @@ from oscnet.optimization.topology_layered import (
 )
 
 RNG_SEED = 0
-N_COMPONENTS = 30
+N_COMPONENTS = 100
 N_PER_CLASS = 300
-L_MAX = 2
-N_H_MAX = 10
+L_MAX = 3
+N_H_MAX = 18
 N_CLASSES = 10
 # Receta de referencia de MNIST-10 (ap_parametros.tex): 60 epocas, eta=1.2,
 # beta=0.3, sin conexion directa -- la misma que la fila "eta igual" usada

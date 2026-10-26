@@ -1,5 +1,15 @@
 Este apéndice amplía los antecedentes del capítulo~\ref{cap:estado-arte} que ahí se resumieron en una oración o en una cita conjunta, para no interrumpir con detalle secundario la exposición de lo que fundamenta este trabajo y lo que lo distingue de los antecedentes más próximos.
 
+\section{Reducción de fase en neurociencia}
+\label{sec:ap-neurociencia}
+
+Izhikevich trata en su monografía a la neurona como un sistema dinámico cuyo régimen de disparo periódico corresponde a un ciclo límite, y clasifica las formas de excitabilidad según la bifurcación por la que el reposo se vuelve inestable \cite{izhikevich2007}. Ashwin, Coombes y Nicks revisan el formalismo de osciladores de fase débilmente acoplados aplicado a redes neuronales y las extensiones necesarias cuando esa descripción es insuficiente, por ejemplo para estados como las quimeras, en los que coexisten subpoblaciones sincronizadas e incoherentes \cite{ashwin2016}.
+
+\section{Máquinas de Ising coherentes}
+\label{sec:ap-ising}
+
+Una familia vecina a los sustratos de cómputo con osciladores son las máquinas de Ising coherentes, en las que osciladores paramétricos ópticos con fase binaria se acoplan para hallar configuraciones de baja energía \cite{mcmahon2016,inagaki2016}. La restricción de fase a dos valores las aparta de la clasificación con variables continuas, pero comparten con las redes de fase continua la idea de que el sistema resuelve el problema al relajarse hacia un mínimo de energía.
+
 \section{Demostraciones experimentales de cómputo con osciladores acoplados}
 \label{sec:ap-demostraciones}
 
@@ -11,6 +21,8 @@ Torrejon y colaboradores emplearon un único nano-oscilador de espín como recur
 El problema de ajustar los pesos de una red con dinámica recurrente se abordó primero extendiendo la retropropagación: Almeida y Pineda obtuvieron de forma independiente una regla para redes que convergen a un punto fijo, que requiere resolver una segunda dinámica, la lineal adjunta, sobre la misma red \cite{almeida1987,pineda1987}. La alternativa, que evita la segunda dinámica, procede de la regla de aprendizaje hebbiano contrastivo: Movellan la formuló para el modelo continuo de Hopfield, con una fase libre y otra en la que las salidas se sujetan al objetivo, y el ajuste de cada peso es la diferencia entre los productos de actividades de los dos nodos que conecta en ambas fases \cite{movellan1991}. Xie y Seung mostraron que, en una red con capas, esa regla equivale a la retropropagación bajo ciertas condiciones \cite{xieseung2003}. Bengio y Fischer mostraron, en el mismo sentido, que la inferencia temprana en modelos basados en energía aproxima la retropropagación \cite{bengiofischer2015}.
 
 Sobre esa base, Kendall y colaboradores mostraron que las redes resistivas no lineales son modelos basados en energía, porque las leyes de Kirchhoff imponen una función de energía, y que por tanto pueden entrenarse con EP; lo evaluaron en simulaciones \cite{kendall2020}.
+
+Entre las alternativas que no dependen de la retropropagación ni de una fase contrastiva, la alineación de retroalimentación de Lillicrap y colaboradores reemplaza los pesos transpuestos del paso hacia atrás por matrices aleatorias fijas y entrena igualmente redes por capas \cite{lillicrap2016}. La motivación de esta familia es eliminar el requisito de que la señal de error vuelva por los mismos pesos que la propagación hacia adelante, algo que ni una red biológica ni un circuito analógico implementan con facilidad.
 
 \section{Sustratos físicos revisados}
 \label{sec:ap-sustratos}

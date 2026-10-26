@@ -70,14 +70,47 @@ Las fases de $(0,1)$ y $(1,0)$ coinciden exactamente, como exige la simetría $K
     \item Fase de salida y bit decodificado por patrón de XOR, con la misma tabla que la~\ref{tab:c8-hw-xor} pero con los valores del montaje, y la exactitud resultante sobre los cuatro patrones: \textbf{[pendiente]}.
     \item Tiempo de asentamiento de cada patrón en el montaje, contra los de la tabla~\ref{tab:c8-hw-xor}: \textbf{[pendiente]}.
     \item Cualquier desvío respecto de lo simulado y, si lo hay, una hipótesis de causa (tolerancia de componentes, temperatura, ruido de la fuente, offset del amplificador operacional): \textbf{[pendiente]}.
+    \item Contraste de los resultados con especialistas del Instituto de Física del Litoral (IFIS) y del Instituto Balseiro: \textbf{[pendiente]}.
 \end{itemize}
+
+\subsection{AND y OR: otras dos funciones booleanas en el mismo circuito}
+\label{sec:c8-hw-bool}
+
+La red XOR es una de las $16$ funciones booleanas de dos entradas que la misma arquitectura (dos entradas, una oculta, una salida, con sesgo y conexión directa) puede representar (sección~\ref{sec:c7-booleanas}); solo cambian los pesos entrenados, no la topología ni los componentes del circuito. Para extender la validación en circuito más allá de XOR sin construir una arquitectura nueva, se entrenaron por separado AND y OR con el arranque de fase que tiene el circuito real (el mismo criterio que XOR, Iris y MNIST: el tanque arranca con amplitud casi nula y queda enganchado de inmediato al campo local de sus vecinos clampeados), y se cargaron sus pesos en el mismo circuito NIC con inversor de la sección~\ref{sec:c8-hw-xor}. De $200$ semillas de inicialización, $7$ (AND) y $10$ (OR) alcanzaron exactitud de entrenamiento $1{,}000$; entre esas, se eligió la de mayor margen de decisión (distancia angular de la fase de salida a los dos umbrales de decodificación), un criterio pensado para tolerar mejor el desvío del circuito real frente al modelo de fase pura.
+
+\begin{table}[h]
+\centering
+\caption{AND y OR en el circuito completo (ngspice), con los pesos de mayor margen de decisión entre las semillas de exactitud perfecta: fase de salida medida y bit decodificado por patrón, contra el valor esperado.}
+\label{tab:c8-hw-bool}
+\begin{tabular}{cccccc}
+\toprule
+Función & Patrón & Fase medida (rad) & Bit & Esperado \\
+\midrule
+AND & $(0,0)$ & $+0{,}08$ & $0$ & $0$ \\
+AND & $(0,1)$ & $-1{,}43$ & $0$ & $0$ \\
+AND & $(1,0)$ & $-0{,}01$ & $0$ & $0$ \\
+AND & $(1,1)$ & $+1{,}68$ & $1$ & $1$ \\
+OR  & $(0,0)$ & $-0{,}00$ & $0$ & $0$ \\
+OR  & $(0,1)$ & $+3{,}14$ & $1$ & $1$ \\
+OR  & $(1,0)$ & $+3{,}14$ & $1$ & $1$ \\
+OR  & $(1,1)$ & $+3{,}14$ & $1$ & $1$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+AND y OR decodificaron los cuatro patrones correctamente ($4/4$ en ambos casos). Una primera elección por sola exactitud de entrenamiento (sin mirar el margen) había dado, para AND, una solución con margen angular pequeño que el circuito completo decodificaba mal en un patrón ($3/4$); con la selección por margen el resultado pasó a ser perfecto en los dos casos, lo que sugiere que, al elegir entre varias arquitecturas igualmente correctas en el modelo de fase pura, conviene preferir la de mayor margen cuando el destino final es un circuito real. Los valores de componentes de ambos circuitos están en \texttt{docs/spice/circuit\_viewer.html} (pestañas AND y OR).
 
 \subsection{Red de Iris}
 \label{sec:c8-hw-iris}
 
 Con los pesos entrenados de la sección~\ref{sec:c7-iris} cargados en la red (cuatro entradas, una oculta, tres salidas, con cada peso mapeado a un resistor $R=R_U/|K|$, $R_U=2{,}5\,\mathrm{k}\Omega$, y cada peso negativo realizado con un inversor), se simuló una muestra de prueba de cada clase. El circuito clasificó las tres muestras correctamente ($3/3$) y coincidió, patrón por patrón, con la clase que predice el modelo de fase pura sin componentes discretos: ambos acuerdan en las tres muestras, con fases de salida que difieren del modelo de fase en menos de $0{,}5\,\mathrm{rad}$ en el peor caso. Iris no se implementó en un montaje físico (sección~\ref{sec:c8-hw-montaje}).
 
+\subsection{Red MNIST-5}
+\label{sec:c8-hw-mnist}
+
+Con los pesos de una red entrenada con el arranque de fase del circuito (treinta entradas por componentes principales, veinte ocultas, cinco salidas, con sesgo y conexión directa; exactitud de prueba en software $0{,}717$) mapeados al mismo circuito NIC con inversor, se simuló en ngspice una muestra de prueba por clase (cinco muestras en total; el circuito es denso, con varios cientos de resistores de acople, y simular el conjunto de prueba completo no es práctico en el tiempo de esta tesis). El circuito clasificó cuatro de las cinco muestras correctamente ($4/5$), coincidiendo con la predicción del modelo de fase pura en todos los casos salvo uno. No se simuló MNIST-10 en circuito, por el mismo motivo de costo computacional y porque la búsqueda de arquitectura de esa configuración todavía está en curso (sección~\ref{sec:metaheuristicas}).
+
 \subsection{Síntesis}
 \label{sec:c8-hw-sintesis}
 
-El circuito completo, con el amplificador operacional del conversor de impedancia negativa y de los inversores de peso modelados explícitamente (no el modelo de fase idealizado), reprodujo los tres resultados que la reducción analítica de la sección~\ref{sec:c8-rlc} predice: el período libre coincide con el nominal dentro de la corrección esperada por la no linealidad, el umbral de sincronización escala con $\Delta\omega$ como predice $K_c=|\Delta\omega|/2$, y las redes XOR e Iris con los pesos entrenados decodifican correctamente los patrones ensayados. Los valores de cada componente, sus frecuencias asociadas y la impedancia que cada fuente debe entregar están en \texttt{docs/spice/circuit\_viewer.html}; todas las impedancias resultaron muy por debajo de la que la fuente puede entregar sin saturarse (el caso más exigente, en XOR, es de $250\,\Omega$ con una fuente de $2\,\mathrm{V}$, unos $8\,\mathrm{mA}$). Sobre esa base se construyó un montaje físico de la red XOR (sección~\ref{sec:c8-hw-montaje}), cuyos resultados completan esta sección; Iris no se implementó en un montaje físico, por la razón dada arriba.
+El circuito completo, con el amplificador operacional del conversor de impedancia negativa y de los inversores de peso modelados explícitamente (no el modelo de fase idealizado), reprodujo los tres resultados que la reducción analítica de la sección~\ref{sec:c8-rlc} predice: el período libre coincide con el nominal dentro de la corrección esperada por la no linealidad, el umbral de sincronización escala con $\Delta\omega$ como predice $K_c=|\Delta\omega|/2$, y las redes XOR, Iris, AND y OR, con los pesos entrenados, decodifican correctamente los patrones ensayados; MNIST-5 lo hace en cuatro de las cinco muestras simuladas, y MNIST-10 no se simuló en circuito. Los valores de cada componente, sus frecuencias asociadas y la impedancia que cada fuente debe entregar están en \texttt{docs/spice/circuit\_viewer.html}; todas las impedancias resultaron muy por debajo de la que la fuente puede entregar sin saturarse (el caso más exigente, en XOR, es de $250\,\Omega$ con una fuente de $2\,\mathrm{V}$, unos $8\,\mathrm{mA}$). Sobre esa base se construyó un montaje físico de la red XOR (sección~\ref{sec:c8-hw-montaje}), cuyos resultados completan esta sección; Iris no se implementó en un montaje físico, por la razón dada arriba.

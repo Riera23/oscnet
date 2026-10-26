@@ -137,9 +137,8 @@ proviene de la invarianza por traslación temporal de los sistemas autónomos: e
 vector $\dot\gamma(t)$ cumple la ecuación variacional con multiplicador unitario.
 
 Una perturbación desplaza el estado fuera del ciclo, pero la amplitud se
-recupera. Lo que queda alterado, en primera aproximación, es la posición sobre la
-órbita, es decir, la fase. Esa es la variable que transporta información en los
-modelos de este trabajo.
+recupera; lo que queda alterado, en primera aproximación, es la posición sobre la
+órbita, es decir, la fase.
 
 \subsubsection{Frecuencia y fase}
 \label{subsec:fase-ciclo-limite}
@@ -254,9 +253,12 @@ La función $\Gamma$ es $2\pi$-periódica y se desarrolla en serie de Fourier,
 \end{equation}
 donde el término constante se absorbe en las frecuencias naturales. La
 aproximación de Kuramoto conserva solo $m=1$. Se justifica cuando el ciclo nace de
-una bifurcación de Hopf supercrítica, porque los armónicos superiores decrecen
-como potencias de la amplitud cerca del umbral, y para osciladores de
-Stuart--Landau, cuya PRC es sinusoidal \cite{kuramoto1984}. Si además $\Gamma$ es
+una bifurcación de Hopf supercrítica, porque cerca del umbral los armónicos
+superiores decrecen como potencias de la amplitud, y para osciladores de
+Stuart--Landau, cuya PRC es sinusoidal \cite{kuramoto1984}. La reducción de fase en
+sí, sin embargo, exige la amplitud ya esclavizada al ciclo, una condición distinta
+de la proximidad al umbral: se precisa como $a\gg\mu$ en la sección de
+Stuart--Landau más abajo. Si además $\Gamma$ es
 impar, $B_{1}=0$ y
 \begin{equation}
     \Gamma(\phi)\approx A_{1}\sin\phi.
@@ -410,8 +412,11 @@ Con $\alpha=0$ se recupera \eqref{eq:kuramoto}. Para $|\alpha|<\pi/2$ y
 frecuencias lorentzianas el umbral pasa a ser $K_{c}(\alpha)=K_{c}(0)/\cos\alpha$,
 y el estado sincronizado adquiere una frecuencia distinta de la media de las
 naturales. Con $\alpha\neq 0$ la dinámica deja de ser un sistema gradiente, pues
-la jacobiana pierde la simetría del caso anterior, y EP deja de ser aplicable
-sin reformular. Por eso todo el trabajo se hace con $\alpha=0$.
+la jacobiana pierde la simetría del caso anterior, y el teorema del gradiente
+de EP (sección~\ref{sec:ep}) deja de garantizar nada: la derivación exige
+$\alpha=0$. Eso no impide aplicar la misma regla de todos modos como
+heurística sin esa garantía formal; el capítulo de resultados mide qué ocurre
+al entrenar en ese régimen.
 
 \subsubsection{Oscilador de Stuart--Landau}
 \label{subsec:stuart-landau}
@@ -470,9 +475,12 @@ puntos críticos de $E$.
 Con frecuencias heterogéneas, el término $\omega_{i}\theta_{i}$ no define una función
 en el toro, la dinámica no es un sistema gradiente y $\dot E$ puede ser positiva.
 Esta restricción es estructural para EP (sección~\ref{sec:ep}), que requiere
-convergencia a equilibrios de un sistema gradiente. En todos los experimentos los
+convergencia a equilibrios de un sistema gradiente: $\omega_{i}$ nunca es un
+parámetro que EP entrene por gradiente. En el entrenamiento de referencia los
 osciladores libres, ocultos y de salida, tienen $\omega_{i}=0$ en el marco de
-referencia elegido.
+referencia elegido; el efecto de apartarse de esa condición, tanto como
+perturbación de una solución ya fija como entrenando desde cero bajo una
+dispersión de frecuencias, se mide en el capítulo~\ref{cap:experimentos}.
 \end{remark}
 
 \subsubsection{Mínimos}
@@ -486,7 +494,8 @@ Con acoplamiento uniforme $K_{ij}=K/N$ y $K>0$, el mínimo global de
 \end{equation}
 alcanzado con todas las fases iguales. En general existen mínimos locales que
 corresponden a bloqueos parciales de fase; su número y su profundidad dependen de
-la topología y de los pesos, y condicionan la capacidad computacional de la red.
+la topología y de los pesos, y determinan a qué configuración converge cada
+condición inicial (sección~\ref{sec:computo}).
 
 \subsubsection{Analogía con modelos de la física y del aprendizaje}
 \label{subsec:analogia}
@@ -499,11 +508,11 @@ estadística \cite{kosterlitz1973}, con espines continuos sobre el círculo,
 \end{equation}
 con $J_{ij}=K_{ij}$. Difiere en la dinámica: el modelo XY se estudia en equilibrio con
 evolución hamiltoniana o de Langevin a temperatura finita, mientras que la de
-Kuramoto es de primer orden, sin inercia y determinista. No es el modelo de Ising,
-que tiene espines binarios; la conexión con Ising aparece solo si una fuerza
+Kuramoto es de primer orden, sin inercia y determinista. El modelo de Ising, con
+espines binarios en lugar de continuos, aparece como caso límite solo si una fuerza
 adicional obliga a las fases a tomar los valores $0$ y $\pi$.
 
-La red de Hopfield continua \cite{hopfield1982} minimiza una energía de estructura
+La red de Hopfield continua \cite{hopfield1984} minimiza una energía de estructura
 parecida,
 \begin{equation}
     E_{\mathrm{H}}(s) = \frac{1}{2}\sum_{i}s_{i}^{2}
@@ -512,10 +521,10 @@ parecida,
 \end{equation}
 con estados reales $s_{i}$, pesos simétricos $W_{ij}$, una activación no lineal
 $\rho$ y sesgos $b_{i}$. En ambos casos hay pesos simétricos y una dinámica que
-desciende una energía lineal en los pesos. Cambia el dominio, que aquí es circular,
-y la no linealidad, que aquí es el coseno. Esta correspondencia permite trasladar
-a osciladores el formalismo de EP, formulado originalmente para redes de tipo
-Hopfield \cite{scellier2017}.
+desciende una energía lineal en los pesos; cambia el dominio, que aquí es circular,
+y la no linealidad, que aquí es el coseno. El formalismo de EP, formulado
+originalmente para redes de tipo Hopfield \cite{scellier2017}, se traslada a
+osciladores sobre esta correspondencia (sección~\ref{sec:ep}).
 
 % ============================================================
 \subsection{Redes con entradas, salidas y sesgo}
@@ -613,8 +622,8 @@ de donde $H\succ 0$ si $K^{\mathrm{ef}}_{kl}\geq 0$, $g_{k}\geq 0$ y, en cada
 componente conexa del subgrafo libre, algún $g_{k}>0$. Los pesos efectivos pueden
 ser negativos cuando dos fases conectadas difieren en más de $\pi/2$, y entonces la
 condición deja de ser suficiente. Las conexiones a tierra son las que aseguran la
-definitud: sin ellas $G=0$ y aparece el modo nulo de la
-sección~\ref{subsec:simetria-global}.
+definitud: sin ellas $G=0$ y aparece el modo nulo descrito más arriba en esta
+sección (``Simetría de fase global'').
 
 % ============================================================
 \subsection{Estabilidad de la red y función maestra de estabilidad}
@@ -636,9 +645,10 @@ apéndice~\ref{ap:deducciones}). Las redes de este trabajo no cumplen esas
 condiciones: los pesos y los sesgos son heterogéneos, los estados relevantes son del
 tipo ganador único y no sincronización completa, y no hay una constante global
 factorizable. Lo que se conserva de la MSF es la idea de decidir la estabilidad
-con el espectro de una matriz ligada al laplaciano, aquí la hessiana $H$. No se
-trata de un caso particular de la MSF sino del criterio lineal estándar para
-sistemas gradiente.
+con el espectro de una matriz ligada al laplaciano; aquí ese papel lo cumple la
+hessiana $H$ a través del criterio lineal estándar para sistemas gradiente
+(Proposición~\ref{prop:estabilidad-espectral}), aplicable sin las condiciones de
+homogeneidad que pide la MSF.
 
 % ============================================================
 \subsection{Cómputo con sistemas de energía}
@@ -661,12 +671,15 @@ condiciones iniciales típicas sea el correcto.
 \subsubsection{Relación con Hopfield}
 \label{subsec:conexion-hopfield}
 
-Hopfield mostró que una red de neuronas con pesos simétricos y actualización
-asíncrona minimiza una energía \cite{hopfield1982}. La red de fases es su análogo en
-tiempo continuo, con el coseno de la diferencia de fases en lugar de la activación.
-La capacidad de una red de Hopfield clásica está acotada: los patrones
-almacenables crecen linealmente con $N$, con una constante cercana a $0{,}14$
-\cite{amit1985}. En osciladores el espacio de estados es un toro y no
-$\{-1,+1\}^{N}$, lo que permite en principio configuraciones más variadas, a costa
-de un paisaje de energía más difícil de caracterizar.
+Hopfield mostró antes, para la versión binaria de la red con actualización
+asíncrona, que una dinámica con pesos simétricos minimiza una energía discreta de
+la misma forma que \eqref{eq:energia-hopfield} \cite{hopfield1982}; esa red clásica
+tiene la capacidad acotada: los patrones almacenables crecen linealmente con $N$,
+con una constante cercana a $0{,}14$ \cite{amit1985}. La red de fases comparte la
+estructura de la versión continua de la sección~\ref{subsec:analogia}, con el
+coseno de la diferencia de fases en lugar de $\rho(s_{i})\rho(s_{j})$; a diferencia
+de ambas versiones de Hopfield, el espacio de estados es un toro y no
+$\R^{N}$ ni $\{-1,+1\}^{N}$, lo que permite en principio configuraciones más
+variadas; el paisaje de energía resultante, con mínimos locales rugosos incluso
+en redes pequeñas, se caracteriza para XOR en la sección~\ref{subsec:c8-rlc-landscape}.
 

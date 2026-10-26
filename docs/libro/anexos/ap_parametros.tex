@@ -75,7 +75,7 @@ En XOR, cada una de las doce semillas se entrenó por separado y se conservó la
 
 \begin{table}[ht]
   \centering
-  \caption{Configuración de las tres corridas de búsqueda genética de topología sobre MNIST-5 ($30$ componentes, $20$ ocultas, $5$ salidas, $|\mathcal{E}_{\max}|=1\,050$) y del esquema memético sobre la topología completa. Los datos y la partición son los de MNIST-5 de la tabla~\ref{tab:c7-ap-datos}. Semilla de todos los generadores: $0$. $\mu_1=0{,}05/|\mathcal{E}_{\max}|$ en las tres corridas.}
+  \caption{Configuración de las tres corridas de búsqueda genética de topología sobre MNIST-5 ($30$ componentes, $20$ ocultas, $5$ salidas, $|\mathcal{E}_{\max}|=1\,050$) y del esquema memético sobre la topología completa. Los datos y la partición son los de MNIST-5 de la tabla~\ref{tab:c7-ap-datos}. Semilla de todos los generadores: $0$. $\mu_1=0{,}05/|\mathcal{E}_{\max}|$ en las tres corridas; $\mu_2$ y $\mu_3$ no se fijaron explícitamente en los guiones y quedaron en el valor por defecto de la librería, $\mu_2=0{,}006$ y $\mu_3=0{,}00013$.}
   \label{tab:c7-ap-busqueda}
   \small
   \begin{tabular}{@{}p{4.0cm}p{3.0cm}p{3.0cm}p{3.4cm}@{}}
@@ -127,7 +127,7 @@ El esquema memético se corrió sobre la topología completa con población de $
     \toprule
     Estudio & Parámetros \\
     \midrule
-    Funciones booleanas & red $2/1/1$ con sesgo y conexión directa; $\sigma_0=0{,}8$; $150$ épocas, $\eta=0{,}7$, $\beta=0{,}25$, relajaciones con los valores por defecto ($T=8$, $60$ pasos; $T=4$, $30$ pasos); cinco semillas de pesos $0$, $1\,000$, $2\,000$, $3\,000$ y $4\,000$ por función y nivel de ruido; ruido uniforme en $[-\sigma,\sigma]$ de $\sigma\in\{0;0{,}1;0{,}3;0{,}5\}$ rad, sorteado de nuevo en cada época de entrenamiento y en cada una de las $40$ evaluaciones; éxito: exactitud $\geq0{,}99$ \\
+    Funciones booleanas & red $2/1/1$ con sesgo y conexión directa; $\sigma_0=0{,}8$; $150$ épocas, $\eta=0{,}7$, $\beta=0{,}25$, relajaciones con los valores por defecto ($T=8$, $60$ pasos; $T=4$, $30$ pasos); treinta semillas de pesos ($0$, $1\,000$, \dots, $29\,000$) por función y nivel de ruido (\texttt{booleanas\_mas\_semillas.py}; una corrida preliminar con cinco semillas está en \texttt{notebooks/actividad\_7\_2\_robustez\_y\_capacidad.ipynb}); ruido uniforme en $[-\sigma,\sigma]$ de $\sigma\in\{0;0{,}1;0{,}3;0{,}5\}$ rad, sorteado de nuevo en cada época de entrenamiento y en cada una de las $40$ evaluaciones; éxito: exactitud $\geq0{,}99$ \\
     Jerárquica y plana & $N_I=196$, $N_H=24$ ($16+8$ en la jerárquica), $N_O=5$; $\sigma_0=0{,}4$; $40$ épocas con minilotes de $200$ muestras (semilla de barajado $0$); $\eta=0{,}4$, $\beta=0{,}2$; relajaciones con los valores por defecto; bloque entrada--salida activo y denso en ambas \\
     Acoplamiento no negativo, XOR & red $2/1/1$; cuatro patrones exactos; $\sigma_0=0{,}5$; $200$ épocas, $\eta=0{,}7$, $\beta=0{,}25$; ocho semillas ($0$ a $7$) \\
     Acoplamiento no negativo, Iris & red $4/1/3$; $\sigma_0=0{,}5$; $150$ épocas, $\eta=0{,}5$, $\beta=0{,}2$; seis semillas ($0$ a $5$) \\
@@ -354,7 +354,7 @@ En negrita, la semilla de menor costo de cada variante, que es la que se informa
 
 \begin{table}[ht]
   \centering
-  \caption{Exactitud de cada una de las $16$ funciones booleanas de dos entradas según el ruido de codificación $\sigma$ (rad): mejor de cinco semillas y media entre las cinco. La tabla de verdad se da en el orden $(0,0),(0,1),(1,0),(1,1)$. La exactitud de cada semilla es el promedio sobre $40$ presentaciones con ruido nuevo. Red $2/1/1$ con sesgo y conexión directa, $150$ épocas.}
+  \caption{Exactitud de cada una de las $16$ funciones booleanas de dos entradas según el ruido de codificación $\sigma$ (rad): mejor de treinta semillas y media entre las treinta. La tabla de verdad se da en el orden $(0,0),(0,1),(1,0),(1,1)$. La exactitud de cada semilla es el promedio sobre $40$ presentaciones con ruido nuevo. Red $2/1/1$ con sesgo y conexión directa, $150$ épocas.}
   \label{tab:c7-ap-booleanas}
   \footnotesize
   \begin{tabular}{@{}llrrrrrrrr@{}}
@@ -363,22 +363,22 @@ En negrita, la semilla de menor costo de cada variante, que es la que se informa
     \cmidrule(lr){3-6}\cmidrule(lr){7-10}
     Función & Tabla & $0$ & $0{,}1$ & $0{,}3$ & $0{,}5$ & $0$ & $0{,}1$ & $0{,}3$ & $0{,}5$ \\
     \midrule
-    falso & 0000 & 1,000 & 1,000 & 1,000 & 1,000 & 0,900 & 1,000 & 1,000 & 1,000 \\
-    AND & 0001 & 1,000 & 1,000 & 1,000 & 1,000 & 0,850 & 0,849 & 0,900 & 0,900 \\
-    $x_1$ y no $x_2$ & 0010 & 1,000 & 1,000 & 1,000 & 1,000 & 0,850 & 0,800 & 0,900 & 0,900 \\
-    $x_1$ & 0011 & 1,000 & 1,000 & 1,000 & 1,000 & 0,700 & 0,700 & 0,800 & 0,800 \\
-    no $x_1$ y $x_2$ & 0100 & 1,000 & 1,000 & 1,000 & 1,000 & 0,850 & 0,949 & 0,949 & 0,950 \\
-    $x_2$ & 0101 & 1,000 & 1,000 & 1,000 & 1,000 & 0,900 & 0,999 & 1,000 & 1,000 \\
-    XOR & 0110 & 1,000 & 0,750 & 0,750 & 0,750 & 0,800 & 0,750 & 0,745 & 0,749 \\
-    OR & 0111 & 1,000 & 1,000 & 1,000 & 1,000 & 0,750 & 0,896 & 0,944 & 1,000 \\
-    NOR & 1000 & 1,000 & 1,000 & 1,000 & 1,000 & 0,850 & 0,899 & 0,900 & 0,899 \\
-    XNOR & 1001 & 0,750 & 1,000 & 0,750 & 0,750 & 0,700 & 0,749 & 0,700 & 0,700 \\
-    no $x_2$ & 1010 & 1,000 & 1,000 & 1,000 & 1,000 & 0,800 & 0,800 & 0,900 & 0,900 \\
-    no $x_1$ o $x_2$ & 1011 & 1,000 & 1,000 & 1,000 & 1,000 & 0,650 & 0,699 & 0,847 & 0,996 \\
-    no $x_1$ & 1100 & 1,000 & 1,000 & 1,000 & 1,000 & 0,900 & 0,900 & 1,000 & 1,000 \\
-    $x_1$ o no $x_2$ & 1101 & 1,000 & 1,000 & 1,000 & 1,000 & 0,850 & 0,850 & 0,999 & 0,999 \\
-    NAND & 1110 & 1,000 & 1,000 & 1,000 & 1,000 & 0,850 & 0,850 & 0,949 & 0,950 \\
-    verdadero & 1111 & 1,000 & 1,000 & 1,000 & 1,000 & 0,800 & 0,799 & 1,000 & 0,996 \\
+    falso & 0000 & 1,000 & 1,000 & 1,000 & 1,000 & 0,867 & 0,950 & 1,000 & 1,000 \\
+    AND & 0001 & 1,000 & 1,000 & 1,000 & 1,000 & 0,817 & 0,883 & 0,924 & 0,958 \\
+    $x_1$ y no $x_2$ & 0010 & 1,000 & 1,000 & 1,000 & 1,000 & 0,833 & 0,849 & 0,949 & 0,950 \\
+    $x_1$ & 0011 & 1,000 & 1,000 & 1,000 & 1,000 & 0,825 & 0,874 & 0,933 & 0,933 \\
+    no $x_1$ y $x_2$ & 0100 & 1,000 & 1,000 & 1,000 & 1,000 & 0,750 & 0,816 & 0,907 & 0,924 \\
+    $x_2$ & 0101 & 1,000 & 1,000 & 1,000 & 1,000 & 0,783 & 0,874 & 0,933 & 0,950 \\
+    XOR & 0110 & 1,000 & 1,000 & 0,969 & 0,994 & 0,683 & 0,715 & 0,734 & 0,748 \\
+    OR & 0111 & 1,000 & 1,000 & 1,000 & 1,000 & 0,725 & 0,849 & 0,940 & 0,965 \\
+    NOR & 1000 & 1,000 & 1,000 & 1,000 & 1,000 & 0,800 & 0,881 & 0,965 & 0,965 \\
+    XNOR & 1001 & 1,000 & 1,000 & 0,750 & 0,750 & 0,717 & 0,731 & 0,731 & 0,733 \\
+    no $x_2$ & 1010 & 1,000 & 1,000 & 1,000 & 1,000 & 0,817 & 0,891 & 0,950 & 0,967 \\
+    no $x_1$ o $x_2$ & 1011 & 1,000 & 1,000 & 1,000 & 1,000 & 0,783 & 0,848 & 0,938 & 0,990 \\
+    no $x_1$ & 1100 & 1,000 & 1,000 & 1,000 & 1,000 & 0,758 & 0,875 & 0,967 & 0,966 \\
+    $x_1$ o no $x_2$ & 1101 & 1,000 & 1,000 & 1,000 & 1,000 & 0,758 & 0,823 & 0,923 & 0,941 \\
+    NAND & 1110 & 1,000 & 1,000 & 1,000 & 1,000 & 0,742 & 0,816 & 0,948 & 0,946 \\
+    verdadero & 1111 & 1,000 & 1,000 & 1,000 & 1,000 & 0,775 & 0,866 & 0,998 & 0,999 \\
     \bottomrule
   \end{tabular}
 \end{table}
@@ -411,6 +411,8 @@ Antes de las corridas sobre MNIST-5 se ejecutaron las tres metaheurísticas (alg
 \end{table}
 
 Ninguna búsqueda encontró una red que resolviera XOR: la mayor exactitud fue $0{,}783$ (en capas, con promoción de fidelidad) y las demás quedaron en $0{,}75$ o menos, con entre $3$ y $5$ aristas. En la versión sintética de Iris, el algoritmo genético y el híbrido llegaron a exactitud $1{,}000$ de entrenamiento con $13$ y $14$ aristas.
+
+Con el mismo criterio de control de funcionamiento, NSGA-II (\texttt{nsga2\_xor\_check.py}, veinte individuos, treinta generaciones, misma fidelidad \texttt{FAST}, semilla $0$) se corrió sobre XOR optimizando a la vez, sin combinarlos en un único número, la tasa de error y el número de aristas. El frente de Pareto final tiene tres niveles de compromiso: $4$ aristas con exactitud $0{,}594$, $5$ aristas con $0{,}750$ y $9$ aristas con $0{,}766$, el mismo orden de exactitud que el resto de las búsquedas sobre XOR con esta fidelidad baja, con el agregado de que NSGA-II entrega el compromiso completo en vez de un único punto.
 
 \subsection{Barrido de componentes, búsqueda y arquitectura jerárquica}
 \label{sec:c7-ap-otros}

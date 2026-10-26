@@ -237,7 +237,121 @@ Con una partición y una semilla solo puede cuantificarse la incertidumbre del t
 \subsubsection{Hiperparámetros}
 \label{subsec:c4-hiperparametros}
 
-Los hiperparámetros de EP (tasa de aprendizaje $\eta$, amplitud de perturbación $\beta$, número de épocas y horizontes de relajación) se fijaron por problema, sin búsqueda sistemática de la que quede registro, y se enumeran en el apéndice~\ref{ap:parametros}. Varían entre problemas: $\eta=0{,}6$ en XOR, $1{,}5$ en Iris y $1{,}2$ en MNIST-5, con $\beta$ entre $0{,}3$ y $0{,}4$. Una excepción afecta a una comparación: la red de referencia de MNIST-10 se entrenó con $\eta=0{,}02$ y $60$ épocas, y su variante sin conexión directa con $\eta=1{,}2$. La diferencia de exactitud mezcla entonces el efecto de quitar el bloque con el de la tasa de aprendizaje, y la comparación no es concluyente sobre la conexión directa. Las comparaciones de XOR, Iris y MNIST-5 usaron hiperparámetros idénticos en ambas variantes.
+Los hiperparámetros de EP (tasa de aprendizaje $\eta$, amplitud de perturbación $\beta$, número de épocas y horizontes de relajación) se fijaron por problema, sin búsqueda sistemática de la que quede registro (tabla~\ref{tab:c6-hiperparametros}); las semillas y el resto de los parámetros están en el apéndice~\ref{ap:parametros}. Una excepción afecta a una comparación: la red de referencia de MNIST-10 se entrenó con $\eta=0{,}02$ y $60$ épocas, dos órdenes de magnitud por debajo del $\eta$ de las otras tareas y sin que el cuaderno documente la causa, mientras que su variante sin conexión directa, pese a que el texto del cuaderno dice reutilizar los hiperparámetros, usó $\eta=1{,}2$. La diferencia de exactitud mezcla entonces el efecto de quitar el bloque con el de la tasa de aprendizaje, y la comparación no es concluyente sobre la conexión directa. Las comparaciones de XOR, Iris y MNIST-5 usaron hiperparámetros idénticos en ambas variantes.
+
+\begin{table}[t]
+\centering
+\caption{Hiperparámetros del entrenamiento con EP en el cuaderno de referencia. $T_{l}$ y $n_{l}$ son la duración y el número de pasos de RK4 de la fase libre; $T_{p}$ y $n_{p}$, los de cada fase perturbada; $s$ es la desviación típica de la inicialización gaussiana de pesos y sesgos. Los valores por defecto de la librería son $\eta=0{,}5$, $\beta=0{,}2$, $T_{l}=8$, $n_{l}=60$, $T_{p}=4$, $n_{p}=30$ y $s=0{,}5$. Todas las corridas usan lote completo.}
+\label{tab:c6-hiperparametros}
+\begin{tabular}{lrrrrrrrrr}
+\toprule
+Problema & $N_{H}$ & $\eta$ & $\beta$ & $T_{l}$ & $n_{l}$ & $T_{p}$ & $n_{p}$ & $s$ & Épocas\\
+\midrule
+XOR & 1 & $0{,}6$ & $0{,}35$ & $12$ & $80$ & $6$ & $40$ & $0{,}9$ & $250$\\
+Iris & 1 & $1{,}5$ & $0{,}4$ & $10$ & $50$ & $5$ & $25$ & $0{,}7$ & $180$\\
+MNIST, 5 clases & 20 & $1{,}2$ & $0{,}3$ & $8$ & $30$ & $4$ & $15$ & $0{,}5$ & $70$\\
+MNIST, 10 clases & 20 & $0{,}02$ & $0{,}3$ & $8$ & $30$ & $4$ & $15$ & $0{,}5$ & $60$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% ============================================================
+\subsection{Procedimiento de entrenamiento}
+\label{sec:c6-ep}
+\label{cap:entrenamiento}
+% ============================================================
+
+Esta sección detalla el procedimiento de dos fases tal como se programó, con su
+costo, su lectura y su puesta en marcha. Se describe solo lo que el código de la
+librería ejecuta; cuando el diseño inicial previó algo que no se programó, o
+cuando una pieza se programó pero no se ejecutó sobre los problemas grandes, se
+dice en el lugar correspondiente. El fundamento teórico de la regla (el teorema
+del gradiente particularizado a la red de fases) está en la
+sección~\ref{sec:c6-teorema} del capítulo~\ref{cap:fundamentos}.
+
+\subsubsection{Parámetros entrenables y pérdida media}
+\label{sec:c6-problema}
+
+La red es la tripartita de la sección~\ref{sec:topologia}, con $N_{I}=|V_{I}|$ osciladores de entrada fijados por el dato, $N_{H}=|V_{H}|$ ocultos y $N_{O}=|V_{O}|$ de salida. Los parámetros entrenables son los pesos $K_{ij}$ de las aristas y un sesgo $b_{i}$ por cada oscilador libre, es decir, el vector $\blambda$ de \eqref{eq:parametros}. Con todas las aristas entrada--oculta, entrada--salida y oculta--salida presentes, su dimensión es
+\begin{equation}
+    \dim\blambda = N_{I}N_{H}+N_{I}N_{O}+N_{H}N_{O}+N_{H}+N_{O}.
+    \label{eq:c6-dim}
+\end{equation}
+Las frecuencias naturales no forman parte de $\blambda$. Los osciladores libres tienen $\omega_{i}=0$ y la energía no contiene ningún término en $\omega_{i}$, de modo que no existe una derivada $\partial\mathcal{L}/\partial\omega_{i}$ que EP pueda estimar. Con frecuencias heterogéneas la dinámica deja de ser un sistema gradiente (observación~\ref{rem:omega-cero}) y el teorema del gradiente no se aplica sin modificaciones. Por eso $\omega$ nunca es un parámetro que EP ajuste por gradiente, aunque sí se exploró su efecto de dos maneras distintas en el capítulo~\ref{cap:experimentos}: perturbando, sin reentrenar, la solución explícita ya fija de XOR con una deriva de frecuencia (sección~\ref{subsec:c7-desajuste-frecuencia}), y entrenando desde cero, con EP, redes completas bajo una dispersión de frecuencias $\omega_h,\omega_o\sim\mathcal N(0,\sigma_\omega^2)$ fija por semilla durante todo el entrenamiento, para varios valores de $\sigma_\omega$ (sección~\ref{subsec:c8-rlc-omega}); en ambos casos $\omega$ es un dato del problema, nunca una variable que EP optimice. Los simuladores de la librería aceptan $\omega_{i}\neq 0$, pero el módulo de entrenamiento no lo incluye entre los parámetros entrenables.
+
+Dado un conjunto de entrenamiento $\{(x_{n},y_{n})\}_{n=1}^{B}$, la pérdida que se busca reducir es el promedio del costo \eqref{eq:costo-osciladores} sobre los equilibrios libres,
+\begin{equation}
+    \bar{\mathcal{L}}(\blambda)=\frac{1}{B}\sum_{n=1}^{B}C\bigl(\btheta_{O}^{0}(x_{n};\blambda),y_{n}\bigr),
+    \label{eq:c6-perdida-media}
+\end{equation}
+donde $\btheta_{O}^{0}(x_{n};\blambda)$ son las fases de salida en el equilibrio libre para la entrada $x_{n}$. Por linealidad, el gradiente de $\bar{\mathcal{L}}$ es el promedio de los gradientes por muestra que entrega el teorema~\ref{thm:gradiente-ep}.
+
+\subsubsection{Procedimiento de una época}
+\label{sec:c6-epoca}
+
+Una época procesa todo el conjunto de entrenamiento como un único lote, sin mezclar ni formar minilotes, y consta de cuatro pasos.
+
+\begin{enumerate}[label=(\roman*),noitemsep]
+  \item \emph{Fase libre.} Con las entradas fijas en $\btheta_{I}(x_{n})$ y $\beta=0$, se integra \eqref{eq:dinamica-libre} para todas las muestras a la vez, desde un estado inicial común, hasta el tiempo final de la fase. El resultado es $\btheta_{F}^{0}$, sobre el que se lee la predicción y se evalúa el costo.
+  \item \emph{Fases perturbadas.} Desde $\btheta_{F}^{0}$ se integra \eqref{eq:dinamica-nudged} dos veces, con $+\beta$ y con $-\beta$, y se obtienen $\btheta_{F}^{+\beta}$ y $\btheta_{F}^{-\beta}$. La fuerza $-\beta\sin(\theta_{k}-y_{k})$ equivale, salvo una constante de la energía, a un acoplamiento de peso $\beta$ de cada salida con un oscilador virtual fijo en la fase objetivo $y_{k}$; una prueba automática comprobó esa equivalencia contrastando el campo vectorial de entrenamiento con el del modelo general de la librería.
+  \item \emph{Estimación del gradiente.} Con el estimador simétrico de \eqref{eq:gradiente-ep-simetrico}, el gradiente de $\bar{\mathcal{L}}$ respecto de cada parámetro es la diferencia centrada de la derivada de la energía en los dos equilibrios perturbados, promediada sobre el lote.
+  \item \emph{Actualización.} Se suma a cada parámetro el paso de descenso $-\eta$ por ese gradiente.
+\end{enumerate}
+
+Sustituyendo $\partial E/\partial K_{ij}=-\cos(\theta_{i}-\theta_{j})$ y $\partial E/\partial b_{i}=-\cos\theta_{i}$, la regla que se ejecutó es
+\begin{align}
+    \Delta K_{ij} &= \frac{\eta}{2\beta}\,\frac{1}{B}\sum_{n=1}^{B}\Bigl[\cos\bigl(\theta_{i}^{+\beta}-\theta_{j}^{+\beta}\bigr)-\cos\bigl(\theta_{i}^{-\beta}-\theta_{j}^{-\beta}\bigr)\Bigr],
+    \label{eq:c6-regla-K}\\
+    \Delta b_{i} &= \frac{\eta}{2\beta}\,\frac{1}{B}\sum_{n=1}^{B}\Bigl[\cos\theta_{i}^{+\beta}-\cos\theta_{i}^{-\beta}\Bigr],
+    \label{eq:c6-regla-b}
+\end{align}
+donde todas las fases corresponden a la muestra $n$ y, si uno de los extremos de la arista es una entrada, su fase es la misma en ambas fases perturbadas. Es la versión simétrica de \eqref{eq:regla-K}--\eqref{eq:regla-b} y conserva la localidad: cada parámetro se actualiza con las fases de los dos osciladores que conecta. El sesgo del estimador respecto del gradiente exacto pasa de $O(\beta)$ a $O(\beta^{2})$, a cambio de una relajación adicional por época. Con los valores por defecto, una época cuesta $60+2\cdot 30=120$ pasos de Runge--Kutta de cuarto orden (RK4) sobre todo el lote, es decir, 480 evaluaciones del campo vectorial.
+
+La conectividad entra en la regla mediante una máscara. Los pesos se almacenan en bloques densos de dimensión fija, uno por cada clase de arista (entrada--oculta, entrada--salida, oculta--salida y, opcionalmente, oculta--oculta y salida--salida, estos dos simétricos y de diagonal nula). Cada bloque tiene una máscara booleana $m_{ij}\in\{0,1\}$ que multiplica al peso en el campo vectorial y al paso de actualización,
+\begin{equation}
+    K_{ij}\leftarrow K_{ij}+m_{ij}\,\Delta K_{ij},
+    \label{eq:c6-mascara}
+\end{equation}
+y se aplica también a los valores iniciales. Un peso enmascarado parte de cero y no puede apartarse de él, de modo que una arista ausente queda exactamente desconectada sin recurrir a matrices de dimensión variable. Los sesgos no se enmascaran: todo oscilador libre conserva su acoplamiento con la referencia.
+
+\subsubsection{Costo, codificación y lectura}
+\label{sec:c6-lectura}
+
+Las entradas se codifican como fases según la sección~\ref{subsec:codificacion}. Con una sola salida la clase es $1$ si $\cos\theta_{O}^{0}<0$, y la fase objetivo es $0$ o $\pi$. Con $M$ clases hay $M$ osciladores de salida; el objetivo es $0$ para el oscilador de la clase verdadera y $\pi$ para los demás, y se predice la clase de mayor $\cos\theta_{k}^{0}$. El costo de entrenamiento es \eqref{eq:costo-osciladores}, la suma sobre todas las salidas de $1-\cos(\theta_{k}-y_{k})$. El costo y la exactitud que se registran durante el entrenamiento se evalúan sobre el equilibrio libre antes de aplicar la actualización de esa época, de modo que corresponden al estado previo de los parámetros. La exactitud de prueba se mide aparte, relajando la fase libre con los parámetros finales sobre datos no vistos.
+
+\subsubsection{Esquinas degeneradas del toro}
+\label{sec:c6-integracion}
+
+El estado inicial de la fase libre no es cero: las fases ocultas parten de $0{,}1$ y las de salida de $-0{,}1$. Con entradas exactamente iguales a $0$ o $\pi$, como en XOR, todo estado con fases múltiplos de $\pi$ anula todos los términos $\sin(\theta_{j}-\theta_{i})$, y $\btheta_{F}=0$ es estacionario para cualquier valor de los pesos. Lo mismo vale para cada esquina de $\{0,\pi\}^{M_{F}}$. En una esquina, además, la fuerza de perturbación $\beta\sin(\theta_{k}-y_{k})$ se anula porque el objetivo también es $0$ o $\pi$, y la regla \eqref{eq:c6-regla-K} entrega una actualización nula aunque la predicción sea errónea. El desplazamiento inicial evita partir de una esquina, pero no impide converger a una esquina estable; cómo se maneja esto en la práctica (varias semillas de inicialización, selección por costo de entrenamiento) se describe en la sección~\ref{subsec:c4-semillas}.
+
+\subsubsection{Descenso con EP}
+\label{sec:c6-descenso}
+
+El procedimiento de esta sección es un descenso de gradiente de lote completo con paso constante sobre \eqref{eq:c6-perdida-media}, cuyo gradiente se estima con EP. No hay minilotes, momento, decaimiento de pesos ni variación de $\eta$ o $\beta$ durante una corrida. El paso efectivo sobre la pérdida es $\eta$, pero el gradiente se estima dividiendo por $2\beta$, de modo que $\eta$ y $\beta$ no se eligen de forma independiente: reducir $\beta$ sin reducir el ruido de integración amplifica ese ruido en $1/\beta$ (limitación~4 de la sección~\ref{sec:limitaciones}). El momento, Adam \cite{kingma2014} y el recocido de $\beta$ son extensiones posibles que no se ejecutaron.
+
+Los pesos y sesgos se inicializan con distribución normal de media cero y desviación típica $s$ (tabla~\ref{tab:c6-hiperparametros}). Las aristas entrada--salida pueden excluirse del modelo, de modo que toda influencia de la entrada pase por la capa oculta; en ese caso el bloque queda en cero y no se entrena. Esto se usó en la ablación que aísla el aporte de la vía directa.
+
+La regla de actualización no distingue entre aristas presentes y ausentes; la máscara \eqref{eq:c6-mascara} mantiene inmóviles a las segundas. El mismo código entrena así la red totalmente conectada y cualquiera de sus subgrafos, lo que aprovecha la búsqueda de topología de la sección~\ref{sec:c6-topologia}.
+
+\subsubsection{Niveles de fidelidad en la búsqueda de arquitectura}
+\label{sec:c6-fidelidad-ejecucion}
+
+El costo de evaluar una arquitectura con el procedimiento anterior es proporcional al producto del número de épocas, de muestras, de pasos de integración y de aristas, y domina el costo de la búsqueda de la sección~\ref{sec:c6-topologia}. Para acotarlo se ejecutaron tres niveles de fidelidad (tabla~\ref{tab:c6-fidelidad}), que reducen épocas, muestras y pasos de integración a cambio de una estimación más ruidosa de $J(a)$.
+
+\begin{table}[t]
+\centering
+\caption{Niveles de fidelidad usados en la búsqueda de arquitectura. Todos usan la fase libre de $8$ unidades y las perturbadas de $4$, con $\eta=0{,}5$ y $\beta=0{,}2$. El peso es el costo relativo con que se descuenta del presupuesto de evaluaciones.}
+\label{tab:c6-fidelidad}
+\begin{tabular}{lrrrrr}
+\toprule
+Nivel & Épocas & Muestras & Pasos libre & Pasos perturbada & Peso\\
+\midrule
+Rápida & $1$ & $16$ & $15$ & $8$ & $0{,}25$\\
+Estándar & $5$ & $64$ & $40$ & $20$ & $1$\\
+Completa & $20$ & todas & $60$ & $30$ & $4$\\
+\bottomrule
+\end{tabular}
+\end{table}
 
 % ============================================================
 \subsection{Ablaciones y correspondencia con los experimentos}
@@ -314,7 +428,7 @@ igual a \eqref{eq:energia}, y $\dot\theta=\omega-\nabla E$. El método \texttt{e
 \subsection{Integradores y elección del backend}
 \label{sec:c5-integradores}
 
-Se consideraron tres alternativas. CasADi con el integrador CVODES de SUNDIALS \cite{hindmarsh2005sundials} es un método multipaso adaptativo (BDF o Adams) que opera sobre la construcción simbólica del campo y da, sin costo adicional, jacobianos y gradientes exactos por diferenciación algorítmica del mismo grafo. La función \texttt{solve\_ivp} de scipy \cite{virtanen2020} ofrece RK45 (explícito), Radau (implícito) y LSODA (con cambio automático entre Adams y BDF). diffrax, sobre JAX \cite{kidger2021,bradbury2018jax}, aporta el par de Dormand y Prince de orden cinco \cite{dormand1980} con control de paso PID y compilación JIT. Además se usa un Runge--Kutta clásico de paso fijo, que no es candidato a integrador general sino herramienta de análisis (sección~\ref{sec:c5-paso}) y paso básico del entrenamiento.
+Se consideraron tres alternativas. CasADi con el integrador CVODES de SUNDIALS \cite{hindmarsh2005sundials} es un método multipaso adaptativo (BDF o Adams) que opera sobre la construcción simbólica del campo y da, sin costo adicional, jacobianos y gradientes exactos por diferenciación algorítmica del mismo grafo. La función \texttt{solve\_ivp} de scipy \cite{virtanen2020} ofrece RK45 (explícito), Radau (implícito) y LSODA (con cambio automático entre Adams y BDF). diffrax, sobre JAX \cite{kidger2021,bradbury2018jax}, aporta el par de Dormand y Prince de orden cinco \cite{dormand1980} con control de paso PID y compilación JIT. Además se usa un Runge--Kutta clásico de paso fijo, que no es candidato a integrador general sino herramienta de análisis (sección~\ref{sec:c5-paso}) y paso básico del entrenamiento: la relajación de \texttt{general\_ep} lo usa escrito en NumPy, vectorizado sobre las muestras del lote, sin JAX ni diferenciación automática (por defecto, fase libre de $8$ unidades en $60$ pasos y cada fase perturbada de $4$ en $30$, sección~\ref{sec:c6-ep}). El módulo \texttt{jax\_models}, en cambio, no interviene en el entrenamiento: contiene solo el campo de Kuramoto en JAX usado en la prueba comparativa de esta sección, sin que se haya implementado entrenamiento por diferenciación automática a través del integrador.
 
 La biblioteca adopta CasADi/CVODES como integrador por defecto y scipy como segundo integrador de primera clase, ambos con tolerancias $\mathrm{rtol}=10^{-8}$ y $\mathrm{atol}=10^{-10}$. CasADi se eligió por la diferenciación exacta, que aprovechan el análisis del paso y la derivada de la energía; scipy, porque permite validar la integración de forma independiente y es la única vía para obtener la sucesión de pasos aceptados, que CVODES no expone en la interfaz de Python de CasADi. Para que ambos resuelvan la misma ecuación, el backend de scipy no reimplementa el campo: evalúa la función de CasADi en cada paso, y el Runge--Kutta de paso fijo hace lo propio. La ecuación documentada y la resuelta no pueden divergir, a costa del despacho de CasADi en cada evaluación. diffrax no es un backend de \texttt{solve}: se mantiene una reimplementación independiente solo para la prueba comparativa, porque mantener dos versiones de cada modelo se juzgó una carga mayor que el beneficio.
 

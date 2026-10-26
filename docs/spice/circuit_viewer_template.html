@@ -49,10 +49,14 @@
 <div class="tabs">
   <div class="tab active" data-tab="xor">XOR</div>
   <div class="tab" data-tab="iris">Iris</div>
+  <div class="tab" data-tab="and">AND</div>
+  <div class="tab" data-tab="or">OR</div>
 </div>
 <main>
   <div class="panel active" id="panel-xor"></div>
   <div class="panel" id="panel-iris"></div>
+  <div class="panel" id="panel-and"></div>
+  <div class="panel" id="panel-or"></div>
 </main>
 
 <script id="circuit-data" type="application/json">__CIRCUIT_DATA__</script>
@@ -175,6 +179,8 @@ function renderPanel(key, d) {
 
 renderPanel('xor', DATA.xor);
 renderPanel('iris', DATA.iris);
+renderPanel('and', DATA.and);
+renderPanel('or', DATA.or);
 
 document.querySelectorAll('.tab').forEach(tab => {
   tab.addEventListener('click', () => {

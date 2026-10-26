@@ -90,7 +90,7 @@ def load_iris():
     return {"Xtr": Xtr, "ytr": ytr, "Xte": Xte, "yte": yte}
 
 
-def load_mnist(n_classes: int, n_per_class: int, test_size: float = 0.2):
+def load_mnist(n_classes: int, n_per_class: int, test_size: float = 0.2, n_components: int = 30):
     from sklearn.datasets import fetch_openml
     from sklearn.decomposition import PCA
     from sklearn.model_selection import train_test_split
@@ -101,7 +101,7 @@ def load_mnist(n_classes: int, n_per_class: int, test_size: float = 0.2):
     Xtr_raw, Xte_raw, ytr, yte = train_test_split(
         X5, y5, test_size=test_size, random_state=0, stratify=y5
     )
-    pca = PCA(n_components=30, whiten=True, random_state=0).fit(Xtr_raw)
+    pca = PCA(n_components=n_components, whiten=True, random_state=0).fit(Xtr_raw)
     Ztr, Zte = pca.transform(Xtr_raw), pca.transform(Xte_raw)
     lo, hi = np.percentile(Ztr, 2, axis=0), np.percentile(Ztr, 98, axis=0)
     Xtr, Xte = to_phase_robust(Ztr, lo, hi), to_phase_robust(Zte, lo, hi)
@@ -126,9 +126,9 @@ def build_configs() -> dict[str, ProblemConfig]:
             n_seeds=5, data=load_mnist(5, 300),
         ),
         "mnist10": ProblemConfig(
-            name="mnist10", n_in=30, n_h=20, n_out=10, eta=1.2, beta=0.3, epochs=60,
+            name="mnist10", n_in=100, n_h=35, n_out=10, eta=1.2, beta=0.3, epochs=60,
             t_free=(0.0, 8.0), t_nudge=(0.0, 4.0), steps_free=60, steps_nudge=30,
-            n_seeds=5, data=load_mnist(10, 300),
+            n_seeds=5, data=load_mnist(10, 300, n_components=100),
         ),
     }
 

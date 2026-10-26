@@ -23,6 +23,7 @@ import numpy as np
 sys.path.insert(0, ".")
 import gen_falstad as gx
 import gen_falstad_iris as gi
+import gen_falstad_mnist as gm
 
 
 def source_impedances(comps):
@@ -129,6 +130,53 @@ def iris_report():
     }
 
 
+def bool_report(funcion: str):
+    """Misma arquitectura 2/1/1 con sesgo y conexion directa que XOR, pero con
+    los pesos de train_bool_hw.py para AND/OR -- comparte el circuito NIC con
+    gen_falstad_mnist.components_mnist, que generaliza gen_falstad.components
+    a n_h/n_out arbitrario."""
+    P = dict(np.load(f"bool_{funcion.lower()}_weights_hw.npz"))
+    Z0 = math.sqrt(gx.L / gx.C)
+    g1 = (gx.RA / gx.RB) / gx.RF
+    ru = gm.ru_for(P)
+    theta0 = [0.0, 0.0]
+    comps, _, _ = gm.components_mnist(P, theta0, 2, 1, 1, ru)
+    zs = source_impedances(comps)
+    resistors = [{"name": n, "nodes": ns, "ohm": p} for (t, n, ns, p) in comps if t == "R"]
+    nodes = [
+        {"id": "REF", "kind": "fuente", "label": "REF"},
+        {"id": "I1", "kind": "fuente", "label": "x₁"},
+        {"id": "I2", "kind": "fuente", "label": "x₂"},
+        {"id": "H1", "kind": "oculto", "label": "h"},
+        {"id": "O1", "kind": "salida", "label": "o"},
+    ]
+    edges = []
+    for i in range(2):
+        K = float(P["W_ih"][i, 0])
+        edges.append({"src": f"I{i+1}", "dst": "H1", "K": K, "ohm": ru / abs(K)})
+        K = float(P["W_io"][i, 0])
+        edges.append({"src": f"I{i+1}", "dst": "O1", "K": K, "ohm": ru / abs(K)})
+    K = float(P["b_h"][0])
+    edges.append({"src": "REF", "dst": "H1", "K": K, "ohm": ru / abs(K)})
+    K = float(P["b_o"][0])
+    edges.append({"src": "REF", "dst": "O1", "K": K, "ohm": ru / abs(K)})
+    K = float(P["W_ho"][0, 0])
+    edges.append({"src": "H1", "dst": "O1", "K": K, "ohm": ru / abs(K)})
+    patrones = {f"{x1}{x2}": int(y) for (x1, x2), y in zip([(0, 0), (0, 1), (1, 0), (1, 1)], P["y"])}
+    return {
+        "tanque": {"L_H": gx.L, "C_F": gx.C, "Z0_ohm": Z0, "f0_nominal_hz": 1 / (2 * math.pi * math.sqrt(gx.L * gx.C))},
+        "nic": {"RF_ohm": gx.RF, "RA_ohm": gx.RA, "RB_ohm": gx.RB, "g1_S": g1, "eps": g1 * Z0, "VMAX_V": gx.VMAX},
+        "RU_ohm": ru, "RINV_ohm": gx.RINV,
+        "pesos": {k: P[k].tolist() for k in ("W_ih", "W_io", "W_ho", "b_h", "b_o")},
+        "grafo": {"nodos": nodes, "aristas": edges},
+        "resistores": resistors,
+        "impedancia_por_fuente_ohm": zs,
+        "patrones": patrones,
+        "exactitud_software": float(P["acc"]),
+    }
+
+
 if __name__ == "__main__":
-    data = {"xor": xor_report(), "iris": iris_report()}
+    data = {"xor": xor_report(), "iris": iris_report(),
+            "and": bool_report("AND"), "or": bool_report("OR")}
     print(json.dumps(data, indent=2))

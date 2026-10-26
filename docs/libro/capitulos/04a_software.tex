@@ -283,30 +283,30 @@ Se midió además el efecto conjunto de la amortiguación y del ruido de fase, c
 \label{sec:c7-booleanas}
 % ============================================================
 
-La red de XOR (dos entradas, una oculta, una salida, con sesgo y conexión directa; siete parámetros) puede, en principio, representar más de una función lógica. Se la entrenó desde cero para cada una de las $2^{2^2}=16$ funciones booleanas de dos entradas, con cinco semillas por función y por nivel de ruido, sumando a las fases de entrada un error uniforme en $[-\sigma,\sigma]$ con $\sigma\in\{0;0{,}1;0{,}3;0{,}5\}$ rad, tanto en el entrenamiento como en la evaluación (sobre $40$ presentaciones con ruido nuevo). Se informan tres criterios: la exactitud de la mejor semilla, que es optimista; la exactitud media entre semillas; y la tasa de éxito, la fracción de semillas con exactitud de al menos $0{,}99$ (tabla~\ref{tab:c7-booleanas}).
+La red de XOR (dos entradas, una oculta, una salida, con sesgo y conexión directa; siete parámetros) puede, en principio, representar más de una función lógica. Se la entrenó desde cero para cada una de las $2^{2^2}=16$ funciones booleanas de dos entradas, con treinta semillas por función y por nivel de ruido, sumando a las fases de entrada un error uniforme en $[-\sigma,\sigma]$ con $\sigma\in\{0;0{,}1;0{,}3;0{,}5\}$ rad, tanto en el entrenamiento como en la evaluación (sobre $40$ presentaciones con ruido nuevo). Una corrida preliminar con cinco semillas (\texttt{notebooks/actividad\_7\_2\_robustez\_y\_capacidad.ipynb}) había dejado a XNOR sin exactitud perfecta en ningún nivel de ruido; con treinta semillas (\texttt{booleanas\_mas\_semillas.py}) sí la alcanza, lo que muestra que cinco semillas eran insuficientes para esa función en particular, no una limitación de la arquitectura. Se informan tres criterios: la exactitud de la mejor semilla, que es optimista; la exactitud media entre semillas; y la tasa de éxito, la fracción de semillas con exactitud de al menos $0{,}99$ (tabla~\ref{tab:c7-booleanas}).
 
 \begin{table}[t]
 \centering
-\caption{Las $16$ funciones booleanas de dos entradas con ruido de codificación $\sigma$: promedio sobre las funciones de la exactitud de la mejor semilla, de la exactitud media entre las cinco semillas y de la tasa de éxito (fracción de semillas con exactitud $\geq0{,}99$); y tasa de éxito de XOR y XNOR. Los valores por función están en la sección~\ref{ap:resultados}.}
+\caption{Las $16$ funciones booleanas de dos entradas con ruido de codificación $\sigma$, con treinta semillas por función: promedio sobre las funciones de la exactitud de la mejor semilla, de la exactitud media entre las treinta semillas y de la tasa de éxito (fracción de semillas con exactitud $\geq0{,}99$); y tasa de éxito de XOR y XNOR. Los valores por función están en la sección~\ref{ap:resultados}.}
 \label{tab:c7-booleanas}
 \begin{tabular}{ccccrr}
 \toprule
 $\sigma$ (rad) & Mejor semilla & Media & Tasa de éxito & XOR & XNOR \\
 \midrule
-$0$      & $0{,}984$ & $0{,}812$ & $0{,}425$ & $1/5$ & $0/5$ \\
-$0{,}1$  & $0{,}984$ & $0{,}843$ & $0{,}500$ & $0/5$ & $1/5$ \\
-$0{,}3$  & $0{,}969$ & $0{,}908$ & $0{,}700$ & $0/5$ & $0/5$ \\
-$0{,}5$  & $0{,}969$ & $0{,}921$ & $0{,}713$ & $0/5$ & $0/5$ \\
+$0$      & $1{,}000$ & $0{,}777$ & $0{,}377$ & $1/30$ & $1/30$ \\
+$0{,}1$  & $1{,}000$ & $0{,}846$ & $0{,}512$ & $2/30$ & $2/30$ \\
+$0{,}3$  & $0{,}982$ & $0{,}921$ & $0{,}704$ & $0/30$ & $0/30$ \\
+$0{,}5$  & $0{,}984$ & $0{,}933$ & $0{,}748$ & $1/30$ & $0/30$ \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-Sin ruido, la mejor semilla aprendió $15$ de las $16$ funciones con exactitud $1{,}00$; la excepción fue XNOR, con $0{,}75$. La media y la tasa de éxito dan otra imagen: sin ruido, una semilla alcanzó exactitud completa en menos de la mitad de los casos ($0{,}425$ de las combinaciones de función y semilla), y ni siquiera las funciones constantes se aprendieron de manera confiable (cuatro de cinco semillas para la constante $0$ y tres de cinco para la constante $1$). Con la mejor semilla, XOR y XNOR son las únicas funciones que quedaron por debajo de $0{,}99$ en algún nivel de ruido, y en XOR con $\sigma>0$ ninguna semilla pasó de $0{,}75$. El ruido de codificación elevó la tasa de éxito media de $0{,}425$ a $0{,}713$, efecto inesperado en una imperfección. Es compatible con que la perturbación saque a la relajación de las esquinas estacionarias de $\{0,\pi\}^2$ (sección~\ref{subsec:c7-xor-ep}), pero no hubo un control que aísle esa causa. La figura~\ref{fig:c7-booleanas} da la tasa de éxito por función.
+Sin ruido, la mejor semilla aprendió las $16$ funciones con exactitud $1{,}00$. La media y la tasa de éxito dan otra imagen: sin ruido, una semilla alcanzó exactitud completa en poco más de un tercio de los casos ($0{,}377$ de las combinaciones de función y semilla), y la tasa de éxito individual por función es baja incluso para las más simples (tabla completa en la sección~\ref{ap:resultados}). Con la mejor semilla, XOR y XNOR son, junto con NAND y NOR en algún nivel, las funciones con tasa de éxito más baja; XOR y XNOR no superan $3/30$ semillas exitosas en ningún nivel de ruido ensayado, el síntoma más visible de que ambas requieren evitar las esquinas estacionarias degeneradas de $\{0,\pi\}^2$ (sección~\ref{subsec:c7-xor-ep}). El ruido de codificación elevó la tasa de éxito media de $0{,}377$ a $0{,}748$, efecto inesperado en una imperfección. Es compatible con que la perturbación saque a la relajación de esas esquinas estacionarias, pero no hubo un control que aísle esa causa. La figura~\ref{fig:c7-booleanas} da la tasa de éxito por función.
 
 \begin{figure}[t]
 \centering
 \includegraphics[width=0.62\textwidth]{figuras/fig_07_booleanas_mapa.png}
-\caption{Tasa de éxito por función booleana (etiquetada con su nombre y su tabla de verdad en el orden $(0,0),(0,1),(1,0),(1,1)$) y por nivel de ruido de codificación $\sigma$: número de semillas, de cinco, con exactitud $\geq0{,}99$ tras el reentrenamiento completo. $x_1$ y $x_2$ son las entradas.}
+\caption{Tasa de éxito por función booleana (etiquetada con su nombre y su tabla de verdad en el orden $(0,0),(0,1),(1,0),(1,1)$) y por nivel de ruido de codificación $\sigma$: número de semillas, de treinta, con exactitud $\geq0{,}99$ tras el reentrenamiento completo. $x_1$ y $x_2$ son las entradas.}
 \label{fig:c7-booleanas}
 \end{figure}
 
@@ -360,7 +360,7 @@ Las cifras de Iris de esta sección no son comparables con las de la sección~\r
 
 EP entrenó redes de osciladores por encima del azar en los tres problemas, con resultados que decaen al aumentar la dificultad. En XOR, la solución explícita con sesgo tuvo márgenes de energía positivos y la dinámica llegó a ella; la construcción sin sesgo no lo resolvió, en acuerdo con la proposición~\ref{prop:c4-imposibilidad}. Desde pesos aleatorios, la tasa de éxito fue de $2$ de $12$ semillas con conexión directa y de $0$ de $12$ sin ella; con cuatro ocultas y sin conexión directa fue de $3$ de $8$, frente a $8$ de $8$ de la retropropagación. Iris alcanzó $0{,}921$ en prueba y MNIST-5 entre $0{,}737$ y $0{,}880$ según el número de componentes, con un colapso de la clase del dígito $3$; MNIST-10 quedó en $0{,}26$, sin que la tasa de aprendizaje lo explicara. La conexión directa entrada--salida mejoró la exactitud en los cuatro problemas.
 
-La búsqueda de topología no halló una subred competitiva con la red completa entrenada con la receta larga, aunque superó a la red completa con la receta corta. La solución explícita de XOR toleró un desajuste de frecuencia de $0{,}271\,\kappa$ y un error de fase de entrada de unos $15^{\circ}$ con exactitud mínima de $0{,}99$ ($\kappa=1$); la amortiguación no cambió los equilibrios. La red mínima aprendió $15$ de las $16$ funciones booleanas con su mejor semilla, pero con una tasa de éxito por semilla menor a la mitad sin ruido. La jerarquía local no mejoró a la red plana y la restricción de no negatividad empeoró el entrenamiento de Iris y de XOR. Casi todas las cifras provienen de una semilla y una partición, salvedad que la sección~\ref{cap:discusion} mantiene.
+La búsqueda de topología no halló una subred competitiva con la red completa entrenada con la receta larga, aunque superó a la red completa con la receta corta. La solución explícita de XOR toleró un desajuste de frecuencia de $0{,}271\,\kappa$ y un error de fase de entrada de unos $15^{\circ}$ con exactitud mínima de $0{,}99$ ($\kappa=1$); la amortiguación no cambió los equilibrios. La red mínima aprendió las $16$ funciones booleanas con su mejor semilla, pero con una tasa de éxito por semilla menor a la mitad sin ruido. La jerarquía local no mejoró a la red plana y la restricción de no negatividad empeoró el entrenamiento de Iris y de XOR. Casi todas las cifras provienen de una semilla y una partición, salvedad que la sección~\ref{cap:discusion} mantiene.
 
 \subsection{Sustrato RLC: validación simulada}
 \label{sec:rlc-resultados}
