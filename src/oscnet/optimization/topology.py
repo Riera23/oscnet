@@ -63,6 +63,9 @@ class TopologySpec:
     n_out: int
     edges: tuple[Edge, ...] = field(init=False, repr=False, compare=False)
     block_slices: dict[str, tuple[int, int]] = field(init=False, repr=False, compare=False)
+    # Conexiones salida-salida en E_max. Por defecto True (comportamiento original);
+    # en las redes del trabajo se fijan en False (no se permiten O-O).
+    con_oo: bool = True
 
     def __post_init__(self) -> None:
         edges: list[Edge] = []
@@ -79,7 +82,7 @@ class TopologySpec:
         block("HH", (((("H", i), ("H", j))) for i, j in combinations(range(self.n_h), 2)))
         block("IH", ((("I", i), ("H", h)) for i in range(self.n_in) for h in range(self.n_h)))
         block("HO", ((("H", h), ("O", o)) for h in range(self.n_h) for o in range(self.n_out)))
-        block("OO", (((("O", i), ("O", j))) for i, j in combinations(range(self.n_out), 2)))
+        block("OO", (((("O", i), ("O", j))) for i, j in combinations(range(self.n_out), 2)) if self.con_oo else ())
         block("IO", ((("I", i), ("O", o)) for i in range(self.n_in) for o in range(self.n_out)))
 
         object.__setattr__(self, "edges", tuple(edges))
@@ -123,9 +126,9 @@ def _canon(e: Edge) -> Edge:
     return (a, b) if a <= b else (b, a)
 
 
-def build_emax(n_in: int, n_h: int, n_out: int) -> TopologySpec:
-    """Convenience constructor; see ``TopologySpec``."""
-    return TopologySpec(n_in=n_in, n_h=n_h, n_out=n_out)
+def build_emax(n_in: int, n_h: int, n_out: int, con_oo: bool = True) -> TopologySpec:
+    """Convenience constructor; see ``TopologySpec``. ``con_oo=False`` quita las aristas salida-salida."""
+    return TopologySpec(n_in=n_in, n_h=n_h, n_out=n_out, con_oo=con_oo)
 
 
 # ---------------------------------------------------------------------------

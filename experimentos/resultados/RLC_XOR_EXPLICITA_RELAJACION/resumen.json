@@ -1,0 +1,152 @@
+{
+ "configuracion": {
+  "x0_equilibrios": [
+   0.05,
+   -0.05
+  ],
+  "t_span_equilibrios": [
+   0,
+   60
+  ],
+  "x0_energia": [
+   0.3,
+   -0.2
+  ],
+  "t_span_energia": [
+   0,
+   25
+  ]
+ },
+ "equilibrios_por_kappa": [
+  {
+   "kappa": 0.5,
+   "equilibrios": [
+    {
+     "patron": [
+      0,
+      0
+     ],
+     "theta3": 2.7185231226719895e-06,
+     "theta4": -7.749918249995948e-06,
+     "decodifica_bien": true
+    },
+    {
+     "patron": [
+      0,
+      1
+     ],
+     "theta3": 0.2095266325710106,
+     "theta4": -2.724394681618876,
+     "decodifica_bien": true
+    },
+    {
+     "patron": [
+      1,
+      0
+     ],
+     "theta3": 0.20952663257100995,
+     "theta4": -2.7243946816188775,
+     "decodifica_bien": true
+    },
+    {
+     "patron": [
+      1,
+      1
+     ],
+     "theta3": 3.141536846400384,
+     "theta4": -0.0001590940786159766,
+     "decodifica_bien": true
+    }
+   ]
+  },
+  {
+   "kappa": 1.0,
+   "equilibrios": [
+    {
+     "patron": [
+      0,
+      0
+     ],
+     "theta3": 3.4930736225096486e-10,
+     "theta4": -1.00310441758233e-09,
+     "decodifica_bien": true
+    },
+    {
+     "patron": [
+      0,
+      1
+     ],
+     "theta3": 0.1465570726309539,
+     "theta4": -2.8491106768307146,
+     "decodifica_bien": true
+    },
+    {
+     "patron": [
+      1,
+      0
+     ],
+     "theta3": 0.14655707263095397,
+     "theta4": -2.849110676830714,
+     "decodifica_bien": true
+    },
+    {
+     "patron": [
+      1,
+      1
+     ],
+     "theta3": 3.1415926463832466,
+     "theta4": -2.0579659318206442e-08,
+     "decodifica_bien": true
+    }
+   ]
+  },
+  {
+   "kappa": 2.0,
+   "equilibrios": [
+    {
+     "patron": [
+      0,
+      0
+     ],
+     "theta3": -1.144791966321095e-12,
+     "theta4": -4.015901666059295e-13,
+     "decodifica_bien": true
+    },
+    {
+     "patron": [
+      0,
+      1
+     ],
+     "theta3": 0.1029569460703302,
+     "theta4": -2.9358974742451553,
+     "decodifica_bien": true
+    },
+    {
+     "patron": [
+      1,
+      0
+     ],
+     "theta3": 0.10295694607033021,
+     "theta4": -2.9358974742451553,
+     "decodifica_bien": true
+    },
+    {
+     "patron": [
+      1,
+      1
+     ],
+     "theta3": 3.141592653592382,
+     "theta4": -9.085080432959199e-13,
+     "decodifica_bien": true
+    }
+   ]
+  }
+ ],
+ "energia_patron_1_0": {
+  "max_dE": -6.630864803902625e-06,
+  "dE_menor_igual_1e9": true,
+  "E_inicial": -1.1355744323117083,
+  "E_final": -2.9986912115845543,
+  "theta4_final": -2.6884826675699327
+ }
+}

@@ -1,0 +1,2 @@
+FIN {"nombre": "robustez", "seed": 3, "acc_test": 1.0}
+EVAL {"seed": 3, "acc_train_pesos": 1.0, "acc_test_pesos": 1.0, "acc_test_final_json": 1.0, "robustez_acc": {"0.0": 1.0, "0.1": 1.0, "0.3": 1.0, "0.5": 1.0}}

@@ -1,0 +1,47 @@
+{
+ "configuracion": {
+  "kappa": 1.0,
+  "sigma": 0.15,
+  "repeticiones_por_patron": 80,
+  "gammas": [
+   0.3,
+   1.0,
+   3.0,
+   8.0
+  ],
+  "semilla_rng": 3,
+  "rng_secuencial_compartido_entre_gammas": true,
+  "t_span": [
+   0,
+   40
+  ],
+  "h": 0.01,
+  "m": 1.0
+ },
+ "resultados": [
+  {
+   "gamma": 0.3,
+   "correctas": 320,
+   "total": 320,
+   "exactitud": 1.0
+  },
+  {
+   "gamma": 1.0,
+   "correctas": 320,
+   "total": 320,
+   "exactitud": 1.0
+  },
+  {
+   "gamma": 3.0,
+   "correctas": 320,
+   "total": 320,
+   "exactitud": 1.0
+  },
+  {
+   "gamma": 8.0,
+   "correctas": 310,
+   "total": 320,
+   "exactitud": 0.96875
+  }
+ ]
+}

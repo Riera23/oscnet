@@ -1,0 +1,225 @@
+{
+  "circuito": "XOR",
+  "arranque": "software",
+  "T_libre_T_perturbada": [
+    12.0,
+    6.0
+  ],
+  "paso_tran": "10u",
+  "tstop_s": 3.0,
+  "metodo_ngspice": "gear",
+  "R_U_ohm": 2619.7701424927227,
+  "frecuencia_libre_hz": 1005.1724620163881,
+  "amplitud_libre_V": 2.47578863,
+  "frecuencia_nominal_hz": 1006.5842420897408,
+  "error_relativo_frecuencia": -0.0014025453750614511,
+  "componentes": {
+    "R_U_ohm": 2619.7701424927227,
+    "R_acople_min_ohm": 40.0,
+    "R_acople_max_ohm": 10000.0,
+    "n_resistencias": 18,
+    "C_tanque_F": 2.5e-05,
+    "L_tanque_H": 0.001,
+    "RF_ohm": 40.0,
+    "RA_ohm": 1000.0,
+    "RB_ohm": 1000.0,
+    "RINV_ohm": 10000.0,
+    "VMAX_V": 2.0,
+    "ganancia_opamp_modelo": 2000.0,
+    "VMAX_inversor_V": 20.0,
+    "ganancia_NIC_G": 2.0,
+    "g1_S": 0.025,
+    "amplitud_libre_V": 2.47578863,
+    "frecuencia_fuente_hz": 1005.1724620163881
+  },
+  "impedancia_fuentes": {
+    "n1": {
+      "R_paralelo_ohm": null,
+      "n_resistencias": 0
+    },
+    "n8": {
+      "R_paralelo_ohm": 817.118388688178,
+      "n_resistencias": 2
+    },
+    "n9": {
+      "R_paralelo_ohm": 891.592487398778,
+      "n_resistencias": 2
+    },
+    "n10": {
+      "R_paralelo_ohm": 902.2104815699887,
+      "n_resistencias": 2
+    }
+  },
+  "muestras_simuladas": [
+    0,
+    1,
+    2,
+    3
+  ],
+  "n_muestras_simuladas": 4,
+  "exactitud_circuito_sobre_muestras": 0.25,
+  "exactitud_modelo_fase_sobre_mismas": 1.0,
+  "acuerdo_circuito_modelo_sobre_muestras": 0.25,
+  "exactitud_modelo_fase_prueba_completa": 1.0,
+  "exactitud_modelo_fase_prueba_completa_T60": 1.0,
+  "exactitud_software_protocolo_final_json": 1.0,
+  "n_prueba_completa": 4,
+  "muestras": [
+    {
+      "idx": 0,
+      "clase_real": 0,
+      "fases_circuito_rad": [
+        -2.5413
+      ],
+      "fases_ocultas_circuito_rad": [
+        1.8882
+      ],
+      "fases_modelo_rad": [
+        -0.1744
+      ],
+      "fases_modelo_T60_rad": [
+        -0.0001
+      ],
+      "decodificacion_modelo_T60": 0,
+      "decodificacion_circuito": 1,
+      "decodificacion_modelo": 0,
+      "t_asentamiento_s": [
+        1.1882,
+        1.2883
+      ],
+      "amplitud_salida_V": [
+        2.1951,
+        2.3749
+      ],
+      "frecuencia_red_hz": 1005.17,
+      "frecuencia_tanques_hz": [
+        1005.17,
+        1005.17
+      ],
+      "dev_final_max_rad": 0.0007
+    },
+    {
+      "idx": 1,
+      "clase_real": 1,
+      "fases_circuito_rad": [
+        0.7577
+      ],
+      "fases_ocultas_circuito_rad": [
+        -0.8475
+      ],
+      "fases_modelo_rad": [
+        -3.0181
+      ],
+      "fases_modelo_T60_rad": [
+        -3.1416
+      ],
+      "decodificacion_modelo_T60": 1,
+      "decodificacion_circuito": 0,
+      "decodificacion_modelo": 1,
+      "t_asentamiento_s": [
+        0.8713,
+        1.3445
+      ],
+      "amplitud_salida_V": [
+        2.2237,
+        2.3617
+      ],
+      "frecuencia_red_hz": 1005.18,
+      "frecuencia_tanques_hz": [
+        1005.18,
+        1005.17
+      ],
+      "dev_final_max_rad": 0.0013
+    },
+    {
+      "idx": 2,
+      "clase_real": 1,
+      "fases_circuito_rad": [
+        2.8335
+      ],
+      "fases_ocultas_circuito_rad": [
+        3.0558
+      ],
+      "fases_modelo_rad": [
+        -3.0062
+      ],
+      "fases_modelo_T60_rad": [
+        -3.1416
+      ],
+      "decodificacion_modelo_T60": 1,
+      "decodificacion_circuito": 1,
+      "decodificacion_modelo": 1,
+      "t_asentamiento_s": [
+        2.8971,
+        2.999
+      ],
+      "amplitud_salida_V": [
+        2.3706,
+        2.3449
+      ],
+      "frecuencia_red_hz": 1005.32,
+      "frecuencia_tanques_hz": [
+        1005.32,
+        1004.34
+      ],
+      "dev_final_max_rad": 0.236
+    },
+    {
+      "idx": 3,
+      "clase_real": 0,
+      "fases_circuito_rad": [
+        -2.4135
+      ],
+      "fases_ocultas_circuito_rad": [
+        2.256
+      ],
+      "fases_modelo_rad": [
+        -0.0802
+      ],
+      "fases_modelo_T60_rad": [
+        -0.0
+      ],
+      "decodificacion_modelo_T60": 0,
+      "decodificacion_circuito": 1,
+      "decodificacion_modelo": 0,
+      "t_asentamiento_s": [
+        0.8917,
+        1.3555
+      ],
+      "amplitud_salida_V": [
+        2.2199,
+        2.3629
+      ],
+      "frecuencia_red_hz": 1005.17,
+      "frecuencia_tanques_hz": [
+        1005.17,
+        1005.17
+      ],
+      "dev_final_max_rad": 0.0008
+    }
+  ],
+  "n": 4,
+  "aciertos_circuito": 1,
+  "aciertos_modelo_mismas": 4,
+  "acuerdo_circuito_modelo": 1,
+  "tabla": "0110",
+  "pesos": "/home/bartolome-augusto-riera/Research/Coupled Oscillator Networks/oscnet/experimentos/resultados/NGSPICE_XOR/xor_ref_s3/pesos_final.npz",
+  "patrones": [
+    [
+      0,
+      0
+    ],
+    [
+      0,
+      1
+    ],
+    [
+      1,
+      0
+    ],
+    [
+      1,
+      1
+    ]
+  ]
+}

@@ -50,6 +50,19 @@ def components_iris(P, theta):
         else:
             comps.append(("R", f"Rho{k}a", [inverted("H"), O], R(K)))
             comps.append(("R", f"Rho{k}b", [inverted(O), "H"], R(K)))
+    W_oo = P.get("W_oo")
+    if W_oo is not None:
+        for k in range(3):
+            for l in range(k + 1, 3):
+                K = W_oo[k, l]
+                if abs(K) < 1e-12:
+                    continue
+                Ok, Ol = f"O{k+1}", f"O{l+1}"
+                if K > 0:
+                    comps.append(("R", f"Roo{k}{l}", [Ok, Ol], R(K)))
+                else:
+                    comps.append(("R", f"Roo{k}{l}a", [inverted(Ok), Ol], R(K)))
+                    comps.append(("R", f"Roo{k}{l}b", [inverted(Ol), Ok], R(K)))
     return comps
 
 def simulate(lines, tstop=0.8, init=None, a0=0.05):
@@ -78,10 +91,14 @@ if __name__ == "__main__":
     import os
     from concurrent.futures import ProcessPoolExecutor
     here = os.path.dirname(os.path.abspath(__file__))
-    Z = np.load(os.path.join(here, "iris_weights_hw.npz"))
+    Z = np.load(os.environ.get("IRIS_WEIGHTS", os.path.join(here, "iris_weights_hw.npz")))
     P = {k: Z[k] for k in ("W_ih", "W_io", "W_ho", "b_h", "b_o")}
+    if "W_oo" in Z.files:
+        P["W_oo"] = Z["W_oo"]
     g.FSRC, g.ASRC = g.free_run()
     print(f"oscilador libre: f = {g.FSRC:.2f} Hz, amplitud = {g.ASRC:.3f} V", flush=True)
+    if "W_oo" in Z.files:
+        P["W_oo"] = Z["W_oo"]
     Xte, yte = Z["Xte"], Z["yte"]
     names = ["setosa", "versicolor", "virginica"]
 

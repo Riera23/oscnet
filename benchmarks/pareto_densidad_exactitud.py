@@ -90,7 +90,7 @@ def load_iris():
     return {"Xtr": Xtr, "ytr": ytr, "Xte": Xte, "yte": yte}
 
 
-def load_mnist(n_classes: int, n_per_class: int, test_size: float = 0.2, n_components: int = 30):
+def load_mnist(n_classes: int, n_per_class: int, test_size: float = 0.2, n_components: int = 30, split_seed: int = 0):
     from sklearn.datasets import fetch_openml
     from sklearn.decomposition import PCA
     from sklearn.model_selection import train_test_split
@@ -99,13 +99,89 @@ def load_mnist(n_classes: int, n_per_class: int, test_size: float = 0.2, n_compo
     X_all, y_all = mnist.data.astype(float), mnist.target.astype(int)
     X5, y5 = stratified_subsample(X_all, y_all, range(n_classes), n_per_class, seed=0)
     Xtr_raw, Xte_raw, ytr, yte = train_test_split(
-        X5, y5, test_size=test_size, random_state=0, stratify=y5
+        X5, y5, test_size=test_size, random_state=split_seed, stratify=y5
     )
     pca = PCA(n_components=n_components, whiten=True, random_state=0).fit(Xtr_raw)
     Ztr, Zte = pca.transform(Xtr_raw), pca.transform(Xte_raw)
     lo, hi = np.percentile(Ztr, 2, axis=0), np.percentile(Ztr, 98, axis=0)
     Xtr, Xte = to_phase_robust(Ztr, lo, hi), to_phase_robust(Zte, lo, hi)
     return {"Xtr": Xtr, "ytr": ytr, "Xte": Xte, "yte": yte}
+
+
+def ventanas_4x4(X784: np.ndarray) -> np.ndarray:
+    """Intensidad media de cada ventana 4x4 con paso 2 sobre 28x28 (13x13 = 169 valores), en [0, 1]."""
+    img = X784.reshape(-1, 28, 28) / 255.0
+    out = np.empty((len(img), 13, 13))
+    for i in range(13):
+        for j in range(13):
+            out[:, i, j] = img[:, 2 * i:2 * i + 4, 2 * j:2 * j + 4].mean(axis=(1, 2))
+    return out.reshape(len(img), 169)
+
+
+def load_mnist_espacial(n_classes: int, n_per_class: int, test_size: float = 0.2, split_seed: int = 0):
+    """MNIST-5/10 con entradas espaciales: ventanas 4x4 solapadas, theta = pi * intensidad."""
+    from sklearn.datasets import fetch_openml
+    from sklearn.model_selection import train_test_split
+
+    mnist = fetch_openml("mnist_784", version=1, as_frame=False, cache=True)
+    X_all, y_all = mnist.data.astype(float), mnist.target.astype(int)
+    X5, y5 = stratified_subsample(X_all, y_all, range(n_classes), n_per_class, seed=0)
+    Xtr_raw, Xte_raw, ytr, yte = train_test_split(
+        X5, y5, test_size=test_size, random_state=split_seed, stratify=y5
+    )
+    Xtr, Xte = np.pi * ventanas_4x4(Xtr_raw), np.pi * ventanas_4x4(Xte_raw)
+    return {"Xtr": Xtr, "ytr": ytr, "Xte": Xte, "yte": yte}
+
+
+def mascara_local_3x3(n_in_grilla: int = 13, n_h_grilla: int = 6, ventana: int = 3, paso: int = 2) -> np.ndarray:
+    """Máscara (entradas x ocultas) de conexión local: cada oculta (a, b) recibe la ventana de 3x3 en (2a, 2b)."""
+    n_in = n_in_grilla * n_in_grilla
+    m = np.zeros((n_in, n_h_grilla * n_h_grilla), dtype=bool)
+    for a in range(n_h_grilla):
+        for b in range(n_h_grilla):
+            h = a * n_h_grilla + b
+            for r in range(paso * a, paso * a + ventana):
+                for c in range(paso * b, paso * b + ventana):
+                    m[r * n_in_grilla + c, h] = True
+    return m
+
+
+def mascaras_espaciales(tamanos, ventanas, pasos, n_out):
+    """Red espacial ordenada: capas de grilla cuadrada, cada unidad conectada a una ventana de la capa anterior.
+
+    tamanos = [lado de la entrada, lado capa oculta 1, ..., lado capa oculta L]
+    ventanas[l], pasos[l] = lado de la ventana y paso con que la capa l+1 mira a la capa l.
+    Solo hay conexiones entre capas consecutivas, ninguna dentro de una capa y no hay conexion
+    directa entrada-salida. Las salidas se conectan a todas las unidades de la ultima capa.
+    Verifica que cada capa cubra completamente a la anterior.
+    """
+    n_in = tamanos[0] ** 2
+    offs = np.cumsum([0] + [t ** 2 for t in tamanos[1:]])
+    n_h = int(offs[-1])
+    mih = np.zeros((n_in, n_h), dtype=bool)
+    mhh = np.zeros((n_h, n_h), dtype=bool)
+    for l in range(len(tamanos) - 1):
+        prev, act, w, s = tamanos[l], tamanos[l + 1], ventanas[l], pasos[l]
+        if (prev - w) % s != 0 or act != (prev - w) // s + 1:
+            raise ValueError(f"capa {l + 1}: la ventana {w} con paso {s} no cubre {prev}x{prev} o da {act}x{act}")
+        cubierto = np.zeros(prev * prev, dtype=bool)
+        for a in range(act):
+            for b in range(act):
+                u = offs[l] + a * act + b  # indice de la unidad en la capa l+1 (sin contar la entrada)
+                for r in range(s * a, s * a + w):
+                    for c in range(s * b, s * b + w):
+                        j = r * prev + c
+                        cubierto[j] = True
+                        if l == 0:
+                            mih[j, u] = True
+                        else:
+                            i = offs[l - 1] + j
+                            mhh[i, u] = mhh[u, i] = True
+        if not cubierto.all():
+            raise ValueError(f"capa {l + 1} deja {(~cubierto).sum()} unidades de la capa anterior afuera")
+    mho = np.zeros((n_h, n_out), dtype=bool)
+    mho[int(offs[-2]):int(offs[-1]), :] = True
+    return {"mask_ih": mih, "mask_hh": mhh, "mask_ho": mho}, n_h
 
 
 def build_configs() -> dict[str, ProblemConfig]:

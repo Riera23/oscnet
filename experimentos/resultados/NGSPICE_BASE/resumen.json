@@ -1,0 +1,305 @@
+{
+  "f0_nominal_hz": 1006.5842420897408,
+  "oscilador_aislado": {
+    "f_hz": 1005.1725382296634,
+    "amp_final_V": 2.4750709877639423,
+    "t_asent_1pct_s": 0.014,
+    "error_relativo_frecuencia": -0.0014024696603104092,
+    "L_H": 0.001,
+    "C_F": 2.5e-05,
+    "RF": 40.0,
+    "RA": 1000.0,
+    "RB": 1000.0,
+    "VMAX_V": 2.0,
+    "ganancia_modelo": 2000.0,
+    "f_free_run_gen_falstad_hz": 1005.1724620163881
+  },
+  "par_acoplado": [
+    {
+      "delta_rel": 0.005,
+      "L2_H": 0.000990074503106359,
+      "f1_hz": 1005.1725382296634,
+      "f2_hz": 1010.20135348039,
+      "dw_medido_rad_s": -31.596978095886413,
+      "dw_nominal_rad_s": 31.46544935490855,
+      "Kc_medido_rad_s": 15.798489047943207,
+      "Kc_pred_rad_s": 15.732724677454275,
+      "R_c_pred_ohm": 1265.9438468645067,
+      "R_bloqueo_max_ohm": 1268,
+      "R_desbloqueo_min_ohm": 1290,
+      "consistente_con_pred_tol_2pct": true,
+      "barrido": [
+        {
+          "R_ohm": 800,
+          "bloqueado": true,
+          "pendiente_fase_rad_s": -0.0,
+          "K_acople_rad_s_1_2CR": 25.0,
+          "2K_rad_s": 50.0,
+          "frecuencia_batido_medida_rad_s": null,
+          "frecuencia_batido_pred_rad_s": null,
+          "dphi_final_rad": -0.686,
+          "amplitud_minima_relativa": 0.986
+        },
+        {
+          "R_ohm": 1000,
+          "bloqueado": true,
+          "pendiente_fase_rad_s": 0.001,
+          "K_acople_rad_s_1_2CR": 20.0,
+          "2K_rad_s": 40.0,
+          "frecuencia_batido_medida_rad_s": null,
+          "frecuencia_batido_pred_rad_s": null,
+          "dphi_final_rad": -0.914,
+          "amplitud_minima_relativa": 0.981
+        },
+        {
+          "R_ohm": 1100,
+          "bloqueado": true,
+          "pendiente_fase_rad_s": 0.001,
+          "K_acople_rad_s_1_2CR": 18.18,
+          "2K_rad_s": 36.36,
+          "frecuencia_batido_medida_rad_s": null,
+          "frecuencia_batido_pred_rad_s": null,
+          "dphi_final_rad": -1.056,
+          "amplitud_minima_relativa": 0.978
+        },
+        {
+          "R_ohm": 1200,
+          "bloqueado": true,
+          "pendiente_fase_rad_s": 0.0,
+          "K_acople_rad_s_1_2CR": 16.67,
+          "2K_rad_s": 33.33,
+          "frecuencia_batido_medida_rad_s": null,
+          "frecuencia_batido_pred_rad_s": null,
+          "dphi_final_rad": -1.251,
+          "amplitud_minima_relativa": 0.974
+        },
+        {
+          "R_ohm": 1250,
+          "bloqueado": true,
+          "pendiente_fase_rad_s": 0.0,
+          "K_acople_rad_s_1_2CR": 16.0,
+          "2K_rad_s": 32.0,
+          "frecuencia_batido_medida_rad_s": null,
+          "frecuencia_batido_pred_rad_s": null,
+          "dphi_final_rad": -1.415,
+          "amplitud_minima_relativa": 0.969
+        },
+        {
+          "R_ohm": 1268,
+          "bloqueado": true,
+          "pendiente_fase_rad_s": -0.027,
+          "K_acople_rad_s_1_2CR": 15.77,
+          "2K_rad_s": 31.55,
+          "frecuencia_batido_medida_rad_s": null,
+          "frecuencia_batido_pred_rad_s": null,
+          "dphi_final_rad": -1.56,
+          "amplitud_minima_relativa": 0.965
+        },
+        {
+          "R_ohm": 1290,
+          "bloqueado": false,
+          "pendiente_fase_rad_s": -0.778,
+          "K_acople_rad_s_1_2CR": 15.5,
+          "2K_rad_s": 31.01,
+          "frecuencia_batido_medida_rad_s": 0.78,
+          "frecuencia_batido_pred_rad_s": 6.07,
+          "dphi_final_rad": -1.475,
+          "amplitud_minima_relativa": 0.966
+        },
+        {
+          "R_ohm": 1350,
+          "bloqueado": false,
+          "pendiente_fase_rad_s": -2.337,
+          "K_acople_rad_s_1_2CR": 14.81,
+          "2K_rad_s": 29.63,
+          "frecuencia_batido_medida_rad_s": 2.34,
+          "frecuencia_batido_pred_rad_s": 10.98,
+          "dphi_final_rad": -1.454,
+          "amplitud_minima_relativa": 0.964
+        },
+        {
+          "R_ohm": 1500,
+          "bloqueado": false,
+          "pendiente_fase_rad_s": -10.327,
+          "K_acople_rad_s_1_2CR": 13.33,
+          "2K_rad_s": 26.67,
+          "frecuencia_batido_medida_rad_s": 10.33,
+          "frecuencia_batido_pred_rad_s": 16.95,
+          "dphi_final_rad": -1.5,
+          "amplitud_minima_relativa": 0.942
+        },
+        {
+          "R_ohm": 2000,
+          "bloqueado": false,
+          "pendiente_fase_rad_s": -20.924,
+          "K_acople_rad_s_1_2CR": 10.0,
+          "2K_rad_s": 20.0,
+          "frecuencia_batido_medida_rad_s": 20.92,
+          "frecuencia_batido_pred_rad_s": 24.46,
+          "dphi_final_rad": -0.615,
+          "amplitud_minima_relativa": 0.958
+        },
+        {
+          "R_ohm": 3000,
+          "bloqueado": false,
+          "pendiente_fase_rad_s": -30.17,
+          "K_acople_rad_s_1_2CR": 6.67,
+          "2K_rad_s": 13.33,
+          "frecuencia_batido_medida_rad_s": 30.17,
+          "frecuencia_batido_pred_rad_s": 28.65,
+          "dphi_final_rad": -0.226,
+          "amplitud_minima_relativa": 0.969
+        }
+      ]
+    },
+    {
+      "delta_rel": 0.01,
+      "L2_H": 0.000980296049406921,
+      "f1_hz": 1005.1725382296634,
+      "f2_hz": 1015.2359739180749,
+      "dw_medido_rad_s": -63.23043125717428,
+      "dw_nominal_rad_s": 62.61935960729442,
+      "Kc_medido_rad_s": 31.61521562858714,
+      "Kc_pred_rad_s": 31.30967980364721,
+      "R_c_pred_ohm": 632.6067876606725,
+      "R_bloqueo_max_ohm": 620,
+      "R_desbloqueo_min_ohm": 634,
+      "consistente_con_pred_tol_2pct": true,
+      "barrido": [
+        {
+          "R_ohm": 300,
+          "bloqueado": true,
+          "pendiente_fase_rad_s": 0.0,
+          "K_acople_rad_s_1_2CR": 66.67,
+          "2K_rad_s": 133.33,
+          "frecuencia_batido_medida_rad_s": null,
+          "frecuencia_batido_pred_rad_s": null,
+          "dphi_final_rad": -0.496,
+          "amplitud_minima_relativa": 0.983
+        },
+        {
+          "R_ohm": 400,
+          "bloqueado": true,
+          "pendiente_fase_rad_s": 0.0,
+          "K_acople_rad_s_1_2CR": 50.0,
+          "2K_rad_s": 100.0,
+          "frecuencia_batido_medida_rad_s": null,
+          "frecuencia_batido_pred_rad_s": null,
+          "dphi_final_rad": -0.686,
+          "amplitud_minima_relativa": 0.976
+        },
+        {
+          "R_ohm": 500,
+          "bloqueado": true,
+          "pendiente_fase_rad_s": 0.001,
+          "K_acople_rad_s_1_2CR": 40.0,
+          "2K_rad_s": 80.0,
+          "frecuencia_batido_medida_rad_s": null,
+          "frecuencia_batido_pred_rad_s": null,
+          "dphi_final_rad": -0.913,
+          "amplitud_minima_relativa": 0.968
+        },
+        {
+          "R_ohm": 550,
+          "bloqueado": true,
+          "pendiente_fase_rad_s": 0.003,
+          "K_acople_rad_s_1_2CR": 36.36,
+          "2K_rad_s": 72.73,
+          "frecuencia_batido_medida_rad_s": null,
+          "frecuencia_batido_pred_rad_s": null,
+          "dphi_final_rad": -1.056,
+          "amplitud_minima_relativa": 0.962
+        },
+        {
+          "R_ohm": 600,
+          "bloqueado": true,
+          "pendiente_fase_rad_s": 0.001,
+          "K_acople_rad_s_1_2CR": 33.33,
+          "2K_rad_s": 66.67,
+          "frecuencia_batido_medida_rad_s": null,
+          "frecuencia_batido_pred_rad_s": null,
+          "dphi_final_rad": -1.25,
+          "amplitud_minima_relativa": 0.953
+        },
+        {
+          "R_ohm": 620,
+          "bloqueado": true,
+          "pendiente_fase_rad_s": 0.0,
+          "K_acople_rad_s_1_2CR": 32.26,
+          "2K_rad_s": 64.52,
+          "frecuencia_batido_medida_rad_s": null,
+          "frecuencia_batido_pred_rad_s": null,
+          "dphi_final_rad": -1.373,
+          "amplitud_minima_relativa": 0.947
+        },
+        {
+          "R_ohm": 634,
+          "bloqueado": false,
+          "pendiente_fase_rad_s": -37.331,
+          "K_acople_rad_s_1_2CR": 31.55,
+          "2K_rad_s": 63.09,
+          "frecuencia_batido_medida_rad_s": 37.33,
+          "frecuencia_batido_pred_rad_s": 4.19,
+          "dphi_final_rad": -1.138,
+          "amplitud_minima_relativa": 0.878
+        },
+        {
+          "R_ohm": 650,
+          "bloqueado": false,
+          "pendiente_fase_rad_s": -9.62,
+          "K_acople_rad_s_1_2CR": 30.77,
+          "2K_rad_s": 61.54,
+          "frecuencia_batido_medida_rad_s": 9.62,
+          "frecuencia_batido_pred_rad_s": 14.53,
+          "dphi_final_rad": -1.018,
+          "amplitud_minima_relativa": 0.905
+        },
+        {
+          "R_ohm": 700,
+          "bloqueado": false,
+          "pendiente_fase_rad_s": -40.536,
+          "K_acople_rad_s_1_2CR": 28.57,
+          "2K_rad_s": 57.14,
+          "frecuencia_batido_medida_rad_s": 40.54,
+          "frecuencia_batido_pred_rad_s": 27.07,
+          "dphi_final_rad": -1.059,
+          "amplitud_minima_relativa": 0.888
+        },
+        {
+          "R_ohm": 800,
+          "bloqueado": false,
+          "pendiente_fase_rad_s": -34.552,
+          "K_acople_rad_s_1_2CR": 25.0,
+          "2K_rad_s": 50.0,
+          "frecuencia_batido_medida_rad_s": 34.55,
+          "frecuencia_batido_pred_rad_s": 38.71,
+          "dphi_final_rad": -0.538,
+          "amplitud_minima_relativa": 0.9
+        },
+        {
+          "R_ohm": 1000,
+          "bloqueado": false,
+          "pendiente_fase_rad_s": -48.378,
+          "K_acople_rad_s_1_2CR": 20.0,
+          "2K_rad_s": 40.0,
+          "frecuencia_batido_medida_rad_s": 48.38,
+          "frecuencia_batido_pred_rad_s": 48.97,
+          "dphi_final_rad": -0.646,
+          "amplitud_minima_relativa": 0.918
+        },
+        {
+          "R_ohm": 1500,
+          "bloqueado": false,
+          "pendiente_fase_rad_s": -59.131,
+          "K_acople_rad_s_1_2CR": 13.33,
+          "2K_rad_s": 26.67,
+          "frecuencia_batido_medida_rad_s": 59.13,
+          "frecuencia_batido_pred_rad_s": 57.33,
+          "dphi_final_rad": -0.277,
+          "amplitud_minima_relativa": 0.943
+        }
+      ]
+    }
+  ],
+  "nota": "Par de NIC con acople resistivo Rc entre h1 y h2 (sin inversor). Se usan desintonias pequenas (0,5 % y 1 %) para que el acople sea debil frente al margen del NIC (con Rc de 150 ohm la amplitud de un tanque colapsa). Umbral predicho por la ecuacion (subseccion de Kc): bloqueo si R <= 1/(C|dw|). Frecuencia de batido predicha: sqrt(dw^2 - (1/(CR))^2)."
+}

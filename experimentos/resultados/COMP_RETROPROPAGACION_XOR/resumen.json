@@ -1,0 +1,247 @@
+{
+  "experimento": "COMP_RETROPROPAGACION_XOR",
+  "tarea": "XOR, cuatro patrones exactos; entrenamiento y prueba sobre los mismos cuatro patrones",
+  "topologia": "2 entradas, 4 ocultas, 1 salida, sin conexion directa entrada-salida, 17 parametros entrenables",
+  "semillas": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+  ],
+  "metodos": {
+    "retropropagacion_perceptron": {
+      "descripcion": "perceptron 2/4/1, tanh oculta, sigmoidea de salida, entropia cruzada binaria, pesos normales de desvio 0,5, sesgos nulos, descenso de gradiente de lote completo, tasa 0,5",
+      "entradas": "x en {0,1}^2 (los cuatro patrones de XOR)",
+      "semillas": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "epocas": 2000,
+      "n_parametros": 17,
+      "evaluaciones_gradiente_por_epoca": 1,
+      "evaluaciones_gradiente_totales": 2000,
+      "tiempo_total_s": 0.18,
+      "resultados_por_semilla": [
+        {
+          "semilla": 0,
+          "exactitud_entrenamiento": 1.0,
+          "exactitud_prueba": 1.0,
+          "costo_final": 0.0015941803910147039,
+          "costo_final_unidades": "entropia cruzada binaria media",
+          "epocas": 2000,
+          "n_parametros": 17
+        },
+        {
+          "semilla": 1,
+          "exactitud_entrenamiento": 1.0,
+          "exactitud_prueba": 1.0,
+          "costo_final": 0.002518894239015779,
+          "costo_final_unidades": "entropia cruzada binaria media",
+          "epocas": 2000,
+          "n_parametros": 17
+        },
+        {
+          "semilla": 2,
+          "exactitud_entrenamiento": 1.0,
+          "exactitud_prueba": 1.0,
+          "costo_final": 0.001626619996270747,
+          "costo_final_unidades": "entropia cruzada binaria media",
+          "epocas": 2000,
+          "n_parametros": 17
+        },
+        {
+          "semilla": 3,
+          "exactitud_entrenamiento": 1.0,
+          "exactitud_prueba": 1.0,
+          "costo_final": 0.0025433603769775357,
+          "costo_final_unidades": "entropia cruzada binaria media",
+          "epocas": 2000,
+          "n_parametros": 17
+        },
+        {
+          "semilla": 4,
+          "exactitud_entrenamiento": 1.0,
+          "exactitud_prueba": 1.0,
+          "costo_final": 0.0015503819124793343,
+          "costo_final_unidades": "entropia cruzada binaria media",
+          "epocas": 2000,
+          "n_parametros": 17
+        },
+        {
+          "semilla": 5,
+          "exactitud_entrenamiento": 1.0,
+          "exactitud_prueba": 1.0,
+          "costo_final": 0.0022443242627082057,
+          "costo_final_unidades": "entropia cruzada binaria media",
+          "epocas": 2000,
+          "n_parametros": 17
+        },
+        {
+          "semilla": 6,
+          "exactitud_entrenamiento": 1.0,
+          "exactitud_prueba": 1.0,
+          "costo_final": 0.0024735321063659287,
+          "costo_final_unidades": "entropia cruzada binaria media",
+          "epocas": 2000,
+          "n_parametros": 17
+        },
+        {
+          "semilla": 7,
+          "exactitud_entrenamiento": 1.0,
+          "exactitud_prueba": 1.0,
+          "costo_final": 0.002309870039008831,
+          "costo_final_unidades": "entropia cruzada binaria media",
+          "epocas": 2000,
+          "n_parametros": 17
+        }
+      ],
+      "exactitud_final": {
+        "media": 1.0,
+        "mediana": 1.0,
+        "minimo": 1.0,
+        "maximo": 1.0,
+        "desvio_estandar_muestral": 0.0
+      }
+    },
+    "EP_oscilador_2_4_1": {
+      "descripcion": "red de osciladores 2/4/1 sin conexion directa (io=False), sigma0=0,9, eta=0,6, beta=0,35, 250 epocas, fase libre T=12 con 80 pasos, fase perturbada T=6 con 40 pasos (+beta y -beta)",
+      "entradas": "fases 0 o pi para los cuatro patrones de XOR",
+      "semillas": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "epocas": 250,
+      "n_parametros": 17,
+      "relajaciones_por_epoca": 3,
+      "pasos_integracion_por_epoca": 160,
+      "relajaciones_totales": 750,
+      "tiempo_total_s": 141.8,
+      "resultados_por_semilla": [
+        {
+          "semilla": 0,
+          "exactitud_entrenamiento": 0.75,
+          "exactitud_prueba": 0.75,
+          "costo_final": 0.5015762969163585,
+          "costo_final_unidades": "1 - cos(fase_salida - fase_objetivo), media sobre patrones (no es entropia cruzada)",
+          "epocas": 250,
+          "n_parametros": 17,
+          "control_acc_worker": 0.75,
+          "control_fijos_nulos": true,
+          "tiempo_s": 18.3
+        },
+        {
+          "semilla": 1,
+          "exactitud_entrenamiento": 0.75,
+          "exactitud_prueba": 0.75,
+          "costo_final": 0.5034383670676789,
+          "costo_final_unidades": "1 - cos(fase_salida - fase_objetivo), media sobre patrones (no es entropia cruzada)",
+          "epocas": 250,
+          "n_parametros": 17,
+          "control_acc_worker": 0.75,
+          "control_fijos_nulos": true,
+          "tiempo_s": 17.7
+        },
+        {
+          "semilla": 2,
+          "exactitud_entrenamiento": 0.75,
+          "exactitud_prueba": 0.75,
+          "costo_final": 0.502022880998519,
+          "costo_final_unidades": "1 - cos(fase_salida - fase_objetivo), media sobre patrones (no es entropia cruzada)",
+          "epocas": 250,
+          "n_parametros": 17,
+          "control_acc_worker": 0.75,
+          "control_fijos_nulos": true,
+          "tiempo_s": 17.7
+        },
+        {
+          "semilla": 3,
+          "exactitud_entrenamiento": 0.75,
+          "exactitud_prueba": 0.75,
+          "costo_final": 0.5022792895203062,
+          "costo_final_unidades": "1 - cos(fase_salida - fase_objetivo), media sobre patrones (no es entropia cruzada)",
+          "epocas": 250,
+          "n_parametros": 17,
+          "control_acc_worker": 0.75,
+          "control_fijos_nulos": true,
+          "tiempo_s": 18.3
+        },
+        {
+          "semilla": 4,
+          "exactitud_entrenamiento": 1.0,
+          "exactitud_prueba": 1.0,
+          "costo_final": 0.0016979576969706478,
+          "costo_final_unidades": "1 - cos(fase_salida - fase_objetivo), media sobre patrones (no es entropia cruzada)",
+          "epocas": 250,
+          "n_parametros": 17,
+          "control_acc_worker": 1.0,
+          "control_fijos_nulos": true,
+          "tiempo_s": 17.2
+        },
+        {
+          "semilla": 5,
+          "exactitud_entrenamiento": 0.75,
+          "exactitud_prueba": 0.75,
+          "costo_final": 0.5020908591677706,
+          "costo_final_unidades": "1 - cos(fase_salida - fase_objetivo), media sobre patrones (no es entropia cruzada)",
+          "epocas": 250,
+          "n_parametros": 17,
+          "control_acc_worker": 0.75,
+          "control_fijos_nulos": true,
+          "tiempo_s": 17.1
+        },
+        {
+          "semilla": 6,
+          "exactitud_entrenamiento": 1.0,
+          "exactitud_prueba": 1.0,
+          "costo_final": 0.0038578721055769205,
+          "costo_final_unidades": "1 - cos(fase_salida - fase_objetivo), media sobre patrones (no es entropia cruzada)",
+          "epocas": 250,
+          "n_parametros": 17,
+          "control_acc_worker": 1.0,
+          "control_fijos_nulos": true,
+          "tiempo_s": 17.9
+        },
+        {
+          "semilla": 7,
+          "exactitud_entrenamiento": 1.0,
+          "exactitud_prueba": 1.0,
+          "costo_final": 0.006856908572891091,
+          "costo_final_unidades": "1 - cos(fase_salida - fase_objetivo), media sobre patrones (no es entropia cruzada)",
+          "epocas": 250,
+          "n_parametros": 17,
+          "control_acc_worker": 1.0,
+          "control_fijos_nulos": true,
+          "tiempo_s": 17.6
+        }
+      ],
+      "exactitud_final": {
+        "media": 0.84375,
+        "mediana": 0.75,
+        "minimo": 0.75,
+        "maximo": 1.0,
+        "desvio_estandar_muestral": 0.12938729237669142
+      }
+    }
+  },
+  "notas": [
+    "Exactitud de entrenamiento y de prueba coinciden: el conjunto de prueba son los mismos cuatro patrones.",
+    "Los costos finales no son comparables entre metodos: EP reporta 1-cos de fase, retropropagacion entropia cruzada.",
+    "Tiempos medidos en hardware distinto (EP en GPU via worker.py, perceptron en CPU con numpy); no son comparables."
+  ]
+}

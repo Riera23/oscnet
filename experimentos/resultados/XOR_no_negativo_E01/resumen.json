@@ -1,0 +1,141 @@
+{
+  "experimento": "XOR_no_negativo_E01",
+  "configuracion": {
+    "dataset": "booleana",
+    "K": 1,
+    "n_h": 1,
+    "n_in": 2,
+    "eta": "0.6",
+    "beta": 0.35,
+    "balanceado": false,
+    "paso": 0.15,
+    "epocas": 250,
+    "io": true,
+    "T": 12.0,
+    "tabla": "0110",
+    "T_nudge": 6.0,
+    "escala_init": 0.9,
+    "ruido": 0.12,
+    "n_por_patron": 20,
+    "test": 0.25,
+    "nombre": "nonneg_E01",
+    "no_negativo": true
+  },
+  "n_semillas": 20,
+  "acc_prueba": {
+    "media": 0.5125,
+    "mediana": 0.5,
+    "min": 0.45,
+    "max": 0.6,
+    "fraccion_exitosa": 0.0
+  },
+  "acc_entrenamiento": {
+    "media": 0.4966666666666667,
+    "mediana": 0.5,
+    "min": 0.4666666666666667,
+    "max": 0.5166666666666667,
+    "fraccion_exitosa": 0.0
+  },
+  "semillas": [
+    {
+      "seed": 0,
+      "acc_test": 0.5,
+      "acc_train": 0.5
+    },
+    {
+      "seed": 1,
+      "acc_test": 0.55,
+      "acc_train": 0.48333333333333334
+    },
+    {
+      "seed": 2,
+      "acc_test": 0.5,
+      "acc_train": 0.5
+    },
+    {
+      "seed": 3,
+      "acc_test": 0.55,
+      "acc_train": 0.48333333333333334
+    },
+    {
+      "seed": 4,
+      "acc_test": 0.55,
+      "acc_train": 0.4666666666666667
+    },
+    {
+      "seed": 5,
+      "acc_test": 0.6,
+      "acc_train": 0.48333333333333334
+    },
+    {
+      "seed": 6,
+      "acc_test": 0.5,
+      "acc_train": 0.5
+    },
+    {
+      "seed": 7,
+      "acc_test": 0.5,
+      "acc_train": 0.5
+    },
+    {
+      "seed": 8,
+      "acc_test": 0.5,
+      "acc_train": 0.5
+    },
+    {
+      "seed": 9,
+      "acc_test": 0.6,
+      "acc_train": 0.48333333333333334
+    },
+    {
+      "seed": 10,
+      "acc_test": 0.5,
+      "acc_train": 0.5
+    },
+    {
+      "seed": 11,
+      "acc_test": 0.55,
+      "acc_train": 0.48333333333333334
+    },
+    {
+      "seed": 12,
+      "acc_test": 0.45,
+      "acc_train": 0.5166666666666667
+    },
+    {
+      "seed": 13,
+      "acc_test": 0.5,
+      "acc_train": 0.5
+    },
+    {
+      "seed": 14,
+      "acc_test": 0.5,
+      "acc_train": 0.5
+    },
+    {
+      "seed": 15,
+      "acc_test": 0.5,
+      "acc_train": 0.5
+    },
+    {
+      "seed": 16,
+      "acc_test": 0.45,
+      "acc_train": 0.5166666666666667
+    },
+    {
+      "seed": 17,
+      "acc_test": 0.5,
+      "acc_train": 0.5
+    },
+    {
+      "seed": 18,
+      "acc_test": 0.5,
+      "acc_train": 0.5
+    },
+    {
+      "seed": 19,
+      "acc_test": 0.45,
+      "acc_train": 0.5166666666666667
+    }
+  ]
+}
