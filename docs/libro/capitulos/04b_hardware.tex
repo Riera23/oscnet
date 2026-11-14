@@ -4,113 +4,87 @@
 
 \label{sec:c8-hw-intro}
 
-Esta sección reporta las mediciones sobre el sustrato RLC, primero en un entorno de circuitos (ngspice, con el mismo netlist que generan los archivos de Falstad en \texttt{docs/spice/}), siguiendo el plan de validación incremental de la sección~\ref{subsec:c8-rlc-kc}: oscilador aislado, par acoplado y umbral de sincronización $K_c=|\Delta\omega|/2$, y la red XOR e Iris completas con los pesos entrenados cargados; y después en un montaje físico construido para la red XOR (sección~\ref{sec:c8-hw-montaje}). Iris no se implementó en un montaje físico: por limitaciones de tiempo y de materiales, se decidió no construirlo y asumir, a condición de que XOR confirme la validez de la simulación de circuito, que esa misma simulación es representativa para Iris y para MNIST (sección~\ref{sec:comparacion-sim-hw}).
+Las simulaciones de circuito del sustrato RLC en ngspice siguen el plan de validación incremental de la sección~\ref{subsec:c8-rlc-kc}: oscilador aislado, par acoplado y redes completas. Cada cifra lleva declarado su paso de integración. La frecuencia libre, el umbral del par y las redes de XOR, AND y OR se simularon con paso de $1\,\mathrm{\mu s}$; el agregado de $30$ semillas de Iris, la red de MNIST-5 y los sorteos de tolerancias, con $5\,\mathrm{\mu s}$.
 
-\subsection{Oscilador aislado: período libre}
+A $1\,\mathrm{\mu s}$ las decodificaciones de XOR, AND y OR coincidieron con las de $5\,\mathrm{\mu s}$, y la diferencia de la frecuencia libre con la nominal pasó de $-0{,}140\,\%$ a $-0{,}107\,\%$ al reducir el paso; a $10\,\mathrm{\mu s}$ las tres redes dejaron de decodificar bien (uno, tres y tres patrones correctos de cuatro), de modo que el margen de paso de estas redes es de un factor dos. Las corridas de $1\,\mathrm{\mu s}$ fijan la fuente a $1005{,}17\,\mathrm{Hz}$, la frecuencia libre medida con el paso de $5\,\mathrm{\mu s}$, y no a los $1005{,}51\,\mathrm{Hz}$ del tanque aislado a $1\,\mathrm{\mu s}$; la diferencia es de $0{,}03\,\%$.
+
+Las redes de XOR, AND y OR de circuito son redes entrenadas, no la solución explícita. La de XOR es la semilla $3$ de la configuración de referencia, la de menor costo final entre las $20$. Las de AND y OR son la semilla $26$ de la corrida de funciones booleanas, la de menor costo final entre las que alcanzaron exactitud de entrenamiento perfecta. La red de Iris usa, para cada semilla, los pesos entrenados con la configuración de referencia. Son una sola red por función, elegida entre las mejores en XOR, AND y OR; los resultados de circuito de esas tres redes no estiman la frecuencia con que EP produce una red que se sostiene en circuito.
+
+\subsection{Oscilador aislado: frecuencia libre}
 \label{sec:c8-hw-periodo}
 
-Un tanque aislado ($L=1\,\mathrm{mH}$, $C=25\,\mathrm{\mu F}$, NIC con $R_F=40\,\Omega$, $R_A=R_B=1\,\mathrm{k}\Omega$) osciló con un período libre medido de $1\,005{,}17\,\mathrm{Hz}$, contra $1\,006{,}58\,\mathrm{Hz}$ de la frecuencia nominal $\omega_{0}/2\pi=1/(2\pi\sqrt{LC})$: una diferencia de $0{,}14\,\%$, del orden esperado para la corrección de frecuencia por la no linealidad cúbica de la ecuación de van der Pol~\eqref{eq:c8-rlc-vdp}, no por un error de componente.
+Un tanque aislado ($L_{i}=1\,\mathrm{mH}$, $C_0=25\,\mathrm{\mu F}$, convertidor de impedancia negativa (NIC) con $R_F=40\,\Omega$, $R_A=R_B=1\,\mathrm{k}\Omega$) osciló en ngspice, con paso de $1\,\mathrm{\mu s}$, a una frecuencia libre de $1005{,}51\,\mathrm{Hz}$, frente a $1006{,}58\,\mathrm{Hz}$ de la frecuencia nominal $\omega_{0,i}/2\pi=1/(2\pi\sqrt{L_{i}C_0})$: una diferencia de $-0{,}107\,\%$ (por debajo de la nominal). Esa diferencia podría deberse a la no linealidad cúbica de la ecuación de van der Pol~\eqref{eq:c8-rlc-vdp}; la corrección de frecuencia correspondiente no se calculó y la diferencia queda sin explicar.
 
 \subsection{Par acoplado: umbral de sincronización}
 \label{sec:c8-hw-kc}
 
-Para verificar la ecuación~\eqref{eq:c8-rlc-kc} hace falta un par con $\Delta\omega$ conocido. Se armaron dos tanques con la inductancia de uno desajustada un $2\,\%$, un $5\,\%$ y un $10\,\%$ respecto del otro, se midió el $\Delta\omega$ real de cada par (con los dos tanques aislados, sin acoplar) y se buscó, con una relajación transitoria de $0{,}6\,\mathrm{s}$ y una condición de enganche basada en la deriva relativa de fase entre ambos osciladores, el valor crítico del resistor de acople $R_c$ por bisección.
+Se simularon, con paso de $1\,\mathrm{\mu s}$, dos tanques acoplados por una resistencia $R$ con dos desintonías de frecuencia natural, de $0{,}5\,\%$ y de $1\,\%$. La tabla~\ref{tab:c8-par} da, para cada desintonía, el umbral que predice la ecuación~\eqref{eq:c8-rlc-kc} y el último valor de $R$ con enganche y el primero sin enganche.
 
-La conversión de un valor de $R$ a una constante de acoplamiento $K$ en las unidades de la ecuación de Kuramoto depende de una elección de diseño (la escala $R_U$ con que se mapean los pesos entrenados a resistores, sección~\ref{subsec:c8-rlc-mapeo}), así que lo que se puede contrastar directamente con el circuito es la \emph{forma} de la ley, no un valor absoluto independiente: $K_c$ debe crecer linealmente con $\Delta\omega$, porque $K\propto 1/R$. La tabla~\ref{tab:c8-hw-kc} muestra que la conductancia crítica $G_c=1/R_c$ dividida por $\Delta\omega$ es constante dentro de un $1{,}9\,\%$ en todo el rango ensayado, un factor cinco en $\Delta\omega$: la proporcionalidad que predice $K_c=|\Delta\omega|/2$ se verifica en el circuito completo (NIC con amplificador operacional, no el modelo de fase idealizado).
-
-\begin{table}[h]
+\begin{table}[t]
 \centering
-\caption{Umbral de sincronización del par acoplado: desajuste de inductancia, diferencia de frecuencia libre medida y conductancia crítica de acople $G_c=1/R_c$ hallada por bisección en ngspice.}
-\label{tab:c8-hw-kc}
+\caption{Umbral de enganche del par acoplado, con paso de $1\,\mathrm{\mu s}$. El umbral predicho es el de la ecuación~\eqref{eq:c8-rlc-kc}; el par se engancha para resistencias de acoplamiento menores o iguales que el umbral.}
+\label{tab:c8-par}
+\resizebox{\textwidth}{!}{%
 \begin{tabular}{cccc}
 \toprule
-Desajuste de $L$ & $\Delta\omega$ (rad/s) & $R_c$ ($\Omega$) & $G_c/\Delta\omega$ ($\mu$S por rad/s) \\
+Desintonía & Umbral predicho ($\Omega$) & Último valor enganchado ($\Omega$) & Primer valor sin enganche ($\Omega$) \\
 \midrule
-$2\,\%$  & $62{,}3$  & $648{,}6$ & $24{,}74$ \\
-$5\,\%$  & $152{,}4$ & $260{,}3$ & $25{,}20$ \\
-$10\,\%$ & $294{,}4$ & $135{,}2$ & $25{,}13$ \\
+$0{,}5\,\%$ & $1263{,}6$ & $1268$ & $1290$ \\
+$1\,\%$ & $631{,}8$ & $620$ & $634$ \\
 \bottomrule
-\end{tabular}
+\end{tabular}}
 \end{table}
 
-No se buscó la constante de proporcionalidad absoluta entre $G_c/\Delta\omega$ y el factor $1/2$ de la ecuación~\eqref{eq:c8-rlc-kc}, porque exige calibrar $\lambda$ (la ganancia neta que fija el radio del ciclo límite) y el factor de conversión de unidad de peso a conductancia por separado, y no es necesario para lo que esta verificación buscaba: confirmar que el circuito reproduce la dependencia funcional de $K_c$ con $\Delta\omega$ que predice la reducción de la sección~\ref{subsec:c8-rlc-reduccion}.
+La ecuación subestimó el umbral de la desintonía de $0{,}5\,\%$, entre $0{,}35\,\%$ (respecto del último valor enganchado) y $2{,}1\,\%$ (respecto del primero sin enganche), y su predicción quedó fuera del intervalo de transición; en la desintonía de $1\,\%$ la predicción cayó dentro de ese intervalo. El acoplamiento crítico $\mu_{\mathrm{c}}$ que resulta de la diferencia de frecuencias medida en los tanques aislados, $15{,}83\,\mathrm{s}^{-1}$ en el caso de $0{,}5\,\%$, difirió en $0{,}6\,\%$ del que resulta de la diferencia nominal, $15{,}73\,\mathrm{s}^{-1}$.
 
-\subsection{Red XOR completa}
+\subsection{Red XOR: circuito nominal y tolerancias de fabricación}
 \label{sec:c8-hw-xor}
 
-Con los pesos de la solución construida en la sección~\ref{cap:metodologia} ($K_{13}=K_{23}=3$, $K_{14}=K_{24}=1$, $K_{34}=-2$, $b_3=2$, $b_4=1$, mapeados a resistores con $R=R_U/|K|$, $R_U=1\,\mathrm{k}\Omega$, y el peso negativo $K_{34}$ realizado con dos inversores de amplificador operacional), la red resolvió los cuatro patrones de XOR con decodificación correcta ($4/4$), con fases de salida medidas en una ventana de $0{,}1\,\mathrm{s}$ al final de una relajación de $0{,}8\,\mathrm{s}$:
+La red XOR de circuito, con paso de $1\,\mathrm{\mu s}$, decodificó bien los cuatro patrones, con acuerdo de cuatro de cuatro con la clase del modelo de fase. El tiempo de asentamiento de cada nodo, respecto de su valor final, es el último instante en que su fase se aparta más de $0{,}05\,\mathrm{rad}$ de ese valor; se reporta por nodo dentro de una simulación de $3\,\mathrm{s}$. El oscilador oculto se asentó entre $0{,}364$ y $1{,}896\,\mathrm{s}$ según el patrón, y la salida entre $1{,}019$ y $2{,}197\,\mathrm{s}$.
 
-\begin{table}[h]
+Para explorar el efecto de la fabricación se simularon, con paso de $5\,\mathrm{\mu s}$, sorteos de componentes con tolerancias sobre la construcción explícita de XOR de la sección~\ref{subsec:c7-xor-equilibrios}, con resistencias redondeadas a la serie E24 y capacitores de $25\,\mathrm{\mu F}$. La red entrenada de la semilla $3$ solo se simuló en su versión nominal. El primer conjunto se simuló con horizonte de $0{,}6\,\mathrm{s}$ y el segundo con $0{,}3\,\mathrm{s}$, menores que los $2{,}197\,\mathrm{s}$ de asentamiento de la red nominal, de modo que la decodificación se leyó antes de que todos los nodos se asentaran y las fracciones de la tabla~\ref{tab:c8-tolerancias} valen a ese horizonte. En los dos conjuntos las resistencias variaron $\pm1\,\%$ y los capacitores $\pm5\,\%$; las bobinas quedaron en $1\,\mathrm{mH}$ en el primero y variaron $\pm5\,\%$ en el segundo. La prueba exacta de McNemar sobre los mismos $60$ sorteos del segundo conjunto, con las fuentes a la frecuencia nominal y a la media de las frecuencias libres de los dos tanques de cada sorteo, encontró seis sorteos que decodificaron bien solo sin ajuste y nueve solo con ajuste ($p=0{,}61$). La prueba pareada no distinguió el efecto de la frecuencia de las fuentes; la diferencia de tres sorteos no se distingue de cero con este tamaño de muestra. El primer conjunto tiene otra tolerancia de bobinas y otro horizonte, y no se compara con el segundo. Entre $3$ y $10$ de los $60$ sorteos decodificaron bien los cuatro patrones al horizonte de lectura; como ese horizonte es anterior al asentamiento y la fila sin tolerancia de bobinas ya da $3$ de $60$, la tabla no separa el efecto de la tolerancia del de la lectura anticipada.
+
+\begin{table}[t]
 \centering
-\caption{XOR en el circuito completo (ngspice): fase de salida medida, bit decodificado y tiempo de asentamiento (primer instante a partir del cual la fase medida en ventanas sucesivas queda dentro de $5^\circ$ del valor final).}
-\label{tab:c8-hw-xor}
-\begin{tabular}{ccccc}
+\caption{Sorteos de componentes sobre la construcción explícita de XOR con resistencias E24 ($60$ sorteos por fila, paso de $5\,\mathrm{\mu s}$): número de sorteos que decodificaron bien los cuatro patrones al horizonte de lectura indicado.}
+\label{tab:c8-tolerancias}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lccc}
 \toprule
-Patrón & Fase medida (rad) & Bit & Esperado & Asentamiento \\
+Tolerancia de las bobinas & Frecuencia de las fuentes & Horizonte de lectura & Sorteos que decodifican (de $60$) \\
 \midrule
-$(0,0)$ & $+0{,}055$ & $0$ & $0$ & $200\,\mathrm{ms}$ \\
-$(0,1)$ & $-1{,}770$ & $1$ & $1$ & $300\,\mathrm{ms}$ \\
-$(1,0)$ & $-1{,}770$ & $1$ & $1$ & $300\,\mathrm{ms}$ \\
-$(1,1)$ & $+0{,}282$ & $0$ & $0$ & $650\,\mathrm{ms}$ \\
+Sin tolerancia & Nominal & $0{,}6\,\mathrm{s}$ & $3$ \\
+$\pm5\,\%$ & Nominal & $0{,}3\,\mathrm{s}$ & $7$ \\
+$\pm5\,\%$ & Media de los dos tanques & $0{,}3\,\mathrm{s}$ & $10$ \\
 \bottomrule
-\end{tabular}
+\end{tabular}}
 \end{table}
 
-Las fases de $(0,1)$ y $(1,0)$ coinciden exactamente, como exige la simetría $K_{13}=K_{23}$, $K_{14}=K_{24}$ de la red ante el intercambio de sus dos entradas. El tiempo de asentamiento no es el mismo para los cuatro patrones: $(1,1)$ tarda más del triple que $(0,0)$ en entrar en la banda de $5^\circ$, con unos $650$ ciclos de la portadora de $1\,005\,\mathrm{Hz}$. No se investigó la causa de esa diferencia; es consistente con que la relajación parte de la misma condición inicial para los cuatro patrones y cada uno converge por un camino distinto en el espacio de fases.
-
-\subsection{Montaje físico: red XOR}
-\label{sec:c8-hw-montaje}
-
-\textbf{[Sección a completar con los datos del montaje.]} Se construyó, en el Instituto de Física del Litoral (IFIS), un circuito físico de la red XOR con los componentes y valores de \texttt{docs/spice/circuit\_viewer.html} ($R$, $L$, $C$ y el amplificador operacional del conversor de impedancia negativa y de los inversores de peso). Reemplazar lo siguiente por los datos reales del montaje, siguiendo el mismo plan de validación incremental que en el circuito simulado (oscilador aislado, par acoplado y umbral de sincronización, red completa):
-
-\begin{itemize}[leftmargin=2.2em]
-    \item Componentes efectivamente usados (valores comerciales más cercanos a los calculados, si difieren) y fotografía o esquema del armado: \textbf{[pendiente]}.
-    \item Período libre medido de cada oscilador del montaje, contra el nominal $\omega_{0,i}/2\pi$ y contra el medido en ngspice ($1\,005{,}17\,\mathrm{Hz}$): \textbf{[pendiente]}.
-    \item Umbral de sincronización $K_c$ medido del par acoplado del montaje, contra $K_c=|\Delta\omega|/2$ y contra el resultado de ngspice (tabla~\ref{tab:c8-hw-kc}): \textbf{[pendiente]}.
-    \item Fase de salida y bit decodificado por patrón de XOR, con la misma tabla que la~\ref{tab:c8-hw-xor} pero con los valores del montaje, y la exactitud resultante sobre los cuatro patrones: \textbf{[pendiente]}.
-    \item Tiempo de asentamiento de cada patrón en el montaje, contra los de la tabla~\ref{tab:c8-hw-xor}: \textbf{[pendiente]}.
-    \item Cualquier desvío respecto de lo simulado y, si lo hay, una hipótesis de causa (tolerancia de componentes, temperatura, ruido de la fuente, offset del amplificador operacional): \textbf{[pendiente]}.
-    \item Contraste de los resultados con especialistas del Instituto de Física del Litoral (IFIS) y del Instituto Balseiro: \textbf{[pendiente]}.
-\end{itemize}
-
-\subsection{AND y OR: otras dos funciones booleanas en el mismo circuito}
+\subsection{AND y OR}
 \label{sec:c8-hw-bool}
 
-La red XOR es una de las $16$ funciones booleanas de dos entradas que la misma arquitectura (dos entradas, una oculta, una salida, con sesgo y conexión directa) puede representar (sección~\ref{sec:c7-booleanas}); solo cambian los pesos entrenados, no la topología ni los componentes del circuito. Para extender la validación en circuito más allá de XOR sin construir una arquitectura nueva, se entrenaron por separado AND y OR con el arranque de fase que tiene el circuito real (el mismo criterio que XOR, Iris y MNIST: el tanque arranca con amplitud casi nula y queda enganchado de inmediato al campo local de sus vecinos clampeados), y se cargaron sus pesos en el mismo circuito NIC con inversor de la sección~\ref{sec:c8-hw-xor}. De $200$ semillas de inicialización, $7$ (AND) y $10$ (OR) alcanzaron exactitud de entrenamiento $1{,}000$; entre esas, se eligió la de mayor margen de decisión (distancia angular de la fase de salida a los dos umbrales de decodificación), un criterio pensado para tolerar mejor el desvío del circuito real frente al modelo de fase pura.
-
-\begin{table}[h]
-\centering
-\caption{AND y OR en el circuito completo (ngspice), con los pesos de mayor margen de decisión entre las semillas de exactitud perfecta: fase de salida medida y bit decodificado por patrón, contra el valor esperado.}
-\label{tab:c8-hw-bool}
-\begin{tabular}{cccccc}
-\toprule
-Función & Patrón & Fase medida (rad) & Bit & Esperado \\
-\midrule
-AND & $(0,0)$ & $+0{,}08$ & $0$ & $0$ \\
-AND & $(0,1)$ & $-1{,}43$ & $0$ & $0$ \\
-AND & $(1,0)$ & $-0{,}01$ & $0$ & $0$ \\
-AND & $(1,1)$ & $+1{,}68$ & $1$ & $1$ \\
-OR  & $(0,0)$ & $-0{,}00$ & $0$ & $0$ \\
-OR  & $(0,1)$ & $+3{,}14$ & $1$ & $1$ \\
-OR  & $(1,0)$ & $+3{,}14$ & $1$ & $1$ \\
-OR  & $(1,1)$ & $+3{,}14$ & $1$ & $1$ \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-AND y OR decodificaron los cuatro patrones correctamente ($4/4$ en ambos casos). Una primera elección por sola exactitud de entrenamiento (sin mirar el margen) había dado, para AND, una solución con margen angular pequeño que el circuito completo decodificaba mal en un patrón ($3/4$); con la selección por margen el resultado pasó a ser perfecto en los dos casos, lo que sugiere que, al elegir entre varias arquitecturas igualmente correctas en el modelo de fase pura, conviene preferir la de mayor margen cuando el destino final es un circuito real. Los valores de componentes de ambos circuitos están en \texttt{docs/spice/circuit\_viewer.html} (pestañas AND y OR).
+Las redes de AND y OR, con los pesos de la semilla $26$ de la corrida de funciones booleanas, decodificaron bien los cuatro patrones en circuito, con paso de $1\,\mathrm{\mu s}$ y acuerdo de cuatro de cuatro con el modelo de fase. Con la misma definición de asentamiento por nodo, el oscilador oculto de AND se asentó hasta $1{,}33\,\mathrm{s}$ y su salida hasta $1{,}25\,\mathrm{s}$; en OR, el oculto hasta $0{,}61\,\mathrm{s}$ y la salida hasta $0{,}72\,\mathrm{s}$, con $3\,\mathrm{s}$ de simulación.
 
 \subsection{Red de Iris}
 \label{sec:c8-hw-iris}
 
-Con los pesos entrenados de la sección~\ref{sec:c7-iris} cargados en la red (cuatro entradas, una oculta, tres salidas, con cada peso mapeado a un resistor $R=R_U/|K|$, $R_U=2{,}5\,\mathrm{k}\Omega$, y cada peso negativo realizado con un inversor), se simuló una muestra de prueba de cada clase. El circuito clasificó las tres muestras correctamente ($3/3$) y coincidió, patrón por patrón, con la clase que predice el modelo de fase pura sin componentes discretos: ambos acuerdan en las tres muestras, con fases de salida que difieren del modelo de fase en menos de $0{,}5\,\mathrm{rad}$ en el peor caso. Iris no se implementó en un montaje físico (sección~\ref{sec:c8-hw-montaje}).
+Se simuló en ngspice, con paso de $5\,\mathrm{\mu s}$, la red de cada una de las $30$ semillas de Iris (de $0$ a $29$) con sus pesos entrenados, sobre las $38$ muestras de prueba de esa semilla. Cada peso se mapeó a un resistor $R_{ij}=R_U/|K_{ij}|$ y cada peso negativo se realizó con un inversor. Cada semilla se simuló con dos arranques: el de hardware, que es el de la configuración de referencia (sección~\ref{subsec:c4-salidas}), y el de reposo, en el que los tanques parten sin carga inicial.
+
+La exactitud media del circuito fue de $0{,}828$ con el arranque de hardware y de $0{,}830$ con el de reposo, frente a $0{,}848$ del modelo de fase; la tabla~\ref{tab:c8-comparacion-iris} y su lectura están en la sección~\ref{sec:comparacion-sim-hw}.
 
 \subsection{Red MNIST-5}
 \label{sec:c8-hw-mnist}
 
-Con los pesos de una red entrenada con el arranque de fase del circuito (treinta entradas por componentes principales, veinte ocultas, cinco salidas, con sesgo y conexión directa; exactitud de prueba en software $0{,}717$) mapeados al mismo circuito NIC con inversor, se simuló en ngspice una muestra de prueba por clase (cinco muestras en total; el circuito es denso, con varios cientos de resistores de acople, y simular el conjunto de prueba completo no es práctico en el tiempo de esta tesis). El circuito clasificó cuatro de las cinco muestras correctamente ($4/5$), coincidiendo con la predicción del modelo de fase pura en todos los casos salvo uno. No se simuló MNIST-10 en circuito, por el mismo motivo de costo computacional y porque la búsqueda de arquitectura de esa configuración todavía está en curso (sección~\ref{sec:metaheuristicas}).
+La red MNIST-5 de circuito, con los pesos de la configuración de referencia (semilla $0$), se simuló con paso de $5\,\mathrm{\mu s}$ sobre $30$ muestras de prueba sorteadas al azar entre las $300$ (semilla de muestreo $0$, sin estratificar por clase). El circuito acertó $29$ de $30$ ($0{,}967$; intervalo de Wilson de $95\,\%$: $0{,}833$ a $0{,}994$) y el modelo de fase $28$ de $30$ ($0{,}933$; $0{,}787$ a $0{,}982$); coincidieron en la clase en $29$ de $30$. Sobre las $300$ muestras de prueba, el modelo de fase de la semilla $0$ tuvo exactitud de $0{,}937$, igual al máximo de las $30$ semillas (media $0{,}906$, tabla~\ref{tab:c7-mnist5}), de modo que la red simulada en circuito es de las más exactas. La corrida usa una sola semilla y no sustituye la media de $30$ semillas de la sección~\ref{sec:resultados-software}. La red de MNIST con diez clases no se simuló en circuito.
+
+\subsection{Montaje físico}
+\label{sec:c8-hw-montaje}
+
+El montaje físico de la red XOR está construido en el Instituto de Física del Litoral (IFIS). Las mediciones del montaje son la frecuencia libre del oscilador aislado, el umbral de sincronización del par acoplado y, en la red XOR completa, la fase de salida, el bit decodificado y el tiempo de asentamiento de cada uno de los cuatro patrones. \textbf{[pendiente: mediciones del montaje de XOR]}
+
+Iris no se implementó en un montaje físico: por limitaciones de tiempo y de materiales se decidió no construirlo, y su comparación se apoya en la simulación de circuito.
 
 \subsection{Síntesis}
 \label{sec:c8-hw-sintesis}
 
-El circuito completo, con el amplificador operacional del conversor de impedancia negativa y de los inversores de peso modelados explícitamente (no el modelo de fase idealizado), reprodujo los tres resultados que la reducción analítica de la sección~\ref{sec:c8-rlc} predice: el período libre coincide con el nominal dentro de la corrección esperada por la no linealidad, el umbral de sincronización escala con $\Delta\omega$ como predice $K_c=|\Delta\omega|/2$, y las redes XOR, Iris, AND y OR, con los pesos entrenados, decodifican correctamente los patrones ensayados; MNIST-5 lo hace en cuatro de las cinco muestras simuladas, y MNIST-10 no se simuló en circuito. Los valores de cada componente, sus frecuencias asociadas y la impedancia que cada fuente debe entregar están en \texttt{docs/spice/circuit\_viewer.html}; todas las impedancias resultaron muy por debajo de la que la fuente puede entregar sin saturarse (el caso más exigente, en XOR, es de $250\,\Omega$ con una fuente de $2\,\mathrm{V}$, unos $8\,\mathrm{mA}$). Sobre esa base se construyó un montaje físico de la red XOR (sección~\ref{sec:c8-hw-montaje}), cuyos resultados completan esta sección; Iris no se implementó en un montaje físico, por la razón dada arriba.
+La simulación de circuito reprodujo la frecuencia libre del tanque con una diferencia de $-0{,}107\,\%$ y el umbral de enganche del par con la ecuación de acoplamiento dentro de $2{,}1\,\%$ en el caso de $0{,}5\,\%$ y dentro del intervalo de transición en el de $1\,\%$. Las redes de XOR, AND y OR decodificaron bien los cuatro patrones en circuito. En Iris, el circuito tuvo una exactitud media de $0{,}828$ frente a $0{,}848$ del modelo de fase, y en MNIST-5 acertó $29$ de $30$ frente a $28$ de $30$, sin diferencia contrastada (secciones~\ref{sec:c8-hw-iris} y \ref{sec:c8-hw-mnist}). Los sorteos de tolerancia sobre la construcción explícita de XOR dieron entre $3$ y $10$ sorteos de $60$ que decodificaron bien los cuatro patrones al horizonte de lectura (tabla~\ref{tab:c8-tolerancias}), sin diferencia contrastada entre las dos frecuencias de fuente; esa tabla no separa el efecto de la tolerancia del de la lectura anticipada. Las mediciones del montaje físico de XOR se tratan en la sección~\ref{sec:c8-hw-montaje}.

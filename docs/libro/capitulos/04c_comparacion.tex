@@ -1,1 +1,29 @@
-\textbf{[Sección a completar con los datos del montaje físico de la sección~\ref{sec:resultados-hardware}.]} Esta sección compara, patrón por patrón, la red XOR implementada en el montaje físico contra la simulación de fase pura (sección~\ref{sec:rlc-resultados}) y contra el circuito completo en ngspice (sección~\ref{sec:c8-hw-xor}): exactitud, fase de salida por patrón y tiempo de asentamiento, con una tabla de las tres columnas una al lado de la otra. Si hay discrepancias, se discuten con el mismo nivel de detalle y la misma llaneza que el resto de este trabajo, con una hipótesis de causa cuando la haya. Iris no tiene un montaje físico con el que comparar, por la decisión metodológica de la sección~\ref{sec:resultados-hardware}.
+% ============================================================
+%  CAPÍTULO 4 — RESULTADOS Y DISCUSIONES — COMPARACIÓN SIMULACIÓN Y HARDWARE
+% ============================================================
+
+El modelo de fase pura y el circuito RLC completo, simulado en ngspice, se contrastaron sobre la red de Iris de la configuración de referencia: $30$ semillas, de $0$ a $29$, y paso de $5\,\mathrm{\mu s}$ en el circuito (sección~\ref{sec:c8-hw-iris}). Las redes de XOR, AND y OR y la de MNIST-5 también se simularon en circuito, con el mismo criterio de acuerdo con el modelo (secciones~\ref{sec:c8-hw-xor}, \ref{sec:c8-hw-bool} y \ref{sec:c8-hw-mnist}). La comparación con el montaje físico de la red XOR \textbf{[pendiente: mediciones del montaje de XOR]}.
+
+\begin{table}[t]
+\centering
+\caption{Red de Iris de la configuración de referencia, $30$ semillas (0 a 29), $38$ muestras de prueba por semilla: exactitud del modelo de fase pura y del circuito simulado en ngspice (paso de $5\,\mathrm{\mu s}$) con los dos arranques. La última fila es el acuerdo entre la clase predicha por el circuito y la del modelo, promediado sobre las muestras de cada semilla.}
+\label{tab:c8-comparacion-iris}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lccc}
+\toprule
+Medida & Modelo de fase & Circuito, arranque de hardware & Circuito, arranque de reposo \\
+\midrule
+Exactitud media & $0{,}848$ & $0{,}828$ & $0{,}830$ \\
+Exactitud mediana & $0{,}868$ & $0{,}842$ & $0{,}842$ \\
+Exactitud mínima & $0{,}553$ & $0{,}632$ & $0{,}658$ \\
+Exactitud máxima & $0{,}947$ & $0{,}947$ & $0{,}947$ \\
+Acuerdo con el modelo (media) & --- & $0{,}925$ & $0{,}921$ \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+La tabla~\ref{tab:c8-comparacion-iris} da el acuerdo entre circuito y modelo: el circuito reprodujo la clase del modelo en la mayoría de las muestras. La exactitud media del circuito fue menor que la del modelo en $0{,}020$; el intervalo de confianza de $95\,\%$ de esa diferencia pareada, calculado con la distribución $t$ de Student, va de $-0{,}043$ a $0{,}003$ y contiene al cero, de modo que la diferencia entre circuito y modelo no se distingue de cero con $30$ semillas. Con $38$ muestras, la diferencia media equivale a unas $0{,}8$ muestras por semilla. En MNIST-5 (sección~\ref{sec:c8-hw-mnist}) la diferencia fue de una muestra de $30$, y los intervalos de Wilson de ambas exactitudes se superponen casi por completo. En ninguna de las dos redes se distinguió una diferencia de exactitud entre circuito y modelo; con $30$ semillas en Iris, el intervalo no excluye una pérdida de hasta $0{,}043$, y en MNIST-5 la muestra es una semilla y $30$ imágenes, de modo que la ausencia de diferencia no demuestra equivalencia.
+
+Si la diferencia de $0{,}020$ existe, una hipótesis es que la no idealidad del amplificador operacional del convertidor de impedancia negativa y de los inversores de peso desplaza las fases de salida respecto de la fase pura; la contrastaría la misma simulación con esos bloques ideales.
+
+Con los datos medidos, el circuito simulado reprodujo la clase del modelo de fase en $0{,}925$ de las muestras de Iris y en $29$ de $30$ de MNIST-5 (tabla~\ref{tab:c8-comparacion-iris} y sección~\ref{sec:c8-hw-mnist}).

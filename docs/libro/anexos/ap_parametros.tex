@@ -1,58 +1,68 @@
-Este apéndice reúne los parámetros con que se corrió cada experimento del capítulo~\ref{cap:experimentos}: datos y particiones, hiperparámetros de EP, semillas y configuración de las búsquedas. Las redes y el protocolo están definidos en la sección~\ref{cap:metodologia} y el algoritmo de entrenamiento en la sección~\ref{cap:entrenamiento}. Salvo indicación contraria, todas las relajaciones se integraron con Runge--Kutta de orden cuatro de paso fijo $h=T/n$ para un horizonte $T$ y $n$ pasos, partiendo de $\theta=0{,}1$ rad en las ocultas y $\theta=-0{,}1$ rad en las salidas; la actualización de EP fue la simétrica de dos lados, con las fases perturbadas en $+\beta$ y $-\beta$ y $\Delta\lambda=\frac{\eta}{2\beta}\bigl[\cos(\cdot)^{+}-\cos(\cdot)^{-}\bigr]$, con el lote completo en cada época. Los números se generaron con Python~3.12.7, NumPy~2.5.1, SciPy~1.18.0 y scikit-learn~1.9.0 \cite{pedregosa2011}.
+Los parámetros con que se corrió cada experimento del capítulo~\ref{cap:experimentos} (datos y particiones, hiperparámetros de EP, semillas y configuración de las búsquedas) se fijaron como sigue. Las redes se definen en la sección~\ref{cap:metodologia} y el algoritmo de entrenamiento en la sección~\ref{cap:entrenamiento}. Los parámetros de la comparación con retropropagación están en la sección~\ref{sec:ap-bp} del apéndice~\ref{ap:experimentos}.
+
+\paragraph{Integración temporal.} En XOR, el entrenamiento integró las relajaciones con Runge--Kutta de orden cuatro (RK4) de paso fijo, $\Delta t=0{,}15$, y arranque por software, con fases iniciales de $0{,}1\,\mathrm{rad}$ en las ocultas y de $-0{,}1\,\mathrm{rad}$ en las salidas. En Iris y MNIST, el integrador también es RK4, con arranque por hardware (la fase de cada oscilador oculto o de salida es la de la suma compleja de sus entradas) y paso adaptativo, descrito a continuación. Los estudios de XOR con los cuatro patrones exactos usaron RK45 con las tolerancias de la tabla~\ref{tab:c7-ap-xor}.
+
+\paragraph{Paso adaptativo de entrenamiento (Iris y MNIST).} Al comienzo de cada época se toma una submuestra aleatoria de $\min(200,\,N_{\mathrm{tr}})$ casos del conjunto de entrenamiento, con una semilla igual a $1000$ veces la semilla de la corrida más el número de época $e$. El paso de la época es
+\[
+  \Delta t=\min\!\Bigl(\frac{20}{150},\;\frac{2}{\rho_{\mathrm{tot}}+\beta\,W_{\max}}\Bigr),
+\]
+donde $\rho_{\mathrm{tot}}$ es el mayor módulo de autovalor de la jacobiana del estado libre, evaluado sobre la submuestra tras $60$ unidades de tiempo de fase libre, y $W_{\max}$ es el mayor peso de la regla de EP en el lote. Con pesos uniformes o con el peso unitario de la clase correcta, $W_{\max}=1$. En las demás épocas, el paso lo fija el término de rigidez (la leyenda de la tabla~\ref{tab:c7-ap-ep} da la fracción de épocas en que rige la cota).
+
+\paragraph{Actualización de EP.} La actualización es la de las ecuaciones~\eqref{eq:c6-regla-K} y~\eqref{eq:c6-regla-b}, con $\varrho=\eta/(2\beta)$.
+
+\paragraph{Entorno de ejecución.} El código requiere Python 3.10 o posterior y declara como versiones mínimas CasADi~3.6, NumPy~1.26, SciPy~1.11 y scikit-learn~1.3.
 
 \section{Datos y particiones}
 \label{sec:c7-ap-datos}
 
 \begin{table}[ht]
   \centering
-  \caption{Datos, preprocesamiento y particiones de cada experimento. \emph{Semilla de partición}: valor de \texttt{random\_state} de la partición estratificada de scikit-learn, salvo que se indique otra cosa. Todos los generadores aleatorios de datos usaron la semilla $0$.}
+  \caption{Datos, preprocesamiento y particiones de cada experimento. \emph{Semilla de partición}: semilla del sorteo de la partición estratificada, salvo que se indique otra cosa; en Iris y MNIST es la de la corrida. Todos los demás generadores aleatorios de datos usaron la semilla $0$. Las columnas de entrenamiento y prueba dan el número de muestras.}
   \label{tab:c7-ap-datos}
   \small
   \begin{tabular}{@{}p{2.6cm}p{2.0cm}p{6.6cm}p{1.6cm}@{}}
     \toprule
     Experimento & Entr./prueba & Preprocesamiento & Semilla de partición \\
     \midrule
-    XOR (protocolo principal) & $60/20$ & veinte réplicas de cada patrón, con ruido gaussiano de desvío $0{,}12$ rad sumado a cada fase de entrada ($80$ muestras); fases $0$ y $\pi$ & $0$; prueba $25\,\%$ \\
-    Iris & $112/38$ & normalización mínimo--máximo por variable sobre las $150$ muestras; $\theta=\pi\tilde{x}$ & $0$; prueba $25\,\%$ \\
-    MNIST-5 & $1\,200/300$ & $300$ imágenes por clase de los dígitos $0$ a $4$, sorteadas del conjunto de $70\,000$ y barajadas; PCA con \emph{whitening} ajustada en entrenamiento ($30$ o $100$ componentes); percentiles $2$ y $98$ de entrenamiento; $\theta=\pi\tilde{z}$ & $0$; prueba $20\,\%$ \\
-    MNIST-10 & $2\,400/600$ & igual con los diez dígitos; $30$ componentes & $0$; prueba $20\,\%$ \\
-    MNIST-5 jerárquico & $600/200$ & $120$ imágenes de entrenamiento y $40$ de prueba por clase, disjuntas, sorteadas con semilla $0$; intensidades en $[0,1]$ promediadas en bloques de $2\times2$ ($14\times14$); $\theta=\pi\cdot\text{intensidad}$ & semilla $0$ del sorteo \\
-    Iris, acoplamiento no negativo & $120/30$ & igual que Iris; las $30$ muestras de prueba son las primeras de una permutación aleatoria de semilla $0$ (sin estratificar) & $0$ \\
+    XOR, configuración de referencia & $60/20$ & $20$ réplicas de cada patrón, con ruido gaussiano de desvío $0{,}12\,\mathrm{rad}$ sumado a cada fase de entrada ($80$ muestras); fases cero y $\pi$ & $0$; prueba $25\,\%$ \\
+    Iris \cite{fisher1936} & $112/38$ & normalización mínimo--máximo por variable sobre las $150$ muestras (con normalización solo de entrenamiento, la exactitud media de prueba difiere en $-0{,}011$, con intervalo t pareado de $95\,\%$ de $-0{,}030$ a $0{,}009$; sección~\ref{subsec:c4-entradas}); $\theta=\pi\tilde{x}$ & semilla de la corrida; prueba de $38$ muestras \\
+    MNIST-5 \cite{lecun1998} & $1200/300$ & $300$ imágenes por clase de los dígitos cero a cuatro, sorteadas del conjunto de $70\,000$ y barajadas; PCA con blanqueo ajustada en entrenamiento ($30$ componentes); percentiles $2$ y $98$ de entrenamiento; $\theta=\pi\tilde{x}$ & semilla de la corrida; prueba $20\,\%$ \\
+    MNIST-10 & $2400/600$ & $300$ imágenes por clase de los dígitos cero a nueve, con el mismo preprocesamiento que MNIST-5 ($30$ componentes, blanqueo, percentiles $2$ y $98$); $\theta=\pi\tilde{x}$ & semilla de la corrida; prueba $20\,\%$ \\
+    Iris, acoplamiento no negativo & $112/38$ & igual que Iris, con partición por semilla & semilla de la corrida, de $0$ a $19$ \\
     \bottomrule
   \end{tabular}
 \end{table}
 
-\section{Hiperparámetros de EP de las redes tripartitas}
+\section{Hiperparámetros de EP de las redes}
 \label{sec:c7-ap-ep}
 
 \begin{table}[ht]
   \centering
-  \caption{Hiperparámetros de las redes tripartitas entrenadas por EP. $\sigma_0$ es el desvío de la normal de media cero con que se sortearon los pesos y sesgos iniciales. Cada fila con conexión directa tiene una gemela sin ella con los mismos valores, salvo la indicada de MNIST-10. Entre paréntesis, horizonte de tiempo $T$ y número de pasos $n$ de cada relajación. La evaluación final usó el horizonte de la fase libre de cada fila, salvo en MNIST, donde se evaluó con $n=40$ pasos sobre $T=8$.}
+  \caption{Hiperparámetros de las redes entrenadas por EP en las configuraciones de referencia. $\sigma_0$ es el desvío de la normal de media cero con que se sortearon los pesos y sesgos iniciales. $T$ es el horizonte de la fase libre y de la perturbada. El paso es fijo en XOR y adaptativo en Iris y MNIST, con cota $20/150$; la cota rige en el $100\,\%$ de las épocas de MNIST-5 y en el $96\,\%$ de las de Iris. $N_{\mathrm{par}}$ se obtiene de la ecuación~\eqref{eq:c4-parametros}.}
   \label{tab:c7-ap-ep}
   \small
-  \begin{tabular}{@{}lcccrcccc@{}}
+  \resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lcccrcccc@{}}
     \toprule
-    Red & $N_I/N_H/N_O$ & $\sigma_0$ & Semillas & Épocas & $\eta$ & $\beta$ & Fase libre & Fase perturbada \\
+    Red & $N_I/N_H/N_O$ & $\sigma_0$ & Semillas & Épocas & $\eta$ & $\beta$ & $T$ libre / perturbada (unidades de tiempo) & Paso \\
     \midrule
-    XOR            & $2/1/1$    & $0{,}9$ & $0$--$11$ & $250$ & $0{,}6$  & $0{,}35$ & $(12;\,80)$ & $(6;\,40)$ \\
-    Iris           & $4/1/3$    & $0{,}7$ & $1$       & $180$ & $1{,}5$  & $0{,}4$  & $(10;\,50)$ & $(5;\,25)$ \\
-    MNIST-5, $30$ comp.  & $30/20/5$  & $0{,}5$ & $0$ & $70$  & $1{,}2$  & $0{,}3$  & $(8;\,30)$ & $(4;\,15)$ \\
-    MNIST-5, $100$ comp. & $100/20/5$ & $0{,}5$ & $0$ & $70$  & $1{,}2$  & $0{,}3$  & $(8;\,30)$ & $(4;\,15)$ \\
-    MNIST-10, con conexión directa & $30/20/10$ & $0{,}5$ & $0$ & $60$ & $0{,}02$ & $0{,}3$ & $(8;\,30)$ & $(4;\,15)$ \\
-    MNIST-10, sin conexión directa & $30/20/10$ & $0{,}5$ & $0$ & $60$ & $1{,}2$  & $0{,}3$ & $(8;\,30)$ & $(4;\,15)$ \\
-    MNIST-10, con conexión directa, $\eta$ igual & $30/20/10$ & $0{,}5$ & $0$ & $60$ & $1{,}2$ & $0{,}3$ & $(8;\,30)$ & $(4;\,15)$ \\
+    XOR, con conexión directa & $2/1/1$    & $0{,}9$ & $0$--$19$ & $250$ & $0{,}6$  & $0{,}35$ & $12$ / $6$  & $0{,}15$ \\
+    Iris                & $4/1/3$    & $0{,}7$ & $0$--$29$ & $200$ & $1{,}5$  & $0{,}4$  & $60$ / $30$ & adaptativo \\
+    MNIST-5, $30$ comp. & $30/20/5$  & $0{,}5$ & $0$--$29$ & $200$ & $3{,}0$  & $0{,}1$  & $60$ / $30$ & adaptativo \\
+    MNIST-10, $30$ comp. & $30/20/10$ & $0{,}5$ & $0$--$9$  & $200$ & $12{,}0$ & $0{,}1$  & $60$ / $30$ & adaptativo \\
+    \multicolumn{9}{@{}l}{\emph{MNIST}: $\eta=\eta_0\,(M/M_0)^2$, con $\eta_0=3{,}0$ y $M_0=5$, donde $M$ es el número de clases de salida. Con $M=10$, $\eta=3\,(10/5)^2=12$. La ley no se aplica a XOR ni a Iris, que usan $\eta$ fijo.} \\
     \bottomrule
-  \end{tabular}
+  \end{tabular}}
 \end{table}
 
-En XOR, cada una de las doce semillas se entrenó por separado y se conservó la de menor costo final; el mismo procedimiento, con los mismos valores y el bloque entrada--salida fijo en cero, dio la variante sin conexión directa. La partición de XOR se hizo una vez y es común a las doce semillas. En Iris y MNIST, la semilla de pesos y la de partición son las de la tabla~\ref{tab:c7-ap-datos}.
+Las redes planas de MNIST tienen conexión directa entre entradas y salidas; la arquitectura espacial no la tiene. En ellas, $N_H=20$ es una elección de capacidad fijada de antemano y no ajustada. En XOR se conservó la semilla de menor costo final de entrenamiento para la curva y la matriz de confusión, y la partición es común a las $20$ semillas. Las cifras de referencia de Iris con $30$ semillas ($0$ a $29$), del modelo de fase y del circuito, están en las secciones~\ref{sec:resultados-software} y~\ref{sec:resultados-hardware}; las de los candidatos reevaluados con $20$ semillas son otro experimento.
 
-\section{XOR con los cuatro patrones exactos}
+\section{Parámetros de XOR con los cuatro patrones exactos}
 \label{sec:c7-ap-xor-exacto}
 
 \begin{table}[ht]
   \centering
-  \caption{Parámetros de los estudios de XOR con los cuatro patrones exactos $\{0,\pi\}^2$ y siete parámetros (cinco pesos y dos sesgos). Las relajaciones se integraron con Runge--Kutta de paso adaptativo (RK45) salvo las de tipo Langevin, de Euler--Maruyama.}
+  \caption{Parámetros de los estudios de XOR con los cuatro patrones exactos $\{0,\pi\}^2$ y siete parámetros (cinco pesos y dos sesgos). Las relajaciones se integraron con Runge--Kutta de paso adaptativo (RK45), con las tolerancias indicadas en cada fila.}
   \label{tab:c7-ap-xor}
   \small
   \begin{tabular}{@{}p{4.2cm}p{9.2cm}@{}}
@@ -60,393 +70,128 @@ En XOR, cada una de las doce semillas se entrenó por separado y se conservó la
     Estudio & Parámetros \\
     \midrule
     Márgenes de energía & grilla de $240\times240$ puntos sobre $(\theta_3,\theta_4)\in[-\pi,\pi)^2$; $\kappa\in\{0{,}5;1;1{,}5;3;8;20\}$ sin sesgo y $\kappa\in\{0{,}3;0{,}5;1;2\}$ con sesgo \\
-    Muestreo de pesos & cuatro mil sorteos, semilla $11$; cada peso uniforme en $[-s,s]$ con $s$ elegido al azar entre $2$, $4$ y $8$; grilla de $90\times90$ para los márgenes; cinco parámetros sin sesgo y siete con sesgo \\
-    Alcanzabilidad & condición inicial $(0{,}05;-0{,}05)$, $t\in[0,60]$, $\mathrm{rtol}=10^{-9}$, $\mathrm{atol}=10^{-11}$; $\kappa\in\{0{,}5;1;2\}$ \\
-    Relajación monótona & patrón $(1,0)$, $\kappa=1$, condición inicial $(0{,}3;-0{,}2)$, $t\in[0,25]$, $\mathrm{rtol}=10^{-10}$, $\mathrm{atol}=10^{-12}$ \\
-    Sin unidad oculta & grilla de $25\times25$ valores de $(K_{14},K_{24})\in[-3,3]^2$; condición inicial $0{,}1$, $t\in[0,40]$ \\
-    EP con relajación truncada & ocho semillas ($0$ a $7$), pesos iniciales $\kappa\,\mathcal{N}(0,0{,}5^2)$ con $\kappa=1$; $\eta=0{,}6$, $\beta=0{,}3$, $400$ épocas; fase libre $t\in[0,10]$ y perturbada $t\in[0,5]$; $\mathrm{rtol}=10^{-6}$, $\mathrm{atol}=10^{-8}$; evaluación con $t\in[0,40]$ \\
-    EP con relajación ruidosa & cuatro semillas ($0$ a $3$), $\kappa=1$; $\eta=0{,}8$, $\beta=0{,}3$, $150$ épocas, $\sigma=0{,}08$, paso $0{,}01$, fase libre de duración $8$ y perturbada de duración $4$; semilla del ruido: semilla de pesos más $200$ \\
+    Muestreo de pesos & $4000$ sorteos, semilla $11$; cada peso uniforme en un intervalo simétrico de semiancho dos, cuatro u ocho, elegido al azar; grilla de $90\times90$ para los márgenes; cinco parámetros sin sesgo y siete con sesgo \\
+    Alcanzabilidad & condición inicial $(0{,}05;-0{,}05)\,\mathrm{rad}$, $t\in[0,60]$ unidades de tiempo, $\mathrm{rtol}=10^{-9}$, $\mathrm{atol}=10^{-11}$; $\kappa\in\{0{,}5;1;2\}$ \\
+    Relajación monótona & patrón $(1,0)$, $\kappa=1$, condición inicial $(0{,}3;-0{,}2)\,\mathrm{rad}$, $t\in[0,25]$ unidades de tiempo, $\mathrm{rtol}=10^{-10}$, $\mathrm{atol}=10^{-12}$ \\
+    Sin unidad oculta & grilla de $25\times25$ valores de $(K_{14},K_{24})\in[-3,3]^2$; condición inicial $0{,}1\,\mathrm{rad}$, $t\in[0,40]$ unidades de tiempo \\
     \bottomrule
   \end{tabular}
 \end{table}
 
-\section{Búsqueda de arquitectura}
-\label{sec:c7-ap-busqueda}
+\section{Búsqueda de arquitectura con MOEA/D}
+\label{ap:parametros-moead}
+
+La búsqueda de arquitectura se hizo con MOEA/D sobre el problema de Iris, con capacidad de hasta $L_{\max}=3$ capas ocultas de hasta $N_{\mathrm{cap}}=3$ osciladores cada una, es decir, nueve osciladores ocultos posibles, $69$ aristas admisibles y una decisión de dimensión $d=78$. La tabla~\ref{tab:ap-moead-parametros} reúne los valores usados, y la sección~\ref{sec:c4-moead} describe el procedimiento.
 
 \begin{table}[ht]
   \centering
-  \caption{Configuración de las tres corridas de búsqueda genética de topología sobre MNIST-5 ($30$ componentes, $20$ ocultas, $5$ salidas, $|\mathcal{E}_{\max}|=1\,050$) y del esquema memético sobre la topología completa. Los datos y la partición son los de MNIST-5 de la tabla~\ref{tab:c7-ap-datos}. Semilla de todos los generadores: $0$. $\mu_1=0{,}05/|\mathcal{E}_{\max}|$ en las tres corridas; $\mu_2$ y $\mu_3$ no se fijaron explícitamente en los guiones y quedaron en el valor por defecto de la librería, $\mu_2=0{,}006$ y $\mu_3=0{,}00013$.}
-  \label{tab:c7-ap-busqueda}
+  \caption{Valores usados en la búsqueda MOEA/D sobre Iris, con $L_{\max}=3$ y $N_{\mathrm{cap}}=3$, y en la reevaluación de su frente. Los valores de los operadores se fijaron en este trabajo. $\mathcal{E}_{\max}$ es el conjunto de aristas posibles de la capacidad máxima.}
+  \label{tab:ap-moead-parametros}
   \small
-  \begin{tabular}{@{}p{4.0cm}p{3.0cm}p{3.0cm}p{3.4cm}@{}}
+  \begin{tabular}{@{}p{5.6cm}p{7.6cm}@{}}
     \toprule
-    & Corrida 1 & Corrida 2 & Corrida 3 \\
+    Parámetro & Valor \\
     \midrule
-    Población, élites, torneo & \multicolumn{3}{c}{$24$, $3$, $3$; probabilidad de cruce $0{,}9$; mutación $1/|\mathcal{E}_{\max}|$ por bit} \\
-    Fidelidad de la búsqueda & \texttt{FAST} (de fábrica): $1$ época, $16$ muestras, $15/8$ pasos & \texttt{FAST\_MNIST} (recalibrada): $2$ épocas, $200$ muestras, $20/10$ pasos & \texttt{FAST\_MNIST} \\
-    Densidad inicial $\rho_0$ & $0{,}2$ & $0{,}35$ & $0{,}35$ con siembra \\
-    Generaciones máx./estancamiento & $20/8$ & $20/10$ & $30/12$ \\
-    Presupuesto máx. (evaluaciones equivalentes) & $350$ & $600$ & $900$ \\
-    Promoción final & \multicolumn{3}{c}{\texttt{STANDARD} ($5$ épocas, $64$ muestras, $40/20$ pasos), después \texttt{FULL} ($20$ épocas, todas las muestras, $60/30$ pasos)} \\
-    Fracción promovida & $0{,}25$ & $0{,}4$ & $0{,}4$ \\
-    Prefiltro estructural & no & no & sí \\
+    \multicolumn{2}{@{}l}{\emph{Espacio de búsqueda}} \\
+    Entradas, salidas & $N_I=4$, $N_O=3$ \\
+    Capacidad & $L_{\max}=3$ capas, $N_{\mathrm{cap}}=3$ osciladores por capa \\
+    Dimensión de la decisión & $d=78$: nueve nodos ocultos y $69$ aristas de $\mathcal{E}_{\max}$ \\
+    \multicolumn{2}{@{}l}{\emph{Objetivos a minimizar}} \\
+    $\mathcal{O}_1$ & $1-\bar{A}$, con $\bar{A}$ la exactitud de validación media sobre los pliegues \\
+    $\mathcal{O}_2$ & $\lvert\mathcal{E}\rvert/69$, fracción de aristas presentes \\
+    $\mathcal{O}_3$ & $N_{\mathrm{osc}}/9$, fracción de osciladores ocultos activos \\
+    \multicolumn{2}{@{}l}{\emph{Descomposición y presupuesto}} \\
+    Subproblemas & $n_{\mathrm{sub}}=45$, con $D_s=8$ divisiones del símplex \\
+    Vecindad & $T_v=10$ subproblemas \\
+    Hijos por generación & $n_{\mathrm{hijos}}=30$ \\
+    Generaciones & $80$ \\
+    Evaluaciones & $2445$, incluida la población inicial de $45$ arquitecturas \\
+    \multicolumn{2}{@{}l}{\emph{Operadores}} \\
+    Padres de la vecindad & $p_{v}=0{,}9$ \\
+    Reemplazos por hijo & $n_r=2$ \\
+    Cruce DE/rand/1 & $F_{\mathrm{DE}}=0{,}5$, $\mathrm{CR}=1{,}0$ \\
+    Mutación polinomial & $\eta_m=20$, probabilidad $1/d$ por componente \\
+    \multicolumn{2}{@{}l}{\emph{Validación de cada arquitectura}} \\
+    Pliegues & cuatro, estratificados sobre las $112$ muestras de entrenamiento de la partición de semilla $0$ \\
+    Épocas por pliegue & $100$ \\
+    $\eta$, $\beta$ & $1{,}5$, $0{,}4$ \\
+    $T$ libre / perturbada & $60$ / $30$ \\
+    Arranque y escala inicial & por hardware; $\sigma_0=0{,}7$ \\
+    Paso & adaptativo, con cota $20/150$ \\
+    Semillas de la búsqueda & $0$, $1$ y $2$, tres búsquedas independientes \\
+    \multicolumn{2}{@{}l}{\emph{Reevaluación del frente}} \\
+    Semillas, épocas & $20$ ($0$ a $19$), $200$; sensibilidad a $300$ épocas en dos candidatos \\
+    Configuración & la de Iris: partición por semilla, prueba de $38$ muestras, arranque por hardware y paso adaptativo \\
     \bottomrule
   \end{tabular}
 \end{table}
 
-La población inicial de la corrida 3 tuvo un individuo con la topología completa de entrada--oculta, oculta--salida y entrada--salida (sin aristas entre ocultas ni entre salidas), cuatro variantes suyas con entre $5\,\%$ y $25\,\%$ de las aristas eliminadas al azar y diecinueve individuos sorteados con probabilidad $0{,}35$ por arista. El prefiltro descarta, sin entrenar, los candidatos sin conectividad entrada--salida o con un margen espectral nominal no positivo. La arquitectura ganadora de cada corrida se reentrenó con la receta de \texttt{FULL} ($20$ épocas de lote completo, $\eta=0{,}5$, $\beta=0{,}2$, relajaciones de $60$ y $30$ pasos sobre $T=8$ y $T=4$, semilla de pesos $0$) y se evaluó con $40$ pasos sobre $T=8$; esa receta difiere de la de las redes de referencia de MNIST-5 ($70$ épocas, $\eta=1{,}2$, $\beta=0{,}3$), por lo que se corrió además la topología completa con la receta de \texttt{FULL} (sección~\ref{sec:c7-busqueda}).
+La codificación usa un genotipo continuo $\mathbf{q}\in[0,1]^{78}$, y la decisión binaria $\mathbf{z}$ se obtiene umbralizando cada componente de $\mathbf{q}$ en $0{,}5$. Las primeras nueve componentes indican qué osciladores ocultos están activos, y las restantes $69$ indican qué aristas están presentes: $12$ entre las entradas y la primera capa, $18$ entre capas consecutivas, $27$ entre las capas y las salidas (solo cuenta la última capa activa) y $12$ entre entradas y salidas. La reparación y los operadores están descritos en la sección~\ref{sec:c4-moead}.
 
-El esquema memético se corrió sobre la topología completa con población de $10$ individuos, $2$ élites, $2$ épocas de EP local por individuo, $15$ generaciones y minilotes de $200$ muestras, con $\eta=1{,}2$, $\beta=0{,}3$ y relajaciones de $30$ y $15$ pasos. Las validaciones de menor escala (XOR, Iris sintética y XOR en capas) usaron la fidelidad \texttt{FAST} de fábrica, penalización de aristas $\mu_1=0{,}01$ y poblaciones de diez individuos y presupuestos de $150$ (XOR), $250$ (Iris sintética) y entre $120$ y $150$ (XOR en capas) evaluaciones equivalentes, con las semillas fijadas en cada guion.
+Cada arquitectura se entrenó por EP en cada pliegue. Los pesos del pliegue $k$ se sortearon con la semilla $k$ y se enmascararon con la arquitectura. El entrenamiento usó el conjunto de entrenamiento completo y un paso $\min\bigl(20/150,\,2/(\rho_{\mathrm{tot}}+\beta)\bigr)$, donde $\rho_{\mathrm{tot}}$ es el mayor módulo de autovalor de la jacobiana en el estado libre tras $60$ unidades de tiempo. A diferencia del paso descrito al inicio de este apéndice, aquí $\rho_{\mathrm{tot}}$ se calculó sobre el lote completo, sin submuestra, y $W_{\max}=1$. La clase predicha es la salida de mayor coseno en la relajación libre. La prueba de Iris no intervino en la búsqueda, salvo por la normalización descrita en la sección~\ref{subsec:c4-entradas}.
 
-\section{Robustez, amortiguación y capacidad booleana}
+Se usó la descomposición de Tchebycheff, $g^{\mathrm{tch}}(\mathfrak{a}\mid\mathbf{w}^{k},\mathbf{p}^{\ast})=\max_m w^{k}_{m}\,\lvert \mathcal{O}_m(\mathfrak{a})-p^{\ast}_m\rvert$, con pesos $\mathbf{w}^{k}=(i/8,\,j/8,\,(8-i-j)/8)$ para $i,j\ge0$ e $i+j\le8$. Las componentes nulas de $\mathbf{w}^{k}$ se reemplazaron por $10^{-6}$, y el punto ideal $\mathbf{p}^{\ast}$ es el mínimo de cada objetivo observado hasta el momento. El mutante es $\mathbf{v}=\mathbf{q}_{r_1}+F_{\mathrm{DE}}\,(\mathbf{q}_{r_2}-\mathbf{q}_{r_3})$, con $r_1$, $r_2$ y $r_3$ índices distintos, y con $\mathrm{CR}=1{,}0$ el hijo toma todas las componentes del mutante. El archivo de soluciones no dominadas no admite duplicados. El hipervolumen con referencia $\mathcal{O}^{\mathrm{ref}}=(1,1,1)$ sigue la convergencia y no guía la búsqueda.
+
+La búsqueda de la semilla $0$ terminó con un frente de $11$ arquitecturas no dominadas, y cada una se reentrenó con $20$ semillas con la configuración de Iris. Las búsquedas con semillas $1$ y $2$ terminaron con frentes de $10$ y $9$ arquitecturas; de ellas se reentrenaron los candidatos de la tabla~\ref{tab:c7-candidatos} del capítulo~\ref{cap:experimentos}.
+
+\section{Desajustes, amortiguación y capacidad booleana}
 \label{sec:c7-ap-robustez}
 
 \begin{table}[ht]
   \centering
-  \caption{Parámetros de los estudios de robustez y amortiguación sobre la solución explícita de XOR con sesgo. Las relajaciones usaron Runge--Kutta de orden cuatro de paso fijo y condición inicial $(\theta_3,\theta_4)=(0{,}05;-0{,}05)$.}
+  \caption{Parámetros de los estudios de desajuste de frecuencia y de fase, de amortiguación y de ruido de fase sobre la solución explícita de XOR con sesgo. Las relajaciones usaron Runge--Kutta de orden cuatro de paso fijo y condición inicial $(\theta_3,\theta_4)=(0{,}05;-0{,}05)$.}
   \label{tab:c7-ap-robustez}
   \small
   \begin{tabular}{@{}p{3.6cm}p{9.8cm}@{}}
     \toprule
     Estudio & Parámetros \\
     \midrule
-    Desajuste de frecuencia & deriva $\omega_3=\omega_4=\omega$ sumada a la dinámica libre; $h=0{,}02$, $t\in[0,60]$; grilla de $31$ valores de $\omega\in[0,3]$ para $\kappa\in\{0{,}5;1;1{,}5;2\}$; límite exacto por bisección (paso grueso $0{,}1$, tolerancia $10^{-3}$) para $\kappa\in\{0{,}25;0{,}5;0{,}75;1;1{,}5;2;3\}$; criterio: exactitud $1$ en los cuatro patrones \\
-    Desajuste de fase de entrada & $\theta_i=\mu(x_i)+\delta_i$ con $\delta_i$ uniforme en $[-\delta,\delta]$, independiente por entrada, patrón y repetición; $13$ valores de $\delta$ entre $0$ y $\pi/2$; $60$ repeticiones de los cuatro patrones por valor ($240$ relajaciones); semilla $7$; $\kappa=1$; criterio de tolerancia: exactitud $\geq0{,}99$ \\
-    Segundo orden con amortiguación & $m=1$, velocidad inicial nula, $h=0{,}01$, $t\in[0,40]$; trayectorias con $\gamma\in\{0{,}3;1;2;6\}$; tiempo de asentamiento con banda de $0{,}05$ rad respecto del valor en $t=40$, $25$ valores de $\gamma$ entre $0{,}2$ y $8$ \\
-    Ruido de fase con amortiguación & incremento gaussiano $\sigma\sqrt{h}$ sobre las fases en cada paso, $\sigma=0{,}15$; $\gamma\in\{0{,}3;1;3;8\}$; $80$ repeticiones de cada patrón (320 por $\gamma$); semilla $3$ \\
+    Desajuste de frecuencia & deriva $\omega_{\mathrm{c}}$ común a $\omega_3$ y $\omega_4$, sumada a la dinámica libre; $\Delta t=0{,}02$, $t\in[0,60]$; grilla de $31$ valores de $\omega_{\mathrm{c}}\in[0,3]$ con $\kappa=1$; frontera de éxito por bisección (paso grueso $0{,}1$, $\mathrm{tol}=10^{-3}$) para $\kappa\in\{0{,}25;0{,}5;0{,}75;1;1{,}5;2;3\}$; criterio: exactitud perfecta en los cuatro patrones \\
+    Desajuste de fase de entrada & $\theta_i=\vartheta(x_i)+\delta_i$, con $\vartheta(x_i)$ la fase ideal de la entrada y $\delta_i$ uniforme en $[-\delta_{\max},\delta_{\max}]$, independiente por entrada, patrón y repetición; $13$ valores de $\delta_{\max}$ entre cero y $\pi/2\,\mathrm{rad}$; $60$ repeticiones de los cuatro patrones por valor ($240$ relajaciones); semilla $7$; $\kappa=1$; criterio de tolerancia: exactitud $\geq0{,}99$ \\
+    Segundo orden con amortiguación & $m=1$, velocidad inicial nula, $\Delta t=0{,}01$, $t\in[0,40]$; trayectorias con $\gamma\in\{0{,}3;1;2;6\}$ (unidad de tiempo inversa); tiempo de asentamiento con banda de $0{,}05\,\mathrm{rad}$ respecto del valor en $t=40$, $25$ valores de $\gamma$ entre $0{,}2$ y $8$ \\
+    Ruido de fase con amortiguación & incremento gaussiano $\sigma\sqrt{\Delta t}$ sobre las fases en cada paso, $\sigma=0{,}15\,\mathrm{rad}/\sqrt{\text{unidad de tiempo}}$; $\gamma\in\{0{,}3;1;3;8\}$; $80$ repeticiones de cada patrón ($320$ por $\gamma$); semilla $3$ \\
     \bottomrule
   \end{tabular}
 \end{table}
 
 \begin{table}[ht]
   \centering
-  \caption{Parámetros del estudio de las dieciséis funciones booleanas y de los estudios de arquitectura jerárquica y de acoplamiento no negativo.}
+  \caption{Parámetros del estudio de las funciones booleanas de dos entradas y de los estudios de acoplamiento no negativo.}
   \label{tab:c7-ap-otros}
   \small
   \begin{tabular}{@{}p{3.6cm}p{9.8cm}@{}}
     \toprule
     Estudio & Parámetros \\
     \midrule
-    Funciones booleanas & red $2/1/1$ con sesgo y conexión directa; $\sigma_0=0{,}8$; $150$ épocas, $\eta=0{,}7$, $\beta=0{,}25$, relajaciones con los valores por defecto ($T=8$, $60$ pasos; $T=4$, $30$ pasos); treinta semillas de pesos ($0$, $1\,000$, \dots, $29\,000$) por función y nivel de ruido (\texttt{booleanas\_mas\_semillas.py}; una corrida preliminar con cinco semillas está en \texttt{notebooks/actividad\_7\_2\_robustez\_y\_capacidad.ipynb}); ruido uniforme en $[-\sigma,\sigma]$ de $\sigma\in\{0;0{,}1;0{,}3;0{,}5\}$ rad, sorteado de nuevo en cada época de entrenamiento y en cada una de las $40$ evaluaciones; éxito: exactitud $\geq0{,}99$ \\
-    Jerárquica y plana & $N_I=196$, $N_H=24$ ($16+8$ en la jerárquica), $N_O=5$; $\sigma_0=0{,}4$; $40$ épocas con minilotes de $200$ muestras (semilla de barajado $0$); $\eta=0{,}4$, $\beta=0{,}2$; relajaciones con los valores por defecto; bloque entrada--salida activo y denso en ambas \\
-    Acoplamiento no negativo, XOR & red $2/1/1$; cuatro patrones exactos; $\sigma_0=0{,}5$; $200$ épocas, $\eta=0{,}7$, $\beta=0{,}25$; ocho semillas ($0$ a $7$) \\
-    Acoplamiento no negativo, Iris & red $4/1/3$; $\sigma_0=0{,}5$; $150$ épocas, $\eta=0{,}5$, $\beta=0{,}2$; seis semillas ($0$ a $5$) \\
+    Funciones booleanas & las $16$ tablas de verdad de dos entradas; con los hiperparámetros de XOR de la tabla~\ref{tab:c7-ap-ep} (red $2/1/1$ con sesgo y conexión directa, $20$ réplicas ruidosas por patrón, partición $60/20$); $30$ semillas ($0$ a $29$) por función \\
+    Acoplamiento no negativo, Iris & red $4/1/3$ con $K=3$ y conexión directa; partición por semilla, con $38$ muestras de prueba; arranque por hardware; paso adaptativo; $\sigma_0=0{,}7$; $200$ épocas, $\eta=1{,}5$, $\beta=0{,}4$; relajación libre de $T=60$ y perturbada de $T=30$; proyección $K_{ij}\geq0$ y $b_i\geq0$ tras cada época; $20$ semillas ($0$ a $19$) \\
+    Acoplamiento no negativo, XOR & hiperparámetros de XOR de la tabla~\ref{tab:c7-ap-ep}; cuatro patrones exactos y réplicas con ruido de la configuración de referencia; $20$ semillas ($0$ a $19$) \\
     \bottomrule
   \end{tabular}
 \end{table}
 
-\section{Comparación con retropropagación}
-\label{sec:c7-ap-bp}
+\section{Simulaciones de circuito}
+\label{sec:c7-ap-circuito}
 
-Ambos modelos se entrenaron sobre los cuatro patrones exactos de XOR, con dos entradas, cuatro ocultas, una salida y sin conexión directa, y $17$ parámetros entrenables cada uno ($2\cdot4+4$ en la capa oculta y $4\cdot1+1$ en la de salida). El perceptrón multicapa usó tangente hiperbólica en la capa oculta, salida sigmoidea y entropía cruzada binaria; pesos iniciales normales de desvío $0{,}5$ y sesgos nulos; $2\,000$ épocas de descenso por gradiente de lote completo con tasa $0{,}5$; ocho semillas ($0$ a $7$). La red de osciladores usó la red tripartita sin conexión directa con $\sigma_0=0{,}9$, $250$ épocas, $\eta=0{,}6$, $\beta=0{,}35$, fase libre de duración $12$ con $80$ pasos y fase perturbada de duración $6$ con $40$ pasos, y ocho semillas ($0$ a $7$). Los resultados por semilla están en la tabla~\ref{tab:c7-ap-bp} del apéndice~\ref{ap:parametros} (sección~\ref{ap:resultados}).
-
-\subsection{Comparación de integradores y paso de integración}
-\label{sec:c5-ap-integradores}
-\label{ap:resultados}
-
-Datos completos de la prueba comparativa de integradores y del análisis del paso (sección~\ref{cap:modelado}). Una corrida por celda. Los tiempos y errores provienen del banco de pruebas ejecutado con el campo dividido por $N$, previo a la corrección de convención descrita en esa sección.
+Las simulaciones de circuito usaron tanques con $C_0=25\,\mu\mathrm{F}$ y $L_i=1\,\mathrm{mH}$; el análisis y las cifras están en el apéndice~\ref{ap:experimentos} (tabla~\ref{tab:ap-circuito}). La resistencia unitaria $R_U$, el peso $K_{ij}$ y la tasa $\mu$ se definen en la sección~\ref{subsec:c8-rlc-mapeo}. La tabla~\ref{tab:c7-ap-ru} da el valor de $R_U$ de cada red y la tasa que resulta.
 
 \begin{table}[ht]
   \centering
-  \caption{Tiempo de pared (s) de cada integrador para un modelo de Kuramoto en red completa, $t\in[0,10]$, cincuenta instantes de salida, $\mathrm{rtol}=10^{-8}$, $\mathrm{atol}=10^{-10}$. El tiempo de diffrax incluye la compilación JIT. El guion indica que no se corrió. $^{\dagger}$Campo escrito en numpy puro, fuera de la biblioteca.}
-  \label{tab:c5-tiempos}
-  \begin{tabular}{@{}rrrrrr@{}}
-    \toprule
-    $N$ & CasADi & RK45 & Radau & LSODA & diffrax \\
-    \midrule
-    10   & 0,055 & 0,097 & 0,210 & 0,027 & 10,97 \\
-    50   & 0,523 & 0,633 & 5,186 & 0,619 & 2,96 \\
-    100  & 3,160 & 2,175 & 41,998 & 4,562 & 3,40 \\
-    500  & 405,09 & 68,89 & --- & --- & 4,70 \\
-    2\,000 & --- & 58,29$^{\dagger}$ & --- & --- & 8,75 \\
-    \bottomrule
-  \end{tabular}
-\end{table}
-
-\begin{table}[ht]
-  \centering
-  \caption{Error máximo frente a una referencia de Radau con $\mathrm{rtol}=\mathrm{atol}=10^{-12}$. La referencia no se calculó para $N\ge500$.}
-  \label{tab:c5-errores}
-  \begin{tabular}{@{}rrrrrr@{}}
-    \toprule
-    $N$ & CasADi & RK45 & Radau & LSODA & diffrax \\
-    \midrule
-    10  & $1{,}35\times10^{-6}$ & $5{,}39\times10^{-7}$ & $8{,}9\times10^{-9}$ & $1{,}8\times10^{-7}$ & $2{,}71\times10^{-5}$ \\
-    50  & $3{,}23\times10^{-7}$ & $1{,}47\times10^{-6}$ & $1{,}6\times10^{-8}$ & $8{,}1\times10^{-8}$ & $4{,}91\times10^{-5}$ \\
-    100 & $3{,}13\times10^{-6}$ & $1{,}18\times10^{-6}$ & $3{,}0\times10^{-8}$ & $1{,}0\times10^{-7}$ & $4{,}04\times10^{-5}$ \\
-    \bottomrule
-  \end{tabular}
-\end{table}
-
-Con $N=50$ y $t\in[0,20]$, el régimen de acoplamiento débil ($K=0{,}2$) requirió 190 pasos en CasADi y 218 evaluaciones del campo en RK45; el de acoplamiento fuerte cercano a la sincronización ($K=8$), 289 pasos y 752 evaluaciones.
-
-\begin{table}[ht]
-  \centering
-  \caption{Paso fijo óptimo $h$ de Runge--Kutta de orden cuatro ($\varepsilon=10^{-4}$, intervalo de búsqueda $[10^{-3},0{,}3]$) y radio espectral del jacobiano en $t=0$ según la dispersión de las frecuencias $\omega_i$ (normales de media cero); red completa con $N=10$, $K=3$, coherencia inicial $0{,}3$. Media y desvío sobre tres semillas.}
-  \label{tab:c5-dispersion}
-  \begin{tabular}{@{}rrr@{}}
-    \toprule
-    Dispersión de $\omega$ & $h$ óptimo & Radio espectral \\
-    \midrule
-    0,0 & $0{,}132\pm0{,}008$ & 1,957 \\
-    0,5 & $0{,}136\pm0{,}015$ & 1,957 \\
-    1,0 & $0{,}093\pm0{,}035$ & 1,957 \\
-    2,0 & $0{,}092\pm0{,}005$ & 1,957 \\
-    4,0 & $0{,}063\pm0{,}007$ & 1,957 \\
-    \bottomrule
-  \end{tabular}
-\end{table}
-
-\begin{table}[ht]
-  \centering
-  \caption{Paso adaptativo medio sobre la trayectoria y radio espectral del jacobiano en $t=0$ según la coherencia inicial, para $N=30$, $K=3$, $\omega=0$. La coherencia lograda se aparta de la buscada por fluctuaciones de tamaño finito.}
-  \label{tab:c5-r0}
-  \begin{tabular}{@{}rrrr@{}}
-    \toprule
-    $r(0)$ buscada & $r(0)$ lograda & Paso medio & Radio espectral \\
-    \midrule
-    0,00 & 0,214 & 0,221 & 1,68 \\
-    0,20 & 0,315 & 0,129 & 1,65 \\
-    0,40 & 0,412 & 0,142 & 1,81 \\
-    0,60 & 0,703 & 0,195 & 2,09 \\
-    0,80 & 0,875 & 0,188 & 2,62 \\
-    0,95 & 0,943 & 0,169 & 2,83 \\
-    \bottomrule
-  \end{tabular}
-\end{table}
-
-\begin{table}[ht]
-  \centering
-  \caption{Paso fijo óptimo $h$ ($\varepsilon=10^{-4}$) según la coherencia inicial $r_0$ (filas) y $K$ (columnas), red completa con $N=10$, $\omega=0$, una realización por celda. La columna $K=0{,}5$ satura el extremo superior del intervalo de búsqueda.}
-  \label{tab:c5-mapa}
-  \begin{tabular}{@{}rrrrr@{}}
-    \toprule
-    $r_0$ & $K=0{,}5$ & $K=2$ & $K=5$ & $K=10$ \\
-    \midrule
-    0,0 & 0,300 & 0,190 & 0,073 & 0,038 \\
-    0,3 & 0,300 & 0,192 & 0,056 & 0,026 \\
-    0,6 & 0,300 & 0,158 & 0,093 & 0,041 \\
-    0,9 & 0,300 & 0,223 & 0,093 & 0,045 \\
-    \bottomrule
-  \end{tabular}
-\end{table}
-
-\subsection{Informes por clase de Iris y MNIST}
-\label{sec:c7-ap-clases}
-
-Las tablas dan precisión (P), exhaustividad (E) y medida F1 (F) por clase sobre las muestras de prueba, calculadas al final del entrenamiento con la semilla y la partición de la tabla~\ref{tab:c7-ap-datos} del apéndice~\ref{ap:parametros}. Cada clase de MNIST tiene $60$ muestras de prueba y cada una de Iris entre $12$ y $13$.
-
-\begin{table}[ht]
-  \centering
-  \caption{Iris, $38$ muestras de prueba, con y sin conexión directa entrada--salida. Sin ella, la red asignó las $38$ muestras a \emph{setosa}.}
-  \label{tab:c7-ap-iris}
-  \begin{tabular}{@{}lrrrrrr@{}}
-    \toprule
-    & \multicolumn{3}{c}{Con conexión directa} & \multicolumn{3}{c}{Sin conexión directa} \\
-    \cmidrule(lr){2-4}\cmidrule(lr){5-7}
-    Clase & P & E & F & P & E & F \\
-    \midrule
-    \emph{setosa}     & 1,00 & 1,00 & 1,00 & 0,34 & 1,00 & 0,51 \\
-    \emph{versicolor} & 0,81 & 1,00 & 0,90 & 0,00 & 0,00 & 0,00 \\
-    \emph{virginica}  & 1,00 & 0,75 & 0,86 & 0,00 & 0,00 & 0,00 \\
-    \bottomrule
-  \end{tabular}
-\end{table}
-
-\begin{table}[ht]
-  \centering
-  \caption{MNIST-5, $300$ muestras de prueba. Red con conexión directa y $30$ componentes, con $100$ componentes, y red sin conexión directa con $30$ componentes. Con $30$ componentes, el dígito $3$ no recibió ninguna asignación (P y E nulas).}
-  \label{tab:c7-ap-mnist5}
-  \begin{tabular}{@{}crrrrrrrrr@{}}
-    \toprule
-    & \multicolumn{3}{c}{$30$ comp., con} & \multicolumn{3}{c}{$100$ comp., con} & \multicolumn{3}{c}{$30$ comp., sin} \\
-    \cmidrule(lr){2-4}\cmidrule(lr){5-7}\cmidrule(lr){8-10}
-    Dígito & P & E & F & P & E & F & P & E & F \\
-    \midrule
-    $0$ & 0,73 & 0,97 & 0,83 & 0,90 & 0,92 & 0,91 & 0,20 & 0,07 & 0,10 \\
-    $1$ & 0,58 & 0,97 & 0,72 & 0,89 & 0,95 & 0,92 & 0,40 & 0,98 & 0,56 \\
-    $2$ & 0,85 & 0,83 & 0,84 & 0,85 & 0,95 & 0,90 & 0,44 & 0,07 & 0,12 \\
-    $3$ & 0,00 & 0,00 & 0,00 & 0,92 & 0,60 & 0,73 & 0,25 & 0,02 & 0,03 \\
-    $4$ & 0,94 & 0,97 & 0,95 & 0,86 & 0,98 & 0,91 & 0,49 & 0,97 & 0,65 \\
-    \bottomrule
-  \end{tabular}
-\end{table}
-
-\begin{table}[ht]
-  \centering
-  \caption{MNIST-10, $600$ muestras de prueba, $30$ componentes. La red con conexión directa se entrenó con $\eta=0{,}02$ y la otra con $\eta=1{,}2$ (sección~\ref{subsec:c4-hiperparametros}).}
-  \label{tab:c7-ap-mnist10}
-  \begin{tabular}{@{}crrrrrr@{}}
-    \toprule
-    & \multicolumn{3}{c}{Con conexión, $\eta=0{,}02$} & \multicolumn{3}{c}{Sin conexión, $\eta=1{,}2$} \\
-    \cmidrule(lr){2-4}\cmidrule(lr){5-7}
-    Dígito & P & E & F & P & E & F \\
-    \midrule
-    $0$ & 0,19 & 0,70 & 0,30 & 0,19 & 0,22 & 0,20 \\
-    $1$ & 0,29 & 0,17 & 0,21 & 0,35 & 0,13 & 0,19 \\
-    $2$ & 0,24 & 0,10 & 0,14 & 0,18 & 0,23 & 0,21 \\
-    $3$ & 0,19 & 0,23 & 0,21 & 0,17 & 0,17 & 0,17 \\
-    $4$ & 0,29 & 0,03 & 0,06 & 0,08 & 0,07 & 0,07 \\
-    $5$ & 0,07 & 0,02 & 0,03 & 0,17 & 0,23 & 0,20 \\
-    $6$ & 0,41 & 0,82 & 0,54 & 0,18 & 0,08 & 0,11 \\
-    $7$ & 0,36 & 0,17 & 0,23 & 0,12 & 0,12 & 0,12 \\
-    $8$ & 0,16 & 0,05 & 0,08 & 0,14 & 0,20 & 0,17 \\
-    $9$ & 0,34 & 0,32 & 0,33 & 0,30 & 0,35 & 0,33 \\
-    \bottomrule
-  \end{tabular}
-\end{table}
-
-\subsection{XOR: resultados por semilla}
-\label{sec:c7-ap-xor-semillas}
-
-\begin{table}[ht]
-  \centering
-  \caption{XOR, protocolo principal (red $2/1/1$, $60$ muestras de entrenamiento y $20$ de prueba): resultado de cada una de las doce semillas de pesos, con y sin conexión directa entrada--salida. El costo es el de la última época. Las exactitudes se calcularon con la relajación libre y los pesos finales. Una semilla se cuenta como exitosa si alcanzó exactitud de entrenamiento $1{,}000$.}
-  \label{tab:c7-ap-xor-semillas}
-  \begin{tabular}{@{}rrrrrrrr@{}}
-    \toprule
-    & \multicolumn{3}{c}{Con conexión directa} & \multicolumn{3}{c}{Sin conexión directa} \\
-    \cmidrule(lr){2-4}\cmidrule(lr){5-7}
-    Semilla & Costo & Entr. & Prueba & Costo & Entr. & Prueba \\
-    \midrule
-    $0$  & $0{,}4743$ & $0{,}767$ & $0{,}70$ & $0{,}5601$ & $0{,}733$ & $0{,}80$ \\
-    $1$  & $0{,}5414$ & $0{,}733$ & $0{,}80$ & $0{,}5128$ & $0{,}750$ & $0{,}75$ \\
-    $2$  & $0{,}5403$ & $0{,}733$ & $0{,}80$ & $1{,}0000$ & $0{,}500$ & $0{,}50$ \\
-    $3$  & $\mathbf{0{,}0158}$ & $\mathbf{1{,}000}$ & $1{,}00$ & $1{,}0093$ & $0{,}583$ & $0{,}65$ \\
-    $4$  & $0{,}5077$ & $0{,}750$ & $0{,}75$ & $0{,}5242$ & $0{,}750$ & $0{,}75$ \\
-    $5$  & $0{,}5111$ & $0{,}750$ & $0{,}75$ & $\mathbf{0{,}5077}$ & $0{,}750$ & $0{,}75$ \\
-    $6$  & $0{,}4751$ & $0{,}767$ & $0{,}70$ & $0{,}5109$ & $0{,}750$ & $0{,}75$ \\
-    $7$  & $0{,}5395$ & $0{,}733$ & $0{,}80$ & $0{,}9851$ & $0{,}500$ & $0{,}50$ \\
-    $8$  & $0{,}5081$ & $0{,}750$ & $0{,}75$ & $0{,}5084$ & $0{,}750$ & $0{,}75$ \\
-    $9$  & $0{,}4747$ & $0{,}767$ & $0{,}70$ & $0{,}5402$ & $0{,}733$ & $0{,}80$ \\
-    $10$ & $0{,}2947$ & $1{,}000$ & $1{,}00$ & $0{,}5080$ & $0{,}750$ & $0{,}75$ \\
-    $11$ & $0{,}5397$ & $0{,}733$ & $0{,}80$ & $0{,}5204$ & $0{,}750$ & $0{,}75$ \\
-    \bottomrule
-  \end{tabular}
-\end{table}
-
-En negrita, la semilla de menor costo de cada variante, que es la que se informa en el capítulo~\ref{cap:experimentos}. Con conexión directa, las semillas $3$ y $10$ alcanzan exactitud completa; sin ella, ninguna.
-
-\begin{table}[ht]
-  \centering
-  \caption{Comparación de retropropagación y EP en XOR ($4$ patrones exactos, cuatro ocultas, sin conexión directa, $17$ parámetros): exactitud y pérdida final de cada una de las ocho semillas. Las pérdidas de los dos modelos no son comparables entre sí: entropía cruzada binaria en el perceptrón y $1-\cos$ en la red de osciladores.}
-  \label{tab:c7-ap-bp}
-  \begin{tabular}{@{}rrrrr@{}}
-    \toprule
-    & \multicolumn{2}{c}{Retropropagación} & \multicolumn{2}{c}{EP} \\
-    \cmidrule(lr){2-3}\cmidrule(lr){4-5}
-    Semilla & Exactitud & Pérdida & Exactitud & Pérdida \\
-    \midrule
-    $0$ & $1{,}00$ & $0{,}0016$ & $0{,}75$ & $0{,}5016$ \\
-    $1$ & $1{,}00$ & $0{,}0025$ & $0{,}75$ & $0{,}5034$ \\
-    $2$ & $1{,}00$ & $0{,}0016$ & $0{,}75$ & $0{,}5020$ \\
-    $3$ & $1{,}00$ & $0{,}0025$ & $0{,}75$ & $0{,}5023$ \\
-    $4$ & $1{,}00$ & $0{,}0016$ & $1{,}00$ & $0{,}0017$ \\
-    $5$ & $1{,}00$ & $0{,}0022$ & $0{,}75$ & $0{,}5021$ \\
-    $6$ & $1{,}00$ & $0{,}0025$ & $1{,}00$ & $0{,}0038$ \\
-    $7$ & $1{,}00$ & $0{,}0023$ & $1{,}00$ & $0{,}0069$ \\
-    \bottomrule
-  \end{tabular}
-\end{table}
-
-\subsection{Funciones booleanas de dos entradas}
-\label{sec:c7-ap-booleanas}
-
-\begin{table}[ht]
-  \centering
-  \caption{Exactitud de cada una de las $16$ funciones booleanas de dos entradas según el ruido de codificación $\sigma$ (rad): mejor de treinta semillas y media entre las treinta. La tabla de verdad se da en el orden $(0,0),(0,1),(1,0),(1,1)$. La exactitud de cada semilla es el promedio sobre $40$ presentaciones con ruido nuevo. Red $2/1/1$ con sesgo y conexión directa, $150$ épocas.}
-  \label{tab:c7-ap-booleanas}
-  \footnotesize
-  \begin{tabular}{@{}llrrrrrrrr@{}}
-    \toprule
-    & & \multicolumn{4}{c}{Mejor semilla} & \multicolumn{4}{c}{Media entre semillas} \\
-    \cmidrule(lr){3-6}\cmidrule(lr){7-10}
-    Función & Tabla & $0$ & $0{,}1$ & $0{,}3$ & $0{,}5$ & $0$ & $0{,}1$ & $0{,}3$ & $0{,}5$ \\
-    \midrule
-    falso & 0000 & 1,000 & 1,000 & 1,000 & 1,000 & 0,867 & 0,950 & 1,000 & 1,000 \\
-    AND & 0001 & 1,000 & 1,000 & 1,000 & 1,000 & 0,817 & 0,883 & 0,924 & 0,958 \\
-    $x_1$ y no $x_2$ & 0010 & 1,000 & 1,000 & 1,000 & 1,000 & 0,833 & 0,849 & 0,949 & 0,950 \\
-    $x_1$ & 0011 & 1,000 & 1,000 & 1,000 & 1,000 & 0,825 & 0,874 & 0,933 & 0,933 \\
-    no $x_1$ y $x_2$ & 0100 & 1,000 & 1,000 & 1,000 & 1,000 & 0,750 & 0,816 & 0,907 & 0,924 \\
-    $x_2$ & 0101 & 1,000 & 1,000 & 1,000 & 1,000 & 0,783 & 0,874 & 0,933 & 0,950 \\
-    XOR & 0110 & 1,000 & 1,000 & 0,969 & 0,994 & 0,683 & 0,715 & 0,734 & 0,748 \\
-    OR & 0111 & 1,000 & 1,000 & 1,000 & 1,000 & 0,725 & 0,849 & 0,940 & 0,965 \\
-    NOR & 1000 & 1,000 & 1,000 & 1,000 & 1,000 & 0,800 & 0,881 & 0,965 & 0,965 \\
-    XNOR & 1001 & 1,000 & 1,000 & 0,750 & 0,750 & 0,717 & 0,731 & 0,731 & 0,733 \\
-    no $x_2$ & 1010 & 1,000 & 1,000 & 1,000 & 1,000 & 0,817 & 0,891 & 0,950 & 0,967 \\
-    no $x_1$ o $x_2$ & 1011 & 1,000 & 1,000 & 1,000 & 1,000 & 0,783 & 0,848 & 0,938 & 0,990 \\
-    no $x_1$ & 1100 & 1,000 & 1,000 & 1,000 & 1,000 & 0,758 & 0,875 & 0,967 & 0,966 \\
-    $x_1$ o no $x_2$ & 1101 & 1,000 & 1,000 & 1,000 & 1,000 & 0,758 & 0,823 & 0,923 & 0,941 \\
-    NAND & 1110 & 1,000 & 1,000 & 1,000 & 1,000 & 0,742 & 0,816 & 0,948 & 0,946 \\
-    verdadero & 1111 & 1,000 & 1,000 & 1,000 & 1,000 & 0,775 & 0,866 & 0,998 & 0,999 \\
-    \bottomrule
-  \end{tabular}
-\end{table}
-
-\subsection{Búsquedas de topología de menor escala}
-\label{sec:c7-ap-validaciones}
-
-Antes de las corridas sobre MNIST-5 se ejecutaron las tres metaheurísticas (algoritmo genético, recocido simulado y el esquema híbrido B) sobre problemas pequeños, como control de que el código de búsqueda funciona de punta a punta. Es una comprobación cualitativa de segundos de duración, no una prueba comparativa: una sola corrida por método, con la fidelidad \texttt{FAST} (una época de EP sobre dieciséis muestras) y sin repeticiones, de modo que las diferencias entre métodos no son interpretables.
-
-\begin{table}[ht]
-  \centering
-  \caption{Búsquedas de topología de menor escala. $J$ es el valor del criterio de la búsqueda (pérdida más penalización de aristas), con $\mu_1=0{,}01$; la exactitud es la de entrenamiento de la arquitectura hallada; $|E|$ es su número de aristas; evaluaciones equivalentes y tiempo de pared del equipo utilizado. XOR y una versión sintética pequeña de Iris (tres clases, cuatro entradas) con topología plana; XOR con estructura en capas ($L_{\max}=2$ capas ocultas de hasta tres unidades; \emph{capas} es el número de capas ocultas activas en la arquitectura hallada).}
-  \label{tab:c7-ap-validaciones}
+  \caption{Resistencia unitaria $R_U$ y tasa $\mu=1/(2C_0R_U)$, con $C_0=25\,\mu\mathrm{F}$, de cada red simulada en circuito. «XOR, red entrenada» es la de la semilla $3$ de la configuración de referencia. La solución explícita de XOR se simuló con resistores de la serie E24 y con tolerancias, y es la red del montaje físico.}
+  \label{tab:c7-ap-ru}
   \small
-  \begin{tabular}{@{}llrrrrrr@{}}
+  \begin{tabular}{@{}p{7.2cm}rr@{}}
     \toprule
-    Problema & Método & $J$ & Exactitud & $|E|$ & Capas & Evaluaciones & Tiempo (s) \\
+    Red & $R_U$ ($\Omega$) & $\mu$ ($\mathrm{s}^{-1}$) \\
     \midrule
-    XOR & genético            & $0{,}280$ & $0{,}750$ & $3$  & --- & $34{,}8$ & $3{,}0$ \\
-    XOR & recocido simulado   & $0{,}300$ & $0{,}750$ & $5$  & --- & $13{,}2$ & $1{,}2$ \\
-    XOR & híbrido B           & $0{,}280$ & $0{,}750$ & $3$  & --- & $49{,}2$ & $11{,}0$ \\
-    Iris sintética & genético          & $0{,}130$ & $1{,}000$ & $13$ & --- & $62{,}8$ & $11{,}9$ \\
-    Iris sintética & recocido simulado & $0{,}380$ & $0{,}750$ & $13$ & --- & $13{,}2$ & $1{,}7$ \\
-    Iris sintética & híbrido B         & $0{,}140$ & $1{,}000$ & $14$ & --- & $95{,}8$ & $13{,}2$ \\
-    XOR en capas & genético                    & $0{,}290$  & $0{,}750$ & $4$ & $1$ & $26{,}8$ & $3{,}3$ \\
-    XOR en capas & recocido simulado           & $0{,}4675$ & $0{,}562$ & $3$ & $1$ & $18{,}2$ & $1{,}9$ \\
-    XOR en capas & genético con promoción      & $0{,}2667$ & $0{,}783$ & $5$ & $2$ & $32{,}8$ & $4{,}5$ \\
+    XOR, red entrenada de la semilla $3$ & $2620$ & $7{,}63$ \\
+    AND, pesos de la semilla $26$ de las funciones booleanas & $2784$ & $7{,}18$ \\
+    OR, pesos de la semilla $26$ de las funciones booleanas & $2432$ & $8{,}23$ \\
+    Iris & $2500$ & $8{,}00$ \\
+    MNIST-5 & $708$ & $28{,}3$ \\
+    XOR, solución explícita & $1000$ & $20{,}0$ \\
     \bottomrule
   \end{tabular}
 \end{table}
 
-Ninguna búsqueda encontró una red que resolviera XOR: la mayor exactitud fue $0{,}783$ (en capas, con promoción de fidelidad) y las demás quedaron en $0{,}75$ o menos, con entre $3$ y $5$ aristas. En la versión sintética de Iris, el algoritmo genético y el híbrido llegaron a exactitud $1{,}000$ de entrenamiento con $13$ y $14$ aristas.
-
-Con el mismo criterio de control de funcionamiento, NSGA-II (\texttt{nsga2\_xor\_check.py}, veinte individuos, treinta generaciones, misma fidelidad \texttt{FAST}, semilla $0$) se corrió sobre XOR optimizando a la vez, sin combinarlos en un único número, la tasa de error y el número de aristas. El frente de Pareto final tiene tres niveles de compromiso: $4$ aristas con exactitud $0{,}594$, $5$ aristas con $0{,}750$ y $9$ aristas con $0{,}766$, el mismo orden de exactitud que el resto de las búsquedas sobre XOR con esta fidelidad baja, con el agregado de que NSGA-II entrega el compromiso completo en vez de un único punto.
-
-\subsection{Barrido de componentes, búsqueda y arquitectura jerárquica}
-\label{sec:c7-ap-otros}
-
-\begin{table}[ht]
-  \centering
-  \caption{Barrido del número de componentes principales en MNIST-5 (red completa, $20$ ocultas, $70$ épocas, semilla $0$): reejecución y valores de la auditoría previa. Tiempo de pared de la reejecución, con otros procesos en el mismo equipo.}
-  \label{tab:c7-ap-pca}
-  \begin{tabular}{@{}rcrrrr@{}}
-    \toprule
-    $N_I$ & Varianza ($\%$) & Entr. & Prueba & Prueba (auditoría) & Tiempo (s) \\
-    \midrule
-    $10$  & $54{,}4$ & $0{,}703$ & $0{,}707$ & $0{,}730$ & $785$ \\
-    $20$  & $69{,}1$ & $0{,}743$ & $0{,}760$ & $0{,}810$ & $565$ \\
-    $30$  & $77{,}0$ & $0{,}740$ & $0{,}737$ & $0{,}737$ & $475$ \\
-    $50$  & $85{,}5$ & $0{,}840$ & $0{,}837$ & $0{,}860$ & $653$ \\
-    $100$ & $93{,}3$ & $0{,}848$ & $0{,}857$ & $0{,}880$ & $5\,784$ \\
-    $150$ & $96{,}3$ & $0{,}751$ & $0{,}747$ & $0{,}737$ & $39\,375$ \\
-    \bottomrule
-  \end{tabular}
-\end{table}
-
-\begin{table}[ht]
-  \centering
-  \caption{Arquitectura jerárquica y plana en MNIST-5 con imágenes de $14\times14$ ($24$ ocultas, $40$ épocas, semilla $0$), con y sin el bloque entrada--salida. Reejecución; entre paréntesis, el valor de prueba de la salida guardada del cuaderno cuando existe.}
-  \label{tab:c7-ap-jerarquica}
-  \begin{tabular}{@{}llcc@{}}
-    \toprule
-    Red & Bloque entrada--salida & Entrenamiento & Prueba \\
-    \midrule
-    Jerárquica & denso & $0{,}595$ & $0{,}580$ ($0{,}575$) \\
-    Plana      & denso & $0{,}742$ & $0{,}730$ ($0{,}735$) \\
-    Jerárquica & nulo  & $0{,}358$ & $0{,}330$ \\
-    Plana      & nulo  & $0{,}433$ & $0{,}430$ \\
-    \bottomrule
-  \end{tabular}
-\end{table}
+Con estos valores, $\mu$ queda entre $7$ y $28\,\mathrm{s}^{-1}$ (sección~\ref{subsec:c8-rlc-mapeo}).

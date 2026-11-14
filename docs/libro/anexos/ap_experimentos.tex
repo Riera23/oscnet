@@ -1,0 +1,279 @@
+Los experimentos adicionales del capítulo~\ref{cap:experimentos} se describen aquí con su configuración y, cuando corresponde, sus cifras. El capítulo interpreta los resultados, y el apéndice~\ref{ap:parametros} da los parámetros de las corridas.
+
+\section{MNIST-10 en red plana}
+\label{sec:ap-mnist10}
+
+La clasificación de los diez dígitos con la arquitectura de MNIST-5 usó la red plana $30/20/10$ con conexión directa entre entradas y salidas, entrenada por EP con la tasa de aprendizaje de la ley $\eta=\eta_0\,(M/M_0)^2$ para $M=10$ y el resto de la configuración de la tabla~\ref{tab:c7-ap-ep}. Se usaron $2400$ muestras de entrenamiento y $600$ de prueba, con partición por semilla, y diez semillas ($0$ a $9$); la red es fija y no se buscó su topología.
+
+\begin{table}[ht]
+  \centering
+  \caption{Exactitud de MNIST-10 en red plana $30/20/10$, con diez semillas ($0$ a $9$). El desvío es el muestral.}
+  \label{tab:ap-mnist10}
+  \small
+  \begin{tabular}{@{}lrrrrr@{}}
+    \toprule
+    Conjunto & Media & Mediana & Mínimo & Máximo & Desvío \\
+    \midrule
+    Prueba & $0{,}759$ & $0{,}754$ & $0{,}730$ & $0{,}783$ & $0{,}017$ \\
+    Entrenamiento & $0{,}796$ & $0{,}793$ & $0{,}776$ & $0{,}824$ & $0{,}015$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+La exactitud de prueba media fue de $0{,}759$ con diez clases, frente a $0{,}1$ del azar, con desvío de $0{,}017$ entre semillas.
+
+\section{Arquitectura espacial local en MNIST-5}
+\label{sec:ap-espacial}
+
+La arquitectura espacial reemplaza la reducción por componentes principales por una codificación que conserva la disposición de los píxeles; su descripción está en la sección~\ref{subsec:c4-espacial}. Se entrenó con diez semillas ($0$ a $9$) y la configuración de MNIST-5 de la tabla~\ref{tab:c7-ap-ep}, con la tasa de aprendizaje de la ley de MNIST, $\eta=\eta_0\,(M/M_0)^2$, que para $M=5$ da $\eta=3{,}0$. Sus resultados están en la sección~\ref{sec:resultados-software}.
+
+\section{MNIST-10 con arquitectura espacial}
+\label{sec:ap-mnist10-espacial}
+
+La clasificación de los diez dígitos con la codificación espacial de la sección~\ref{subsec:c4-espacial} usó una grilla de entrada de $13\times13$ (ventanas de $4\times4$ píxeles con paso de dos píxeles), $36$ osciladores ocultos en una grilla de $6\times6$, diez salidas y ninguna conexión directa entre entradas y salidas. Se entrenó con diez semillas ($0$ a $9$) y la misma configuración que MNIST-5 espacial, con la tasa de aprendizaje de MNIST-10. Los valores fueron $200$ épocas, $\eta=12{,}0$, $\beta=0{,}1$, fase libre de $60$ unidades de tiempo y perturbada de $30$, paso adaptativo, arranque por hardware, $2400$ muestras de entrenamiento y $600$ de prueba, con partición por semilla. La tabla~\ref{tab:ap-mnist10-espacial} reúne los resultados y los compara con los de la red plana.
+
+\begin{table}[ht]
+  \centering
+  \caption{Exactitud de prueba de MNIST-10 con la arquitectura espacial de $13\times13$ y con la red plana $30/20/10$, con diez semillas ($0$ a $9$) y la misma partición por semilla. El desvío es el muestral.}
+  \label{tab:ap-mnist10-espacial}
+  \small
+  \begin{tabular}{@{}lrrrrr@{}}
+    \toprule
+    Red & Media & Desvío & Mínimo & Máximo & Entrenamiento (media) \\
+    \midrule
+    Espacial, $169/36/10$ & $0{,}671$ & $0{,}049$ & $0{,}573$ & $0{,}740$ & $0{,}689$ \\
+    Plana, $30/20/10$ & $0{,}759$ & $0{,}017$ & $0{,}730$ & $0{,}783$ & $0{,}796$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Las exactitudes de prueba de la red espacial, de la semilla $0$ a la $9$, fueron $0{,}740$, $0{,}645$, $0{,}678$, $0{,}710$, $0{,}673$, $0{,}677$, $0{,}573$, $0{,}700$, $0{,}617$ y $0{,}700$. En la semilla $0$ la fracción de muestras con la relajación libre en equilibrio fue de $0{,}994$ en entrenamiento y de $0{,}997$ en prueba. La diferencia de medias entre la red espacial y la plana es de $-0{,}088$, con intervalo de confianza de $95\,\%$ de $-0{,}123$ a $-0{,}052$ (prueba de Welch, $11{,}3$ grados de libertad). Con estas diez semillas, la variante espacial quedó por debajo de la plana, y su dispersión entre semillas fue casi tres veces mayor.
+
+El experimento no varía un solo factor: la red espacial cambia a la vez la entrada (sin reducción por componentes principales), la conectividad, el número de osciladores ocultos y la ausencia de conexión directa, de modo que no se atribuye la diferencia a ninguno de ellos.
+
+En MNIST-5 la arquitectura espacial tuvo una exactitud de prueba media de $0{,}903$, frente a $0{,}912$ de la red plana con las mismas diez semillas (sección~\ref{sec:resultados-software}).
+
+\section{Simulaciones de circuito en ngspice}
+\label{sec:ap-circuito}
+
+Las cifras de las simulaciones de circuito del sustrato RLC figuran en la tabla~\ref{tab:ap-circuito}, con el paso temporal de cada una. La construcción de los circuitos está en la sección~\ref{sec:c8-implementacion-fisica}, la resistencia unitaria $R_U$ de cada red en el apéndice~\ref{ap:parametros} y los resultados de cada red en la sección~\ref{sec:resultados-hardware}. La predicción del umbral usa la diferencia de frecuencias medida en los tanques aislados (sección~\ref{subsec:c8-rlc-kc}).
+
+\begin{table}[ht]
+  \centering
+  \caption{Cifras de las simulaciones de circuito en ngspice (análisis transitorio de $3\,\mathrm{s}$; tanques con $L_i=1\,\mathrm{mH}$ y $C_0=25\,\mu\mathrm{F}$), con el paso temporal de cada una. Los patrones son los cuatro de cada función de dos entradas. «Corrida base»: tanque aislado. «Modelo»: modelo de fase de Kuramoto de la red entrenada.}
+  \label{tab:ap-circuito}
+  \small
+  \begin{tabular}{@{}p{5.4cm}p{4.6cm}r@{}}
+    \toprule
+    Medida & Valor & Paso \\
+    \midrule
+    Frecuencia libre, corrida base & $1005{,}51\,\mathrm{Hz}$ frente a $1006{,}58\,\mathrm{Hz}$ nominal ($-0{,}107\,\%$) & $1\,\mu\mathrm{s}$ \\
+    Frecuencia libre, corrida base, usada como frecuencia de la fuente en XOR, AND y OR & $1005{,}17\,\mathrm{Hz}$ frente a $1006{,}58\,\mathrm{Hz}$ nominal ($-0{,}140\,\%$) & $5\,\mu\mathrm{s}$ (medición); $1\,\mu\mathrm{s}$ (corridas) \\
+    Umbral del par, desintonía de $0{,}5\,\%$ & predicho $1263{,}6\,\Omega$ con $\Delta\omega_{12}=31{,}66\,\mathrm{rad/s}$ medida; bloqueo hasta $1268\,\Omega$ y no bloqueo desde $1290\,\Omega$ & $1\,\mu\mathrm{s}$ \\
+    Umbral del par, desintonía de $1\,\%$ & predicho $631{,}8\,\Omega$ con $\Delta\omega_{12}=63{,}31\,\mathrm{rad/s}$ medida; bloqueo hasta $620\,\Omega$ y no bloqueo desde $634\,\Omega$ & $1\,\mu\mathrm{s}$ \\
+    Acoplamiento crítico $\mu_{\mathrm{c}}$ medido, desintonía de $0{,}5\,\%$ & $15{,}83\,\mathrm{s}^{-1}$, frente a $15{,}73\,\mathrm{s}^{-1}$ predicho con la diferencia nominal & $1\,\mu\mathrm{s}$ \\
+    XOR (red entrenada, semilla $3$) & $4$ de $4$ en circuito; acuerdo con el modelo $4$ de $4$; asentamiento de $0{,}364$ a $2{,}197\,\mathrm{s}$ & $1\,\mu\mathrm{s}$ \\
+    AND (semilla $26$) & $4$ de $4$ en circuito; acuerdo $4$ de $4$; asentamiento hasta $1{,}33\,\mathrm{s}$ & $1\,\mu\mathrm{s}$ \\
+    OR (semilla $26$) & $4$ de $4$ en circuito; acuerdo $4$ de $4$; asentamiento hasta $0{,}72\,\mathrm{s}$ & $1\,\mu\mathrm{s}$ \\
+    XOR, AND y OR a mayor paso & decodifican bien $1$, $3$ y $3$ patrones de $4$ & $10\,\mu\mathrm{s}$ \\
+    XOR, solución explícita con serie E24 y tolerancias & $3$ de $60$ sorteos decodifican bien los cuatro patrones (horizonte de $0{,}6\,\mathrm{s}$) & $5\,\mu\mathrm{s}$ \\
+    MNIST-5, $30$ muestras de prueba sorteadas al azar (semilla de muestreo $0$, sin estratificar) & $29$ de $30$ en circuito ($0{,}967$; intervalo de Wilson de $95\,\%$ de $0{,}833$ a $0{,}994$), $28$ de $30$ en el modelo ($0{,}933$; intervalo de $0{,}787$ a $0{,}982$); acuerdo $29$ de $30$ & $5\,\mu\mathrm{s}$ \\
+    Iris, $30$ semillas (agregado) & exactitud $0{,}828$ en circuito y $0{,}848$ en el modelo; acuerdo $0{,}925$ & $5\,\mu\mathrm{s}$ \\
+    Iris, semilla $0$, $38$ muestras de prueba & $32$ de $38$ en circuito, $33$ de $38$ en el modelo, acuerdo $37$ de $38$ & $5\,\mu\mathrm{s}$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Con paso de $1\,\mu\mathrm{s}$ y con paso de $5\,\mu\mathrm{s}$ coinciden las decodificaciones de XOR, AND y OR. Sobre las $300$ muestras de prueba, el modelo de fase de MNIST-5 tiene una exactitud de $0{,}937$. Las simulaciones de MNIST-5 se hicieron sobre $30$ muestras y no sobre las $300$, y el circuito de MNIST-10 no se simuló en este trabajo. La red de MNIST-5 incumple la hipótesis de la reducción a fase (sección~\ref{subsec:c8-rlc-mapeo}), y su acuerdo con el modelo se lee con esa salvedad. \textbf{[pendiente: mediciones del montaje de XOR]}
+
+\section{Comparación con retropropagación}
+\label{sec:ap-bp}
+
+Se comparó EP con retropropagación sobre la misma topología en XOR con los cuatro patrones exactos, con entrenamiento y prueba sobre los mismos cuatro patrones. Ambos modelos tienen dos entradas, cuatro ocultas y una salida, sin conexión directa entre entrada y salida, y $17$ parámetros entrenables ($2\cdot4+4$ en la capa oculta y $4\cdot1+1$ en la de salida). Se usaron ocho semillas ($0$ a $7$) en cada método.
+
+El perceptrón multicapa usó tangente hiperbólica en la capa oculta, salida sigmoidea y entropía cruzada binaria, con entradas cero y uno. Los pesos iniciales se sortearon de una normal de desvío $0{,}5$ y los sesgos fueron nulos. El descenso por gradiente de lote completo tuvo tasa de aprendizaje $0{,}5$ y $2000$ épocas.
+
+La red de osciladores tuvo entradas en fases cero y $\pi$, $\sigma_0=0{,}9$, $250$ épocas, $\eta=0{,}6$ y $\beta=0{,}35$. La fase libre duró $12$ unidades de tiempo con $80$ pasos y la perturbada, $6$ con $40$ pasos, con perturbaciones $+\beta$ y $-\beta$. El costo de EP es $1-\cos$ de la fase de salida, y el de retropropagación es la entropía cruzada binaria media. Los costos finales de los dos métodos no son comparables, y tampoco lo es el costo de cómputo, porque los tiempos no se midieron en un mismo equipo.
+
+\begin{table}[ht]
+  \centering
+  \caption{Exactitud al terminar el entrenamiento sobre los cuatro patrones de XOR, con ocho semillas ($0$ a $7$) por método. El desvío es el muestral.}
+  \label{tab:ap-bp}
+  \small
+  \begin{tabular}{@{}p{6.2cm}rrrrr@{}}
+    \toprule
+    Método & Media & Mediana & Desvío & Mínimo & Máximo \\
+    \midrule
+    Retropropagación, perceptrón $2/4/1$ & $1{,}000$ & $1{,}000$ & $0{,}000$ & $1{,}000$ & $1{,}000$ \\
+    EP, red $2/4/1$ sin conexión directa & $0{,}844$ & $0{,}750$ & $0{,}129$ & $0{,}750$ & $1{,}000$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+El perceptrón resolvió XOR con las ocho semillas; la red de osciladores, con tres de ocho (tabla~\ref{tab:ap-bp}). Las exactitudes de entrenamiento y de prueba coinciden, porque el conjunto de prueba está formado por los mismos cuatro patrones. La comparación cambia a la vez el método, la codificación de las entradas y el costo, por lo que solo sostiene conclusiones sobre esta tarea y esta topología.
+
+\section{Solución explícita de XOR}
+\label{sec:ap-xor-explicita}
+
+Con una unidad oculta y sesgo se halló una familia de soluciones explícitas de XOR, de pesos $K_{13}=K_{23}=3\kappa$, $K_{14}=K_{24}=\kappa$, $K_{34}=-2\kappa$, $b_3=2\kappa$ y $b_4=\kappa$, donde los índices uno y dos corresponden a las entradas, tres a la oculta y cuatro a la salida, la energía tiene su mínimo global en la codificación correcta de los cuatro patrones, con márgenes de energía estrictamente positivos. Se verificó numéricamente para $\kappa\in\{0{,}3;0{,}5;1;2\}$ (apéndice~\ref{ap:parametros}). Esta solución no se usó para entrenar. Sirve como punto de referencia, como red fija en los estudios de desajuste y amortiguación y como red del montaje físico.
+
+\section{Estudio con los cuatro patrones exactos de XOR}
+\label{sec:ap-xor-exactos}
+
+La verificación de la solución explícita y el estudio de acoplamiento no negativo en XOR usaron los cuatro patrones exactos, sin réplicas con ruido. Con las entradas exactamente en $\{0,\pi\}$, cada esquina de $\{0,\pi\}^{2}$ es un estado estacionario de la relajación libre para cualquier valor de los pesos (apéndice~\ref{ap:deducciones}), y la relajación puede terminar en una de ellas. Por eso la configuración de referencia usa réplicas con ruido. Los resultados de este estudio están en la sección~\ref{sec:resultados-software}.
+
+\section{Acoplamiento simétrico y no negativo}
+\label{subsec:c4-positivo}
+
+En un sustrato pasivo, como una red de resistencias o de resortes, las constantes de acoplamiento no son negativas. La simetría $K_{ij}=K_{ji}$ ya está impuesta por construcción. La no negatividad se impuso proyectando $K_{ij}\geq0$ y $b_i\geq0$ tras cada actualización de EP, con los pesos iniciales también recortados a ese ortante. La proyección se aplicó a las redes de XOR e Iris; los resultados de XOR están en la sección~\ref{sec:resultados-software}. En Iris, con partición por semilla, $38$ muestras de prueba y $20$ semillas, la exactitud media de prueba fue de $0{,}613$ (mediana $0{,}658$, mínimo $0{,}447$, máximo $0{,}684$), frente a $0{,}862$ sin la restricción en las mismas semillas. La caída de $0{,}249$ indica que las soluciones de Iris dependen de acoplamientos repulsivos.
+
+\section{Ablaciones y correspondencia con las preguntas}
+\label{sec:c4-ablaciones}
+
+Cada experimento responde a una pregunta metodológica. La tabla~\ref{tab:c4-correspondencia} las agrupa con el factor que se varía en cada una. Los resultados de cada fila están en el capítulo~\ref{cap:experimentos}.
+
+\begin{table}[t]
+\centering
+\caption{Pregunta metodológica de cada experimento y factor que se varía en él. La última fila se complementa con la elección del sustrato (sección~\ref{cap:fisica}).}
+\label{tab:c4-correspondencia}
+\small
+\begin{tabular}{p{5.0cm}p{9.0cm}}
+\toprule
+Pregunta & Factor que se varía \\
+\midrule
+¿Resuelve EP los problemas de complejidad creciente? & XOR, Iris, MNIST-5 y MNIST-10 \\
+¿Son necesarias la oculta y el sesgo en XOR? & Red sin oculta (barrido de los dos pesos de entrada); red sin sesgo (construcción explícita y muestreo de pesos; ninguno de los dos aísla el efecto del sesgo) \\
+¿Cómo escala la dificultad con el número de clases? & MNIST-5 frente a MNIST-10, entrenados por separado \\
+¿Cómo se compara EP con la retropropagación? & Perceptrón $2/4/1$ por retropropagación y red de osciladores $2/4/1$ por EP en XOR, con la misma topología y $17$ parámetros \\
+¿Tolera la red imperfecciones físicas? & Desajuste de frecuencia natural, error de fase en la codificación, amortiguación y ruido de fase, sobre la solución analítica de XOR \\
+¿Qué funciones lógicas puede representar? & Las $16$ funciones booleanas de dos entradas con ruido de codificación \\
+¿Sirve un sustrato pasivo? & Acoplamiento y sesgo no negativos en XOR e Iris \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Las ablaciones propiamente dichas (oculta, acoplamiento no negativo) quitan o modifican un componente y dejan todo lo demás igual, de modo que la diferencia se atribuye a ese componente. La comparación con retropropagación cambia varias cosas a la vez y solo sostiene conclusiones sobre la tarea completa.
+
+\section{Comparación de integradores}
+\label{sec:c5-comparativa}
+\label{ap:resultados}
+
+La comparación integró $N$ fases con frecuencias de distribución normal y fases iniciales uniformes en $(-\pi,\pi]$, en una red completa con $t\in[0,10]$ y $50$ instantes de salida. El campo se divide por $N$, es decir, $K_{ij}=1/N$. La tabla~\ref{tab:c5-tiempos} da el tiempo de reloj para $N\in\{10,50,100,500,2000\}$, y la figura~\ref{fig:c5-tiempos} lo resume. Hasta $N=100$ CasADi, RK45 y LSODA tardaron del mismo orden; Radau tardó un orden de magnitud más, posiblemente porque SciPy estima su jacobiano por diferencias finitas, y no se corrió a $N=500$. A partir de $N=500$ la diferencia de costo entre CasADi y diffrax es de casi dos órdenes de magnitud; a $N=2000$ CasADi no se corrió, y RK45 con el campo escrito en NumPy puro tardó más que diffrax. El tiempo de diffrax a $N=10$ es casi todo compilación a tiempo de ejecución (JIT). Las mediciones son de una sola corrida por celda.
+
+\begin{table}[ht]
+  \centering
+  \caption{Tiempo de reloj (s) de cada integrador para un modelo de Kuramoto en red completa con el campo dividido por $N$ ($K_{ij}=1/N$), $t\in[0,10]$, $50$ instantes de salida, $\mathrm{rtol}=10^{-8}$, $\mathrm{atol}=10^{-10}$. El tiempo de diffrax incluye la compilación JIT. El guion indica que no se corrió. $^{\dagger}$Campo escrito en NumPy puro, fuera de la biblioteca.}
+  \label{tab:c5-tiempos}
+  \begin{tabular}{@{}rrrrrr@{}}
+    \toprule
+    $N$ & CasADi & RK45 & Radau & LSODA & diffrax \\
+    \midrule
+    10   & 0,055 & 0,097 & 0,210 & 0,027 & 10,97 \\
+    50   & 0,523 & 0,633 & 5,186 & 0,619 & 2,96 \\
+    100  & 3,160 & 2,175 & 41,998 & 4,562 & 3,40 \\
+    500  & 405,09 & 68,89 & --- & --- & 4,70 \\
+    2000 & --- & 58,29$^{\dagger}$ & --- & --- & 8,75 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.8\textwidth]{figuras/fig_05_tiempo_vs_N.png}
+  \caption{Tiempo de reloj de cada integrador en función del número de osciladores $N$ (escalas logarítmicas) para un modelo de Kuramoto en red completa con el campo dividido por $N$ ($K_{ij}=1/N$), $t\in[0,10]$, $50$ instantes de salida, $\mathrm{rtol}=10^{-8}$, $\mathrm{atol}=10^{-10}$. Radau y LSODA no se corrieron para $N=500$. El punto de $N=2000$ con campo en NumPy puro no usa el integrador de la biblioteca. El tiempo de diffrax incluye la compilación JIT. Una corrida por punto.}
+  \label{fig:c5-tiempos}
+\end{figure}
+
+En exactitud, frente a una referencia de Radau con $\mathrm{rtol}=\mathrm{atol}=10^{-12}$ (calculada solo hasta $N=100$ por su costo), el error máximo está en la tabla~\ref{tab:c5-errores}.
+
+Con $N=50$ y $t\in[0,20]$, el régimen de acoplamiento débil ($K=0{,}2$) requirió $190$ pasos en CasADi y $218$ evaluaciones del campo en RK45; el de acoplamiento fuerte cercano a la sincronización ($K=8$), $289$ pasos y $752$ evaluaciones. Radau quedó por debajo de $9\times10^{-8}$, ventaja en parte artificial porque comparte familia con la referencia, y LSODA por debajo de $2\times10^{-7}$.
+
+A $N=10$ y con tolerancia $10^{-12}$ en ambos, CasADi/CVODES y Radau difirieron en $9{,}3\times10^{-10}$. En una red de $20$ osciladores con $K$ simétrica y $\boldsymbol{\omega}=\mathbf{0}$, el centroide de fase, que es invariante, derivó $2{,}9\times10^{-14}\,\mathrm{rad}$ con CasADi y $7{,}1\times10^{-15}\,\mathrm{rad}$ con RK45, al nivel del redondeo.
+
+\begin{table}[ht]
+  \centering
+  \caption{Error máximo absoluto (rad) frente a una referencia de Radau con $\mathrm{rtol}=\mathrm{atol}=10^{-12}$, con el campo dividido por $N$ ($K_{ij}=1/N$). La referencia no se calculó para $N\ge500$.}
+  \label{tab:c5-errores}
+  \begin{tabular}{@{}rrrrrr@{}}
+    \toprule
+    $N$ & CasADi & RK45 & Radau & LSODA & diffrax \\
+    \midrule
+    10  & $1{,}35\times10^{-6}$ & $5{,}39\times10^{-7}$ & $8{,}9\times10^{-9}$ & $1{,}8\times10^{-7}$ & $2{,}71\times10^{-5}$ \\
+    50  & $3{,}23\times10^{-7}$ & $1{,}47\times10^{-6}$ & $1{,}6\times10^{-8}$ & $8{,}1\times10^{-8}$ & $4{,}91\times10^{-5}$ \\
+    100 & $3{,}13\times10^{-6}$ & $1{,}18\times10^{-6}$ & $3{,}0\times10^{-8}$ & $1{,}0\times10^{-7}$ & $4{,}04\times10^{-5}$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+La prueba usó el campo dividido por $N$ y no se repitió con $K_{ij}=1$; por eso la figura~\ref{fig:c5-tiempos} no debe extrapolarse a acoplamientos de orden uno sin normalizar. Con $N\le100$, CasADi, RK45 y LSODA dieron costos del mismo orden, y el entrenamiento usó un Runge--Kutta de cuarto orden propio (sección~\ref{sec:c5-integradores}).
+
+\section{Paso de integración}
+\label{sec:c5-paso}
+
+El análisis del paso usa tres herramientas: el radio espectral exacto de la jacobiana $\partial f/\partial x$ en un estado dado, obtenido con la diferenciación de CasADi; la sucesión de pasos aceptados por el integrador adaptativo de SciPy; y una búsqueda por bisección del mayor paso fijo $\Delta t$ para el que un Runge--Kutta de orden cuatro mantiene el error global por debajo de una tolerancia $\mathrm{tol}$ frente a la referencia de Radau. Ese paso fijo es el que usa el entrenamiento de XOR (sección~\ref{sec:c5-integradores}); en Iris y MNIST el paso es adaptativo (apéndice~\ref{ap:parametros}), y este análisis muestra de qué dependen ambos.
+
+Con $N=30$, $\boldsymbol{\omega}=\mathbf{0}$ y $K=3$ en una red completa con el campo dividido por $N$, el paso aceptado creció de manera sostenida a medida que la red se aproximó a la sincronización, desde alrededor de $0{,}05$ al comienzo hasta cerca de $1{,}4$ hacia $t=10$ (figura~\ref{fig:c5-paso}), para seis coherencias iniciales entre $0{,}21$ y $0{,}94$, y luego bajó al terminar el intervalo de integración en $t=15$. Cerca del atractor el campo es casi plano, lo que es coherente con pasos grandes. El promedio del paso sobre toda la trayectoria no fue monótono en la coherencia inicial (entre $0{,}13$ y $0{,}22$). El radio espectral en $t=0$ no disminuyó con la coherencia inicial: pasó de $1{,}68$ a $2{,}83$. Mide la rigidez local del punto de partida y no la cercanía al punto fijo al que converge la red (tabla~\ref{tab:c5-r0}).
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.8\textwidth]{figuras/fig_05_paso_vs_tiempo.png}
+  \caption{Paso de integración aceptado por el controlador adaptativo de RK45 (eje vertical, en unidades de tiempo) en función del tiempo, para una red completa de $N=30$ osciladores con $\boldsymbol{\omega}=\mathbf{0}$ y $K=3$, y seis valores de la coherencia inicial $r(0)$ indicados en la leyenda. El campo está dividido por $N$, es decir, $K_{ij}=K/N$ con $K=3$. Intervalo $t\in[0,15]$. El paso crece a medida que la red se sincroniza.}
+  \label{fig:c5-paso}
+\end{figure}
+
+\begin{table}[ht]
+  \centering
+  \caption{Paso adaptativo medio sobre la trayectoria (unidades de tiempo) y radio espectral de la jacobiana en $t=0$ según la coherencia inicial $r(0)$, para $N=30$, $K=3$, $\boldsymbol{\omega}=\mathbf{0}$, con el campo dividido por $N$. La coherencia lograda se aparta de la buscada por fluctuaciones de tamaño finito.}
+  \label{tab:c5-r0}
+  \begin{tabular}{@{}rrrr@{}}
+    \toprule
+    $r(0)$ buscada & $r(0)$ lograda & Paso medio & Radio espectral \\
+    \midrule
+    0,00 & 0,214 & 0,221 & 1,68 \\
+    0,20 & 0,315 & 0,129 & 1,65 \\
+    0,40 & 0,412 & 0,142 & 1,81 \\
+    0,60 & 0,703 & 0,195 & 2,09 \\
+    0,80 & 0,875 & 0,188 & 2,62 \\
+    0,95 & 0,943 & 0,169 & 2,83 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+El paso fijo óptimo con $\mathrm{tol}=10^{-4}$, en una grilla de $4\times4$ valores de coherencia inicial y de $K$ con $N=10$, disminuyó al crecer $K$: de $0{,}16$--$0{,}22$ para $K=2$ a $0{,}026$--$0{,}045$ para $K=10$ (tabla~\ref{tab:c5-mapa}). Para $K=0{,}5$ quedó en el extremo superior del intervalo de búsqueda ($0{,}3$) y no informa. Los valores de $K$ indicados son los del campo con $1/N$.
+
+\begin{table}[ht]
+  \centering
+  \caption{Paso fijo óptimo $\Delta t$ (unidades de tiempo; $\mathrm{tol}=10^{-4}$) según la coherencia inicial $r(0)$ (filas) y $K$ (columnas), red completa con $N=10$, $\boldsymbol{\omega}=\mathbf{0}$ y el campo dividido por $N$, una realización por celda. La columna $K=0{,}5$ satura el extremo superior del intervalo de búsqueda.}
+  \label{tab:c5-mapa}
+  \begin{tabular}{@{}rrrrr@{}}
+    \toprule
+    $r(0)$ & $K=0{,}5$ & $K=2$ & $K=5$ & $K=10$ \\
+    \midrule
+    0,0 & 0,300 & 0,190 & 0,073 & 0,038 \\
+    0,3 & 0,300 & 0,192 & 0,056 & 0,026 \\
+    0,6 & 0,300 & 0,158 & 0,093 & 0,041 \\
+    0,9 & 0,300 & 0,223 & 0,093 & 0,045 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+La dispersión de las frecuencias no cambió el radio espectral en $t=0$ ($1{,}96$ en todos los casos), porque $\omega_i$ es un sumando constante que desaparece al derivar. Sin embargo, el paso óptimo medio sobre tres semillas bajó de $0{,}132$ con dispersión nula a $0{,}063$ con desvío de $4$ unidades de tiempo inverso (tabla~\ref{tab:c5-dispersion}). Con tres semillas y una red, esto sugiere que la heterogeneidad de frecuencias afecta la rigidez acumulada a lo largo de la trayectoria y no la linealización inicial.
+
+\begin{table}[ht]
+  \centering
+  \caption{Paso fijo óptimo $\Delta t$ de Runge--Kutta de orden cuatro (unidades de tiempo; $\mathrm{tol}=10^{-4}$, intervalo de búsqueda $[10^{-3},0{,}3]$) y radio espectral de la jacobiana en $t=0$ según la dispersión (desvío) de las frecuencias $\omega_i$ (normales de media cero); red completa con $N=10$, $K=3$ y el campo dividido por $N$, coherencia inicial $r(0)=0{,}3$. Media y desvío muestral ($n-1$) sobre tres semillas.}
+  \label{tab:c5-dispersion}
+  \begin{tabular}{@{}rrr@{}}
+    \toprule
+    Dispersión de $\omega$ & $\Delta t$ óptimo & Radio espectral \\
+    \midrule
+    0,0 & $0{,}132\pm0{,}010$ & 1,96 \\
+    0,5 & $0{,}136\pm0{,}019$ & 1,96 \\
+    1,0 & $0{,}093\pm0{,}043$ & 1,96 \\
+    2,0 & $0{,}092\pm0{,}006$ & 1,96 \\
+    4,0 & $0{,}063\pm0{,}009$ & 1,96 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Con el tamaño de la red, y una sola realización por punto, el paso óptimo ($0{,}142$, $0{,}133$, $0{,}073$ y $0{,}118$ para $N=5$, $10$, $20$ y $40$) no mostró una ley clara, y no se afirma ninguna. En el entrenamiento de XOR se usó el paso fijo de $0{,}15$ (apéndice~\ref{ap:parametros}), mayor que los óptimos de la tabla~\ref{tab:c5-mapa} para $K\ge5$ y algo menor que los de $K=2$ ($0{,}16$ a $0{,}22$), hallados con otra red y otra tolerancia.

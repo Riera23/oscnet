@@ -25,6 +25,7 @@
 
 \setlength{\parskip}{0.5em}
 \setlength{\parindent}{0pt}
+\setlength{\emergencystretch}{2em}
 
 \titleformat{\section}{\large\bfseries}{\thesection.}{0.5em}{}
 \titleformat{\subsection}{\normalsize\bfseries}{\thesubsection.}{0.5em}{}
@@ -46,7 +47,7 @@
 % =========== DATOS DEL PROYECTO ================
 \section*{Datos del Proyecto}
 
-\begin{tabular}{@{}ll}
+\begin{tabular}{@{}lp{0.62\textwidth}}
   \textbf{Postulante:}    & Riera, Bartolomé Augusto \\[2pt]
   \textbf{Director:}      & Gerard, Matías Fernando ---
                             FICH, sinc(i)-UNL/CONICET \\[2pt]
@@ -56,7 +57,7 @@
                             Universidad Nacional del Litoral \\[2pt]
   \textbf{Carrera:}       & Licenciatura en Ciencia de Datos \\[2pt]
   \textbf{Fecha de inicio:} & Junio de 2026 \\[2pt]
-  \textbf{Fecha estimada de finalización:} & Noviembre de 2026
+  \textbf{Finalización estimada:} & Noviembre de 2026
 \end{tabular}
 
 \vspace{0.8em}\hrule\vspace{0.5em}
@@ -90,9 +91,11 @@ donde $\omega_i$ es la frecuencia natural del oscilador $i$ y
 $K_{ij}$ caracteriza el acoplamiento entre los osciladores $i$ y $j$.
 A partir de esta dinámica pueden emerger distintos regímenes
 colectivos cuya estructura depende de los parámetros individuales, la
-topología de la red y la intensidad de los acoplamientos. Bajo
-condiciones particulares, la dinámica puede relacionarse con funciones
-de energía cuyos mínimos corresponden a configuraciones favorecidas
+topología de la red y la intensidad de los acoplamientos. Si
+los acoplamientos son simétricos ($K_{ij}=K_{ji}$) y las frecuencias
+naturales son nulas, la dinámica es un descenso por gradiente de una
+función de energía (la energía \eqref{eq:energia}, que se introduce en
+la Etapa~1), cuyos mínimos corresponden a configuraciones favorecidas
 por las interacciones de la red, lo que establece un vínculo formal
 entre dinámica, optimización y cómputo físico.
 
@@ -114,11 +117,12 @@ convencionales basados en retropropagación requieren calcular y
 propagar gradientes a través de las capas del modelo, operación que
 puede resultar incompatible con arquitecturas físicas en las que la
 dinámica directa del sistema constituye el mecanismo natural de
-inferencia. La \emph{Propagación en Equilibrio} (Equilibrium
-Propagation, EP) aborda este problema mediante el aprendizaje a partir
-de estados de equilibrio de una misma dinámica: compara un estado
-libre con otro en el que la salida del sistema es débilmente
-influenciada por el objetivo deseado. De este modo, el proceso de
+inferencia. La Propagación en Equilibrio (\emph{Equilibrium
+Propagation}, EP)~\cite{scellier2017} aborda este problema mediante el
+aprendizaje a partir de estados de equilibrio de una misma dinámica:
+compara un estado libre con otro en el que una perturbación de
+intensidad $\beta$ empuja débilmente la salida del sistema hacia el
+objetivo deseado. De este modo, el proceso de
 aprendizaje puede formularse a partir de la respuesta física del
 sistema sin requerir una dinámica de retropropagación independiente,
 lo que la convierte en una alternativa relevante para implementaciones
@@ -132,10 +136,10 @@ dinámicas y estructurales de las redes como su aplicación a problemas
 de clasificación de complejidad creciente, considerando la topología
 de acoplamiento, la sincronización, la estabilidad, la optimización
 de parámetros y la reducción de la arquitectura. A partir de la
-validación computacional, se busca establecer un puente hacia una
+validación computacional, se busca llevar el estudio a una
 implementación física que incorpore las restricciones y no idealidades
 propias de un sustrato real, y analice la brecha entre el modelo ideal
-y el sistema implementado. El trabajo evalúa si una red
+y el sistema implementado. Se evaluará si una red
 de osciladores puede resolver una tarea computacional y bajo qué
 condiciones su dinámica puede constituir un mecanismo de cómputo
 físicamente realizable.
@@ -145,8 +149,8 @@ físicamente realizable.
 
 \subsection{Objetivo general}
 
-Modelar, entrenar y validar, mediante simulación numérica e
-implementación física, redes de osciladores acoplados para la
+Modelar, entrenar y validar, mediante simulación numérica y de
+circuito y un montaje físico de XOR, redes de osciladores acoplados para la
 resolución de tareas de clasificación binaria y multiclase, empleando
 EP como mecanismo de aprendizaje, y caracterizar la correspondencia
 entre el modelo matemático ideal y su realización sobre un sustrato
@@ -173,25 +177,24 @@ físico concreto.
     analizando la relación entre topología de red, representación de
     la entrada y desempeño obtenido.
 
-  \item \textbf{Explorar} mecanismos de optimización de parámetros y
-    topología que combinen métodos basados en gradientes obtenidos
-    mediante EP con metaheurísticas para aspectos no diferenciables,
-    orientados a la búsqueda de arquitecturas de complejidad mínima
-    que satisfagan criterios de desempeño establecidos.
+  \item \textbf{Explorar} la búsqueda de topología con una
+    metaheurística multiobjetivo, con el entrenamiento de cada
+    arquitectura candidata por EP, orientada a arquitecturas de
+    complejidad mínima que satisfagan criterios de desempeño
+    establecidos.
 
   \item \textbf{Establecer} la correspondencia entre el modelo ideal y
     un sustrato físico, seleccionar y caracterizar una plataforma de
     implementación, e incorporar en la simulación las principales no
     idealidades asociadas a su realización física (dispersión de
-    frecuencias naturales, error de fase de entrada, amortiguación),
-    implementando y validando experimentalmente el sistema sobre el
-    sustrato seleccionado.
+    frecuencias naturales, desajuste y ruido en las fases de entrada),
+    construyendo y caracterizando experimentalmente un montaje físico
+    de XOR sobre el sustrato seleccionado.
 
   \item \textbf{Comparar} críticamente el enfoque oscilatorio con las
     redes neuronales convencionales, en términos de desempeño y,
     cuando resulte posible medirlos de forma rigurosa con el
-    equipamiento disponible, robustez, latencia y eficiencia
-    energética, y redactar el documento final.
+    equipamiento disponible, latencia y eficiencia energética.
 
 \end{enumerate}
 
@@ -200,160 +203,147 @@ físico concreto.
 
 El estudio de la sincronización de osciladores acoplados tiene una
 larga tradición en la física de sistemas dinámicos no lineales. El
-modelo introducido por Kuramoto~\cite{kuramoto1984} y sistematizado
-en la revisión de Acebrón et al.~\cite{acebron2005} constituye el
-marco de referencia para describir la transición entre incoherencia y
-sincronización en poblaciones de osciladores; Pikovsky, Rosenblum y
-Kurths~\cite{pikovsky2001} consolidaron esta teoría como concepto
-universal aplicable a sistemas físicos, químicos y biológicos, y
-Strogatz~\cite{strogatz2000} reconstruyó la deducción autoconsistente
-del modelo y su relación con el análisis de bifurcaciones. La
+modelo introducido por Kuramoto~\cite{kuramoto1984}, cuyos análisis
+posteriores reúne la revisión de Acebrón et al.~\cite{acebron2005},
+es el marco de referencia para describir la transición entre
+incoherencia y sincronización en poblaciones de osciladores. La
 variante de Sakaguchi y Kuramoto~\cite{sakaguchi1986}, que incorpora
-un desfasaje en la interacción, es relevante para la selección del
-sustrato físico que se hará en la Etapa~5. Ashwin, Coombes y Nicks~\cite{ashwin2016}
-extendieron el formalismo a redes oscilatorias con relevancia en
-neurociencia, e Izhikevich~\cite{izhikevich2007} estableció las bases
-para interpretar la neurona biológica como oscilador no lineal con
-ciclo límite.
+un desfase en la interacción, es relevante para la selección del
+sustrato físico que se hará en la Etapa~5.
 
-Desde la perspectiva del cómputo con osciladores, la revisión de Csaba
-y Porod~\cite{csaba2020} y la de Todri-Sanial et
+Desde la perspectiva del cómputo con osciladores, las revisiones de
+Csaba y Porod~\cite{csaba2020} y de Todri-Sanial et
 al.~\cite{todrisanial2024} reúnen las formas de codificar y procesar
 información con redes oscilatorias acopladas, entre ellas los
 osciladores de relajación CMOS/RC, un antecedente directo a considerar
-en la selección del sustrato físico de este trabajo, y señalan como limitación
-común que los pesos de acoplamiento se programan con un circuito
-externo, no con un mecanismo propio del dispositivo. La analogía
-formal entre la energía de Kuramoto y la de los modelos de
-Hopfield~\cite{hopfield1982} permite, a su vez, emplear mecanismos de
-aprendizaje basados en la minimización de energía.
+en la selección del sustrato físico de este trabajo. En la mayoría de
+los dispositivos que describen, los pesos de acoplamiento se programan
+con un circuito externo. La analogía formal entre la energía de
+Kuramoto y la de los modelos de Hopfield~\cite{hopfield1982} permite,
+a su vez, emplear mecanismos de aprendizaje basados en la minimización
+de energía.
 
 El problema de entrenar estas redes fue abordado por Scellier y
 Bengio~\cite{scellier2017}, quienes mostraron que es posible obtener
 gradientes exactos, en el límite de perturbación infinitesimal,
 comparando dos estados de equilibrio de un mismo sistema basado en
-energía; extensiones posteriores generalizaron la regla a dinámicas
-que no derivan de una energía~\cite{scellier2018vf} y la vincularon
-con redes resistivas no lineales entrenables como hardware analógico
-\textit{end-to-end}~\cite{kendall2020}. Wang, Wanjura y Marquardt~\cite{wang2024} entrenaron con
-EP redes de osciladores de fase con acoplamiento de tipo XY, evaluadas
-en XOR y en MNIST, y Rageau y Grollier~\cite{rageau2025} estudiaron la
+energía. Wang, Wanjura y Marquardt~\cite{wang2024} entrenaron con EP
+redes de osciladores de fase con acoplamiento de tipo XY, evaluadas en
+XOR y en MNIST, y Rageau y Grollier~\cite{rageau2025} estudiaron la
 sincronización de redes entrenadas con EP bajo distintos regímenes de
 dispersión de frecuencias; ambos trabajos son simulaciones en
-software, sin sustrato físico. La alineación de
-retroalimentación~\cite{lillicrap2016}, que reemplaza los pesos
-transpuestos del paso hacia atrás por matrices aleatorias fijas,
-ofrece un punto de comparación entre alternativas a la
-retropropagación que no dependen de recorrer la red en sentido
-inverso.
+software, sin sustrato físico.
 
 La no separabilidad lineal del XOR~\cite{minsky1969} es el ejemplo
-mínimo con el que se verifica, en este trabajo, la capacidad de
-clasificación de la red; el conjunto de Iris~\cite{fisher1936} y
-subconjuntos de MNIST extienden la evaluación a problemas
-multiclase de dimensión creciente. Para la búsqueda de topología y de
-parámetros se recurre a metaheurísticas de población y de
-trayectoria ya establecidas: el algoritmo genético de
-Goldberg~\cite{goldberg1989}, el cruce que preserva
-estructura de NEAT~\cite{stanleymiikkulainen2002neat} y el frente de
-Pareto de NSGA-II~\cite{deb2002nsga2}, aplicadas aquí a la topología
-de una red de osciladores y no a un problema de optimización
-combinatoria genérico.
+mínimo con el que se verificará la capacidad de clasificación de la
+red; el conjunto de Iris~\cite{fisher1936} y subconjuntos de MNIST
+extenderán la evaluación a problemas multiclase de dimensión
+creciente. Para la búsqueda de topología se recurrirá a una
+metaheurística multiobjetivo basada en
+descomposición~\cite{zhang2007moead}, que descompone un problema
+multiobjetivo en subproblemas escalares, aquí aplicado a la topología
+de una red de osciladores y a dos objetivos, la exactitud y la
+complejidad de la red.
 
-Ninguno de estos antecedentes caracteriza cómo cambia la exactitud de
-una red de osciladores con la densidad de sus conexiones cuando se
-entrena con EP real: Wang, Wanjura y Marquardt y Rageau y Grollier
-fijan la topología a mano, y las revisiones de Csaba y Porod y de
-Todri-Sanial et al. no entrenan ninguna red. Tampoco se encontró un
-estudio que responda si esa relación depende de la dificultad del
-problema.
+Ninguno de estos antecedentes reúne la topología, la dispersión de
+frecuencias naturales, la capacidad de representación y la derivación
+del sustrato desde un circuito: Wang, Wanjura y Marquardt y Rageau y
+Grollier fijan la topología a mano, y las revisiones de Csaba y Porod
+y de Todri-Sanial et al. no entrenan ninguna red. En la búsqueda
+bibliográfica previa a este plan no se halló un estudio que
+caracterice cómo cambia la exactitud de una red de osciladores con la
+complejidad de su topología cuando se entrena con EP.
 
 % =========== SECCIÓN 4 ==========================
 \section{Actividades y metodología}
 
-El trabajo se organiza en ocho etapas metodológicas que combinan
+El trabajo se organizará en ocho etapas metodológicas que combinan
 análisis matemático, desarrollo de software y, en su tramo final,
 experimentación física. Aunque se presentan de forma secuencial,
-varias etapas se ejecutan de manera iterativa o paralela.
+varias etapas podrán ejecutarse de manera iterativa o paralela.
 
 % ----------- 4.1 -----------------------------------
 \subsection{Etapa 1. Análisis y formalización matemática}
 
-Esta etapa comprende la derivación del modelo de Kuramoto desde
+Esta etapa comprenderá la derivación del modelo de Kuramoto desde
 primeros principios y su formulación energética, la construcción
 formal de EP sobre $\mathbb{R}^n$ y sobre $(\mathcal{S}^1)^N$, la
 resolución analítica del problema XOR sobre la arquitectura mínima, y
 la elaboración de un catálogo comparativo de arquitecturas
-alternativas. Cada resultado se establece mediante demostración
-formal, sin depender de un experimento computacional.
+alternativas. Cada resultado se enunciará con sus hipótesis y se
+distinguirá si se demuestra, se cita o solo se verifica
+numéricamente.
 
-Las actividades concretas son:
+Las actividades concretas serán:
 \begin{itemize}[itemsep=2pt]
   \item \textbf{A1.1.} Derivación de la ecuación de Kuramoto
-    (\ref{eq:kuramoto}) y de sus extensiones relevantes
+    \eqref{eq:kuramoto} y de sus extensiones relevantes
     (Sakaguchi--Kuramoto, Stuart--Landau), junto con la formulación
-    energética
+    energética, válida con $K_{ij}=K_{ji}$ y
+    $\omega_i=0$,
     \begin{equation}\label{eq:energia}
       E = -\tfrac{1}{2}\sum_{i,j} K_{ij}\cos(\theta_i - \theta_j).
     \end{equation}
   \item \textbf{A1.2.} Formalización de EP como mecanismo de
     aprendizaje basado en relajación dinámica; derivación del
-    gradiente en el límite $\beta\to 0$.
+    gradiente de la pérdida respecto del vector de parámetros
+    entrenables $\boldsymbol{\lambda}$ en el límite $\beta\to 0$.
 \end{itemize}
 
 % ----------- 4.2 -----------------------------------
 \subsection{Etapa 2. Entorno de simulación}
 
-Desarrollo de un entorno computacional reutilizable para la
+Se desarrollará un entorno computacional reutilizable para la
 integración numérica de las ecuaciones de relajación de fase mediante
 el método de Runge--Kutta de cuarto orden y la ejecución de la regla
 de actualización de EP sobre topologías arbitrarias. La validación se
-realiza contrastando la convergencia numérica de los equilibrios con
+realizará contrastando la convergencia numérica de los equilibrios con
 las soluciones analíticas obtenidas en la Etapa~1.
 
-Las actividades concretas son:
+Las actividades concretas serán:
 \begin{itemize}[itemsep=2pt]
   \item \textbf{A2.1.} Implementación de un solucionador numérico
     para sistemas de ecuaciones diferenciales ordinarias acopladas
     (Runge--Kutta de orden 4 y métodos adaptativos).
-  \item \textbf{A2.2.} Construcción de la librería de simulación
+  \item \textbf{A2.2.} Construcción de la biblioteca de simulación
     reutilizable para redes de osciladores de tamaño variable.
 \end{itemize}
 
 % ----------- 4.3 -----------------------------------
 \subsection{Etapa 3. Experimentación computacional: clasificación}
 
-Aplicación del entorno de simulación a tareas de clasificación de
+El entorno de simulación se aplicará a tareas de clasificación de
 complejidad creciente.
 
 \begin{itemize}[itemsep=2pt]
   \item \textbf{XOR}: verificación numérica de la
-    solución analítica y de la regla de aprendizaje aplicada.
+    solución analítica y de la regla de aprendizaje aplicada, y
+    extensión a las 16 funciones booleanas de dos entradas.
 
   \item \textbf{Iris}: extensión a $M = 3$ clases
     mediante codificación \emph{one-hot} de la salida y codificación
-    de fase continua de la entrada; determinación de la
-    necesidad de al menos una unidad oculta; entrenamiento mediante
-    EP y análisis de estabilidad de los equilibrios alcanzados.
+    de fase continua de la entrada; determinación de si se
+    necesita al menos una unidad oculta; entrenamiento mediante EP y
+    análisis de estabilidad de los equilibrios alcanzados.
 
-  \item \textbf{MNIST (subconjuntos)}: extensión a subconjuntos de cinco y de diez clases, con reducción dimensional
-    de la entrada por componentes principales, dado que cada variable
+  \item \textbf{MNIST (subconjuntos)}: extensión a subconjuntos de cinco y de diez clases
+    (MNIST-5 y MNIST-10), con reducción dimensional de la entrada por componentes principales, dado que cada variable
     de entrada requiere un oscilador dedicado.
 
 \end{itemize}
 
-La validación combina exactitud de clasificación, verificación del
+La validación combinará exactitud de clasificación, verificación del
 descenso monótono de la energía a lo largo de la relajación y
 confirmación de la estabilidad de los equilibrios empleados para la
 decisión.
 
-Las actividades concretas son:
+Las actividades concretas serán:
 \begin{itemize}[itemsep=2pt]
-  \item \textbf{A3.1.} Codificación del problema XOR como tarea de
-    sincronización de fase; entrenamiento y verificación de
-    convergencia.
+  \item \textbf{A3.1.} Codificación del problema XOR y de las
+    funciones booleanas de dos entradas como tareas de sincronización
+    de fase; entrenamiento y verificación de convergencia.
   \item \textbf{A3.2.} Extensión del entorno al conjunto Iris
-    (multiclase) con análisis de bifurcaciones.
+    (multiclase) con análisis de estabilidad de los equilibrios.
   \item \textbf{A3.3.} Extensión a subconjuntos de MNIST de cinco y
     de diez clases.
 \end{itemize}
@@ -361,29 +351,28 @@ Las actividades concretas son:
 % ----------- 4.4 -----------------------------------
 \subsection{Etapa 4. Aprendizaje y optimización}
 
-Los pesos $K_{ij}$ y los sesgos $b_i$ se optimizarán por gradiente
-mediante EP; las frecuencias naturales $\omega_i$ no, porque la
-formulación energética las exige nulas en los nodos libres y EP no
-tiene un gradiente respecto de ellas. Para la topología, que EP no
-ajusta por ser una variable discreta, se explorarán metaheurísticas
-(algoritmo genético, recocido simulado e híbridos de ambos), evaluando
-cada arquitectura candidata con EP completo, sin sustitutos baratos
-del entrenamiento. Sobre esa base se caracterizará cómo cambia la
-exactitud de prueba con la densidad de conexiones de la red, en los
-cuatro problemas (XOR, Iris, MNIST-5 y MNIST-10), y si el punto a
-partir del cual la exactitud empieza a caer depende de la dificultad
-del problema.
+Los pesos $K_{ij}$ y los sesgos $b_i$, que forman el vector de
+parámetros entrenables $\boldsymbol{\lambda}$, se optimizarán por
+gradiente mediante EP. Las frecuencias naturales $\omega_i$ se
+mantendrán fijas, y entrenarlas queda como extensión. La topología
+es una variable discreta que EP no ajusta, y se explorará con una
+metaheurística multiobjetivo basada en
+descomposición~\cite{zhang2007moead} que minimice la complejidad de la red y
+maximice su exactitud, con el
+entrenamiento completo por EP de cada arquitectura candidata, sin
+sustitutos baratos del entrenamiento. Sobre esa base se
+caracterizará la relación entre la complejidad de la red y su
+exactitud de prueba.
 
-Las actividades concretas son:
+Las actividades concretas serán:
 \begin{itemize}[itemsep=2pt]
   \item \textbf{A4.1.} Implementación de optimización por gradiente
     sobre $K_{ij}$ y $b_i$ mediante EP.
-  \item \textbf{A4.2.} Implementación de metaheurísticas para
-    topologías no diferenciables; búsqueda de arquitectura con EP
-    completo como evaluador.
-  \item \textbf{A4.3.} Caracterización de la frontera
-    densidad-exactitud bajo EP real, en XOR, Iris, MNIST-5 y
-    MNIST-10.
+  \item \textbf{A4.2.} Implementación de la búsqueda de
+    topología con una metaheurística multiobjetivo, con el entrenamiento completo por EP como
+    evaluador de cada arquitectura.
+  \item \textbf{A4.3.} Caracterización de la relación entre
+    la complejidad de las arquitecturas halladas y su exactitud.
 \end{itemize}
 
 % ----------- 4.5 -----------------------------------
@@ -395,35 +384,35 @@ correspondencia entre las variables del modelo matemático --fases
 $\theta_i$, acoplamientos $K_{ij}$ y sesgos-- y las magnitudes físicas
 del sustrato elegido. Se incorporarán a la simulación las no
 idealidades relevantes de ese sustrato (dispersión de frecuencias
-naturales, error de fase de entrada, amortiguación), primero en un
-modelo de fase pura y después en un entorno de circuitos, y se
-definirá el protocolo experimental: tareas a replicar, mediciones a
-realizar y criterios de éxito.
+naturales, desajuste y ruido en las fases de entrada), primero en un
+modelo de fase pura y después en una simulación de circuito con
+ngspice, y se definirá el procedimiento experimental: tareas a
+replicar, mediciones a realizar y criterios de éxito.
 
-Las actividades concretas son:
+Las actividades concretas serán:
 \begin{itemize}[itemsep=2pt]
   \item \textbf{A5.1.} Selección del sustrato físico y construcción
     del mapa entre variables matemáticas y magnitudes físicas.
   \item \textbf{A5.2.} Incorporación de no idealidades en la
-    simulación de fase pura y en un entorno de circuitos, y
-    definición del protocolo experimental.
+    simulación de fase pura y en la simulación de circuito, y
+    definición del procedimiento experimental.
 \end{itemize}
 
 % ----------- 4.6 -----------------------------------
 \subsection{Etapa 6. Implementación experimental}
 
-Montaje y caracterización del sustrato físico seleccionado, y
-ejecución de al menos una de las tareas de clasificación previamente
-validadas en simulación. El entrenamiento de los pesos del sistema
-físico se realiza de forma computacional: los pesos se obtienen en
-simulación y se transfieren al montaje, mapeados a los componentes
-mediante la correspondencia de la Etapa~5.
+Se montará y caracterizará el sustrato físico seleccionado, y se
+ejecutará la tarea XOR, validada previamente en simulación. El
+entrenamiento de los pesos del sistema físico será computacional: los
+pesos se obtendrán en simulación y se transferirán al montaje,
+asignados a los componentes mediante la correspondencia de la
+Etapa~5.
 
 Se implementará la red en el sustrato físico seleccionado para XOR,
 en el Instituto de Física del Litoral (IFIS), y se validarán los
 resultados con especialistas del Instituto Balseiro y del IFIS.
 
-Las actividades concretas son:
+Las actividades concretas serán:
 \begin{itemize}[itemsep=2pt]
   \item \textbf{A6.1.} Montaje y caracterización del sustrato físico
     (oscilador aislado, par acoplado y umbral de sincronización) para
@@ -436,28 +425,29 @@ Las actividades concretas son:
 % ----------- 4.7 -----------------------------------
 \subsection{Etapa 7. Análisis comparativo}
 
-Comparación cuantitativa entre los resultados obtenidos en
-simulación de fase pura, en un entorno de circuitos y en el montaje
+Se compararán cuantitativamente los resultados obtenidos en
+simulación de fase pura, en la simulación de circuito y en el montaje
 físico: exactitud de clasificación, fase de salida por patrón y
 tiempo de asentamiento de la relajación.
 
-La actividad concreta es:
+La actividad concreta será:
 \begin{itemize}[itemsep=2pt]
   \item \textbf{A7.1.} Análisis comparativo cuantitativo entre
-    resultados simulados y experimentales para XOR.
+    resultados simulados y experimentales para XOR, y comparación
+    estructural y de desempeño con redes neuronales convencionales.
 \end{itemize}
 
 % ----------- 4.8 -----------------------------------
 \subsection{Etapa 8. Redacción y documentación}
 
-Integración de los resultados analíticos, computacionales y
-experimentales en el documento final, incluyendo una
-discusión crítica de limitaciones y líneas de trabajo futuro.
+Se integrarán los resultados analíticos, computacionales y
+experimentales en el trabajo final, con una discusión crítica de
+limitaciones y líneas de trabajo futuro.
 
-Las actividades concretas son:
+Las actividades concretas serán:
 \begin{itemize}[itemsep=2pt]
-  \item \textbf{A8.1.} Redacción del documento final y
-    preparación de la síntesis comparativa.
+  \item \textbf{A8.1.} Redacción del trabajo final y preparación de la
+    síntesis comparativa.
   \item \textbf{A8.2.} Difusión o publicación de resultados.
 \end{itemize}
 
@@ -465,33 +455,32 @@ Las actividades concretas son:
 \subsection{Líneas de trabajo futuro}
 
 Quedan fuera del alcance de este trabajo, y se proponen como líneas de
-extensión, los siguientes temas.
+extensión, los temas siguientes.
 
-\textbf{Montaje físico de Iris.} La red de Iris se validó en
-simulación de fase pura y en un entorno de circuitos, pero no se
-implementó en un montaje físico. Extender a Iris el mismo
-procedimiento ya aplicado a XOR es la continuación más directa del
+\textbf{Montaje físico de Iris.} La red de Iris se validará en
+simulación de fase pura y en simulación de circuito, pero no se
+implementará en un montaje físico. Extender a Iris el mismo
+procedimiento aplicado a XOR es la continuación más directa del
 trabajo.
 
 \textbf{Equilibrium Propagation en tiempo continuo.} Este trabajo
-entrena con la versión de EP de dos fases discretas (una relajación
+entrenará con la versión de EP de dos fases discretas (una relajación
 libre y otra perturbada). La formulación de EP en tiempo continuo
 evitaría esa separación en iteraciones, ajustando los pesos de forma
 continua a medida que el propio sustrato físico relaja; queda como
 extensión implementarla y llevarla a un sustrato físico.
 
-\textbf{Extensión a otras tareas de aprendizaje.} La aplicación 
-de las redes de osciladores a problemas con variables de 
-salida continuas como regresión, aproximación de funciones, predicción, así como a otras tareas de
-aprendizaje en las que la dinámica de la red pueda emplearse para
-representar y procesar magnitudes continuas, no solo una clase
-discreta, y ver qué tan bien se adapta el esquema de osciladores y EP
-a ese tipo de problema.
+\textbf{Extensión a otras tareas de aprendizaje.} Las redes de
+osciladores podrían aplicarse a problemas con salida continua, como la
+regresión, la aproximación de funciones y la predicción, leyendo la
+salida como una magnitud continua y no como una clase discreta. Queda
+por evaluar qué tan bien se adapta a esos problemas el esquema de
+osciladores y EP.
 
 % =========== SECCIÓN 5 ==========================
 \section{Factibilidad}
 
-El estudiante dispone de equipamiento computacional propio para las
+El postulante dispone de equipamiento computacional propio para las
 etapas de simulación, entrenamiento y optimización. Adicionalmente,
 se cuenta con acceso a la infraestructura del Instituto de
 Investigación en Señales, Sistemas e Inteligencia Computacional
@@ -503,9 +492,8 @@ experimentación numérica de mayor escala (en particular, la extensión
 a subconjuntos de MNIST). Para la etapa de implementación física, se
 cuenta con acceso a la infraestructura del Instituto de Física del
 Litoral (IFIS). El contraste de los resultados con especialistas del
-dominio, previsto con el Instituto Balseiro, donde desarrolla sus
-actividades el codirector, se completará con especialistas de ambos
-institutos.
+dominio se prevé con el Instituto Balseiro, donde desarrolla sus
+actividades el codirector, y con el IFIS.
 
 % =========== BIBLIOGRAFÍA =======================
 \newpage
@@ -525,34 +513,11 @@ Acebrón, J.~A., Bonilla, L.~L., Pérez~Vicente, C.~J., Ritort, F.,
 phenomena.''
 \textit{Reviews of Modern Physics}, 77(1), 137--185.
 
-\bibitem{pikovsky2001}
-Pikovsky, A., Rosenblum, M., \& Kurths, J. (2001).
-\textit{Synchronization: A Universal Concept in Nonlinear Sciences}.
-Cambridge University Press, Cambridge.
-
-\bibitem{strogatz2000}
-Strogatz, S.~H. (2000).
-``From Kuramoto to Crawford: Exploring the onset of synchronization
-in populations of coupled oscillators.''
-\textit{Physica D: Nonlinear Phenomena}, 143(1--4), 1--20.
-
 \bibitem{sakaguchi1986}
 Sakaguchi, H., \& Kuramoto, Y. (1986).
 ``A soluble active rotater model showing phase transitions via
 mutual entrainment.''
 \textit{Progress of Theoretical Physics}, 76(3), 576--581.
-
-\bibitem{ashwin2016}
-Ashwin, P., Coombes, S., \& Nicks, R. (2016).
-``Mathematical frameworks for oscillatory network dynamics in
-neuroscience.''
-\textit{Journal of Mathematical Neuroscience}, 6(1), 2.
-
-\bibitem{izhikevich2007}
-Izhikevich, E.~M. (2007).
-\textit{Dynamical Systems in Neuroscience: The Geometry of
-Excitability and Bursting}.
-MIT Press, Cambridge, MA.
 
 \bibitem{csaba2020}
 Csaba, G., \& Porod, W. (2020).
@@ -578,19 +543,6 @@ Scellier, B., \& Bengio, Y. (2017).
 models and backpropagation.''
 \textit{Frontiers in Computational Neuroscience}, 11, 24.
 
-\bibitem{scellier2018vf}
-Scellier, B., Goyal, A., Binas, J., Mesnard, T., \& Bengio, Y. (2018).
-``Generalization of Equilibrium Propagation to vector field
-dynamics.''
-arXiv:1808.04873.
-
-\bibitem{kendall2020}
-Kendall, J., Pantone, R., Manickavasagam, K., Bengio, Y., \&
-Scellier, B. (2020).
-``Training end-to-end analog neural networks with Equilibrium
-Propagation.''
-arXiv:2006.01981.
-
 \bibitem{wang2024}
 Wang, Q., Wanjura, C.~C., \& Marquardt, F. (2024).
 ``Training coupled phase oscillators as a neuromorphic platform
@@ -603,39 +555,22 @@ Rageau, T., \& Grollier, J. (2025).
 propagation.''
 \textit{Neuromorphic Computing and Engineering}.
 
-\bibitem{lillicrap2016}
-Lillicrap, T.~P., Cownden, D., Tweed, D.~B., \& Akerman, C.~J.
-(2016).
-``Random synaptic feedback weights support error backpropagation for
-deep learning.''
-\textit{Nature Communications}, 7, 13276.
-
 \bibitem{minsky1969}
 Minsky, M., \& Papert, S. (1969).
 \textit{Perceptrons: An Introduction to Computational Geometry}.
 MIT Press, Cambridge, MA.
 
-\bibitem{goldberg1989}
-Goldberg, D.~E. (1989).
-\textit{Genetic Algorithms in Search, Optimization, and Machine
-Learning}.
-Addison-Wesley, Reading, MA.
-
-\bibitem{stanleymiikkulainen2002neat}
-Stanley, K.~O., \& Miikkulainen, R. (2002).
-``Evolving neural networks through augmenting topologies.''
-\textit{Evolutionary Computation}, 10(2), 99--127.
-
-\bibitem{deb2002nsga2}
-Deb, K., Pratap, A., Agarwal, S., \& Meyarivan, T. (2002).
-``A fast and elitist multiobjective genetic algorithm: NSGA-II.''
-\textit{IEEE Transactions on Evolutionary Computation}, 6(2),
-182--197.
-
 \bibitem{fisher1936}
 Fisher, R.~A. (1936).
 ``The use of multiple measurements in taxonomic problems.''
 \textit{Annals of Eugenics}, 7(2), 179--188.
+
+\bibitem{zhang2007moead}
+Zhang, Q., \& Li, H. (2007).
+``MOEA/D: A multiobjective evolutionary algorithm based on
+decomposition.''
+\textit{IEEE Transactions on Evolutionary Computation}, 11(6),
+712--731.
 
 \end{thebibliography}
 
