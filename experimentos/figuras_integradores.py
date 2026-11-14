@@ -35,7 +35,7 @@ def tiempo_vs_N():
     ax.set_xscale("log")
     ax.set_yscale("log")
     ax.set_xlabel(r"Número de osciladores $N$")
-    ax.set_ylabel("Tiempo de pared (s)")
+    ax.set_ylabel("Tiempo de ejecución (s)")
     ax.legend(loc="lower right")
     ef.guardar(fig, "fig_05_tiempo_vs_N.png")
 

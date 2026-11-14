@@ -51,7 +51,7 @@ def fig_sakaguchi_nh3():
     fr = [f["fraccion_exactitud_1"] for f in filas]
     fig, ax = plt.subplots(figsize=(6.2, 3.9))
     ax.errorbar(a, m, yerr=s, fmt="o-", color=AZUL, capsize=4, elinewidth=1.4)
-    ax.set_xlabel(r"Desfasaje de Sakaguchi $\alpha$")
+    ax.set_xlabel(r"Desfase de Sakaguchi $\alpha$")
     ax.set_ylabel("Exactitud en XOR\n(media ± desviación estándar)", color=AZUL)
     ax.tick_params(axis="y", colors=AZUL)
     ax.set_ylim(0.3, 1.05)
