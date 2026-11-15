@@ -10,7 +10,7 @@ donde $\rho_{\mathrm{tot}}$ es el mayor módulo de autovalor de la jacobiana del
 
 \paragraph{Actualización de EP.} La actualización es la de las ecuaciones~\eqref{eq:c6-regla-K} y~\eqref{eq:c6-regla-b}, con $\varrho=\eta/(2\beta)$.
 
-\paragraph{Entorno de ejecución.} El código requiere Python 3.10 o posterior y declara como versiones mínimas CasADi~3.6, NumPy~1.26, SciPy~1.11 y scikit-learn~1.3.
+\paragraph{Entorno de ejecución.} El código requiere Python 3.10 o posterior y declara como versiones mínimas CasADi~3.6, NumPy~1.26, SciPy~1.11 y scikit-learn~1.3. Las simulaciones de circuito usaron ngspice, en su versión~42 en el entorno de ejecución.
 
 \section{Datos y particiones}
 \label{sec:c7-ap-datos}
@@ -52,12 +52,14 @@ La tabla~\ref{tab:c7-ap-datos} fija, para cada experimento, el preprocesamiento 
     Iris                & $4/1/3$    & $0{,}7$ & $0$--$29$ & $200$ & $1{,}5$  & $0{,}4$  & $60$ / $30$ & adaptativo \\
     MNIST-5, $30$ comp. & $30/20/5$  & $0{,}5$ & $0$--$29$ & $200$ & $3{,}0$  & $0{,}1$  & $60$ / $30$ & adaptativo \\
     MNIST-10, $30$ comp. & $30/20/10$ & $0{,}5$ & $0$--$9$  & $200$ & $12{,}0$ & $0{,}1$  & $60$ / $30$ & adaptativo \\
+    MNIST-5 espacial, $169/36$ & $169/36/5$ & $0{,}5$ & $0$--$9$ & $200$ & $3{,}0$ & $0{,}1$ & $60$ / $30$ & adaptativo \\
+    MNIST-10 espacial, $169/36$ & $169/36/10$ & $0{,}5$ & $0$--$9$ & $200$ & $12{,}0$ & $0{,}1$ & $60$ / $30$ & adaptativo \\
     \multicolumn{9}{@{}l}{\emph{MNIST}: $\eta=\eta_0\,(M/M_0)^2$, con $\eta_0=3{,}0$ y $M_0=5$, donde $M$ es el número de clases de salida. Con $M=10$, $\eta=3\,(10/5)^2=12$. La ley no se aplica a XOR ni a Iris, que usan $\eta$ fijo.} \\
     \bottomrule
   \end{tabular}}
 \end{table}
 
-Las redes planas de MNIST tienen conexión directa entre entradas y salidas; la arquitectura espacial no la tiene. En ellas, $N_H=20$ es una elección de capacidad fijada de antemano y no ajustada. En XOR se conservó la semilla de menor costo final de entrenamiento para la curva y la matriz de confusión, y la partición es común a las $20$ semillas. Las cifras de referencia de Iris con $30$ semillas ($0$ a $29$), del modelo de fase y del circuito, están en las secciones~\ref{sec:resultados-software} y~\ref{sec:resultados-hardware}; las de los candidatos reevaluados con $20$ semillas son otro experimento.
+Las redes planas de MNIST tienen conexión directa entre entradas y salidas; la arquitectura espacial no la tiene. En ellas, $N_H=20$ es una capacidad fijada de antemano, sin ajuste. En XOR se conservó la semilla de menor costo final de entrenamiento para la curva y la matriz de confusión, y la partición es común a las $20$ semillas. Las cifras de referencia de Iris con $30$ semillas ($0$ a $29$), del modelo de fase y del circuito, están en las secciones~\ref{sec:resultados-software} y~\ref{sec:resultados-hardware}; las de los candidatos reevaluados con $20$ semillas son otro experimento.
 
 \section{Parámetros de XOR con los cuatro patrones exactos}
 \label{sec:c7-ap-xor-exacto}
@@ -73,7 +75,7 @@ La tabla~\ref{tab:c7-ap-xor} reúne los parámetros de los estudios de márgenes
     \toprule
     Estudio & Parámetros \\
     \midrule
-    Márgenes de energía & grilla de $240\times240$ puntos sobre $(\theta_3,\theta_4)\in[-\pi,\pi)^2$; $\kappa\in\{0{,}5;1;1{,}5;3;8;20\}$ sin sesgo y $\kappa\in\{0{,}3;0{,}5;1;2\}$ con sesgo \\
+    Márgenes de energía & grilla de $240\times240$ puntos sobre $(\theta_3,\theta_4)\in[-\pi,\pi)^2$ para la tabla y de $1440\times1440$ para la figura; $\kappa\in\{0{,}5;1;1{,}5;3;8;20\}$ sin sesgo y $\kappa\in\{0{,}3;0{,}5;1;2\}$ con sesgo \\
     Muestreo de pesos & $4000$ sorteos, semilla $11$; cada peso uniforme en un intervalo simétrico de semiancho dos, cuatro u ocho, elegido al azar; grilla de $90\times90$ para los márgenes; cinco parámetros sin sesgo y siete con sesgo \\
     Alcanzabilidad & condición inicial $(0{,}05;-0{,}05)\,\mathrm{rad}$, $t\in[0,60]$ unidades de tiempo, $\mathrm{rtol}=10^{-9}$, $\mathrm{atol}=10^{-11}$; $\kappa\in\{0{,}5;1;2\}$ \\
     Relajación monótona & patrón $(1,0)$, $\kappa=1$, condición inicial $(0{,}3;-0{,}2)\,\mathrm{rad}$, $t\in[0,25]$ unidades de tiempo, $\mathrm{rtol}=10^{-10}$, $\mathrm{atol}=10^{-12}$ \\
@@ -85,7 +87,7 @@ La tabla~\ref{tab:c7-ap-xor} reúne los parámetros de los estudios de márgenes
 \section{Búsqueda de arquitectura con MOEA/D}
 \label{ap:parametros-moead}
 
-La búsqueda de arquitectura se hizo con MOEA/D sobre el problema de Iris, con capacidad de hasta $L_{\max}=3$ capas ocultas de hasta $N_{\mathrm{cap}}=3$ osciladores cada una, es decir, nueve osciladores ocultos posibles, $69$ aristas admisibles y una decisión de dimensión $d=78$. La tabla~\ref{tab:ap-moead-parametros} reúne los valores usados, y la sección~\ref{sec:c4-moead} describe el procedimiento.
+La búsqueda de arquitectura se hizo con MOEA/D sobre el problema de Iris, con capacidad de hasta $L_{\max}=3$ capas ocultas de hasta $N_{\mathrm{cap}}=3$ osciladores cada una, lo que da nueve osciladores ocultos posibles, $69$ aristas admisibles y una decisión de dimensión $d=78$. La tabla~\ref{tab:ap-moead-parametros} reúne los valores usados, y la sección~\ref{sec:c4-moead} describe el procedimiento.
 
 \begin{table}[ht]
   \centering
@@ -132,9 +134,9 @@ La búsqueda de arquitectura se hizo con MOEA/D sobre el problema de Iris, con c
 
 La codificación usa un genotipo continuo $\mathbf{q}\in[0,1]^{78}$, y la decisión binaria $\mathbf{z}$ se obtiene umbralizando cada componente de $\mathbf{q}$ en $0{,}5$. Las primeras nueve componentes indican qué osciladores ocultos están activos, y las restantes $69$ indican qué aristas están presentes: $12$ entre las entradas y la primera capa, $18$ entre capas consecutivas, $27$ entre las capas y las salidas (solo cuenta la última capa activa) y $12$ entre entradas y salidas. La reparación y los operadores están descritos en la sección~\ref{sec:c4-moead}.
 
-Cada arquitectura se entrenó por EP en cada pliegue. Los pesos del pliegue $k$ se sortearon con la semilla $k$ y se enmascararon con la arquitectura. El entrenamiento usó el conjunto de entrenamiento completo y un paso $\min\bigl(20/150,\,2/(\rho_{\mathrm{tot}}+\beta)\bigr)$, donde $\rho_{\mathrm{tot}}$ es el mayor módulo de autovalor de la jacobiana en el estado libre tras $60$ unidades de tiempo. A diferencia del paso descrito al inicio de este apéndice, donde $\rho_{\mathrm{tot}}$ se calculó sobre el lote completo, sin submuestra, y $W_{\max}=1$. La clase predicha es la salida de mayor coseno en la relajación libre. La prueba de Iris no intervino en la búsqueda, salvo por la normalización descrita en la sección~\ref{subsec:c4-entradas}.
+Cada arquitectura se entrenó por EP en cada pliegue. Los pesos del pliegue $k$ se sortearon con la semilla $k$ y se enmascararon con la arquitectura. El entrenamiento usó el conjunto de entrenamiento completo y un paso $\min\bigl(20/150,\,2/(\rho_{\mathrm{tot}}+\beta)\bigr)$, donde $\rho_{\mathrm{tot}}$ es el mayor módulo de autovalor de la jacobiana en el estado libre tras $60$ unidades de tiempo. A diferencia del paso descrito al inicio de este apéndice, que estima $\rho_{\mathrm{tot}}$ sobre una submuestra y usa el $W_{\max}$ del lote, en esta búsqueda se usa el lote completo y $W_{\max}=1$. La clase predicha es la salida de mayor coseno en la relajación libre. La prueba de Iris no intervino en la búsqueda, salvo por la normalización descrita en la sección~\ref{subsec:c4-entradas}.
 
-La descomposición de Tchebycheff (sección~\ref{sec:c6-descomposicion}) usó la rejilla de $D_s=8$ divisiones, con pesos $\mathbf{w}^{k}=(i/8,\,j/8,\,(8-i-j)/8)$ para $i,j\ge0$ e $i+j\le8$. Con $\mathrm{CR}=1{,}0$ el hijo toma todas las componentes del mutante diferencial. El archivo de soluciones no dominadas no admite duplicados, y el hipervolumen con referencia $\mathcal{O}^{\mathrm{ref}}=(1,1,1)$ sigue la convergencia y no guía la búsqueda.
+La descomposición de Tchebycheff (sección~\ref{sec:c6-descomposicion}) usó la rejilla de $D_s=8$ divisiones, con pesos $\mathbf{w}^{k}=(i/8,\,j/8,\,(8-i-j)/8)$ para $i,j\ge0$ e $i+j\le8$. Con $\mathrm{CR}=1{,}0$ el hijo toma todas las componentes del mutante diferencial. El archivo de soluciones no dominadas no admite duplicados, y el hipervolumen con referencia $\mathcal{O}^{\mathrm{ref}}=(1,1,1)$ sigue la convergencia, pero no guía la búsqueda.
 
 La búsqueda de la semilla $0$ terminó con un frente de $11$ arquitecturas no dominadas, y cada una se reentrenó con $20$ semillas con la configuración de Iris. Las búsquedas con semillas $1$ y $2$ terminaron con frentes de $10$ y $9$ arquitecturas; de ellas se reentrenaron los candidatos de la tabla~\ref{tab:c7-candidatos} del capítulo~\ref{cap:experimentos}.
 
@@ -200,4 +202,4 @@ Las simulaciones de circuito usaron tanques con $C_0=25\,\mu\mathrm{F}$ y $L_i=1
   \end{tabular}
 \end{table}
 
-Con estos valores, $\mu$ queda entre $7$ y $28\,\mathrm{s}^{-1}$ (sección~\ref{subsec:c8-rlc-mapeo}). En la solución explícita de XOR, con $g_0=500\,\mathrm{s^{-1}}$, el cociente $\sum_j\mu_{ij}/g_0$ vale $0{,}40$ en el nodo $3$ y $0{,}20$ en el nodo $4$, y $0{,}39$ y $0{,}19$ con valores comerciales de resistencia y $R_F=39\,\Omega$ ($g_0=513\,\mathrm{s^{-1}}$). Los demás cocientes están en la sección~\ref{subsec:c8-rlc-mapeo}.
+Con estos valores, $\mu$ queda entre $7$ y $28\,\mathrm{s}^{-1}$ (sección~\ref{subsec:c8-rlc-mapeo}). En la solución explícita de XOR, con $R_F=40\,\Omega$ y $g_0=500\,\mathrm{s^{-1}}$, el cociente $\sum_j\mu_{ij}/g_0$ vale $0{,}40$ en el nodo $3$ y $0{,}20$ en el nodo $4$; con valores comerciales de resistencia y $R_F=39\,\Omega$ ($g_0=513\,\mathrm{s^{-1}}$), valen $0{,}39$ y $0{,}19$. Los demás cocientes están en la sección~\ref{subsec:c8-rlc-mapeo}.

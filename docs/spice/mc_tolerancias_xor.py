@@ -1,12 +1,15 @@
-"""Analisis de tolerancias del XOR con valores de fabricacion.
+"""Analisis de tolerancias de la red del montaje de XOR (solucion explicita con valores comerciales).
 
-Resistencias en serie E24 con tolerancia +-1 % y capacitores de 25 µF con tolerancia +-5 %, variados de
-forma uniforme e independiente en cada sorteo. Las inductancias quedan en su valor nominal (1 mH) porque
-no se especificó tolerancia. Cada sorteo es un circuito fisico: sus 4 patrones usan los mismos valores.
-Las fuentes de entrada siguen a la frecuencia nominal medida (1005,17 Hz).
+La red es la del montaje (b4 = 1), con los valores de docs/spice/ngspice/verificar_e24.py: cada resistor
+ideal se redondea a la serie E24 (RF = 39 ohm, 330 ohm para K13 y K23, 510 ohm para K34 y b3, 1 kohm para
+el resto), C = 25 uF y L = 1 mH. En cada sorteo, cada resistor varia uniforme e independiente en +-1 % y
+cada capacitor en +-5 %; las inductancias quedan nominales (no se especifico tolerancia). Cada sorteo es un
+circuito fisico: sus 4 patrones usan los mismos valores. Las fuentes siguen a la frecuencia y amplitud
+libres del oscilador medidas por g.free_run(). Horizonte de 3 s con paso de 5 us, y la fase de salida y el
+decodificador son los de ngspice_redes.analizar (fase al final de la simulacion).
 
-Uso: python3 mc_tolerancias_xor.py [--sorteos N] [--procesos P]
-Salida: mc_tolerancias_xor.json
+Uso: python3 mc_tolerancias_xor.py [--sorteos N] [--procesos P] [--salida RUTA]
+Salida: JSON con la corrida nominal y los sorteos (por defecto, junto a este script)
 """
 import argparse
 import json
@@ -19,58 +22,80 @@ import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
+sys.path.insert(0, os.path.join(HERE, "ngspice"))
 import gen_falstad as g  # noqa: E402
-import sim_xor_e24 as s  # noqa: E402
+import ngspice_redes as nr  # noqa: E402
+import verificar_e24 as v  # noqa: E402
 
 PATRONES = [(0, 0), (0, 1), (1, 0), (1, 1)]
 TOL_R, TOL_C = 0.01, 0.05
+TSTOP = v.TSTOP
 
 
-def ejecutar_sorteo(args):
-    sorteo, fsrc, asrc = args
-    g.FSRC, g.ASRC = fsrc, asrc
+def componentes(x1, x2):
+    return v.redondear(v.comps_xor(x1, x2, 1.0))
+
+
+def medir(comps):
+    net, nodes, V, tg = nr.simular(comps, TSTOP, method="gear", step="5u")
+    A = nr.analizar(V, tg, g.FSRC, TSTOP)
+    fase = float(A["ph"][-1][-1])  # nodo de salida: última columna, como en verificar_e24
+    return fase, float(A["amp_fin"][-1])
+
+
+def ejecutar_sorteo(sorteo):
     rng = np.random.default_rng(1000 + sorteo)
     factores = {}
     resultados = []
     for x1, x2 in PATRONES:
         comps = []
-        for tipo, nombre, nodos, val in s.componentes(x1, x2, redondear=True):
+        for tipo, nombre, nodos, val in componentes(x1, x2):
             if tipo in ("R", "C"):
                 if nombre not in factores:
                     tol = TOL_R if tipo == "R" else TOL_C
                     factores[nombre] = 1.0 + rng.uniform(-tol, tol)
                 val = val * factores[nombre]
             comps.append((tipo, nombre, nodos, val))
-        fase, amp = s.medir(comps, fsrc)
-        bit = int(abs(fase) > math.pi / 2)
-        # margen: distancia en rad del umbral pi/2 (positivo = clasificacion segura)
+        fase, amp = medir(comps)
+        bit = int(math.cos(fase) < 0)
         margen = abs(abs(fase) - math.pi / 2)
         resultados.append({"x": [x1, x2], "fase": fase, "amp": amp, "bit": bit,
                            "esperado": x1 ^ x2, "ok": bit == (x1 ^ x2), "margen": margen})
     return {"sorteo": sorteo, "ok_total": all(r["ok"] for r in resultados), "patrones": resultados}
 
 
+def nominal():
+    res = []
+    for x1, x2 in PATRONES:
+        fase, amp = medir(componentes(x1, x2))
+        res.append({"x": [x1, x2], "fase": fase, "amp": amp, "bit": int(math.cos(fase) < 0),
+                    "esperado": x1 ^ x2})
+    return res
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--sorteos", type=int, default=60)
-    ap.add_argument("--procesos", type=int, default=4)
+    ap.add_argument("--procesos", type=int, default=20)
+    ap.add_argument("--salida", default=os.path.join(HERE, "mc_tolerancias_xor.json"))
     args = ap.parse_args()
-    fsrc, asrc = g.free_run()
-    print(f"oscilador libre: f = {fsrc:.2f} Hz, amplitud = {asrc:.3f} V", flush=True)
-    tareas = [(i, fsrc, asrc) for i in range(args.sorteos)]
+    g.FSRC, g.ASRC = g.free_run()
+    print(f"oscilador libre: f = {g.FSRC:.2f} Hz, amplitud = {g.ASRC:.3f} V", flush=True)
+    nom = nominal()
+    print("nominal:", [(r["x"], round(r["fase"], 3), r["bit"] == r["esperado"]) for r in nom], flush=True)
     salida = []
     with ProcessPoolExecutor(max_workers=args.procesos) as ex:
-        for r in ex.map(ejecutar_sorteo, tareas, chunksize=1):
+        for r in ex.map(ejecutar_sorteo, range(args.sorteos), chunksize=1):
             salida.append(r)
             print(f"sorteo {r['sorteo']:3d}: {'4/4' if r['ok_total'] else 'FALLA'}", flush=True)
     ok = sum(r["ok_total"] for r in salida)
     margenes = [p["margen"] for r in salida for p in r["patrones"]]
     print(f"\nsorteos con 4/4: {ok}/{len(salida)}")
     print(f"margen minimo (rad): {min(margenes):.3f}; mediana: {float(np.median(margenes)):.3f}")
-    ruta = os.path.join(HERE, "mc_tolerancias_xor.json")
-    json.dump({"tol_R": TOL_R, "tol_C": TOL_C, "sorteos": len(salida), "ok": ok, "resultados": salida},
-              open(ruta, "w"), indent=1)
-    print("guardado en", ruta)
+    json.dump({"tol_R": TOL_R, "tol_C": TOL_C, "fuente_hz": g.FSRC, "amp_fuente_V": g.ASRC,
+               "tstop_s": TSTOP, "nominal": nom, "sorteos": len(salida), "ok": ok,
+               "resultados": salida}, open(args.salida, "w"), indent=1)
+    print("guardado en", args.salida)
 
 
 if __name__ == "__main__":
