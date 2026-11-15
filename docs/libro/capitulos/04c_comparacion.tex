@@ -6,12 +6,12 @@ El modelo de fase pura y el circuito RLC completo, simulado en ngspice, se contr
 
 \begin{table}[t]
 \centering
-\caption{Red de Iris de la configuración de referencia, $30$ semillas (0 a 29), $38$ muestras de prueba por semilla: exactitud del modelo de fase pura y del circuito simulado en ngspice (paso de $5\,\mathrm{\mu s}$) con las dos inicializaciones. La última fila es el acuerdo entre la clase predicha por el circuito y la del modelo, promediado sobre las muestras de cada semilla.}
+\caption{Red de Iris de la configuración de referencia, $30$ semillas (0 a 29), $38$ muestras de prueba por semilla: exactitud del modelo de fase pura y del circuito simulado en ngspice (paso de $5\,\mathrm{\mu s}$) con las dos condiciones iniciales (suma compleja y nulas). La última fila es el acuerdo entre la clase predicha por el circuito y la del modelo, promediado sobre las muestras de cada semilla.}
 \label{tab:c8-comparacion-iris}
 \resizebox{\textwidth}{!}{%
 \begin{tabular}{lccc}
 \toprule
-Medida & Modelo de fase & Circuito, inicialización de referencia & Circuito, inicialización en reposo \\
+Medida & Modelo de fase & Circuito, suma compleja & Circuito, condiciones iniciales nulas \\
 \midrule
 Exactitud media & $0{,}848$ & $0{,}828$ & $0{,}830$ \\
 Exactitud mediana & $0{,}868$ & $0{,}842$ & $0{,}842$ \\
@@ -26,4 +26,3 @@ La tabla~\ref{tab:c8-comparacion-iris} da el acuerdo entre circuito y modelo: el
 
 Si la diferencia de $0{,}020$ existe, una hipótesis es que la no idealidad del amplificador operacional del convertidor de impedancia negativa y de los inversores de peso desplaza las fases de salida respecto de la fase pura; la contrastaría la misma simulación con esos bloques ideales.
 
-Con los datos medidos, el circuito simulado reprodujo la clase del modelo de fase en $0{,}925$ de las muestras de Iris y en $29$ de $30$ de MNIST-5 (tabla~\ref{tab:c8-comparacion-iris} y sección~\ref{sec:c8-hw-mnist}).

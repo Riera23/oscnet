@@ -207,7 +207,7 @@ donde la función de acoplamiento promediada es
     Z(\theta)\cdot \Pi\bigl(u^{*}(\theta/\omega),u^{*}((\theta+\Delta\theta)/\omega)\bigr)\,\dd\theta.
     \label{eq:gamma-promediada}
 \end{equation}
-El término $O(\varepsilon^{2})$ de \eqref{eq:promediado} es el resto del promediado de primer orden. La ecuación promediada aproxima la dinámica de fase con error $O(\varepsilon)$ en intervalos de tiempo $O(1/\varepsilon)$. Las redes de este trabajo se leen en el equilibrio, para $t\to\infty$, fuera de ese intervalo. Para que cada equilibrio de la ecuación promediada dé, a primer orden y para todo $t$, un estado estacionario de la red completa, basta que el equilibrio promediado sea hiperbólico. En la formulación energética, esto exige que la hessiana $H$ de la energía de la red en ese equilibrio sea no singular (sección~\ref{subsec:hessiana-laplaciano}). Si $H$ es singular, la correspondencia de equilibrios no está garantizada.
+El término $O(\varepsilon^{2})$ de \eqref{eq:promediado} es el resto del campo de fase a orden $\varepsilon$. La ecuación promediada aproxima la dinámica de fase con error $O(\varepsilon)$ en intervalos de tiempo $O(1/\varepsilon)$. Las redes de este trabajo se leen en el equilibrio, para $t\to\infty$, fuera de ese intervalo. Para que cada equilibrio de la ecuación promediada dé, a primer orden y para todo $t$, un estado estacionario de la red completa, basta que el equilibrio promediado sea hiperbólico (sin autovalores de parte real nula; en el caso gradiente, hessiana no singular). En la formulación energética, esto exige que la hessiana $H$ de la energía de la red en ese equilibrio sea no singular (sección~\ref{subsec:hessiana-laplaciano}). Si $H$ es singular, la correspondencia de equilibrios no está garantizada.
 
 El promedio se obtiene en tres pasos (apéndice~\ref{ap:deducciones}, sección~\ref{sec:ap-promediado}).
 \begin{enumerate}[label=\arabic*.,leftmargin=*]
@@ -424,7 +424,7 @@ con $c>0$ la intensidad del acoplamiento y $a>0$, y amplitud esclavizada ($a\gg 
     \label{eq:fase-SL-reducida}
 \end{equation}
 y es el modelo de Sakaguchi--Kuramoto \eqref{eq:sakaguchi-kuramoto} con
-$K=c$ y frecuencias desplazadas en una constante. La suma de la reducción incluye $j=i$. En la red original ese término es nulo ($\psi_{i}-\psi_{i}=0$), pero en \eqref{eq:fase-SL-reducida} vale $-(c/N)\sin\alpha$. Por eso la constante es $c\sin\alpha$ con la suma completa y $c(1-1/N)\sin\alpha$ con la suma restringida a $j\neq i$; con $\alpha=0$ el término $j=i$ es nulo. El paso intermedio, que usa la persistencia de la variedad de amplitudes casi constantes, está en el
+$K=c$ y frecuencias desplazadas en una constante. La suma de la reducción incluye $j=i$. En la red original ese término es nulo ($\psi_{i}-\psi_{i}=0$), pero en \eqref{eq:fase-SL-reducida} vale $-(c/N)\sin\alpha$. Por eso la constante es $c\sin\alpha$ con la suma completa y $c(1-1/N)\sin\alpha$ con la suma restringida a $j\neq i$; con $\alpha=0$ el término $j=i$ es nulo. El paso intermedio usa el teorema de persistencia de variedades normalmente hiperbólicas \cite{fenichel1971} sobre la variedad de amplitudes casi constantes, y está en el
 apéndice~\ref{ap:deducciones}, sección~\ref{sec:ap-stuart-landau}.
 
 Stuart--Landau justifica así el truncamiento al
@@ -452,7 +452,7 @@ con la energía
     \label{eq:energia}
 \end{equation}
 La verificación de que $-\partial E/\partial\theta_{i}$ es el segundo miembro está en la demostración de la proposición~\ref{prop:simetria-gradiente}. Por la identidad de Lyapunov \eqref{eq:lyapunov}, $E$ decrece a lo largo de las
-trayectorias, y cada trayectoria converge al conjunto de puntos críticos de $E$ (sección~\ref{subsec:sistemas-gradiente-general}) y, por la analiticidad de $E$, a un punto crítico (sección~\ref{subsec:sistema-gradiente}).
+trayectorias, y cada trayectoria converge al conjunto de puntos críticos de $E$ (sección~\ref{subsec:sistemas-gradiente-general}); si ese conjunto es discreto, la convergencia es a un único punto crítico.
 
 \subsubsection{Mínimos}
 \label{subsec:minimos}
@@ -466,7 +466,7 @@ Con acoplamiento uniforme $K_{ij}=K/N$ y $K>0$, el mínimo global de
 alcanzado con todas las fases iguales. En general existen mínimos locales que
 corresponden a bloqueos parciales de fase; su número y su profundidad dependen de
 la topología y de los pesos, y determinan a qué configuración converge cada
-condición inicial (sección~\ref{sec:computo}).
+condición inicial.
 
 \subsubsection{Analogía con modelos de la física y del aprendizaje}
 \label{subsec:analogia}
@@ -564,7 +564,7 @@ simetría se rompe, y $H$ no es singular en general.
 
 Para $\tau_{0}=\pi$ la simetría es compatible con la codificación binaria de entradas $\{0,\pi\}$, y
 eso limita qué puede leerse de una arquitectura sin sesgo. Si se cumple la correspondencia de equilibrios
-$\btheta^{*}(\mathbf{1}\oplus x)=\btheta^{*}(x)+\pi\mathbf{1}$, con $x$ la entrada, $\oplus$ la suma módulo $2$ y $\mathbf 1\oplus x$ el patrón complementario, las salidas de patrones complementarios difieren en $\pi$. Una decodificación $\mathrm{Dec}$ es \emph{autodual} en los equilibrios si $\mathrm{Dec}(\btheta_{O}^{*}(x)+\pi\mathbf{1})=1-\mathrm{Dec}(\btheta_{O}^{*}(x))$ para todo $x\in\{0,1\}^{2}$. Bajo la correspondencia, ninguna decodificación autodual resuelve XOR (teorema~\ref{teo:imposibilidad}); el resultado no excluye una lectura que no distinga $\theta$ de $\theta+\pi$.
+$\btheta^{*}(\mathbf{1}\oplus x)=\btheta^{*}(x)+\pi\mathbf{1}$, con $x$ la entrada, $\oplus$ la suma módulo $2$ y $\mathbf 1\oplus x$ el patrón complementario, las salidas de patrones complementarios difieren en $\pi$. Una decodificación $\mathrm{Dec}$ que cumple $\mathrm{Dec}(\varphi)+\mathrm{Dec}(\varphi+\pi\mathbf{1})\leq 1$ para todo $\varphi$ no asigna la clase 1 a dos fases que difieren en $\pi$. Bajo la correspondencia, ninguna decodificación de ese tipo resuelve XOR (teorema~\ref{teo:imposibilidad}); el resultado no excluye una lectura que no distinga $\theta$ de $\theta+\pi$.
 
 La correspondencia se cumple en tres casos, todos con energía sin sesgos: (a) para cada patrón la energía tiene un único mínimo local y la relajación desde la condición inicial converge a él; (b) el equilibrio es el mínimo global y la regla de selección entre minimizadores es equivariante por el corrimiento de $\pi$; (c) la condición inicial es equivariante, $\btheta(0;\mathbf 1\oplus x)=\btheta(0;x)+\pi\mathbf 1$, y entonces la trayectoria del patrón complementario es la trasladada en todo instante $t$, sin que haga falta convergencia. Para que el mínimo de (a) sea no degenerado hace falta amplitud efectiva no nula en cada salida; esa condición no basta para la unicidad cuando hay ocultas. La correspondencia no está demostrada para la relajación desde una condición inicial fija, la misma para todos los patrones, cuando la energía tiene varios mínimos no emparejados por $\pi$. El enunciado preciso y su alcance están en el apéndice~\ref{ap:deducciones}, sección~\ref{sec:ap-inversion}.
 
@@ -617,6 +617,3 @@ local es $\nu_{1}(H)$, el menor autovalor de $H$. Como $H=\mathbf{L}_{\mathrm{ef
 
 Una correspondencia de equilibrios que valga para todo $t$ exige además que la hessiana sea no singular (sección~\ref{subsec:promediado}). La solución explícita de XOR con sesgo (sección~\ref{sec:ap-xor-explicita}) no lo cumple: en los patrones mixtos su mínimo global tiene hessiana singular. Para esa solución no valen (H2) del teorema~\ref{thm:gradiente-ep}, (A2) del apéndice~\ref{ap:deducciones}, sección~\ref{sec:ap-ep-toro}, ni (F3) de la sección~\ref{sec:ap-omega}. El caso se desarrolla en el párrafo \emph{Un caso en que (A2) no vale} de esa sección del apéndice.
 
-% ============================================================
-\subsection{Cómputo con sistemas de energía}
-\label{sec:computo}

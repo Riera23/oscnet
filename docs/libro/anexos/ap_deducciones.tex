@@ -80,7 +80,7 @@ Igualando ambos se obtiene \eqref{eq:gradiente-ep}. Bajo (H1)--(H3) el cociente 
 \paragraph{Sobre la existencia del equilibrio.} En $\R^{n}$ la existencia de
 $\bs^{0}$ y $\bs^{\beta}$ se apoya en la coercividad de $E_{\blambda}$ y de $F_{\beta}$:
 los conjuntos de subnivel son compactos, $F_{\beta}$ alcanza su mínimo y LaSalle \cite{lasalle1960}
-asegura la convergencia de la relajación. Para $\beta\geq 0$ basta que $E_{\blambda}$ sea coercivo y que $C$ esté
+asegura que la relajación converge al conjunto de puntos críticos; la convergencia a un punto particular no se afirma en general. Para $\beta\geq 0$ basta que $E_{\blambda}$ sea coercivo y que $C$ esté
 acotada inferiormente: entonces $F_{\beta}$ es coercivo. Para $\beta<0$ basta además que $C\leq a_{C}E_{\blambda}+b_{C}$
 con $a_{C}\geq0$ y $\lvert\beta\rvert a_{C}<1$, pues entonces $F_{\beta}\geq(1-\lvert\beta\rvert a_{C})E_{\blambda}-\lvert\beta\rvert b_{C}$ (condiciones suficientes, no necesarias). En el toro la
 compacidad vuelve innecesarias estas condiciones.
@@ -113,7 +113,7 @@ La bola es invariante hacia adelante y toda trayectoria que entra en ella conver
 
 No se supone que la rama sea el mínimo global. La función
 $\mathcal{L}(\blambda)=C(\btheta_{O}^{0}(\blambda);y)$ queda definida sobre esa rama. Sin (A2), la rama
-puede no ser diferenciable en $\blambda$ (bifurcación). Sin sesgos y sin
+puede no ser diferenciable en $\blambda$ (bifurcación). Con (A2), la relajación libre converge a un punto, $\btheta_F^0$; sin (A2), LaSalle da solo el conjunto de puntos críticos. La convergencia a un punto no se afirma en general: no se usa la desigualdad de Łojasiewicz, cuya cita no se incluye en este trabajo. Sin sesgos y sin
 entradas fijas, la energía es invariante bajo el corrimiento global de todas las fases,
 y la hessiana tiene en cada equilibrio el modo nulo $\mathbf{1}$
 (sección~\ref{sec:ap-inversion}), y (A2) no se cumple. Con entradas fijas, (A2)
@@ -222,7 +222,7 @@ que es \eqref{eq:gamma-promediada}. Volviendo a $\theta_{i}$ se obtiene
 \eqref{eq:promediado}, y la dependencia exclusiva de la diferencia de fases queda
 demostrada.
 
-\emph{Alcance temporal.} Con una dispersión de frecuencias de ancho $O(1)$ la derivación no se aplica (observación~\ref{rem:hipotesis-reduccion}). El error $O(\varepsilon)$ vale en $t=O(1/\varepsilon)$; para leer la red en el equilibrio, basta que el equilibrio de la ecuación promediada sea hiperbólico (hessiana no singular): entonces persiste una solución de la ecuación completa, a distancia $O(\varepsilon)$ de él, para todo $t$ (periódica, de período $2\pi/\omega$, en la variable lenta).
+\emph{Alcance temporal.} Con una dispersión de frecuencias de ancho $O(1)$ la derivación no se aplica (observación~\ref{rem:hipotesis-reduccion}). El error $O(\varepsilon)$ vale en $t=O(1/\varepsilon)$; para leer la red en el equilibrio, basta que el equilibrio de la ecuación promediada sea hiperbólico (sin autovalores de parte real nula; en el caso gradiente, esto es hessiana no singular): entonces persiste una solución de la ecuación completa, a distancia $O(\varepsilon)$ de él, para todo $t$ (periódica, de período $2\pi/\omega$, en la variable lenta).
 
 
 \subsection{Primer armónico}
@@ -267,7 +267,7 @@ La parte real da la amplitud y la imaginaria la fase:
 \end{align}
 El término constante sale de la parte imaginaria de $-\mathrm{e}^{-\mathrm{i}\alpha}$, que es $+\sin\alpha$.
 
-La amplitud relaja a razón de $2a$ hacia $\sqrt{a}$, y el acoplamiento la desplaza en una fracción $O(c/a)$, es decir un corrimiento absoluto $O(c/\sqrt{a})$. Con $c=0$, el toro $\{\rho_{i}=\sqrt{a}\ \forall i\}$ es invariante y normalmente atractor, con tasa $2a$. Para $c\ll a$, por el teorema de persistencia de variedades invariantes normalmente hiperbólicas ante perturbaciones pequeñas, cuya demostración se omite, existe para todo $t$ una variedad invariante cercana, $\rho_{i}=\sqrt{a}\,(1+O(c/a))$, a la que convergen las trayectorias; sin ese resultado, el valor de $\rho$ solo se controlaría tras un transitorio. Sobre esa variedad se toma $\rho_{i}=\rho_{j}=\sqrt{a}\,(1+O(c/a))$ en \eqref{eq:ap-SL-fase}; el cociente $\rho_{j}/\rho_{i}$ vale $1+O(c/a)$ sin introducir ningún factor $\sqrt{a}$, y el peso del acoplamiento de fase es $c$ y no $c\sqrt{a}$. El error $O(c^{2}/a)$ es el de $\dot\theta_{i}$: el término $(c/N)\sum_{j}\bigl[\rho_{j}/\rho_{i}-1\bigr]\sin(\cdot)$ es $c\cdot O(c/a)$. Como $\frac{1}{N}\sum_{j}\sin\alpha=\sin\alpha$ no depende de $j$,
+La amplitud relaja a razón de $2a$ hacia $\sqrt{a}$, y el acoplamiento la desplaza en una fracción $O(c/a)$, es decir un corrimiento absoluto $O(c/\sqrt{a})$. Con $c=0$, el toro $\{\rho_{i}=\sqrt{a}\ \forall i\}$ es invariante y normalmente atractor, con tasa $2a$. Para $c\ll a$, por un resultado de la teoría de variedades invariantes (persistencia de una variedad normalmente hiperbólica ante perturbaciones pequeñas, que se usa sin demostrar), existe para todo $t$ una variedad invariante cercana, $\rho_{i}=\sqrt{a}\,(1+O(c/a))$, a la que convergen las trayectorias; sin ese resultado, el valor de $\rho$ solo se controlaría tras un transitorio. Sobre esa variedad se toma $\rho_{i}=\rho_{j}=\sqrt{a}\,(1+O(c/a))$ en \eqref{eq:ap-SL-fase}; el cociente $\rho_{j}/\rho_{i}$ vale $1+O(c/a)$ sin introducir ningún factor $\sqrt{a}$, y el peso del acoplamiento de fase es $c$ y no $c\sqrt{a}$. El error $O(c^{2}/a)$ es el de $\dot\theta_{i}$: el término $(c/N)\sum_{j}\bigl[\rho_{j}/\rho_{i}-1\bigr]\sin(\cdot)$ es $c\cdot O(c/a)$. Como $\frac{1}{N}\sum_{j}\sin\alpha=\sin\alpha$ no depende de $j$,
 \begin{equation}
     \dot\theta_{i}=\bigl(\omega_{i}+c\sin\alpha\bigr)+\frac{c}{N}\sum_{j}\sin(\theta_{j}-\theta_{i}-\alpha)
     +O(c^{2}/a),
@@ -279,7 +279,7 @@ que es \eqref{eq:fase-SL-reducida}. Con $\tilde\omega_{i}=\omega_{i}+c\sin\alpha
 \label{sec:ap-inversion}
 % ============================================================
 
-Sin sesgos, la energía solo depende de diferencias de fase. De ello se sigue que el corrimiento simultáneo de todas las fases no la altera, y de eso la imposibilidad de XOR con una lectura autodual.
+Sin sesgos, la energía solo depende de diferencias de fase. De ello se sigue que el corrimiento simultáneo de todas las fases no la altera. De esa invariancia sale la imposibilidad de XOR con una lectura complementaria (teorema~\ref{teo:imposibilidad}).
 
 \begin{proposition}[Invariancia bajo corrimiento global]
 \label{teo:invarianza-pi}
@@ -294,34 +294,35 @@ La invariancia vale también para el campo vectorial $\dot\theta_{i}=-\partial E
 
 \paragraph{Compatibilidad con la codificación binaria.} Sea $\mathrm{cod}(0)=0$, $\mathrm{cod}(1)=\pi$ la codificación de un bit. Entonces $\mathrm{cod}(x)+\pi\equiv\mathrm{cod}(1\oplus x)\pmod{2\pi}$, pues $0+\pi=\pi$ y $\pi+\pi\equiv 0$. El corrimiento $\tau_{0}=\pi$ es, módulo $2\pi$, el único distinto de la identidad que preserva el alfabeto $\{0,\pi\}^{n}$ de las entradas, al que envía $x$ en su complemento $\mathbf{1}\oplus x$ (el símbolo $\oplus$ denota la suma módulo $2$). Si $\btheta^{*}(x)$ es un equilibrio para la entrada $x$ en una arquitectura sin sesgo, $\btheta^{*}(x)+\pi\mathbf{1}$, que incluye el desplazamiento de las entradas, es un equilibrio para $\mathbf{1}\oplus x$, con la misma energía.
 
-\begin{theorem}[Imposibilidad de XOR con lectura autodual bajo la correspondencia de equilibrios]
+\begin{theorem}[Imposibilidad de XOR con lectura complementaria bajo la correspondencia de equilibrios]
 \label{teo:imposibilidad}
-Sea una arquitectura sin sesgos con dos entradas codificadas en $\{0,\pi\}$ y cualquier número de ocultas y salidas. Para cada $x\in\{0,1\}^{2}$ sea $\btheta^{*}_{\mathcal{V}_{H}\cup\mathcal{V}_{O}}(x)$ el estado de las fases libres que se lee, ya sea el equilibrio al que converge la relajación libre o el estado en un instante fijo $t$, y supóngase que cumple
+Sea $\btheta^{*}(x)$, para cada $x\in\{0,1\}^{2}$, el estado de las fases libres que se lee (el equilibrio al que converge la relajación libre o el estado en un instante fijo $t$), y sea $\btheta^{*}_{O}(x)$ su restricción a las salidas. Supóngase que
 \begin{equation}
-    \btheta^{*}_{\mathcal{V}_{H}\cup\mathcal{V}_{O}}(\mathbf{1}\oplus x)=\btheta^{*}_{\mathcal{V}_{H}\cup\mathcal{V}_{O}}(x)+\pi\mathbf{1}
+    \btheta^{*}(\mathbf{1}\oplus x)=\btheta^{*}(x)+\pi\mathbf{1}
     \pmod{2\pi}\qquad\forall x\in\{0,1\}^{2}.
     \label{eq:ap-hpi}
 \end{equation}
-Sea $\btheta^{*}_{O}$ la restricción de $\btheta^{*}$ a las salidas. Una función $\mathrm{Dec}$ con valores en $\{0,1\}$ que sea \emph{autodual} en los estados leídos,
-\[
-\mathrm{Dec}(\btheta_{O}^{*}(x)+\pi\mathbf{1})=1-\mathrm{Dec}(\btheta_{O}^{*}(x))\qquad\text{para todo }x\in\{0,1\}^{2},
-\]
-no reproduce XOR: $\mathrm{Dec}(\btheta_{O}^{*}(x))\neq x_{1}\oplus x_{2}$ para algún $x\in\{0,1\}^{2}$.
+Si $\mathrm{Dec}:(\Scircle)^{N_{O}}\to\{0,1\}$ cumple
+\begin{equation}
+    \mathrm{Dec}(\boldsymbol\varphi)+\mathrm{Dec}(\boldsymbol\varphi+\pi\mathbf{1})\leq 1\qquad\text{para todo }\boldsymbol\varphi,
+    \label{eq:ap-dec}
+\end{equation}
+entonces $\mathrm{Dec}(\btheta^{*}_{O}(x))\neq x_{1}\oplus x_{2}$ para algún $x\in\{0,1\}^{2}$.
 \end{theorem}
 
 \begin{proof}
-$x_{1}\oplus x_{2}$ es invariante bajo la inversión simultánea de ambos bits. Si existiera $\mathrm{Dec}$ autodual con $\mathrm{Dec}(\btheta_{O}^{*}(x))=x_{1}\oplus x_{2}$ para todo $x$, valdría $\mathrm{Dec}(\btheta_{O}^{*}(\mathbf{1}\oplus x))=(1\oplus x_{1})\oplus(1\oplus x_{2})=x_{1}\oplus x_{2}=\mathrm{Dec}(\btheta_{O}^{*}(x))$. Por \eqref{eq:ap-hpi} y la autodualidad en $\btheta_{O}^{*}(x)$, el primer miembro vale $1-\mathrm{Dec}(\btheta_{O}^{*}(x))$. Luego $\mathrm{Dec}(\btheta_{O}^{*}(x))=1/2$, imposible para una función con valores en $\{0,1\}$.
+Supóngase que $\mathrm{Dec}(\btheta^{*}_{O}(x))=x_{1}\oplus x_{2}$ para todo $x$. Sea $x=(0,1)$, con $x_{1}\oplus x_{2}=1$; entonces $\mathrm{Dec}(\btheta^{*}_{O}(x))=1$. El complemento $\mathbf 1\oplus x=(1,0)$ también tiene XOR igual a $1$, así que $\mathrm{Dec}(\btheta^{*}_{O}(\mathbf 1\oplus x))=1$. Por \eqref{eq:ap-hpi}, $\btheta^{*}_{O}(\mathbf 1\oplus x)=\btheta^{*}_{O}(x)+\pi\mathbf{1}$, y con $\boldsymbol\varphi=\btheta^{*}_{O}(x)$ resulta $\mathrm{Dec}(\boldsymbol\varphi)+\mathrm{Dec}(\boldsymbol\varphi+\pi\mathbf{1})=2$, lo que contradice \eqref{eq:ap-dec}.
 \end{proof}
 
-La lectura absoluta de una salida binaria \eqref{eq:c4-lectura}, $\mathbb 1[\cos\theta_{O}<0]$, es autodual, porque sumar $\pi$ a la fase de salida cambia el signo de $\cos\theta_{O}$. En cambio, una lectura que no distingue $\theta$ de $\theta+\pi$ no queda excluida por este resultado. La prueba no usa la ausencia de sesgo: esa hipótesis entra solo a través de la correspondencia \eqref{eq:ap-hpi}, que se discute a continuación.
+La lectura absoluta de una salida, $\mathbb 1[\cos\theta_{O}<0]$ (ecuación \eqref{eq:c4-lectura}), cumple \eqref{eq:ap-dec}: con $\varphi=\theta_{O}$, $\mathbb 1[\cos\varphi<0]+\mathbb 1[\cos\varphi>0]\leq 1$. No es autodual en sentido estricto, porque en $\cos\varphi=0$ ambos sumandos valen $0$; por eso el teorema usa la desigualdad \eqref{eq:ap-dec} y no la igualdad. La prueba no usa la ausencia de sesgo: esa hipótesis entra solo a través de la correspondencia \eqref{eq:ap-hpi}, que se discute a continuación.
 
 \paragraph{Alcance.} La correspondencia \eqref{eq:ap-hpi} se cumple en tres casos, todos con energía sin sesgos.
 \begin{enumerate}[label=(\alph*),noitemsep]
   \item Si, para cada entrada, $E$ tiene un único mínimo local y la relajación desde la condición inicial converge a él. Sobre el toro la energía tiene siempre otros puntos críticos además del mínimo (sección~\ref{sec:ap-ep-toro}), por eso la unicidad se refiere al mínimo local, y la convergencia a él vale para casi toda condición inicial si todos los puntos críticos son no degenerados, no para toda. Como $E$ es invariante bajo el corrimiento simultáneo de las fases libres y de las fases de entrada, $E(\btheta+\pi\mathbf{1};\btheta_{I}+\pi\mathbf{1})=E(\btheta;\btheta_{I})$, el corrimiento lleva el mínimo de $x$ en un mínimo de $\mathbf{1}\oplus x$, que por unicidad es el de $\mathbf 1\oplus x$. Esto no requiere ausencia de unidades ocultas. Para que el mínimo de una salida $o$ sea no degenerado hace falta amplitud efectiva no nula, $R_{o}=|\sum_{j}K_{oj}\mathrm{e}^{\mathrm{i}\theta_{j}}|\neq0$, porque en un equilibrio $\mathrm{e}^{-\mathrm{i}\theta_{o}}\sum_{j}K_{oj}\mathrm{e}^{\mathrm{i}\theta_{j}}$ es real y la entrada diagonal de la hessiana vale $\pm R_{o}$, que debe ser positiva para $H\succ0$. Esa condición no basta para la unicidad cuando hay ocultas, y la unicidad no excluye aristas entre salidas. Un ejemplo con dos salidas, nodos $3$ y $4$, unidas por una arista de peso $K_{34}=0{,}3$ y acopladas a las entradas $1$ y $2$ con $K_{13}=2$, $K_{23}=1$, $K_{14}=1$ y $K_{24}=2$. Cada patrón tiene un único mínimo local, $(\theta_{3},\theta_{4})=(\theta_{1},\theta_{2})$, y así se cumple la correspondencia. La unicidad se verificó numéricamente con $300$ arranques al azar en cada patrón; no se demostró. La red no resuelve XOR: la salida $4$ decodifica $x_{2}$ y la $3$, $x_{1}$. El ejemplo muestra solo que (a) no exige ausencia de aristas entre salidas.
   \item Si el equilibrio es el mínimo global de la energía y la regla de selección entre minimizadores conmuta con el corrimiento por $\pi$, porque el corrimiento lleva minimizadores en minimizadores.
-  \item Si la condición inicial es acoplada, $\btheta(0;\mathbf{1}\oplus x)=\btheta(0;x)+\pi\mathbf{1}$, porque entonces la solución de la entrada complementaria es la trasladada en todo instante: $\btheta(t;\mathbf{1}\oplus x)=\btheta(t;x)+\pi\mathbf{1}$ para todo $t\geq0$, y, para toda decodificación autodual, $\mathrm{Dec}(\btheta_{O}(t;\mathbf{1}\oplus x))=1-\mathrm{Dec}(\btheta_{O}(t;x))$ a cada $t$ finito. En este caso no hace falta convergencia.
+  \item Si la condición inicial es acoplada, $\btheta(0;\mathbf{1}\oplus x)=\btheta(0;x)+\pi\mathbf{1}$, porque entonces la solución de la entrada complementaria es la trasladada en todo instante: $\btheta(t;\mathbf{1}\oplus x)=\btheta(t;x)+\pi\mathbf{1}$ para todo $t\geq0$. Así \eqref{eq:ap-hpi} vale a cada $t$ finito, y el argumento del teorema se aplica a ese instante. En este caso no hace falta convergencia.
 \end{enumerate}
-No se demostró para relajación desde una condición inicial fija e independiente del patrón cuando la energía tiene varios mínimos locales no emparejados por $\pi$, que es el caso de la relajación de las simulaciones. El teorema debe leerse dentro de ese alcance. Con sesgo, la energía no es invariante y el teorema no se aplica; una lectura por diferencias de fase no queda cubierta por este resultado.
+No se demostró para relajación desde una condición inicial fija e independiente del patrón cuando la energía tiene varios mínimos locales no emparejados por $\pi$, que es el caso de la relajación de las simulaciones. El teorema debe leerse dentro de ese alcance. Con sesgo, la energía no es invariante y la correspondencia \eqref{eq:ap-hpi} no se sigue de la simetría; una lectura por diferencias de fase no queda cubierta por este resultado.
 
 La construcción explícita de XOR sin sesgo, con $K_{13}=K_{23}=K_{14}=K_{24}=\kappa$ y $K_{34}=-\kappa$ sobre los nodos $1$ y $2$ (entradas), $3$ (oculta) y $4$ (salida), no cumple la unicidad: para $x=(0,\pi)$ la energía de las fases libres queda $\kappa\cos(\theta_{3}-\theta_{4})$ y los equilibrios forman un continuo.
 
@@ -330,9 +331,23 @@ La construcción explícita de XOR sin sesgo, con $K_{13}=K_{23}=K_{14}=K_{24}=\
 \label{sec:c6-integracion}
 % ============================================================
 
-Con entradas exactamente iguales a $0$ o $\pi$, como en XOR, todo estado con fases múltiplos de $\pi$ anula todos los términos $\sin(\theta_{j}-\theta_{i})$ y los de sesgo $b_{i}\sin\theta_{i}$, y $\btheta_{F}=\mathbf 0$ es estacionario para cualquier valor de los pesos. Lo mismo vale para cada esquina de $\{0,\pi\}^{M_{F}}$. En una esquina, la fuerza de perturbación $\beta\sin(\theta_{k}-y_{k})$ se anula porque el objetivo también es $0$ o $\pi$, y la regla de actualización da una actualización nula aunque la predicción sea errónea. El desplazamiento inicial de las fases, de $0{,}1\,\mathrm{rad}$ en las ocultas y $-0{,}1\,\mathrm{rad}$ en las salidas, evita partir de una esquina, pero no impide converger a una esquina estable. Por eso el entrenamiento usa réplicas con ruido y selección por costo de entrenamiento (sección~\ref{subsec:c4-semillas}).
+Con entradas exactamente iguales a $0$ o $\pi$, como en XOR, todo estado con fases múltiplos de $\pi$ anula todos los términos $\sin(\theta_{j}-\theta_{i})$ y los de sesgo $b_{i}\sin\theta_{i}$, y $\btheta_{F}=\mathbf 0$ es estacionario para cualquier valor de los pesos. Lo mismo vale para cada esquina de $\{0,\pi\}^{M_{F}}$. En una esquina, la fuerza de perturbación $\beta\sin(\theta_{k}-y_{k})$ se anula porque el objetivo también es $0$ o $\pi$, y la regla de actualización da una actualización nula aunque la predicción sea errónea. El desplazamiento inicial de referencia de XOR, de $0{,}1\,\mathrm{rad}$ en las ocultas y $-0{,}1\,\mathrm{rad}$ en las salidas, evita partir de una esquina, pero no impide converger a una esquina estable. Por eso el entrenamiento usa réplicas con ruido y selección por costo de entrenamiento (sección~\ref{subsec:c4-semillas}).
 
-Con valores comerciales de resistencia, el mínimo del diseño ideal deja de ser degenerado, pero el punto $(0,\pm\pi)$ pasa a ser una silla. Sea $J=\lvert K_{34}\rvert=b_{3}=1000/510\approx1{,}961$, $b_{4}=1$ y $K_{13}=K_{23}=1000/330$. En los patrones mixtos, la hessiana en $(0,\pi)$ es $\begin{psmallmatrix}3{,}922&-1{,}961\\-1{,}961&0{,}961\end{psmallmatrix}$, con determinante $-0{,}077$ y autovalores $-0{,}016$ y $4{,}898$. El mínimo se desdobla en $\theta_{4}=\pm2{,}746$ rad, es decir $\cos\theta_{4}=-0{,}922$, que cumple $\cos\theta_{4}=1-J^{2}/(2b_{4}^{2})$. Si la carga de amplitud reduce el $J$ efectivo a $1{,}74$ (un $11\,\%$ menos, estimación que no se midió), la misma fórmula da $\cos\theta_{4}=-0{,}514$, es decir $\theta_{4}=\pm2{,}11$ rad, compatible con la fase de $-2{,}12$ rad medida en el circuito. La cuenta es compatible con la medida y no la demuestra.
+Con valores comerciales de resistencia, el mínimo del diseño ideal deja de ser degenerado, pero el punto $(0,\pm\pi)$ pasa a ser una silla. Sea $J=\lvert K_{34}\rvert=b_{3}=1000/510\approx1{,}961$, $b_{4}=1$ y $K_{13}=K_{23}=1000/330$. En los patrones mixtos, la hessiana en $(0,\pi)$ es $\begin{psmallmatrix}3{,}922&-1{,}961\\-1{,}961&0{,}961\end{psmallmatrix}$, con determinante $-0{,}077$ y autovalores $-0{,}016$ y $4{,}898$. El mínimo se desdobla en $\theta_{4}=\pm2{,}745$ rad, es decir $\cos\theta_{4}=-0{,}922$, que cumple $\cos\theta_{4}=1-J^{2}/(2b_{4}^{2})$. Esta fórmula sale de minimizar $-2J\lvert\sin(\theta_4/2)\rvert-b_4\cos\theta_4$ en $\theta_4$. Como depende solo de $J/b_4$, una carga que escale por igual todos los pesos de un nodo no mueve el mínimo. Como estimación sin derivar, si la carga de amplitud redujera el $J$ efectivo a $1{,}74$ (un $11\,\%$ menos), la misma fórmula daría $\cos\theta_{4}=-0{,}514$, es decir $\theta_{4}=\pm2{,}11$ rad, compatible con la fase de $-2{,}12$ rad medida en el circuito. Ese corrimiento exige pesos efectivos distintos por rama, que no se derivaron. La cuenta es compatible con la medida y no la demuestra.
+
+\paragraph{Márgenes de la solución explícita.} Con entradas en $\{0,\pi\}$, la energía de cada patrón se obtiene de $E=-\sum K_{ij}\cos(\theta_i-\theta_j)-\sum_i b_i\cos\theta_i$ con los pesos de la solución explícita. Con $c=\cos\theta_4$, al minimizar sobre $\theta_3$ (una forma $a\cos\theta_3+b\sin\theta_3$) resultan, en unidades de $\kappa$:
+\begin{align*}
+    (0,\pi)\ \text{y}\ (\pi,0):&\quad E_{\min}(c)=-2\sqrt{2-2c}-c,\\
+    (0,0):&\quad E_{\min}(c)=-2\sqrt{17-8c}-3c,\\
+    (\pi,\pi):&\quad E_{\min}(c)=c-2\sqrt{5+4c}.
+\end{align*}
+Las expresiones de $E$ antes de minimizar en $\theta_3$ son $\kappa[2\cos(\theta_3-\theta_4)-2\cos\theta_3-\cos\theta_4]$ en los mixtos, $\kappa[2\cos(\theta_3-\theta_4)-8\cos\theta_3-3\cos\theta_4]$ en $(0,0)$ y $\kappa[2\cos(\theta_3-\theta_4)+4\cos\theta_3+\cos\theta_4]$ en $(\pi,\pi)$. La lectura $\mathbb 1[\cos\theta_4<0]$ asigna la clase $1$ a $c<0$ y la clase $0$ a $c\geq0$. En cada caso $E_{\min}$ es decreciente o creciente en $c\in[-1,1]$, así que el mínimo con la clase correcta y el mínimo con la clase equivocada están en los extremos de los intervalos $c<0$ y $c\geq0$:
+\begin{itemize}[noitemsep]
+    \item Mixtos: el mínimo global es $-3\kappa$ en $c=-1$ ($\theta_4=\pm\pi$), y el mínimo con $c\geq0$ es $-2\sqrt2\,\kappa$ en $c=0$. Margen $(3-2\sqrt2)\kappa$.
+    \item $(0,0)$: el mínimo con $c\geq0$ es $-9\kappa$ en $c=1$, y el mínimo con $c<0$ es $-2\sqrt{17}\,\kappa$ en $c=0$. Margen $(9-2\sqrt{17})\kappa\approx0{,}754\,\kappa$.
+    \item $(\pi,\pi)$: el mínimo con $c\geq0$ es $-5\kappa$ en $c=1$, y el mínimo con $c<0$ es $-2\sqrt5\,\kappa$ en $c=0$. Margen $(5-2\sqrt5)\kappa\approx0{,}528\,\kappa$.
+\end{itemize}
+Como la energía es homogénea de grado uno en $\kappa$, los márgenes son $\kappa$ por un número positivo: tienen signo positivo para todo $\kappa>0$. Se verificó numéricamente por malla y minimización local para $\kappa\in\{0{,}3;1;2\}$, y los valores coinciden con las expresiones cerradas.
 
 % ============================================================
 \section{EP en tiempo continuo}
@@ -441,9 +456,9 @@ se cumple como igualdad. La aproximación de \eqref{eq:b-equivalencia} está ent
 
 \begin{proposition}[Cota de la deriva de $\blambda$ y condición (QE)]
 \label{prop:qe}
-Sea $E$ afín en $\blambda$, $\bs^{0}=\btheta_{F}^{0}$ el equilibrio libre de $E(\cdot;\blambda(0))$, $\btheta_{F}^{\pm}(t)$ las trayectorias perturbadas del flujo acoplado con \eqref{eq:b-regla} y $\boldsymbol\vartheta^{\pm}(t)$ las de $F_{\pm\beta}(\cdot;\blambda(0))$, todas desde $\bs^{0}$. Sean $r,\rho>0$, $\nu_{1}>0$ y $\mathcal M_{E}$ como arriba, tales que $\nabla^{2}_{\btheta_{F}}F_{\pm\beta}(\cdot;\blambda)\succeq\nu_{1}\mathrm{Id}$ en la bola $B(\bs^{0},r)$ de una carta convexa para todo $\blambda$ con $\lVert\blambda-\blambda(0)\rVert\leq\rho$, y sean $\bs^{\pm}\in B(\bs^{0},r)$ los equilibrios de $F_{\pm\beta}(\cdot;\blambda(0))$, $\Delta\coloneqq\max_{\pm}\lVert\bs^{\pm}-\bs^{0}\rVert$ y $q\coloneqq2\varrho\,\mathcal M_{E}^{2}/\nu_{1}$. Si
+Sea $E$ afín en $\blambda$, $\bs^{0}=\btheta_{F}^{0}$ el equilibrio libre de $E(\cdot;\blambda(0))$, $\btheta_{F}^{\pm}(t)$ las trayectorias perturbadas del flujo acoplado con \eqref{eq:b-regla} y $\boldsymbol\vartheta^{\pm}(t)$ las de $F_{\pm\beta}(\cdot;\blambda(0))$, todas desde $\bs^{0}$. Sean $r,r_{\lambda}>0$, $\nu_{1}>0$ y $\mathcal M_{E}$ como arriba, tales que $\nabla^{2}_{\btheta_{F}}F_{\pm\beta}(\cdot;\blambda)\succeq\nu_{1}\mathrm{Id}$ en la bola $B(\bs^{0},r)$ de una carta convexa para todo $\blambda$ con $\lVert\blambda-\blambda(0)\rVert\leq r_{\lambda}$, y sean $\bs^{\pm}\in B(\bs^{0},r)$ los equilibrios de $F_{\pm\beta}(\cdot;\blambda(0))$, $\Delta\coloneqq\max_{\pm}\lVert\bs^{\pm}-\bs^{0}\rVert$ y $q\coloneqq2\varrho\,\mathcal M_{E}^{2}/\nu_{1}$. Si
 \[
-q<1,\qquad \frac{2\Delta}{1-q}<r,\qquad \frac{4\varrho\,\mathcal M_{E}\Delta}{1-q}<\rho,
+q<1,\qquad \frac{2\Delta}{1-q}<r,\qquad \frac{4\varrho\,\mathcal M_{E}\Delta}{1-q}<r_{\lambda},
 \]
 entonces, para $t\in[0,T]$, con $D(t)\coloneqq\sup_{s\leq t}\max_{\pm}\lVert\btheta_{F}^{\pm}(s)-\bs^{0}\rVert$ y $e^{\pm}\coloneqq\btheta_{F}^{\pm}-\boldsymbol\vartheta^{\pm}$,
 \begin{align*}
@@ -471,7 +486,7 @@ Mientras las trayectorias y $\blambda(t)$ estén en la región de la hipótesis,
 \]
 \emph{Trayectorias de referencia.} $\boldsymbol\vartheta^{\pm}$ es un flujo de gradiente de una función fuertemente convexa en $B(\bs^{0},r)$ con mínimo $\bs^{\pm}$; por eso $\tfrac{\dd}{\dd t}\tfrac12\lVert\boldsymbol\vartheta^{\pm}-\bs^{\pm}\rVert^{2}\leq-\nu_{1}\lVert\boldsymbol\vartheta^{\pm}-\bs^{\pm}\rVert^{2}$. Así $\lVert\boldsymbol\vartheta^{\pm}(t)-\bs^{\pm}\rVert\leq\mathrm{e}^{-\nu_{1}t}\lVert\bs^{0}-\bs^{\pm}\rVert\leq\Delta$, y $\lVert\boldsymbol\vartheta^{\pm}(t)-\bs^{0}\rVert\leq2\Delta$. Entonces $\lVert\btheta_{F}^{\pm}(s)-\bs^{0}\rVert\leq\lVert e^{\pm}(s)\rVert+2\Delta\leq qD(s)+2\Delta$, y tomando el supremo, $D(t)\leq2\Delta+qD(t)$, es decir $D(t)\leq2\Delta/(1-q)$.
 
-\emph{Cierre por continuidad.} Las cotas anteriores valen mientras $D<r$ y $\lVert\blambda-\blambda(0)\rVert<\rho$. Sea $t^{*}$ el supremo de los $t\leq T$ hasta los que valen ambas desigualdades; $t^{*}>0$ porque $D(0)=0$ y $\blambda(0)$ es el valor inicial. En $[0,t^{*})$, $D\leq2\Delta/(1-q)<r$ y, por \eqref{eq:b-deriva-lambda}, $\lVert\blambda-\blambda(0)\rVert\leq4\varrho\mathcal M_{E}\Delta/(1-q)<\rho$ con holgura; por continuidad de $D$ y de $\blambda$, $t^{*}=T$. Esto da las tres primeras cotas.
+\emph{Cierre por continuidad.} Las cotas anteriores valen mientras $D<r$ y $\lVert\blambda-\blambda(0)\rVert<r_{\lambda}$. Sea $t^{*}$ el supremo de los $t\leq T$ hasta los que valen ambas desigualdades; $t^{*}>0$ porque $D(0)=0$ y $\blambda(0)$ es el valor inicial. En $[0,t^{*})$, $D\leq2\Delta/(1-q)<r$ y, por \eqref{eq:b-deriva-lambda}, $\lVert\blambda-\blambda(0)\rVert\leq4\varrho\mathcal M_{E}\Delta/(1-q)<r_{\lambda}$ con holgura; por continuidad de $D$ y de $\blambda$, $t^{*}=T$. Esto da las tres primeras cotas.
 
 \emph{Diferencia con la regla discreta.} Por \eqref{eq:b-identidad-exacta} en $t=T$ y la definición de $\Delta\blambda_{\mathrm{disc}}$, $\lVert\blambda(T)-\blambda(0)-\Delta\blambda_{\mathrm{disc}}\rVert\leq\varrho\,\mathcal M_{E}\sum_{\pm}\lVert\btheta_{F}^{\pm}(T)-\bs^{\pm}\rVert$, y $\lVert\btheta_{F}^{\pm}(T)-\bs^{\pm}\rVert\leq\lVert e^{\pm}(T)\rVert+\lVert\boldsymbol\vartheta^{\pm}(T)-\bs^{\pm}\rVert\leq2q\Delta/(1-q)+\mathrm{e}^{-\nu_{1}T}\Delta$.
 
@@ -490,7 +505,7 @@ la condición de cuasiestacionariedad (QE); las otras dos fijan el tamaño de la
     \min_{i}K_{\mathrm{tot},i}+\lvert\beta\rvert>\frac{2\eta}{\beta},
     \label{eq:b-QE-necesaria}
 \end{equation}
-con $2\varrho=\eta/\beta$. En las configuraciones de referencia (sección~\ref{sec:c6-descenso}), $2\eta/\beta$ vale $3{,}4$ en XOR, $7{,}6$ en Iris, $60$ en MNIST-5 y $240$ en MNIST con diez clases (con $\varrho=\eta/(2\beta)$ igual a $0{,}86$, $1{,}9$, $15$ y $60$). Con los pesos entrenados, la condición no se cumple en MNIST-5 ni en MNIST-10: la mediana de $\min_{i}K_{\mathrm{tot},i}$ es $13{,}3$ en el primero, donde ninguna de las $30$ redes llega a $60$, y $20{,}7$ en el segundo, donde ninguna de las $10$ llega a $240$. En XOR, la red de la semilla $3$ la cumple por poco ($3{,}12+0{,}35>3{,}4$); en Iris, la cumplen $13$ de las $30$ redes. La proposición vale para la variante continua, que no se implementó; el entrenamiento de dos fases fija los pesos durante cada relajación y así no la requiere. No se midieron $\nu_{1}$ ni $\mathcal{M}_{E}$ durante el entrenamiento, así que (QE) no se verificó en esas configuraciones.
+con $2\varrho=\eta/\beta$. En las configuraciones de referencia (sección~\ref{sec:c6-descenso}), $2\eta/\beta$ vale $3{,}4$ en XOR, $7{,}5$ en Iris, $60$ en MNIST-5 y $240$ en MNIST con diez clases (con $\varrho=\eta/(2\beta)$ igual a $0{,}86$, $1{,}9$, $15$ y $60$). Con los pesos entrenados, la condición no se cumple en MNIST-5 ni en MNIST-10: la mediana de $\min_{i}K_{\mathrm{tot},i}$ es $13{,}3$ en el primero, donde ninguna de las $30$ redes llega a $60$, y $20{,}7$ en el segundo, donde ninguna de las $10$ llega a $240$. En XOR, la red de la semilla $3$ la cumple por poco ($3{,}12+0{,}35>3{,}4$); en Iris, la cumplen $13$ de las $30$ redes. La proposición vale para la variante continua, que no se implementó; el entrenamiento de dos fases fija los pesos durante cada relajación y así no la requiere. No se midieron $\nu_{1}$ ni $\mathcal{M}_{E}$ durante el entrenamiento, así que (QE) no se verificó en esas configuraciones.
 
 % ============================================================
 \subsection{Relación con el entrenamiento de referencia}
@@ -498,7 +513,7 @@ con $2\varrho=\eta/\beta$. En las configuraciones de referencia (sección~\ref{s
 % ============================================================
 
 El entrenamiento de las simulaciones fue la versión discreta de dos fases con perturbación simétrica. Las relajaciones con $+\beta$ y $-\beta$ partieron del equilibrio libre, y la actualización fue la regla \eqref{eq:regla-simetrica-osc} con $\varrho=\eta/(2\beta)$, igual para los sesgos y promediada sobre las muestras del lote. En
-XOR la relajación partió de un desplazamiento fijo, porque con entradas exactamente en $0$ o $\pi$ el punto $\btheta=\mathbf 0$ es estacionario para cualquier peso (sección~\ref{sec:c6-integracion}); en los demás problemas partió de la inicialización de la sección~\ref{subsec:c4-salidas}, que es la fase de la suma compleja de las entradas fijas y del sesgo y depende de $\blambda$. Los horizontes,
+XOR la relajación partió del desplazamiento inicial fijo, porque con entradas exactamente en $0$ o $\pi$ el punto $\btheta=\mathbf 0$ es estacionario para cualquier peso (sección~\ref{sec:c6-integracion}); en los demás problemas partió de la inicialización por suma compleja de la sección~\ref{subsec:c4-salidas}, que es la fase de la suma compleja de las entradas fijas y del sesgo y depende de $\blambda$. Los horizontes,
 los pasos y la topología por defecto se describen en el capítulo~\ref{cap:implementacion} y en el
 apéndice~\ref{ap:parametros}.
 
