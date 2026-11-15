@@ -94,7 +94,7 @@ Las redes de AND y OR, con los pesos de la semilla $26$ de la corrida de funcion
 \subsection{Red de Iris}
 \label{sec:c8-hw-iris}
 
-Se simuló en ngspice, con paso de $5\,\mathrm{\mu s}$, la red de cada una de las $30$ semillas de Iris (de $0$ a $29$) con sus pesos entrenados, sobre las $38$ muestras de prueba de esa semilla. A cada peso se le asignó un resistor $R_{ij}=R_U/|K_{ij}|$ y cada peso negativo se realizó con un inversor. Cada semilla se simuló con dos arranques: la inicialización de referencia, que es la de la configuración de referencia (sección~\ref{subsec:c4-salidas}), y la inicialización en reposo, en la que los tanques parten sin carga inicial.
+Se simuló en ngspice, con paso de $5\,\mathrm{\mu s}$, la red de cada una de las $30$ semillas de Iris (de $0$ a $29$) con sus pesos entrenados, sobre las $38$ muestras de prueba de esa semilla. A cada peso se le asignó un resistor $R_{ij}=R_U/|K_{ij}|$ y cada peso negativo se realizó con un inversor. Cada semilla se simuló con dos inicializaciones: la inicialización de referencia, que es la de la configuración de referencia (sección~\ref{subsec:c4-salidas}), y la inicialización en reposo, en la que los tanques parten sin carga inicial.
 
 La exactitud media del circuito fue de $0{,}828$ con la inicialización de referencia y de $0{,}830$ con la inicialización en reposo, frente a $0{,}848$ del modelo de fase; la tabla~\ref{tab:c8-comparacion-iris} y su lectura están en la sección~\ref{sec:comparacion-sim-hw}.
 
