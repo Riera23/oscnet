@@ -59,7 +59,7 @@ Los pesos $K_{ij}$ son números reales de ambos signos. Cada peso se convierte e
 
 En XOR, AND, OR y MNIST-5, $R_U$ se fijó para que la mediana de las resistencias de acoplamiento sea de $2\,\mathrm{k}\Omega$, con la mediana tomada sobre los pesos y sesgos no nulos ($|K_{ij}|>10^{-6}$). En Iris, $R_U=2{,}5\,\mathrm{k}\Omega$ se fijó con el criterio de $0{,}4\,\mathrm{mS}$ por unidad de $K_{ij}$. El inversor es un amplificador operacional con dos resistores de $10\,\mathrm{k}\Omega$ y saturación de $\pm20\,\mathrm{V}$, incluido en las listas de conexiones de las redes con pesos negativos. Como un inversor es unidireccional, un peso negativo simétrico, $K_{ij}=K_{ji}<0$, exige dos ramas inversoras, una por sentido, cada una con $R_{ij}=R_U/|K_{ij}|$. La carga de amplitud sobre el nodo $i$ es $\sum_j\mu_{ij}=\mu\sum_j|K_{ij}|$.
 
-La reducción supone que la carga de amplitud de cada nodo, $\sum_j|\mu_{ij}|=\mu\sum_j|K_{ij}|$, es pequeña frente a $g_0=500\,\mathrm{s^{-1}}$ (con $R_F=40\,\Omega$; en la red del montaje, con $R_F=39\,\Omega$, $g_0=513\,\mathrm{s^{-1}}$). El máximo del cociente $c_i=\sum_j|\mu_{ij}|/g_0$ sobre los nodos libres fue $0{,}13$ en la red entrenada de XOR, entre $0{,}15$ y $0{,}36$ en las $30$ semillas de Iris, $0{,}39$ en la red del montaje y $1{,}7$ en MNIST-5. Con $c\approx0{,}1$ la hipótesis se cumple. Con $c$ entre $0{,}2$ y $0{,}4$ los pesos efectivos se apartan de los nominales en una fracción de ese orden (sección~\ref{sec:ap-rlc-hip} del apéndice~\ref{ap:deducciones}). En la red del montaje, una reducción sin derivar del $11\,\%$ en los acoplamientos del nodo $3$ mueve el mínimo de los patrones mixtos de $\theta_4=\pm2{,}745\,\mathrm{rad}$ a $\pm2{,}12\,\mathrm{rad}$ (sección~\ref{sec:ap-rlc-hip}); una reducción uniforme de todos los acoplamientos no lo mueve. Con $c>1$ el nodo deja de oscilar por sí mismo y la reducción no se aplica; es el caso de MNIST-5, cuyo acuerdo de clase con el modelo es una coincidencia medida. El valor de $g_0$ es el de la curva cúbica; la tasa de relajación de amplitud del amplificador saturante no se midió.
+La reducción supone que la carga de amplitud de cada nodo, $\sum_j|\mu_{ij}|=\mu\sum_j|K_{ij}|$, es pequeña frente a $g_0=500\,\mathrm{s^{-1}}$ (con $R_F=40\,\Omega$; en la red del montaje, con $R_F=39\,\Omega$, $g_0=513\,\mathrm{s^{-1}}$). El máximo del cociente $c_i=\sum_j|\mu_{ij}|/g_0$ sobre los nodos libres fue $0{,}13$ en la red entrenada de XOR, que es también la red del montaje, entre $0{,}15$ y $0{,}36$ en las $30$ semillas de Iris y $1{,}7$ en MNIST-5. Con $c\approx0{,}1$ la hipótesis se cumple. Con $c$ entre $0{,}2$ y $0{,}4$ los pesos efectivos se apartan de los nominales en una fracción de ese orden (sección~\ref{sec:ap-rlc-hip} del apéndice~\ref{ap:deducciones}). Con $c>1$ el nodo deja de oscilar por sí mismo y la reducción no se aplica; es el caso de MNIST-5, cuyo acuerdo de clase con el modelo es una coincidencia medida. El valor de $g_0$ es el de la curva cúbica; la tasa de relajación de amplitud del amplificador saturante no se midió.
 
 \subsubsection{Umbral de sincronización de dos osciladores}
 \label{subsec:c8-rlc-kc}
@@ -90,33 +90,30 @@ ngspice integró durante $3\,\mathrm{s}$ con el método de Gear y condiciones in
 
 La fuente de las corridas de XOR, AND y OR se fijó en la frecuencia libre medida en la simulación con paso de $5\,\mu\mathrm{s}$ (tabla~\ref{tab:ap-circuito}), en lugar de la nominal.
 
-Como se indicó en la sección~\ref{subsec:c4-xor}, «XOR» designa dos redes. Una es la solución explícita con sesgo, $K_{13}=K_{23}=3$, $K_{14}=K_{24}=1$, $K_{34}=-2$, sesgos $b_3=2$ y $b_4=1$, y $R_U=1\,\mathrm{k}\Omega$, que es la red del montaje físico (sección~\ref{sec:ap-xor-explicita} del apéndice~\ref{ap:experimentos}). La otra es la red $2/1/1$ entrenada con EP de la semilla $3$ de la configuración de referencia. Ambas se simularon. Las redes de AND y OR son entrenadas con los pesos de la semilla $26$ de las funciones booleanas, la de menor costo final de entrenamiento entre las semillas con exactitud de entrenamiento perfecta.
-
-Con los pesos ideales, el mínimo de la energía en los patrones mixtos es degenerado (apéndice~\ref{ap:experimentos}). Los valores comerciales cambian $K_{13}=K_{23}$ y $K_{34}=b_3$, y el mínimo deja de ser degenerado, aunque su menor autovalor queda en $0{,}03$ en unidades del modelo.
+Como se indicó en la sección~\ref{subsec:c4-xor}, «XOR» designa dos redes. Una es la solución explícita con sesgo, $K_{13}=K_{23}=3$, $K_{14}=K_{24}=1$, $K_{34}=-2$, sesgos $b_3=2$ y $b_4=1$, un resultado teórico (sección~\ref{sec:ap-xor-explicita} del apéndice~\ref{ap:experimentos}). La otra es la red $2/1/1$ con conexión directa entrenada con EP de la semilla $3$ de la configuración de referencia, con $R_U=2620\,\Omega$, que es la red del montaje físico; sus pesos están en la tabla~\ref{tab:c7-ap-pesos}. Las redes de AND y OR son entrenadas con los pesos de la semilla $26$ de las funciones booleanas, la de menor costo final de entrenamiento entre las semillas con exactitud de entrenamiento perfecta.
 
 La tabla~\ref{tab:c8-componentes} lista los componentes de los tres circuitos con valores comerciales, y las figuras~\ref{fig:c8-circuito-xor}, \ref{fig:c8-circuito-and} y \ref{fig:c8-circuito-or} muestran cada circuito.
 
 \begin{table}[t]
   \centering
   \small
-  \caption{Componentes de los circuitos de XOR (solución explícita con sesgo, red del montaje), AND y OR (redes entrenadas con la semilla $26$), con valores comerciales. La realimentación de $39\,\Omega$ reemplaza a la de $40\,\Omega$ de las corridas con valores ideales. Cada columna da la cantidad de ese componente en el circuito. Los resistores de $510\,\Omega$ del montaje se armaron cada uno en serie con uno de $180\,\Omega$ y otro de $330\,\Omega$. Las fuentes ideales de inyección no se incluyen.}
+  \caption{Componentes de los circuitos de XOR (red entrenada con la semilla $3$, red del montaje), AND y OR (redes entrenadas con la semilla $26$), con valores comerciales. La realimentación de $39\,\Omega$ reemplaza a la de $40\,\Omega$ de las corridas con valores ideales. Cada columna da la cantidad de ese componente en el circuito. Las fuentes ideales de inyección no se incluyen.}
   \label{tab:c8-componentes}
   \begin{tabular}{@{}llrrrp{4.6cm}@{}}
     \toprule
     Elemento & Valor comercial & XOR & AND & OR & Función \\
     \midrule
     Resistor & $39\,\Omega$ & $2$ & $2$ & $2$ & $R_F$, realimentación de cada amplificador \\
-    Resistor & $1\,\mathrm{k}\Omega$ & $7$ & $4$ & $6$ & $R_A$ y $R_B$ (cuatro en cada red); en XOR y OR, también acoplamientos y sesgo \\
-    Resistor & $330\,\Omega$ & $5$ & -- & -- & $K_{13}$ y $K_{23}$, y una parte de cada compuesto de $510\,\Omega$ \\
-    Resistor & $180\,\Omega$ & $3$ & -- & -- & parte de cada compuesto de $510\,\Omega$ ($K_{34}$ en sus dos ramas y $b_3$) \\
+    Resistor & $1\,\mathrm{k}\Omega$ & $5$ & $4$ & $6$ & $R_A$ y $R_B$ (cuatro en cada red); en XOR y OR, también acoplamiento o sesgo \\
+    Resistor & $1{,}1\,\mathrm{k}\Omega$ & $2$ & -- & -- & acoplamiento y sesgo \\
     Resistor & $1{,}2\,\mathrm{k}\Omega$ & -- & $2$ & -- & acoplamiento \\
     Resistor & $1{,}6\,\mathrm{k}\Omega$ & -- & -- & $1$ & acoplamiento \\
     Resistor & $1{,}8\,\mathrm{k}\Omega$ & -- & $1$ & -- & acoplamiento \\
-    Resistor & $2\,\mathrm{k}\Omega$ & -- & $1$ & $1$ & acoplamiento \\
+    Resistor & $2\,\mathrm{k}\Omega$ & $2$ & $1$ & $1$ & acoplamiento; en XOR, las dos ramas inversoras entre oculta y salida \\
     Resistor & $2{,}7\,\mathrm{k}\Omega$ & -- & -- & $1$ & acoplamiento \\
     Resistor & $3{,}6\,\mathrm{k}\Omega$ & -- & -- & $1$ & acoplamiento \\
     Resistor & $3{,}9\,\mathrm{k}\Omega$ & -- & $1$ & -- & acoplamiento \\
-    Resistor & $4{,}3\,\mathrm{k}\Omega$ & -- & $1$ & -- & acoplamiento \\
+    Resistor & $4{,}3\,\mathrm{k}\Omega$ & $3$ & $1$ & -- & acoplamiento; en XOR, también sesgo \\
     Resistor & $5{,}6\,\mathrm{k}\Omega$ & -- & -- & $1$ & acoplamiento \\
     Resistor & $10\,\mathrm{k}\Omega$ & $4$ & -- & -- & dos resistores por inversor \\
     Resistor & $12\,\mathrm{k}\Omega$ & -- & $1$ & -- & acoplamiento \\
@@ -130,8 +127,8 @@ La tabla~\ref{tab:c8-componentes} lista los componentes de los tres circuitos co
 \begin{figure}[t]
   \centering
   \framebox[0.9\linewidth][c]{\rule{0pt}{7cm}}
-  % Lugar del PNG del circuito de XOR (solución explícita con sesgo).
-  \caption{Circuito de la solución explícita de XOR, la red del montaje, con valores comerciales de resistencia (tabla~\ref{tab:c8-componentes}). Los índices $1$ y $2$ son las entradas, $3$ la oculta y $4$ la salida. Cada tanque tiene un inductor de $1\,\mathrm{mH}$, un capacitor de $25\,\mu\mathrm{F}$ y un amplificador que produce la resistencia negativa. Los dos inversores del acoplamiento entre $3$ y $4$ invierten el signo de esa rama.}
+  % Lugar del PNG del circuito de XOR (red entrenada de la semilla 3).
+  \caption{Circuito de la red XOR entrenada con la semilla $3$, la red del montaje, con valores comerciales de resistencia (tabla~\ref{tab:c8-componentes}). Los índices $1$ y $2$ son las entradas, $3$ la oculta y $4$ la salida. Cada tanque tiene un inductor de $1\,\mathrm{mH}$, un capacitor de $25\,\mu\mathrm{F}$ y un amplificador que produce la resistencia negativa. Los dos inversores del acoplamiento entre $3$ y $4$ invierten el signo de esa rama.}
   \label{fig:c8-circuito-xor}
 \end{figure}
 
@@ -151,11 +148,11 @@ La tabla~\ref{tab:c8-componentes} lista los componentes de los tres circuitos co
   \label{fig:c8-circuito-or}
 \end{figure}
 
-Con $R_U=1\,\mathrm{k}\Omega$ y $R_{ij}=R_U/|K_{ij}|$, los resistores de acoplamiento de la solución explícita de XOR valen idealmente $333{,}3\,\Omega$ ($|K|=3$: $K_{13}$ y $K_{23}$), $1\,\mathrm{k}\Omega$ ($|K|=1$: $K_{14}$, $K_{24}$ y $b_4$) y $500\,\Omega$ ($|K|=2$: las dos ramas de $K_{34}$ y $b_3$). Los valores comerciales más cercanos son $330\,\Omega$, $1\,\mathrm{k}\Omega$ y $510\,\Omega$. Los de $330\,\Omega$ y $1\,\mathrm{k}\Omega$ son un solo resistor. Los tres de $510\,\Omega$, por disponibilidad en el laboratorio, se armaron cada uno en serie con uno de $180\,\Omega$ y otro de $330\,\Omega$, de suma nominal $510\,\Omega$. Con una tolerancia de $\pm1\,\%$ en cada resistor, supuesta en el análisis de tolerancias, la del conjunto es de $\pm1\,\%$ en el peor caso, $\pm5{,}1\,\Omega$. La desviación de $2\,\%$ de $510\,\Omega$ frente a $500\,\Omega$ está fuera de esa tolerancia y se incluye en la simulación con valores comerciales. La discretización cambia la solución explícita respecto de sus pesos ideales, y su efecto sobre la exactitud está en la sección~\ref{sec:resultados-hardware}.
+Con $R_U=2620\,\Omega$ y $R_{ij}=R_U/|K_{ij}|$, los resistores de acoplamiento de la red del montaje valen idealmente $1006\,\Omega$ (entrada $x_1$ con la oculta), $1120\,\Omega$ (entrada $x_2$ con la oculta), $1140\,\Omega$ (sesgo de la oculta), $4359\,\Omega$ y $4369\,\Omega$ (entradas $x_1$ y $x_2$ con la salida), $4330\,\Omega$ (sesgo de la salida) y $2000\,\Omega$ (cada una de las dos ramas inversoras entre la oculta y la salida). Los valores comerciales más cercanos son $1\,\mathrm{k}\Omega$, $1{,}1\,\mathrm{k}\Omega$, $1{,}1\,\mathrm{k}\Omega$, $4{,}3\,\mathrm{k}\Omega$, $4{,}3\,\mathrm{k}\Omega$, $4{,}3\,\mathrm{k}\Omega$ y $2\,\mathrm{k}\Omega$, cada uno un solo resistor; la mayor desviación es la de $1{,}1\,\mathrm{k}\Omega$ frente a $1140\,\Omega$, de $3{,}5\,\%$. Con los $39\,\Omega$ de $R_F$, los $1\,\mathrm{k}\Omega$ de $R_A$ y $R_B$ y los $10\,\mathrm{k}\Omega$ de los inversores, el circuito tiene $18$ resistores. La discretización cambia los pesos respecto de los entrenados, y su efecto sobre la exactitud está en la sección~\ref{sec:resultados-hardware}.
 
 El análisis de tolerancias varió cada resistor en $\pm1\,\%$ y cada capacitor en $\pm5\,\%$, con el horizonte de $3\,\mathrm{s}$ de la simulación nominal. Sus resultados están en la sección~\ref{sec:c8-hw-tolerancias}.
 
-Con los resistores así armados se construyó en el Instituto de Física del Litoral (IFIS) un montaje físico de la red XOR. Cada tanque usa un inductor de $1\,\mathrm{mH}$, un capacitor de $25\,\mu\mathrm{F}$ y un convertidor de impedancia negativa con $R_F=39\,\Omega$ y $R_A=R_B=1\,\mathrm{k}\Omega$; los acoplamientos son los resistores de la tabla~\ref{tab:c8-componentes}. Sobre el montaje se midieron la frecuencia libre de cada oscilador aislado, el umbral de sincronización de un par acoplado, la fase de salida y el tiempo de asentamiento en cada patrón y, sobre todo, la clasificación de cada una de las cuatro entradas; los resultados están en la sección~\ref{sec:c8-hw-montaje}.
+Con estos resistores se construyó en el Instituto de Física del Litoral (IFIS) un montaje físico de la red XOR. Cada tanque usa un inductor de $1\,\mathrm{mH}$, un capacitor de $25\,\mu\mathrm{F}$ y un convertidor de impedancia negativa con $R_F=39\,\Omega$ y $R_A=R_B=1\,\mathrm{k}\Omega$; los acoplamientos son los resistores de la tabla~\ref{tab:c8-componentes}. Sobre el montaje se midieron la frecuencia libre de cada oscilador aislado, el umbral de sincronización de un par acoplado, la fase de salida y el tiempo de asentamiento en cada patrón y, sobre todo, la clasificación de cada una de las cuatro entradas; los resultados están en la sección~\ref{sec:c8-hw-montaje}.
 
 Iris no se implementó en un montaje físico.
 

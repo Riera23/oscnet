@@ -7,7 +7,7 @@ Las simulaciones de circuito del sustrato RLC en ngspice se hicieron sobre el os
 
 Las corridas de $1\,\mathrm{\mu s}$ fijan la fuente a $1005{,}17\,\mathrm{Hz}$, la frecuencia libre medida con el paso de $5\,\mathrm{\mu s}$, en lugar de los $1005{,}51\,\mathrm{Hz}$ que tiene el tanque aislado con $1\,\mathrm{\mu s}$. La diferencia, de $0{,}34\,\mathrm{Hz}$, es el $0{,}03\,\%$ de la portadora, pero equivale a $2{,}14\,\mathrm{rad/s}$, y con $\mu=7{,}63\,\mathrm{s^{-1}}$ (red de XOR) son $0{,}28$ unidades del modelo (entre $0{,}26$ y $0{,}30$ en las redes de AND y OR). Las corridas de XOR, AND y OR con paso de $1\,\mathrm{\mu s}$ llevan entonces implícito un desplazamiento común de frecuencia $\omega_{\mathrm{c}}\approx0{,}28$ en todos los nodos libres. Ese valor es comparable con el límite $0{,}2715\,\kappa$ de la solución explícita de XOR (sección~\ref{subsec:c7-desajuste-frecuencia}) y mayor que el $\omega_{\mathrm{c}}=0{,}2$ de la tabla~\ref{tab:c7-omega-iris}. Las decodificaciones de $1\,\mathrm{\mu s}$ coincidieron con las de $5\,\mathrm{\mu s}$, que no llevan ese desplazamiento, y la tolerancia de las redes entrenadas de XOR, AND y OR a un $\omega_{\mathrm{c}}$ de ese orden no se midió.
 
-Las redes de XOR, AND y OR de las secciones~\ref{sec:c8-hw-xor} y \ref{sec:c8-hw-bool} son redes entrenadas, salvo la de la sección~\ref{sec:c8-hw-e24}, que es la solución explícita de XOR del montaje. La de XOR entrenada es la semilla $3$ de la configuración de referencia, la de menor costo final entre las $20$. Las de AND y OR son la semilla $26$ de la corrida de funciones booleanas, la de menor costo final entre las que alcanzaron exactitud de entrenamiento perfecta. La red de Iris usa, para cada semilla, los pesos entrenados con la configuración de referencia. Son una sola red por función, elegida entre las mejores en XOR, AND y OR; los resultados de circuito de esas tres redes no estiman la frecuencia con que EP produce una red que se sostiene en circuito.
+Las redes de XOR, AND y OR de las secciones~\ref{sec:c8-hw-xor} y \ref{sec:c8-hw-bool} son redes entrenadas. La de XOR es la semilla $3$ de la configuración de referencia, la de menor costo final entre las $20$, y es también la red del montaje, con resistores de valores comerciales (sección~\ref{sec:c8-hw-e24}). Las de AND y OR son la semilla $26$ de la corrida de funciones booleanas, la de menor costo final entre las que alcanzaron exactitud de entrenamiento perfecta. La red de Iris usa, para cada semilla, los pesos entrenados con la configuración de referencia. Son una sola red por función, elegida entre las mejores en XOR, AND y OR; los resultados de circuito de esas tres redes no estiman la frecuencia con que EP produce una red que se sostiene en circuito.
 
 \subsection{Oscilador aislado: frecuencia libre}
 
@@ -39,35 +39,35 @@ La ecuación subestimó el umbral de la desintonía de $0{,}5\,\%$, entre $0{,}3
 
 La red XOR entrenada, con paso de $1\,\mathrm{\mu s}$, decodificó bien los cuatro patrones, con acuerdo de cuatro de cuatro con la clase del modelo de fase. El tiempo de asentamiento de cada nodo, respecto de su valor final, es el último instante en que su fase se aparta más de $0{,}05\,\mathrm{rad}$ de ese valor; se reporta por nodo dentro de una simulación de $3\,\mathrm{s}$. El oscilador oculto se asentó entre $0{,}364$ y $1{,}896\,\mathrm{s}$ según el patrón, y la salida entre $1{,}019$ y $2{,}197\,\mathrm{s}$. Con $\mu=7{,}63\,\mathrm{s^{-1}}$, los $2{,}197\,\mathrm{s}$ equivalen a unas $16{,}8$ unidades de tiempo del modelo, más que el horizonte de $12$ con que se entrenó la relajación libre de esa red. El modelo de fase decodificó esa red a un horizonte menor que el que el circuito necesita para asentarse, y la fase de salida del circuito se leyó a $3\,\mathrm{s}$ ($22{,}9$ unidades).
 
-\subsubsection{Solución explícita con resistores de valores comerciales}
+\subsubsection{Red del montaje con valores comerciales}
 \label{sec:c8-hw-e24}
 
-La red del montaje es la solución explícita con sesgo de la sección~\ref{sec:ap-xor-explicita} del apéndice~\ref{ap:experimentos}, con $R_U=1\,\mathrm{k\Omega}$ y resistores de valores comerciales: $330\,\Omega$ para $|K|=3$ ($K_{13}$ y $K_{23}$), $510\,\Omega$ para $|K|=2$ ($K_{34}$ en sus dos ramas y $b_3$), $1\,\mathrm{k\Omega}$ para $|K|=1$ ($K_{14}$, $K_{24}$ y $b_4$) y $39\,\Omega$ en la realimentación de cada convertidor de impedancia negativa (las corridas con valores ideales usan $40\,\Omega$). Con $C_0=25\,\mathrm{\mu F}$ resulta $\mu=20\,\mathrm{s^{-1}}$, y los $3\,\mathrm{s}$ simulados equivalen a $60$ unidades de tiempo del modelo. La carga de amplitud $\sum_j\mu_{ij}/g_0$ vale $0{,}39$ en el oscilador oculto y $0{,}19$ en la salida, más que en la red entrenada de XOR ($0{,}13$) y que el máximo de las $30$ semillas de Iris, $0{,}36$ (sección~\ref{subsec:c8-rlc-mapeo}). Con paso de $5\,\mathrm{\mu s}$ y fuente a $1005{,}17\,\mathrm{Hz}$, la frecuencia libre del tanque con $40\,\Omega$ medida con ese paso (con $39\,\Omega$, el tanque libre oscila a $1005{,}12\,\mathrm{Hz}$), la red decodificó bien los cuatro patrones (tabla~\ref{tab:c8-e24}). Las redes de AND y OR, con sus resistores de acoplamiento redondeados a valores comerciales y la misma simulación, también decodificaron los cuatro patrones.
+La red del montaje es la red XOR entrenada de la sección~\ref{sec:c8-hw-xor} (semilla $3$, topología $2/1/1$ con conexión directa; pesos en la tabla~\ref{tab:c7-ap-pesos}), con $R_U=2620\,\Omega$ y resistores de valores comerciales: $1\,\mathrm{k\Omega}$ para el acoplamiento de la entrada $x_1$ con la oculta ($1006\,\Omega$ ideal), $1{,}1\,\mathrm{k\Omega}$ para el de la entrada $x_2$ con la oculta y para el sesgo de la oculta ($1120$ y $1140\,\Omega$), $4{,}3\,\mathrm{k\Omega}$ para los dos acoplamientos de las entradas con la salida y para el sesgo de la salida ($4359$, $4369$ y $4330\,\Omega$), $2\,\mathrm{k\Omega}$ en cada una de las dos ramas inversoras entre la oculta y la salida, y $39\,\Omega$ en la realimentación de cada convertidor de impedancia negativa (las corridas con valores ideales usan $40\,\Omega$). Con $C_0=25\,\mathrm{\mu F}$ resulta $\mu=7{,}63\,\mathrm{s^{-1}}$, y los $3\,\mathrm{s}$ simulados equivalen a $22{,}9$ unidades de tiempo del modelo. La carga de amplitud $\sum_j\mu_{ij}/g_0$, con $g_0=513\,\mathrm{s^{-1}}$, vale $0{,}13$ en el oscilador oculto y $0{,}05$ en la salida, por debajo del máximo de las $30$ semillas de Iris, $0{,}36$ (sección~\ref{subsec:c8-rlc-mapeo}). Con paso de $5\,\mathrm{\mu s}$ y fuente a $1005{,}17\,\mathrm{Hz}$, la frecuencia libre del tanque con $40\,\Omega$ medida con ese paso (con $39\,\Omega$, el tanque libre oscila a $1005{,}12\,\mathrm{Hz}$), la red decodificó bien los cuatro patrones (tabla~\ref{tab:c8-e24}). Las redes de AND y OR, con sus resistores de acoplamiento redondeados a valores comerciales y la misma simulación, también decodificaron los cuatro patrones.
 
 \begin{table}[t]
 \centering
-\caption{Redes de XOR (solución explícita del montaje), AND y OR con resistores de acoplamiento de valores comerciales, simuladas con paso de $5\,\mathrm{\mu s}$ durante $3\,\mathrm{s}$. Fase de la salida para los patrones $00$, $01$, $10$ y $11$, y mayor tiempo de asentamiento entre los osciladores oculto y de salida de los cuatro patrones, con la tolerancia de $0{,}05\,\mathrm{rad}$.}
+\caption{Redes de XOR (red del montaje, semilla $3$), AND y OR con resistores de acoplamiento de valores comerciales, simuladas con paso de $5\,\mathrm{\mu s}$ durante $3\,\mathrm{s}$. Fase de la salida para los patrones $00$, $01$, $10$ y $11$, y mayor tiempo de asentamiento de los cuatro patrones, con la tolerancia de $0{,}05\,\mathrm{rad}$: en XOR, el del oscilador de salida; en AND y OR, el mayor entre los osciladores oculto y de salida.}
 \label{tab:c8-e24}
 \resizebox{\textwidth}{!}{%
 \begin{tabular}{lccc}
 \toprule
 Red & Patrones decodificados & Fases de salida (rad) & Asentamiento máximo (s) \\
 \midrule
-XOR, solución explícita & $4$ de $4$ & $-0{,}025$; $-2{,}120$; $-2{,}119$; $-0{,}153$ & $0{,}91$ \\
+XOR, semilla $3$ & $4$ de $4$ & $-0{,}404$; $2{,}816$; $3{,}006$; $-0{,}324$ & $2{,}60$ \\
 AND, semilla $26$ & $4$ de $4$ & $-0{,}017$; $-0{,}177$; $-0{,}116$; $3{,}105$ & $0{,}33$ \\
 OR, semilla $26$ & $4$ de $4$ & $-0{,}037$; $3{,}061$; $2{,}963$; $3{,}123$ & $0{,}14$ \\
 \bottomrule
 \end{tabular}}
 \end{table}
 
-En los patrones mixtos de la solución explícita la fase de salida fue $-2{,}12\,\mathrm{rad}$, con $\cos\theta_4\approx-0{,}52$, lejos de $\pi$. Con los valores comerciales el equilibrio no es el de la construcción ideal, cuyo mínimo degenerado está en $\pm\pi$ (sección~\ref{subsec:c7-xor-relajacion}). El modelo de fase con los pesos redondeados ($K_{13}=K_{23}=1000/330$, $K_{34}=-b_3=-1000/510$, $K_{14}=K_{24}=b_4=1$) tiene en esos patrones un mínimo no degenerado pero de curvatura débil, con menor autovalor de la hessiana de $0{,}031$, en $\theta_4\approx-2{,}745\,\mathrm{rad}$. La fase del circuito difiere de ese equilibrio en $0{,}6\,\mathrm{rad}$. La causa de esa diferencia no se aisló; la carga de amplitud es una hipótesis (sección~\ref{subsec:c8-rlc-mapeo}). El tiempo de asentamiento fue de hasta $0{,}91\,\mathrm{s}$ ($18$ unidades del modelo), menor que los $2{,}197\,\mathrm{s}$ de la red entrenada.
+En los patrones mixtos de la red del montaje la fase de salida fue de $2{,}816$ y $3{,}006\,\mathrm{rad}$, a menos de $0{,}33\,\mathrm{rad}$ de $\pi$, y en los patrones $00$ y $11$, de $-0{,}404$ y $-0{,}324\,\mathrm{rad}$. La salida se asentó en $2{,}60$, $2{,}35$, $0{,}22$ y $2{,}34\,\mathrm{s}$ en los patrones $00$, $01$, $10$ y $11$. El máximo, $2{,}60\,\mathrm{s}$ ($19{,}8$ unidades del modelo), está cerca del horizonte de $3\,\mathrm{s}$: la fase se lee $0{,}4\,\mathrm{s}$ después del asentamiento más lento.
 
 \subsubsection{Tolerancias de fabricación}
 \label{sec:c8-hw-tolerancias}
 
-Para explorar el efecto de la fabricación se simularon $60$ sorteos de componentes sobre la red del montaje, la solución explícita de XOR con valores comerciales (sección~\ref{sec:c8-hw-e24}). En cada sorteo, cada resistor varió de forma uniforme e independiente en $\pm1\,\%$ y cada capacitor en $\pm5\,\%$. Las bobinas se mantuvieron en $1\,\mathrm{mH}$, porque no se especificó su tolerancia. Cada conjunto de $510\,\Omega$ se modeló como un resistor de $\pm1\,\%$, que es su caso peor. Cada sorteo es un circuito físico, y sus cuatro patrones usan los mismos valores. Las simulaciones tienen paso de $5\,\mathrm{\mu s}$, horizonte de $3\,\mathrm{s}$ y fuente a la frecuencia libre de $1005{,}17\,\mathrm{Hz}$, y la fase de salida se lee al final del horizonte, después del asentamiento de la red nominal ($0{,}91\,\mathrm{s}$).
+Para explorar el efecto de la fabricación se simularon $60$ sorteos de componentes sobre la red del montaje, la red XOR entrenada de la semilla $3$ con valores comerciales (sección~\ref{sec:c8-hw-e24}). En cada sorteo, cada resistor varió de forma uniforme e independiente en $\pm1\,\%$ y cada capacitor en $\pm5\,\%$. Las bobinas se mantuvieron en $1\,\mathrm{mH}$, porque no se especificó su tolerancia. Cada sorteo es un circuito físico, y sus cuatro patrones usan los mismos valores. Las simulaciones tienen paso de $5\,\mathrm{\mu s}$, horizonte de $3\,\mathrm{s}$ y fuente a la frecuencia libre de $1005{,}17\,\mathrm{Hz}$, y la fase de salida se lee al final del horizonte, después del asentamiento de la red nominal ($2{,}60\,\mathrm{s}$).
 
-Cinco de los $60$ sorteos decodificaron bien los cuatro patrones. El patrón $00$ se decodificó bien en $40$ sorteos, el $01$ en $27$, el $10$ en $24$ y el $11$ en $34$; en total, $125$ de $240$ lecturas. La fase de salida de los patrones mixtos se dispersó entre $-2{,}85$ y $2{,}49\,\mathrm{rad}$ (percentiles $5$ y $95$), con mediana de $-0{,}09\,\mathrm{rad}$. El margen mediano frente al umbral de $\pi/2$ fue de $0{,}72\,\mathrm{rad}$, y el mínimo, de $0{,}010\,\mathrm{rad}$. La red nominal, en cambio, decodifica los cuatro patrones con fases de $-0{,}025$, $-2{,}120$, $-2{,}119$ y $-0{,}153\,\mathrm{rad}$. La tolerancia de las bobinas no se estudió.
+Doce de los $60$ sorteos decodificaron bien los cuatro patrones (proporción $0{,}20$; intervalo de Wilson de $95\,\%$ de $0{,}12$ a $0{,}32$). El patrón $00$ se decodificó bien en $24$ sorteos, el $01$ en $25$, el $10$ en $35$ y el $11$ en $26$; en total, $110$ de $240$ lecturas. La fase de salida de los patrones mixtos se dispersó entre $-2{,}92$ y $2{,}81\,\mathrm{rad}$ (percentiles $5$ y $95$), con mediana de $-0{,}20\,\mathrm{rad}$. El margen mediano frente al umbral de $\pi/2$ fue de $0{,}750\,\mathrm{rad}$, y el mínimo, de $0{,}013\,\mathrm{rad}$. La red nominal, en cambio, decodifica los cuatro patrones con fases de $-0{,}404$, $2{,}816$, $3{,}006$ y $-0{,}324\,\mathrm{rad}$. La tolerancia de las bobinas no se estudió.
 
 \begin{table}[t]
 \centering
@@ -76,11 +76,11 @@ Cinco de los $60$ sorteos decodificaron bien los cuatro patrones. El patrón $00
 \toprule
 Patrón & Sorteos que lo decodifican bien (de $60$) \\
 \midrule
-$00$ & $40$ \\
-$01$ & $27$ \\
-$10$ & $24$ \\
-$11$ & $34$ \\
-Los cuatro patrones & $5$ \\
+$00$ & $24$ \\
+$01$ & $25$ \\
+$10$ & $35$ \\
+$11$ & $26$ \\
+Los cuatro patrones & $12$ \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -105,7 +105,7 @@ La red MNIST-5 de circuito, con los pesos de la configuración de referencia (se
 \subsection{Montaje físico}
 \label{sec:c8-hw-montaje}
 
-El montaje físico de la red XOR se construyó en el Instituto de Física del Litoral (IFIS) con la solución explícita de la sección~\ref{sec:c8-hw-e24}, cuya corrida nominal en circuito decodificó los cuatro patrones. Se midieron la inductancia y la capacitancia de cada tanque y la resistencia de cada resistor: \textbf{[dato: L y C de cada tanque, mH y $\mu$F; resistencias, $\Omega$]}.
+El montaje físico de la red XOR se construyó en el Instituto de Física del Litoral (IFIS) con la red entrenada de la semilla $3$ y los valores comerciales de la sección~\ref{sec:c8-hw-e24}, cuya corrida nominal en circuito decodificó los cuatro patrones. Se midieron la inductancia y la capacitancia de cada tanque y la resistencia de cada resistor: \textbf{[dato: L y C de cada tanque, mH y $\mu$F; resistencias, $\Omega$]}.
 
 \textbf{Frecuencia libre.} Cada oscilador se midió aislado, con el acoplamiento desconectado, y su frecuencia se obtuvo de la tensión registrada en el tanque. El tanque oculto osciló a \textbf{[dato: frecuencia libre tanque oculto, Hz]} y el de salida a \textbf{[dato: frecuencia libre tanque de salida, Hz]}, frente a $1005{,}51\,\mathrm{Hz}$ de la simulación nominal; la diferencia entre ambos tanques fue de \textbf{[dato: desintonía entre tanques oculto y salida, \%]}.
 
@@ -113,7 +113,7 @@ El montaje físico de la red XOR se construyó en el Instituto de Física del Li
 
 \textbf{Fase de salida y decodificación.} Con un osciloscopio se registraron la referencia frente a la salida y la referencia frente a la oculta, para seguir cómo se comportaba cada oscilador. El resultado que se reporta es el de la referencia frente a la salida. En cada patrón de entrada la fase de salida se midió respecto de la referencia, después del asentamiento, y se decodificó con el mismo criterio que la simulación: bit $0$ si $|\theta_4|<\pi/2$ y bit $1$ en caso contrario. Las fases medidas fueron \textbf{[dato: fase de salida patrón (0,0), rad]}, \textbf{[dato: fase de salida patrón (0,1), rad]}, \textbf{[dato: fase de salida patrón (1,0), rad]} y \textbf{[dato: fase de salida patrón (1,1), rad]}, con bits decodificados \textbf{[dato: bit decodificado patrón (0,0)]}, \textbf{[dato: bit decodificado patrón (0,1)]}, \textbf{[dato: bit decodificado patrón (1,0)]} y \textbf{[dato: bit decodificado patrón (1,1)]}.
 
-\textbf{Asentamiento.} El tiempo de asentamiento de cada relajación se midió con el criterio de la simulación, el último instante en que la fase demodulada difiere en más de $0{,}05\,\mathrm{rad}$ de su valor final: \textbf{[dato: asentamiento patrón (0,0), s]}, \textbf{[dato: asentamiento patrón (0,1), s]}, \textbf{[dato: asentamiento patrón (1,0), s]} y \textbf{[dato: asentamiento patrón (1,1), s]}, frente a un máximo de $0{,}91\,\mathrm{s}$ en la simulación.
+\textbf{Asentamiento.} El tiempo de asentamiento de cada relajación se midió con el criterio de la simulación, el último instante en que la fase demodulada difiere en más de $0{,}05\,\mathrm{rad}$ de su valor final: \textbf{[dato: asentamiento patrón (0,0), s]}, \textbf{[dato: asentamiento patrón (0,1), s]}, \textbf{[dato: asentamiento patrón (1,0), s]} y \textbf{[dato: asentamiento patrón (1,1), s]}, frente a un máximo de $2{,}60\,\mathrm{s}$ en la simulación.
 
 \textbf{Clasificación.} El montaje clasificó bien \textbf{[dato: patrones bien clasificados, de 4]} de los cuatro patrones de entrada, con exactitud de \textbf{[dato: exactitud del montaje sobre los 4 patrones]}, frente a cuatro de cuatro en la simulación de circuito. La comparación con la simulación está en la tabla~\ref{tab:c8-comparacion-montaje}.
 

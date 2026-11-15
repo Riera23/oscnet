@@ -13,7 +13,7 @@ En simulación de fase, EP entrenó Iris ($0{,}848$; 30 semillas), MNIST con cin
 
 Las imperfecciones del sustrato (dispersión de frecuencias naturales, desajuste de la fase de entrada y ruido sobre esas fases) se incorporaron a la simulación. En XOR no se obtuvo una medida de tolerancia: 18 de las 20 redes no superaron el nivel sin capa oculta, así que su media no informa cuánto se pierde con cada imperfección.
 
-El tanque RLC activo tipo van der Pol se redujo a la ecuación de Kuramoto. En ngspice, el circuito reprodujo la clase del modelo en XOR, AND y OR, y en Iris la exactitud media bajó de $0{,}848$ a $0{,}828$. La causa de esa diferencia no se aisló. En XOR, con tolerancias comerciales, solo 5 de 60 sorteos decodifican con lectura a 3 s. En MNIST-5, con carga de amplitud $1{,}7$, el acuerdo de 29 de 30 muestras contradice la explicación única por la carga.
+El tanque RLC activo tipo van der Pol se redujo a la ecuación de Kuramoto. En ngspice, el circuito reprodujo la clase del modelo en XOR, AND y OR, y en Iris la exactitud media bajó de $0{,}848$ a $0{,}828$. La causa de esa diferencia no se aisló. En la red del montaje de XOR, con tolerancias comerciales, solo 12 de 60 sorteos decodifican con lectura a 3 s. En MNIST-5, con carga de amplitud $1{,}7$, el acuerdo de 29 de 30 muestras contradice la explicación única por la carga.
 
 \section{Aportes}
 
