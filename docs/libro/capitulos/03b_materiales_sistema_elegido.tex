@@ -55,9 +55,9 @@ El oscilador de referencia es un nodo adicional con fase fija en cero, acoplado 
 
 Para entrenar en el circuito habría que dejar relajar la red libre, medir la fase de salida, inyectar una perturbación pequeña hacia la fase objetivo y dejar relajar de nuevo con la perturbación de signo invertido. La diferencia entre ambos equilibrios da la regla de actualización de cada conductancia (sección~\ref{cap:entrenamiento}).
 
-Los pesos $K_{ij}$ son números reales de ambos signos. Cada peso se convierte en resistencia mediante $R_{ij}=R_U/|K_{ij}|$, y su signo lo fija un inversor de ganancia $-1$ en la rama. La resistencia unitaria $R_U$ fija la escala entre los pesos del modelo y las resistencias del circuito, y toma un valor por red. Como $K_{ij}$ es adimensional, la tasa de acoplamiento resulta $\mu_{ij}=1/(2C_0R_{ij})=\mu\,|K_{ij}|$, con $\mu=1/(2C_0R_U)$ en s$^{-1}$ para $R_U$ en ohms y $C_0$ en faradios. Con el tiempo medido en unidades de $1/\mu$, una unidad de tiempo del modelo equivale a $1/\mu$ segundos, y el acoplamiento de la ecuación de Kuramoto es $K_{ij}$. Con $C_0=25\,\mu\mathrm{F}$, $\mu=1\,\mathrm{s^{-1}}$ exigiría $R_U=1/(2C_0)=20\,\mathrm{k}\Omega$. El valor de $R_U$ de cada red simulada y la tasa $\mu$ resultante figuran en la tabla~\ref{tab:c7-ap-ru}.
+Los pesos $K_{ij}$ son números reales de ambos signos. Cada peso se convierte en resistencia mediante $R_{ij}=R_U/|K_{ij}|$, y su signo se realiza con la fase de la fuente o con un inversor (sección~\ref{sec:c8-implementacion-fisica}). La resistencia unitaria $R_U$ fija la escala entre los pesos del modelo y las resistencias del circuito, y toma un valor por red. Como $K_{ij}$ es adimensional, la tasa de acoplamiento resulta $\mu_{ij}=1/(2C_0R_{ij})=\mu\,|K_{ij}|$, con $\mu=1/(2C_0R_U)$ en s$^{-1}$ para $R_U$ en ohms y $C_0$ en faradios. Con el tiempo medido en unidades de $1/\mu$, una unidad de tiempo del modelo equivale a $1/\mu$ segundos, y el acoplamiento de la ecuación de Kuramoto es $K_{ij}$. Con $C_0=25\,\mu\mathrm{F}$, $\mu=1\,\mathrm{s^{-1}}$ exigiría $R_U=1/(2C_0)=20\,\mathrm{k}\Omega$. El valor de $R_U$ de cada red simulada y la tasa $\mu$ resultante figuran en la tabla~\ref{tab:c7-ap-ru}.
 
-En XOR, AND, OR y MNIST-5, $R_U$ se fijó para que la mediana de las resistencias de acoplamiento sea de $2\,\mathrm{k}\Omega$, con la mediana tomada sobre los pesos y sesgos no nulos ($|K_{ij}|>10^{-6}$). En Iris, $R_U=2{,}5\,\mathrm{k}\Omega$ se fijó con el criterio de $0{,}4\,\mathrm{mS}$ por unidad de $K_{ij}$. El inversor es un amplificador operacional con dos resistores de $10\,\mathrm{k}\Omega$ y saturación de $\pm20\,\mathrm{V}$, incluido en las listas de conexiones de las redes con pesos negativos. Como un inversor es unidireccional, un peso negativo simétrico, $K_{ij}=K_{ji}<0$, exige dos ramas inversoras, una por sentido, cada una con $R_{ij}=R_U/|K_{ij}|$. La carga de amplitud sobre el nodo $i$ es $\sum_j\mu_{ij}=\mu\sum_j|K_{ij}|$.
+En XOR, AND, OR y MNIST-5, $R_U$ se fijó para que la mediana de las resistencias de acoplamiento sea de $2\,\mathrm{k}\Omega$, con la mediana tomada sobre los pesos y sesgos no nulos ($|K_{ij}|>10^{-6}$). En Iris, $R_U=2{,}5\,\mathrm{k}\Omega$ se fijó con el criterio de $0{,}4\,\mathrm{mS}$ por unidad de $K_{ij}$. Un peso negativo entre dos osciladores libres usa inversores, amplificadores operacionales con dos resistores de $10\,\mathrm{k}\Omega$ y saturación de $\pm20\,\mathrm{V}$. Como un inversor es unidireccional, un peso negativo simétrico, $K_{ij}=K_{ji}<0$, exige dos ramas inversoras, una por sentido, cada una con $R_{ij}=R_U/|K_{ij}|$. La carga de amplitud sobre el nodo $i$ es $\sum_j\mu_{ij}=\mu\sum_j|K_{ij}|$.
 
 La reducción supone que la carga de amplitud de cada nodo, $\sum_j|\mu_{ij}|=\mu\sum_j|K_{ij}|$, es pequeña frente a $g_0=500\,\mathrm{s^{-1}}$ (con $R_F=40\,\Omega$; en la red del montaje, con $R_F=39\,\Omega$, $g_0=513\,\mathrm{s^{-1}}$). El máximo del cociente $c_i=\sum_j|\mu_{ij}|/g_0$ sobre los nodos libres fue $0{,}13$ en la red entrenada de XOR, que es también la red del montaje, entre $0{,}15$ y $0{,}36$ en las $30$ semillas de Iris y $1{,}7$ en MNIST-5. Con $c\approx0{,}1$ la hipótesis se cumple. Con $c$ entre $0{,}2$ y $0{,}4$ los pesos efectivos se apartan de los nominales en una fracción de ese orden (sección~\ref{sec:ap-rlc-hip} del apéndice~\ref{ap:deducciones}). Con $c>1$ el nodo deja de oscilar por sí mismo y la reducción no se aplica; es el caso de MNIST-5, cuyo acuerdo de clase con el modelo es una coincidencia medida. El valor de $g_0$ es el de la curva cúbica; la tasa de relajación de amplitud del amplificador saturante no se midió.
 
@@ -82,53 +82,75 @@ El umbral se midió en simulación de circuito del par acoplado, con dos desinto
 \label{sec:c8-implementacion-fisica}
 % ============================================================
 
-El circuito de cada red fija el valor de cada componente, la topología de acoplamiento y el criterio para pasar de los pesos entrenados a componentes reales.
+Las redes de XOR, AND y OR tienen la misma arquitectura: $2/1/1$ con conexión directa entre entradas y salida, con dos entradas $x_1$ y $x_2$, un oscilador oculto, uno de salida y un sesgo en cada uno. Las tres se entrenaron con EP. La de XOR es la semilla $3$ de la configuración de referencia, con $R_U=2620\,\Omega$. Las de AND y OR son la semilla $26$ de la corrida de funciones booleanas, la de menor costo final entre las semillas con exactitud de entrenamiento perfecta, con $R_U=2784\,\Omega$ y $R_U=2432\,\Omega$. Sus pesos están en la tabla~\ref{tab:c7-ap-pesos}. La red de XOR es la del montaje físico.
 
-Los circuitos de XOR, AND y OR se dibujaron como listas de conexiones para el simulador de circuitos Falstad \cite{falstad} y se simularon en ngspice \cite{ngspice}. Cada circuito tiene un tanque oculto y uno de salida, con inductores de $1\,\mathrm{mH}$ y capacitores de $25\,\mu\mathrm{F}$. El elemento activo es un amplificador operacional saturante, con saturación de $\pm2\,\mathrm{V}$, ganancia en lazo abierto de $2000$, resistencias $R_A=R_B=1\,\mathrm{k}\Omega$ y realimentación $R_F=40\,\Omega$, que da $g_1=25\,\mathrm{mS}$. Las corridas con valores ideales usan $40\,\Omega$; las de valores comerciales (la red del montaje, sus tolerancias y las redes de AND y OR con resistores comerciales) usan $39\,\Omega$, el valor comercial más cercano, y su fuente sigue la frecuencia libre del tanque con $40\,\Omega$ ($1005{,}17\,\mathrm{Hz}$). La amplitud medida del tanque libre es de $2{,}476\,\mathrm{V}$; la saturación de $\pm2\,\mathrm{V}$ es la del amplificador; no acota la tensión del tanque. El amplificador satura de forma lineal a tramos, y la curva cúbica es el modelo analítico de la reducción, que lo aproxima (sección~\ref{subsec:c8-rlc-oscilador}).
+\subsubsection{De los pesos al circuito}
 
-ngspice integró durante $3\,\mathrm{s}$ con el método de Gear y condiciones iniciales nulas. Se usó un paso de $1\,\mu\mathrm{s}$ para la frecuencia libre, el umbral del par, el asentamiento y la decodificación de XOR, AND y OR, y de $5\,\mu\mathrm{s}$ para Iris, MNIST-5, los sorteos de tolerancias y la red del montaje. Las decodificaciones de XOR, AND y OR coinciden con ambos pasos. Con $10\,\mu\mathrm{s}$ la decodificación empeora, por eso el paso de $5\,\mu\mathrm{s}$ tiene un margen de un factor dos. El tiempo de asentamiento de un patrón es el último instante en que la fase demodulada, con ventana de dos períodos, difiere en más de $0{,}05\,\mathrm{rad}$ de la fase de los últimos $0{,}1\,\mathrm{s}$ de la simulación. Las cifras de estas simulaciones están en la tabla~\ref{tab:ap-circuito} del apéndice~\ref{ap:experimentos}.
+Cada oscilador libre, oculto o de salida, es un tanque con un inductor de $1\,\mathrm{mH}$, un capacitor de $25\,\mu\mathrm{F}$ y un convertidor de impedancia negativa (NIC). El NIC es un amplificador operacional con tres resistores: la realimentación $R_F$, que va del nodo del tanque a la salida del amplificador, y el divisor $R_A$--$R_B$, que fija su ganancia en $1+R_A/R_B=2$. Con $R_A=R_B=1\,\mathrm{k}\Omega$ y $R_F=40\,\Omega$ resulta $g_1=25\,\mathrm{mS}$. El amplificador satura en $\pm2\,\mathrm{V}$ con ganancia en lazo abierto de $2000$; satura de forma lineal a tramos, y la curva cúbica es el modelo analítico que lo aproxima (sección~\ref{subsec:c8-rlc-oscilador}). Esa saturación es la de la salida del amplificador; la amplitud libre medida del tanque es de $2{,}476\,\mathrm{V}$. Con valores comerciales, $R_F$ es de $39\,\Omega$, el valor más cercano a $40\,\Omega$.
 
-La fuente de las corridas de XOR, AND y OR se fijó en la frecuencia libre medida en la simulación con paso de $5\,\mu\mathrm{s}$ (tabla~\ref{tab:ap-circuito}), en lugar de la nominal.
+Cada peso $K_{ij}$ es un resistor de valor $R_{ij}=R_U/|K_{ij}|$ entre los dos nodos que acopla. Las entradas y la referencia son fuentes sinusoidales ideales a la frecuencia de la red, y el signo del peso se realiza de dos maneras según la rama:
+\begin{itemize}
+  \item Entrada o sesgo con peso negativo: el resistor sale de una fuente con la fase desplazada en $\pi$, la de la entrada ($\theta_i+\pi$) o la de la referencia ($\pi$). Como $-\sin(\phi)=\sin(\phi+\pi)$, ese desplazamiento invierte el signo del acoplamiento sin componentes activos. Una entrada que entra con peso positivo en un oscilador y negativo en el otro usa las dos fuentes, la directa y la desplazada.
+  \item Peso negativo entre la oculta y la salida: ninguno de los dos nodos es una fuente, y el signo se obtiene con inversores de ganancia $-1$, un amplificador operacional con dos resistores de $10\,\mathrm{k}\Omega$. El acoplamiento es simétrico y el inversor es unidireccional, así que hacen falta dos ramas: una de la oculta invertida hacia la salida y otra de la salida invertida hacia la oculta, cada una con $R=R_U/|K|$.
+\end{itemize}
+Un peso positivo entre la oculta y la salida es un único resistor entre los dos tanques.
 
-Como se indicó en la sección~\ref{subsec:c4-xor}, «XOR» designa dos redes. Una es la solución explícita con sesgo, $K_{13}=K_{23}=3$, $K_{14}=K_{24}=1$, $K_{34}=-2$, sesgos $b_3=2$ y $b_4=1$, un resultado teórico (sección~\ref{sec:ap-xor-explicita} del apéndice~\ref{ap:experimentos}). La otra es la red $2/1/1$ con conexión directa entrenada con EP de la semilla $3$ de la configuración de referencia, con $R_U=2620\,\Omega$, que es la red del montaje físico; sus pesos están en la tabla~\ref{tab:c7-ap-pesos}. Las redes de AND y OR son entrenadas con los pesos de la semilla $26$ de las funciones booleanas, la de menor costo final de entrenamiento entre las semillas con exactitud de entrenamiento perfecta.
+\subsubsection{Resistores de las tres redes}
 
-La tabla~\ref{tab:c8-componentes} lista los componentes de los tres circuitos con valores comerciales, y las figuras~\ref{fig:c8-circuito-xor}, \ref{fig:c8-circuito-and} y \ref{fig:c8-circuito-or} muestran cada circuito.
+La tabla~\ref{tab:c8-resistores} da cada resistor de las tres redes, con los nodos que conecta, el peso que realiza y sus valores ideal y comercial. La red de XOR tiene $18$ resistores y cuatro amplificadores (dos NIC y dos inversores). Las de AND y OR tienen $13$ resistores y dos amplificadores, los de los NIC, porque su peso entre la oculta y la salida es positivo.
 
 \begin{table}[t]
   \centering
-  \small
-  \caption{Componentes de los circuitos de XOR (red entrenada con la semilla $3$, red del montaje), AND y OR (redes entrenadas con la semilla $26$), con valores comerciales. La realimentación de $39\,\Omega$ reemplaza a la de $40\,\Omega$ de las corridas con valores ideales. Cada columna da la cantidad de ese componente en el circuito. Las fuentes ideales de inyección no se incluyen.}
-  \label{tab:c8-componentes}
-  \begin{tabular}{@{}llrrrp{4.6cm}@{}}
+  \caption{Resistores de las redes de XOR (semilla $3$, $R_U=2620\,\Omega$), AND y OR (semilla $26$ de las funciones booleanas, $R_U=2784\,\Omega$ y $2432\,\Omega$). Para cada red, $K$ es el peso que realiza el resistor, «ideal» es $R_U/|K|$ y «com.» el valor comercial más cercano, en ohms. En las entradas y los sesgos, un $K$ positivo indica que el resistor sale de la fuente con su fase, y uno negativo, de la fuente desplazada en $\pi$. «Inv.» indica la salida de un inversor. Un guion marca un resistor que la red no tiene.}
+  \label{tab:c8-resistores}
+  \resizebox{\textwidth}{!}{%
+  \begin{tabular}{@{}llrrrrrrrrr@{}}
     \toprule
-    Elemento & Valor comercial & XOR & AND & OR & Función \\
+    & & \multicolumn{3}{c}{XOR} & \multicolumn{3}{c}{AND} & \multicolumn{3}{c}{OR} \\
+    \cmidrule(lr){3-5}\cmidrule(lr){6-8}\cmidrule(lr){9-11}
+    Resistor & Nodos & $K$ & ideal & com. & $K$ & ideal & com. & $K$ & ideal & com. \\
     \midrule
-    Resistor & $39\,\Omega$ & $2$ & $2$ & $2$ & $R_F$, realimentación de cada amplificador \\
-    Resistor & $1\,\mathrm{k}\Omega$ & $5$ & $4$ & $6$ & $R_A$ y $R_B$ (cuatro en cada red); en XOR y OR, también acoplamiento o sesgo \\
-    Resistor & $1{,}1\,\mathrm{k}\Omega$ & $2$ & -- & -- & acoplamiento y sesgo \\
-    Resistor & $1{,}2\,\mathrm{k}\Omega$ & -- & $2$ & -- & acoplamiento \\
-    Resistor & $1{,}6\,\mathrm{k}\Omega$ & -- & -- & $1$ & acoplamiento \\
-    Resistor & $1{,}8\,\mathrm{k}\Omega$ & -- & $1$ & -- & acoplamiento \\
-    Resistor & $2\,\mathrm{k}\Omega$ & $2$ & $1$ & $1$ & acoplamiento; en XOR, las dos ramas inversoras entre oculta y salida \\
-    Resistor & $2{,}7\,\mathrm{k}\Omega$ & -- & -- & $1$ & acoplamiento \\
-    Resistor & $3{,}6\,\mathrm{k}\Omega$ & -- & -- & $1$ & acoplamiento \\
-    Resistor & $3{,}9\,\mathrm{k}\Omega$ & -- & $1$ & -- & acoplamiento \\
-    Resistor & $4{,}3\,\mathrm{k}\Omega$ & $3$ & $1$ & -- & acoplamiento; en XOR, también sesgo \\
-    Resistor & $5{,}6\,\mathrm{k}\Omega$ & -- & -- & $1$ & acoplamiento \\
-    Resistor & $10\,\mathrm{k}\Omega$ & $4$ & -- & -- & dos resistores por inversor \\
-    Resistor & $12\,\mathrm{k}\Omega$ & -- & $1$ & -- & acoplamiento \\
-    Inductor & $1\,\mathrm{mH}$ & $2$ & $2$ & $2$ & inductancia de cada tanque \\
-    Capacitor & $25\,\mu\mathrm{F}$ & $2$ & $2$ & $2$ & capacitancia de cada tanque \\
-    Amplificador operacional & saturante & $4$ & $2$ & $2$ & resistencia negativa de cada tanque; en XOR, también dos inversores \\
+    $R_{F,h}$ & tanque oculto y salida de su NIC & -- & $40$ & $39$ & -- & $40$ & $39$ & -- & $40$ & $39$ \\
+    $R_{A,h}$ & salida del NIC oculto y su entrada inversora & -- & $1000$ & $1000$ & -- & $1000$ & $1000$ & -- & $1000$ & $1000$ \\
+    $R_{B,h}$ & entrada inversora del NIC oculto y tierra & -- & $1000$ & $1000$ & -- & $1000$ & $1000$ & -- & $1000$ & $1000$ \\
+    $R_{F,o}$ & tanque de salida y salida de su NIC & -- & $40$ & $39$ & -- & $40$ & $39$ & -- & $40$ & $39$ \\
+    $R_{A,o}$ & salida del NIC de salida y su entrada inversora & -- & $1000$ & $1000$ & -- & $1000$ & $1000$ & -- & $1000$ & $1000$ \\
+    $R_{B,o}$ & entrada inversora del NIC de salida y tierra & -- & $1000$ & $1000$ & -- & $1000$ & $1000$ & -- & $1000$ & $1000$ \\
+    \midrule
+    $R_{1h}$ & entrada $x_1$ y oculta & $+2{,}605$ & $1006$ & $1000$ & $-2{,}257$ & $1234$ & $1200$ & $-2{,}372$ & $1025$ & $1000$ \\
+    $R_{2h}$ & entrada $x_2$ y oculta & $-2{,}339$ & $1120$ & $1100$ & $-2{,}259$ & $1233$ & $1200$ & $-2{,}533$ & $960$ & $1000$ \\
+    $R_{bh}$ & referencia y oculta (sesgo $b_h$) & $-2{,}299$ & $1140$ & $1100$ & $+0{,}227$ & $12276$ & $12000$ & $-0{,}698$ & $3481$ & $3600$ \\
+    $R_{1o}$ & entrada $x_1$ y salida & $+0{,}601$ & $4359$ & $4300$ & $+1{,}392$ & $2000$ & $2000$ & $+1{,}216$ & $2000$ & $2000$ \\
+    $R_{2o}$ & entrada $x_2$ y salida & $-0{,}600$ & $4369$ & $4300$ & $+1{,}547$ & $1799$ & $1800$ & $+1{,}473$ & $1651$ & $1600$ \\
+    $R_{bo}$ & referencia y salida (sesgo $b_o$) & $-0{,}605$ & $4330$ & $4300$ & $+0{,}663$ & $4198$ & $4300$ & $-0{,}435$ & $5591$ & $5600$ \\
+    \midrule
+    $R_{ho}$ & oculta y salida, directo & -- & -- & -- & $+0{,}723$ & $3853$ & $3900$ & $+0{,}867$ & $2804$ & $2700$ \\
+    $R_{ho}^{a}$ & oculta inv. hacia salida & $-1{,}310$ & $2000$ & $2000$ & -- & -- & -- & -- & -- & -- \\
+    $R_{ho}^{b}$ & salida inv. hacia oculta & $-1{,}310$ & $2000$ & $2000$ & -- & -- & -- & -- & -- & -- \\
+    \midrule
+    $R_{\mathrm{in},h}$ & oculta y entrada del inversor de la oculta & -- & $10000$ & $10000$ & -- & -- & -- & -- & -- & -- \\
+    $R_{\mathrm{fb},h}$ & entrada y salida del inversor de la oculta & -- & $10000$ & $10000$ & -- & -- & -- & -- & -- & -- \\
+    $R_{\mathrm{in},o}$ & salida y entrada del inversor de la salida & -- & $10000$ & $10000$ & -- & -- & -- & -- & -- & -- \\
+    $R_{\mathrm{fb},o}$ & entrada y salida del inversor de la salida & -- & $10000$ & $10000$ & -- & -- & -- & -- & -- & -- \\
     \bottomrule
-  \end{tabular}
+  \end{tabular}}
 \end{table}
+
+\subsubsection{Lectura de las tres redes}
+
+\textbf{XOR.} Los pesos de $x_1$ son positivos y los de $x_2$ negativos, hacia la oculta ($+2{,}605$ y $-2{,}339$) y hacia la salida ($+0{,}601$ y $-0{,}600$). Los resistores de $x_1$ salen de la fuente de $x_1$ con su fase $\theta_1$; los de $x_2$, de la fuente de $x_2$ desplazada, con fase $\theta_2+\pi$. Los dos sesgos son negativos ($b_h=-2{,}299$, $b_o=-0{,}605$), y sus resistores salen de la referencia desplazada, con fase $\pi$. La red usa entonces cuatro fuentes: $x_1$ con su fase, $x_2$ con fase $+\pi$, la referencia con fase $0$, que es la que se usa para medir las fases, y la referencia con fase $\pi$. El peso entre la oculta y la salida, $-1{,}310$, es el único negativo entre osciladores libres; se realiza con las dos ramas de $2\,\mathrm{k}\Omega$, $R_{ho}^{a}$ desde la salida del inversor de la oculta hacia el tanque de salida y $R_{ho}^{b}$ desde la salida del inversor de la salida hacia el tanque oculto. Los dos inversores suman los cuatro resistores de $10\,\mathrm{k}\Omega$.
+
+\textbf{AND.} Los dos pesos hacia la oculta son negativos ($-2{,}257$ y $-2{,}259$) y los dos hacia la salida, positivos ($+1{,}392$ y $+1{,}547$). Cada entrada tiene entonces dos fuentes, una con fase $\theta_i$ hacia la salida y otra con fase $\theta_i+\pi$ hacia la oculta. Los sesgos son positivos ($b_h=+0{,}227$, $b_o=+0{,}663$) y salen de la referencia con fase $0$; el sesgo de la oculta es el peso más chico de la red y da el resistor más grande, de $12\,\mathrm{k}\Omega$. El peso entre la oculta y la salida, $+0{,}723$, es un resistor directo de $3{,}9\,\mathrm{k}\Omega$.
+
+\textbf{OR.} Los pesos de las entradas siguen el patrón de AND: negativos hacia la oculta ($-2{,}372$ y $-2{,}533$), con fuentes desplazadas en $\pi$, y positivos hacia la salida ($+1{,}216$ y $+1{,}473$). Los sesgos son negativos ($b_h=-0{,}698$, $b_o=-0{,}435$) y salen de la referencia con fase $\pi$. El peso entre la oculta y la salida, $+0{,}867$, es un resistor directo de $2{,}7\,\mathrm{k}\Omega$.
+
+La mayor desviación entre el valor comercial y el ideal es de $3{,}5\,\%$ en XOR ($1{,}1\,\mathrm{k}\Omega$ frente a $1140\,\Omega$), de $2{,}8\,\%$ en AND ($1{,}2\,\mathrm{k}\Omega$ frente a $1234\,\Omega$) y de $4{,}2\,\%$ en OR ($1\,\mathrm{k}\Omega$ frente a $960\,\Omega$). La discretización cambia los pesos respecto de los entrenados; su efecto sobre la decodificación está en la sección~\ref{sec:c8-hw-e24}.
 
 \begin{figure}[t]
   \centering
   \framebox[0.9\linewidth][c]{\rule{0pt}{7cm}}
   % Lugar del PNG del circuito de XOR (red entrenada de la semilla 3).
-  \caption{Circuito de la red XOR entrenada con la semilla $3$, la red del montaje, con valores comerciales de resistencia (tabla~\ref{tab:c8-componentes}). Los índices $1$ y $2$ son las entradas, $3$ la oculta y $4$ la salida. Cada tanque tiene un inductor de $1\,\mathrm{mH}$, un capacitor de $25\,\mu\mathrm{F}$ y un amplificador que produce la resistencia negativa. Los dos inversores del acoplamiento entre $3$ y $4$ invierten el signo de esa rama.}
+  \caption{Circuito de la red XOR entrenada con la semilla $3$, la red del montaje, con los resistores comerciales de la tabla~\ref{tab:c8-resistores}. Cada tanque, oculto y de salida, tiene un inductor de $1\,\mathrm{mH}$, un capacitor de $25\,\mu\mathrm{F}$ y un NIC. Los resistores de $x_2$ y de los sesgos salen de fuentes con fase desplazada en $\pi$; los dos inversores realizan el peso negativo entre la oculta y la salida.}
   \label{fig:c8-circuito-xor}
 \end{figure}
 
@@ -136,7 +158,7 @@ La tabla~\ref{tab:c8-componentes} lista los componentes de los tres circuitos co
   \centering
   \framebox[0.9\linewidth][c]{\rule{0pt}{7cm}}
   % Lugar del PNG del circuito de AND.
-  \caption{Circuito de la red AND entrenada con la semilla $26$ de las funciones booleanas, con valores comerciales de resistencia (tabla~\ref{tab:c8-componentes}). Hay un tanque oculto y uno de salida, cada uno con un inductor de $1\,\mathrm{mH}$, un capacitor de $25\,\mu\mathrm{F}$ y un amplificador que produce la resistencia negativa. Las fuentes ideales de inyección de las entradas no se representan.}
+  \caption{Circuito de la red AND entrenada con la semilla $26$ de las funciones booleanas, con los resistores comerciales de la tabla~\ref{tab:c8-resistores}. Cada tanque tiene un inductor de $1\,\mathrm{mH}$, un capacitor de $25\,\mu\mathrm{F}$ y un NIC. Las entradas llegan a la oculta desde fuentes con fase desplazada en $\pi$ y a la salida desde fuentes con su fase; la oculta y la salida se unen con un resistor directo.}
   \label{fig:c8-circuito-and}
 \end{figure}
 
@@ -144,22 +166,18 @@ La tabla~\ref{tab:c8-componentes} lista los componentes de los tres circuitos co
   \centering
   \framebox[0.9\linewidth][c]{\rule{0pt}{7cm}}
   % Lugar del PNG del circuito de OR.
-  \caption{Circuito de la red OR entrenada con la semilla $26$ de las funciones booleanas, con valores comerciales de resistencia (tabla~\ref{tab:c8-componentes}). Hay un tanque oculto y uno de salida, cada uno con un inductor de $1\,\mathrm{mH}$, un capacitor de $25\,\mu\mathrm{F}$ y un amplificador que produce la resistencia negativa. Las fuentes ideales de inyección de las entradas no se representan.}
+  \caption{Circuito de la red OR entrenada con la semilla $26$ de las funciones booleanas, con los resistores comerciales de la tabla~\ref{tab:c8-resistores}. Cada tanque tiene un inductor de $1\,\mathrm{mH}$, un capacitor de $25\,\mu\mathrm{F}$ y un NIC. Las entradas llegan a la oculta desde fuentes con fase desplazada en $\pi$ y a la salida desde fuentes con su fase; los sesgos salen de la referencia con fase $\pi$, y la oculta y la salida se unen con un resistor directo.}
   \label{fig:c8-circuito-or}
 \end{figure}
 
-Con $R_U=2620\,\Omega$ y $R_{ij}=R_U/|K_{ij}|$, los resistores de acoplamiento de la red del montaje valen idealmente $1006\,\Omega$ (entrada $x_1$ con la oculta), $1120\,\Omega$ (entrada $x_2$ con la oculta), $1140\,\Omega$ (sesgo de la oculta), $4359\,\Omega$ y $4369\,\Omega$ (entradas $x_1$ y $x_2$ con la salida), $4330\,\Omega$ (sesgo de la salida) y $2000\,\Omega$ (cada una de las dos ramas inversoras entre la oculta y la salida). Los valores comerciales más cercanos son $1\,\mathrm{k}\Omega$, $1{,}1\,\mathrm{k}\Omega$, $1{,}1\,\mathrm{k}\Omega$, $4{,}3\,\mathrm{k}\Omega$, $4{,}3\,\mathrm{k}\Omega$, $4{,}3\,\mathrm{k}\Omega$ y $2\,\mathrm{k}\Omega$, cada uno un solo resistor; la mayor desviación es la de $1{,}1\,\mathrm{k}\Omega$ frente a $1140\,\Omega$, de $3{,}5\,\%$. Con los $39\,\Omega$ de $R_F$, los $1\,\mathrm{k}\Omega$ de $R_A$ y $R_B$ y los $10\,\mathrm{k}\Omega$ de los inversores, el circuito tiene $18$ resistores. La discretización cambia los pesos respecto de los entrenados, y su efecto sobre la exactitud está en la sección~\ref{sec:resultados-hardware}.
+\subsubsection{Simulación y montaje}
 
-El análisis de tolerancias varió cada resistor en $\pm1\,\%$ y cada capacitor en $\pm5\,\%$, con el horizonte de $3\,\mathrm{s}$ de la simulación nominal. Sus resultados están en la sección~\ref{sec:c8-hw-tolerancias}.
+Los circuitos se dibujaron en el simulador Falstad \cite{falstad} y se simularon en ngspice \cite{ngspice} durante $3\,\mathrm{s}$, con el método de Gear y condiciones iniciales nulas. Se usó un paso de $1\,\mu\mathrm{s}$ para la frecuencia libre, el umbral del par, el asentamiento y la decodificación con valores ideales, y de $5\,\mu\mathrm{s}$ para Iris, MNIST-5, las redes con valores comerciales y los sorteos de tolerancias. Las decodificaciones de XOR, AND y OR coinciden con ambos pasos; con $10\,\mu\mathrm{s}$ la decodificación empeora, y el paso de $5\,\mu\mathrm{s}$ tiene un margen de un factor dos. La fuente se fijó en la frecuencia libre medida con paso de $5\,\mu\mathrm{s}$ en el tanque con $R_F=40\,\Omega$, $1005{,}17\,\mathrm{Hz}$, también en las corridas con $39\,\Omega$. El tiempo de asentamiento de un patrón es el último instante en que la fase demodulada, con ventana de dos períodos, difiere en más de $0{,}05\,\mathrm{rad}$ de la fase de los últimos $0{,}1\,\mathrm{s}$. Las cifras están en la tabla~\ref{tab:ap-circuito} del apéndice~\ref{ap:experimentos}. El análisis de tolerancias varió cada resistor en $\pm1\,\%$ y cada capacitor en $\pm5\,\%$ (sección~\ref{sec:c8-hw-tolerancias}).
 
-Con estos resistores se construyó en el Instituto de Física del Litoral (IFIS) un montaje físico de la red XOR. Cada tanque usa un inductor de $1\,\mathrm{mH}$, un capacitor de $25\,\mu\mathrm{F}$ y un convertidor de impedancia negativa con $R_F=39\,\Omega$ y $R_A=R_B=1\,\mathrm{k}\Omega$; los acoplamientos son los resistores de la tabla~\ref{tab:c8-componentes}. Sobre el montaje se midieron la frecuencia libre de cada oscilador aislado, el umbral de sincronización de un par acoplado, la fase de salida y el tiempo de asentamiento en cada patrón y, sobre todo, la clasificación de cada una de las cuatro entradas; los resultados están en la sección~\ref{sec:c8-hw-montaje}.
-
-Iris no se implementó en un montaje físico.
-
-Iris (red completa de $19$ aristas, con un oscilador oculto y pesos entrenados, con $30$ semillas) y MNIST-5 (red de referencia con $30$ entradas, $20$ ocultos y cinco salidas, sobre $30$ muestras de prueba) también se simularon en ngspice con elementos reales. Sus resultados están en la sección~\ref{sec:resultados-hardware}.
+La red de XOR se construyó con los resistores comerciales de la tabla~\ref{tab:c8-resistores} en el Instituto de Física del Litoral (IFIS). Las mediciones sobre el montaje están en la sección~\ref{sec:c8-hw-montaje}. Iris (red completa de $19$ aristas, con un oscilador oculto y $30$ semillas) y MNIST-5 ($30$ entradas, $20$ ocultos y cinco salidas, sobre $30$ muestras de prueba) se simularon en ngspice con el mismo criterio de signos, sin montaje físico; sus resultados están en la sección~\ref{sec:resultados-hardware}.
 
 % ============================================================
 \subsection{Síntesis}
 % ============================================================
 
-El tanque RLC activo tipo van der Pol admite una reducción de fase cerrada hasta la ecuación de Kuramoto (sección~\ref{subsec:c8-rlc-reduccion}), y cada red entrenada se traslada a un circuito con resistencias $R_{ij}=R_U/|K_{ij}|$ (sección~\ref{subsec:c8-rlc-mapeo}). El acoplamiento débil ($c\approx0{,}13$) se cumple solo en la red entrenada de XOR; en Iris ($0{,}15$ a $0{,}36$) y en la red del montaje ($0{,}39$) se cumple de forma parcial, y en MNIST-5 ($1{,}7$) no. Las simulaciones y las mediciones están en las secciones~\ref{sec:rlc-resultados} y~\ref{sec:resultados-hardware}.
+El tanque RLC activo tipo van der Pol admite una reducción de fase cerrada hasta la ecuación de Kuramoto (sección~\ref{subsec:c8-rlc-reduccion}), y cada red entrenada se traslada a un circuito con resistencias $R_{ij}=R_U/|K_{ij}|$ (sección~\ref{subsec:c8-rlc-mapeo}). El acoplamiento débil ($c\approx0{,}13$) se cumple en la red de XOR, que es la del montaje; en Iris ($0{,}15$ a $0{,}36$) se cumple de forma parcial, y en MNIST-5 ($1{,}7$) no. Las simulaciones y las mediciones están en las secciones~\ref{sec:rlc-resultados} y~\ref{sec:resultados-hardware}.
