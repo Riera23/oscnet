@@ -71,6 +71,14 @@ Reescribí los dos primeros párrafos de la introducción (capítulo 1, `01_intr
 ### 6. Veredicto de cierre
 Decí, con una razón por cada punto, si el libro puede entregarse, si necesita una ronda más de cambios, o si hay un problema que impide entregarlo. Listá lo que falta para cerrarlo, en orden de prioridad.
 
+
+## Pendientes conocidos (no son hallazgos, pero sí condicionan la decisión)
+
+- Las figuras de los circuitos de XOR, AND y OR (sección 3.2.3) son marcadores vacíos: el autor las adjuntará como PNG. No juzgues esas figuras, pero sí si el texto que las presenta se entiende sin ellas.
+- Los resultados de la implementación experimental (mediciones del montaje de XOR en el IFIS) no están. Son el único pendiente de datos y están marcados como `[pendiente: mediciones del montaje de XOR]`.
+
+Con estos dos pendientes, la pregunta del veredicto es: **¿se puede cerrar el documento ahora, dejando esas figuras y mediciones como pendientes declarados, o no?** Respondé eso explícitamente, con las razones.
+
 ## Cómo entregar
 Respondé en la conversación, en español, con estas partes en este orden:
 
