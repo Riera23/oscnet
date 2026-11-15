@@ -170,8 +170,6 @@ Fijados $(\blambda,\boldsymbol\omega)$, se escribe $\mathsf{k}(\beta)=\mathsf{k}
 
 Tres observaciones delimitan el resultado. Primero, la identidad no exige que el equilibrio libre sea estable; en el caso genérico, la relajación tiende a la rama cuando $H$ es definida positiva y la trayectoria inicial cae en su cuenca. Segundo, la rama existe solo si la fuerza de frecuencia puede equilibrarse: como $\lvert\partial_{i}E_{\blambda}\rvert\le K_{\mathrm{tot},i}$, con $K_{\mathrm{tot},i}=\sum_{j}\lvert K_{ij}\rvert+\lvert b_{i}\rvert$, un punto $\btheta^{0}$ con $\nabla_{\btheta}E=\boldsymbol\omega$ requiere $\lvert\omega_{i}\rvert\le K_{\mathrm{tot},i}$ para cada nodo libre (condición necesaria), y fuera de esa región $\mathcal Q$ no está definida. Tercero, cerca de un pliegue $H$ se vuelve casi singular y la simetrización pierde precisión; esto es una observación sobre la forma del cociente, no un resultado demostrado en este trabajo.
 
-
-
 \section{Kuramoto por reducción de fase y promediado}
 \label{sec:ap-promediado}
 % ============================================================
@@ -219,7 +217,6 @@ que es \eqref{eq:gamma-promediada}. Volviendo a $\theta_{i}$ se obtiene
 demostrada.
 
 \emph{Alcance temporal.} Con una dispersión de frecuencias de ancho $O(1)$ la derivación no se aplica (observación~\ref{rem:hipotesis-reduccion}). El error $O(\varepsilon)$ vale en $t=O(1/\varepsilon)$; para leer la red en el equilibrio, basta que el equilibrio de la ecuación promediada sea hiperbólico (sin autovalores de parte real nula; en el caso gradiente, esto es hessiana no singular): entonces persiste una solución de la ecuación completa, a distancia $O(\varepsilon)$ de él, para todo $t$ (periódica, de período $2\pi/\omega$, en la variable lenta).
-
 
 \subsection{Primer armónico}
 
@@ -326,8 +323,6 @@ La construcción explícita de XOR sin sesgo, con $K_{13}=K_{23}=K_{14}=K_{24}=\
 % ============================================================
 
 Con entradas exactamente iguales a $0$ o $\pi$, como en XOR, todo estado con fases múltiplos de $\pi$ anula todos los términos $\sin(\theta_{j}-\theta_{i})$ y los de sesgo $b_{i}\sin\theta_{i}$, y $\btheta_{F}=\mathbf 0$ es estacionario para cualquier valor de los pesos. Lo mismo vale para cada esquina de $\{0,\pi\}^{M_{F}}$. En una esquina, la fuerza de perturbación $\beta\sin(\theta_{k}-y_{k})$ se anula porque el objetivo también es $0$ o $\pi$, y la regla de actualización da una actualización nula aunque la predicción sea errónea. El desplazamiento inicial de referencia de XOR, de $0{,}1\,\mathrm{rad}$ en las ocultas y $-0{,}1\,\mathrm{rad}$ en las salidas, evita partir de una esquina, pero no impide converger a una esquina estable. Por eso el entrenamiento usa réplicas con ruido y selección por costo de entrenamiento (sección~\ref{subsec:c4-semillas}).
-
-Si los pesos de la solución explícita se discretizan, el mínimo del diseño ideal deja de ser degenerado, pero el punto $(0,\pm\pi)$ pasa a ser una silla. Como ejemplo teórico, sea $J=\lvert K_{34}\rvert=b_{3}=1000/510\approx1{,}961$, $b_{4}=1$ y $K_{13}=K_{23}=1000/330$. En los patrones mixtos, la hessiana en $(0,\pi)$ es $\begin{psmallmatrix}3{,}922&-1{,}961\\-1{,}961&0{,}961\end{psmallmatrix}$, con determinante $-0{,}077$ y autovalores $-0{,}016$ y $4{,}898$. El mínimo se desdobla en $\theta_{4}=\pm2{,}745$ rad, es decir $\cos\theta_{4}=-0{,}922$, que cumple $\cos\theta_{4}=1-J^{2}/(2b_{4}^{2})$. Esta fórmula sale de minimizar $-2J\lvert\sin(\theta_4/2)\rvert-b_4\cos\theta_4$ en $\theta_4$. Como depende solo de $J/b_4$, una carga que escale por igual todos los pesos de un nodo no mueve el mínimo.
 
 \paragraph{Márgenes de la solución explícita.} Con entradas en $\{0,\pi\}$, la energía de cada patrón se obtiene de $E=-\sum K_{ij}\cos(\theta_i-\theta_j)-\sum_i b_i\cos\theta_i$ con los pesos de la solución explícita. Con $c=\cos\theta_4$, al minimizar sobre $\theta_3$ (una forma $a\cos\theta_3+b\sin\theta_3$) resultan, en unidades de $\kappa$:
 \begin{align*}
