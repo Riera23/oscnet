@@ -97,7 +97,7 @@ carta local. Lo específico del toro son las hipótesis.
 
 \begin{description}[leftmargin=1.5em]
   \item[(A1)] Compacidad. $(\Scircle)^{M_{F}}$ es compacto, de modo que $E$ y $F_{\beta}$ alcanzan su mínimo global y, por el principio de LaSalle, las relajaciones con $\omega_{i}=0$ convergen al conjunto de puntos críticos para todo $\blambda$ fijo. La existencia local de las ramas $\btheta_{F}^{0}$ y $\btheta_{F}^{\beta}$ no requiere coercividad.
-  \item[(A2)] Definitud y cuenca. $\btheta_{F}^{0}(\blambda_{0})$ es un punto crítico de $E(\cdot;\blambda_{0})$, su hessiana $H(\blambda_{0})$ es definida positiva y la condición inicial $\btheta_{\mathrm{ini}}(\blambda)$ de la relajación libre, que puede ser fija o función de $\blambda$ y es continua en $\blambda_{0}$, pertenece a su cuenca de atracción para $E(\cdot;\blambda_{0})$. En el arranque por hardware (sección~\ref{subsec:c4-salidas}) $\btheta_{\mathrm{ini}}$ es la fase de una suma compleja y es continua donde esa suma no se anula; el caso de suma nula queda excluido. En particular $H(\blambda_{0})$ es invertible, lo que basta para la función implícita. Es un mínimo local estricto; no se supone que sea el mínimo global.
+  \item[(A2)] Definitud y cuenca. $\btheta_{F}^{0}(\blambda_{0})$ es un punto crítico de $E(\cdot;\blambda_{0})$, su hessiana $H(\blambda_{0})$ es definida positiva y la condición inicial $\btheta_{\mathrm{ini}}(\blambda)$ de la relajación libre, que puede ser fija o función de $\blambda$ y es continua en $\blambda_{0}$, pertenece a su cuenca de atracción para $E(\cdot;\blambda_{0})$. En la inicialización de la sección~\ref{subsec:c4-salidas}, $\btheta_{\mathrm{ini}}$ es la fase de la suma compleja de las entradas fijas y del sesgo (en el oscilador de salida, de las aristas directas y su sesgo); es continua donde esa suma no se anula; el caso de suma nula queda excluido. En particular $H(\blambda_{0})$ es invertible, lo que basta para la función implícita. Es un mínimo local estricto; no se supone que sea el mínimo global.
 \end{description}
 
 Como $E$ y $C$ son de clase $C^{\infty}$, (A2) y el teorema de la función implícita aplicado a $\partial F_{\beta}/\partial\btheta_{F}=0$
@@ -128,7 +128,7 @@ Sobre el toro, ninguna función no constante de clase $C^{1}$ tiene un único pu
 \subsection{Frecuencias naturales fijas}
 \label{sec:ap-omega}
 
-Las frecuencias naturales $\boldsymbol\omega=(\omega_{i})$ de los nodos libres se tratan aquí como parámetros fijos: con $\omega_{i}$ no nulas, la dinámica libre es $\dot\btheta=-\nabla_{\btheta}F_{\omega}$, con
+Las frecuencias naturales $\boldsymbol\omega=(\omega_{i})$ de los nodos libres se tratan como parámetros fijos: con $\omega_{i}$ no nulas, la dinámica libre es $\dot\btheta=-\nabla_{\btheta}F_{\omega}$, con
 \begin{equation}
     F_{\omega}(\btheta;\blambda)=E_{\blambda}(\btheta)-\sum_{i}\omega_{i}\theta_{i}.
     \label{eq:ap-F-omega}
@@ -167,12 +167,12 @@ Fijados $(\blambda,\boldsymbol\omega)$, se escribe $\mathsf{k}(\beta)=\mathsf{k}
 
 \emph{Intercambio de derivadas.} Como $\Xi_{\omega}$ es de clase $C^{2}$, $\partial_{\blambda}\partial_{\beta}\Xi_{\omega}=\partial_{\beta}\partial_{\blambda}\Xi_{\omega}$ en $\beta=0$. El lado izquierdo es $\nabla_{\blambda}\mathcal Q(\blambda,\boldsymbol\omega)$ y el derecho es $\mathsf{k}'(0)$. Como $\mathsf{k}(\beta)=\partial_{\blambda}E_{\blambda}(\btheta^{\beta})$ es de clase $C^{3}$ en $\beta$ (por $E_{\blambda}\in C^{4}$ y $\btheta^{\beta}\in C^{3}$), el teorema de Taylor con resto de Lagrange da $\mathsf{k}(\beta)=\mathsf{k}(0)+\mathsf{k}'(0)\beta+\tfrac12\mathsf{k}''(0)\beta^{2}+O(\beta^{3})$, con la constante del resto acotada por el supremo de $\mathsf{k}'''$ sobre un compacto, luego $\mathsf{k}(\beta)-\mathsf{k}(-\beta)=2\mathsf{k}'(0)\beta+O(\beta^{3})$. Dividiendo por $2\beta$ se obtiene \eqref{eq:ap-omega-lambda} con error $O(\beta^{2})$: el término cuadrático se cancela por la simetrización.
 
-\emph{Derivada respecto de $\omega_{i}$.} Como $\partial_{\omega_{i}}\Phi_{\beta}=-\theta_{i}$, se tiene $\partial_{\omega_{i}}\Xi_{\omega}=-\theta_{i}^{\beta}(\blambda,\boldsymbol\omega)$. Por la regularidad $C^{2}$ de $\Xi_{\omega}$, $\partial_{\omega_{i}}\partial_{\beta}\Xi_{\omega}=\partial_{\beta}\partial_{\omega_{i}}\Xi_{\omega}$ en $\beta=0$, es decir $\partial\mathcal Q/\partial\omega_{i}=-\partial_{\beta}\theta_{i}^{\beta}|_{0}$. Aquí $\theta_{i}$ es la coordenada real, sin reducir módulo $2\pi$: la derivada $\partial_{\omega_{i}}\Phi_{\beta}=-\theta_{i}$ depende del levantamiento, y se toma el continuo de la rama. Como $\theta_{i}(\beta)$ es de clase $C^{3}$, $\theta_{i}(-\beta)-\theta_{i}(\beta)=-2\partial_{\beta}\theta_{i}(0)\beta+O(\beta^{3})$, y dividiendo por $2\beta$ se obtiene \eqref{eq:ap-omega-i} con error $O(\beta^{2})$. El signo es el de este cociente: con el orden inverso se obtiene $-\partial\mathcal Q/\partial\omega_{i}$.
+\emph{Derivada respecto de $\omega_{i}$.} Como $\partial_{\omega_{i}}\Phi_{\beta}=-\theta_{i}$, se tiene $\partial_{\omega_{i}}\Xi_{\omega}=-\theta_{i}^{\beta}(\blambda,\boldsymbol\omega)$. Por la regularidad $C^{2}$ de $\Xi_{\omega}$, $\partial_{\omega_{i}}\partial_{\beta}\Xi_{\omega}=\partial_{\beta}\partial_{\omega_{i}}\Xi_{\omega}$ en $\beta=0$, es decir $\partial\mathcal Q/\partial\omega_{i}=-\partial_{\beta}\theta_{i}^{\beta}|_{0}$. La coordenada $\theta_{i}$ es la real, sin reducir módulo $2\pi$: la derivada $\partial_{\omega_{i}}\Phi_{\beta}=-\theta_{i}$ depende del levantamiento, y se toma el continuo de la rama. Como $\theta_{i}(\beta)$ es de clase $C^{3}$, $\theta_{i}(-\beta)-\theta_{i}(\beta)=-2\partial_{\beta}\theta_{i}(0)\beta+O(\beta^{3})$, y dividiendo por $2\beta$ se obtiene \eqref{eq:ap-omega-i} con error $O(\beta^{2})$. El signo es el de este cociente: con el orden inverso se obtiene $-\partial\mathcal Q/\partial\omega_{i}$.
 
 \emph{Comprobación directa.} Derivando $\nabla_{\btheta}E_{\blambda}(\btheta^{0}(\blambda,\boldsymbol\omega))=\boldsymbol\omega$ se obtiene $\partial_{\blambda}\btheta^{0}=-H^{-1}\partial_{\blambda}\nabla_{\btheta}E$, y de $\nabla_{\btheta}\Phi_{\beta}=0$ en $\beta=0$, $\partial_{\beta}\btheta^{\beta}|_{0}=-H^{-1}\nabla_{\btheta}C$. Entonces $\nabla_{\blambda}\mathcal Q=-(\nabla_{\btheta}C)^{\top}H^{-1}\partial_{\blambda}\nabla_{\btheta}E=\mathsf{k}'(0)$, porque $H$ es simétrica.
 \end{proof}
 
-Tres observaciones delimitan el resultado. Primero, la identidad no exige que el equilibrio libre sea estable; en el caso genérico, la relajación tiende a la rama cuando $H$ es definida positiva y la trayectoria inicial cae en su cuenca. Segundo, la rama existe solo si la fuerza de frecuencia puede equilibrarse: como $\lvert\partial_{i}E_{\blambda}\rvert\le K_{\mathrm{tot},i}$, con $K_{\mathrm{tot},i}=\sum_{j}\lvert K_{ij}\rvert+\lvert b_{i}\rvert$, un punto $\btheta^{0}$ con $\nabla_{\btheta}E=\boldsymbol\omega$ requiere $\lvert\omega_{i}\rvert\le K_{\mathrm{tot},i}$ para cada nodo libre (condición necesaria), y fuera de esa región $\mathcal Q$ no está definida. Tercero, cerca de un pliegue $H$ se vuelve casi singular y la simetrización pierde precisión; esto es una observación sobre la forma del cociente, no un resultado demostrado aquí.
+Tres observaciones delimitan el resultado. Primero, la identidad no exige que el equilibrio libre sea estable; en el caso genérico, la relajación tiende a la rama cuando $H$ es definida positiva y la trayectoria inicial cae en su cuenca. Segundo, la rama existe solo si la fuerza de frecuencia puede equilibrarse: como $\lvert\partial_{i}E_{\blambda}\rvert\le K_{\mathrm{tot},i}$, con $K_{\mathrm{tot},i}=\sum_{j}\lvert K_{ij}\rvert+\lvert b_{i}\rvert$, un punto $\btheta^{0}$ con $\nabla_{\btheta}E=\boldsymbol\omega$ requiere $\lvert\omega_{i}\rvert\le K_{\mathrm{tot},i}$ para cada nodo libre (condición necesaria), y fuera de esa región $\mathcal Q$ no está definida. Tercero, cerca de un pliegue $H$ se vuelve casi singular y la simetrización pierde precisión; esto es una observación sobre la forma del cociente, no un resultado demostrado en este trabajo.
 
 La verificación numérica de esta identidad con $\boldsymbol\omega$ fija se informa en la sección~\ref{subsec:c7-identidad-omega} del capítulo~\ref{cap:experimentos}.
 
@@ -195,15 +195,20 @@ Que $Z$ satisface la ecuación adjunta \eqref{eq:adjunta} se deduce de la defini
 \subsection{Promediado}
 
 Se considera la red \eqref{eq:red-completa} con frecuencias
-$\omega_{i}=\omega+\varepsilon\Delta_{i}$, con $\Delta_{i}\coloneqq(\omega_{i}-\omega)/\varepsilon$ la desintonía normalizada, de orden uno, de modo
-que hay una sola fase rápida. Se escribe $\theta_{i}=\omega t+\tilde\theta_{i}$, con $\tilde\theta_{i}$ lenta. De \eqref{eq:fases-acopladas}, que usa el ciclo y la PRC de frecuencia $\omega$ (con $\omega_{i}=\omega+O(\varepsilon)$ el cambio es $O(\varepsilon^{2})$), se obtiene
+$\omega_{i}=\omega+\varepsilon\Delta_{i}$, $\Delta_{i}\coloneqq(\omega_{i}-\omega)/\varepsilon$ de orden uno.
+
+\emph{Sustitución.} En la ecuación de fases acopladas \eqref{eq:fases-acopladas} se escribe $\theta_{i}=\omega t+\tilde\theta_{i}$, con $\tilde\theta_{i}$ lenta.
+
+\emph{Reemplazo de la frecuencia.} Como $\omega_{i}=\omega+O(\varepsilon)$, hay una sola frecuencia rápida, $\omega$, y no se requiere no resonancia. El ciclo y la PRC de frecuencia $\omega$ cambian el segundo miembro, que ya está multiplicado por $\varepsilon$, en $O(\varepsilon^{2})$, y ese cambio queda en el resto. Así se obtiene
 \begin{equation}
     \dot\tilde\theta_{i}=\varepsilon\Delta_{i}+\varepsilon\sum_{j}w_{ij}\,
     \Gamma_{2}(\omega t+\tilde\theta_{i},\,\omega t+\tilde\theta_{j})+O(\varepsilon^{2}),
     \label{eq:ap-lenta}
 \end{equation}
 donde $\Gamma_{2}(\theta_{i},\theta_{j})=Z(\theta_{i})\cdot \Pi(u^{*}(\theta_{i}/\omega),u^{*}(\theta_{j}/\omega))$
-es $2\pi$-periódica en ambos argumentos. El segundo miembro es $O(\varepsilon)$ y
+es $2\pi$-periódica en ambos argumentos.
+
+\emph{Promediado.} El segundo miembro es $O(\varepsilon)$ y
 periódico en $t$ de período $2\pi/\omega$. El teorema de promediado de primer orden
 \cite{sanders2007} afirma que, en intervalos $t=O(1/\varepsilon)$, las soluciones de
 \eqref{eq:ap-lenta} difieren en $O(\varepsilon)$ de las de la ecuación promediada,
@@ -215,7 +220,10 @@ constantes. Con el cambio de variable $\theta=\omega t+\tilde\theta_{i}$ el prom
 \end{equation}
 que es \eqref{eq:gamma-promediada}. Volviendo a $\theta_{i}$ se obtiene
 \eqref{eq:promediado}, con el resto $O(\varepsilon^{2})$ de la ecuación lenta que el promediado de primer orden descarta, y la dependencia exclusiva de la diferencia de fases queda
-demostrada. Aquí hay una sola frecuencia rápida y no se requiere no resonancia. Con una dispersión de frecuencias de ancho $O(1)$ la derivación no se aplica (observación~\ref{rem:hipotesis-reduccion}). El error $O(\varepsilon)$ vale en $t=O(1/\varepsilon)$; para leer la red en el equilibrio, el equilibrio de la ecuación promediada debe ser hiperbólico (hessiana no singular), pues entonces persiste, para todo $t$, una solución de la ecuación completa a distancia $O(\varepsilon)$ (periódica, de período $2\pi/\omega$, en la variable lenta).
+demostrada.
+
+\emph{Alcance temporal.} Con una dispersión de frecuencias de ancho $O(1)$ la derivación no se aplica (observación~\ref{rem:hipotesis-reduccion}). El error $O(\varepsilon)$ vale en $t=O(1/\varepsilon)$; para leer la red en el equilibrio, el equilibrio de la ecuación promediada debe ser hiperbólico (hessiana no singular), pues entonces persiste, para todo $t$, una solución de la ecuación completa a distancia $O(\varepsilon)$ (periódica, de período $2\pi/\omega$, en la variable lenta).
+
 
 \subsection{Primer armónico}
 
@@ -225,7 +233,7 @@ La truncación se apoya en la hipótesis siguiente:
 \begin{description}[leftmargin=1.5em]
   \item[(T)] $\Gamma$ tiene solo primer armónico, es decir $\hat a_{m}=\hat b_{m}=0$ para $m\geq 2$.
 \end{description}
-Una condición suficiente es que $Z$ o $u^{*}$ tenga solo primer armónico (más su valor medio) y que $\Pi(u_{i},u_{j})=\mathsf{p}(u_{i})+\mathbf{B}\,u_{j}$ sea lineal en $u_{j}$, con $\mathbf{B}$ una matriz constante: el término $\mathsf{p}(u_{i})$ no depende de $\Delta\theta$ y solo aporta una constante, y en $\Gamma(\Delta\theta)=\mathrm{cte}+\tfrac{1}{2\pi}\int_{0}^{2\pi}Z(\theta)\cdot\mathbf{B}\,u^{*}((\theta+\Delta\theta)/\omega)\,\dd\theta$ el coeficiente del armónico $m$ es el producto de los coeficientes de Fourier de orden $m$ de $Z$ y de $u^{*}$, de modo que basta que uno de los dos se anule para $m\geq2$. Fuera de (T) la truncación es una aproximación cuyo error depende de los armónicos de $Z$ y $\Pi$, y no se acota aquí.
+Una condición suficiente es que $Z$ o $u^{*}$ tenga solo primer armónico (más su valor medio) y que $\Pi(u_{i},u_{j})=\mathsf{p}(u_{i})+\mathbf{B}\,u_{j}$ sea lineal en $u_{j}$, con $\mathbf{B}$ una matriz constante: el término $\mathsf{p}(u_{i})$ no depende de $\Delta\theta$ y solo aporta una constante, y en $\Gamma(\Delta\theta)=\mathrm{cte}+\tfrac{1}{2\pi}\int_{0}^{2\pi}Z(\theta)\cdot\mathbf{B}\,u^{*}((\theta+\Delta\theta)/\omega)\,\dd\theta$ el coeficiente del armónico $m$ es el producto de los coeficientes de Fourier de orden $m$ de $Z$ y de $u^{*}$, de modo que basta que uno de los dos se anule para $m\geq2$. Fuera de (T) la truncación es una aproximación cuyo error depende de los armónicos de $Z$ y $\Pi$, y no se acota en este trabajo.
 
 Para la forma normal de Stuart--Landau con acoplamiento difusivo, el ciclo y la PRC son exactamente sinusoidales (las isócronas son radiales), y (T) vale sin otra restricción \cite{izhikevich2007}; en una bifurcación de Hopf supercrítica general lo son solo a primer orden en la amplitud, lo que exige además $a\ll 1$.
 
@@ -264,7 +272,7 @@ La amplitud relaja a razón de $2a$ hacia $\sqrt{a}$, y el acoplamiento la despl
     \dot\theta_{i}=\bigl(\omega_{i}+c\sin\alpha\bigr)+\frac{c}{N}\sum_{j}\sin(\theta_{j}-\theta_{i}-\alpha)
     +O(c^{2}/a),
 \end{equation}
-que es \eqref{eq:fase-SL-reducida}. Con $\tilde\omega_{i}=\omega_{i}+c\sin\alpha$ y $K=c$ es el modelo de Sakaguchi--Kuramoto \eqref{eq:sakaguchi-kuramoto}; con $\alpha=0$ se obtiene el modelo de Kuramoto \eqref{eq:kuramoto}. La suma incluye $j=i$: en la ecuación original ese término es nulo, y la constante $c\sin\alpha$ lo compensa; con la suma restringida a $j\neq i$, la constante es $c(1-1/N)\sin\alpha$. Aquí $\tilde\omega_{i}$ es la frecuencia natural efectiva tras absorber el término constante.
+que es \eqref{eq:fase-SL-reducida}. Con $\tilde\omega_{i}=\omega_{i}+c\sin\alpha$ y $K=c$ es el modelo de Sakaguchi--Kuramoto \eqref{eq:sakaguchi-kuramoto}; con $\alpha=0$ se obtiene el modelo de Kuramoto \eqref{eq:kuramoto}. La suma incluye $j=i$: en la ecuación original ese término es nulo, y la constante $c\sin\alpha$ lo compensa; con la suma restringida a $j\neq i$, la constante es $c(1-1/N)\sin\alpha$. La frecuencia natural efectiva $\tilde\omega_{i}$ es la que resulta tras absorber el término constante.
 
 % ============================================================
 \section{Invariancia bajo corrimiento global de fase}
@@ -284,7 +292,7 @@ Cada término depende solo de $\theta_{i}-\theta_{j}$, que no cambia si ambas fa
 
 La invariancia vale también para el campo vectorial $\dot\theta_{i}=-\partial E/\partial\theta_{i}$: si $\btheta(t)$ es solución, también lo es $\btheta(t)+\tau_{0}\mathbf{1}$. Derivando $E_{\mathrm{sb}}(\btheta+\tau_{0}\mathbf{1})=E_{\mathrm{sb}}(\btheta)$ en $\tau_{0}=0$ se obtiene $\nabla E_{\mathrm{sb}}(\btheta)\cdot\mathbf{1}=0$ para todo $\btheta$. Derivando esta identidad respecto de $\theta_{j}$ resulta $(H\mathbf{1})_{j}=0$ en todo punto, con $H$ simétrica; en particular en cualquier equilibrio la hessiana tiene el modo nulo $\mathbf{1}$. Esto es lo que impide la definitud positiva estricta sobre el toro completo y obliga a que los sesgos, o las entradas fijas, rompan la simetría (o a trabajar en el cociente por $\mathrm{U}(1)$).
 
-\paragraph{Compatibilidad con la codificación binaria.} Sea $\mathrm{cod}(0)=0$, $\mathrm{cod}(1)=\pi$ la codificación de un bit. Entonces $\mathrm{cod}(x)+\pi\equiv\mathrm{cod}(1\oplus x)\pmod{2\pi}$, pues $0+\pi=\pi$ y $\pi+\pi\equiv 0$. El corrimiento $\tau_{0}=\pi$ es, módulo $2\pi$, el único distinto de la identidad que preserva el alfabeto $\{0,\pi\}^{n}$ de las entradas, al que envía $x$ en su complemento $\mathbf{1}\oplus x$ (aquí $\oplus$ es la suma módulo $2$). Si $\btheta^{*}(x)$ es un equilibrio para la entrada $x$ en una arquitectura sin sesgo, $\btheta^{*}(x)+\pi\mathbf{1}$, que incluye el desplazamiento de las entradas, es un equilibrio para $\mathbf{1}\oplus x$, con la misma energía.
+\paragraph{Compatibilidad con la codificación binaria.} Sea $\mathrm{cod}(0)=0$, $\mathrm{cod}(1)=\pi$ la codificación de un bit. Entonces $\mathrm{cod}(x)+\pi\equiv\mathrm{cod}(1\oplus x)\pmod{2\pi}$, pues $0+\pi=\pi$ y $\pi+\pi\equiv 0$. El corrimiento $\tau_{0}=\pi$ es, módulo $2\pi$, el único distinto de la identidad que preserva el alfabeto $\{0,\pi\}^{n}$ de las entradas, al que envía $x$ en su complemento $\mathbf{1}\oplus x$ (el símbolo $\oplus$ denota la suma módulo $2$). Si $\btheta^{*}(x)$ es un equilibrio para la entrada $x$ en una arquitectura sin sesgo, $\btheta^{*}(x)+\pi\mathbf{1}$, que incluye el desplazamiento de las entradas, es un equilibrio para $\mathbf{1}\oplus x$, con la misma energía.
 
 \begin{theorem}[Imposibilidad de XOR con lectura autodual bajo la correspondencia de equilibrios]
 \label{teo:imposibilidad}
@@ -329,7 +337,7 @@ Con entradas exactamente iguales a $0$ o $\pi$, como en XOR, todo estado con fas
 \label{ap:ep-continuo}
 % ============================================================
 
-EP en tiempo continuo, según Ernoult y colaboradores \cite{ernoult2020}, acumula la actualización de los pesos mientras la dinámica evoluciona. Aquí se formula para redes de osciladores de fase y se precisa su relación con la versión de dos fases, con $\btheta_{F}$ las fases libres, $\blambda$ los pesos y sesgos, $E$ la energía \eqref{eq:energia-red} y $C$ el costo \eqref{eq:costo-osciladores}. Los resultados de este trabajo no dependen de esta formulación.
+EP en tiempo continuo, según Ernoult y colaboradores \cite{ernoult2020}, acumula la actualización de los pesos mientras la dinámica evoluciona. Se formula para redes de osciladores de fase y se precisa su relación con la versión de dos fases, con $\btheta_{F}$ las fases libres, $\blambda$ los pesos y sesgos, $E$ la energía \eqref{eq:energia-red} y $C$ el costo \eqref{eq:costo-osciladores}. Los resultados de este trabajo no dependen de esta formulación.
 
 % ============================================================
 \subsection{Dinámica de relajación en tiempo continuo}
@@ -488,7 +496,7 @@ porque $2\varrho=\eta/\beta$. Los cocientes $\eta/\beta$ de las configuraciones 
 % ============================================================
 
 El entrenamiento de las simulaciones fue la versión discreta de dos fases con perturbación simétrica. Las relajaciones con $+\beta$ y $-\beta$ partieron del equilibrio libre, y la actualización fue la regla \eqref{eq:regla-simetrica-osc} con $\varrho=\eta/(2\beta)$, igual para los sesgos y promediada sobre las muestras del lote. En
-XOR la relajación partió de un desplazamiento fijo, porque con entradas exactamente en $0$ o $\pi$ el punto $\btheta=\mathbf 0$ es estacionario para cualquier peso (sección~\ref{sec:c6-integracion}); en los demás problemas partió del arranque por hardware (sección~\ref{subsec:c4-salidas}), definido por la regla del circuito y función de $\blambda$. Los horizontes,
+XOR la relajación partió de un desplazamiento fijo, porque con entradas exactamente en $0$ o $\pi$ el punto $\btheta=\mathbf 0$ es estacionario para cualquier peso (sección~\ref{sec:c6-integracion}); en los demás problemas partió de la inicialización de la sección~\ref{subsec:c4-salidas}, que es la fase de la suma compleja de las entradas fijas y del sesgo y depende de $\blambda$. Los horizontes,
 los pasos y la topología por defecto se describen en el capítulo~\ref{cap:implementacion} y en el
 apéndice~\ref{ap:parametros}.
 
@@ -570,7 +578,7 @@ cuyo ciclo límite tiene radio $|\psi_i|=\sqrt{g_{0,i}}$. Con el acoplamiento, l
 \end{equation}
 con $\varphi_{ij}=0$ en el caso resistivo. Con esta escala, $|\psi_i|=\sqrt{g_{0,i}}$ en el ciclo, y $|A_i|=2V_\star$ recupera la amplitud de $V_i$.
 
-Se supone una capacitancia común $C_{0}$ en todos los tanques. Con capacidades distintas, el cociente $\mathcal{S}_i/\mathcal{S}_j\neq1$ entraría en el acoplamiento y $\mu_{ij}\neq\mu_{ji}$; ese caso no se trata aquí. Con la capacitancia común, $\mathcal{S}_i=\mathcal{S}$, $g_{0,i}=g_0=g_1/(2C_0)$ y el factor de escala desaparece de la ecuación; además $\mu_{ij}=\mu_{ji}$ exige $R_{ij}=R_{ji}$ y, con reactancia, $\mathcal{Z}_{ij}=\mathcal{Z}_{ji}$.
+Se supone una capacitancia común $C_{0}$ en todos los tanques. Con capacidades distintas, el cociente $\mathcal{S}_i/\mathcal{S}_j\neq1$ entraría en el acoplamiento y $\mu_{ij}\neq\mu_{ji}$; ese caso no se trata en este trabajo. Con la capacitancia común, $\mathcal{S}_i=\mathcal{S}$, $g_{0,i}=g_0=g_1/(2C_0)$ y el factor de escala desaparece de la ecuación; además $\mu_{ij}=\mu_{ji}$ exige $R_{ij}=R_{ji}$ y, con reactancia, $\mathcal{Z}_{ij}=\mathcal{Z}_{ji}$.
 
 \subsection{Reducción de fase}
 

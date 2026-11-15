@@ -1,8 +1,8 @@
-"""Comparacion EP (red de osciladores 2/1/1 con conexion directa entrada-salida) frente a retropropagacion (perceptron 2/1/1 con la misma conexion directa)
+"""Comparacion EP (red de osciladores 2/4/1 sin conexion directa) frente a retropropagacion (perceptron 2/4/1)
 en los cuatro patrones exactos de XOR, con semillas 0 a 7.
 
 Uso: ~/venvs/ds/bin/python -I comparacion_retropropagacion_xor.py [--paralelo 4]
-EP reusa worker.py (entrenamiento) con la configuracion de E01 (XOR_exactos), n_h=1 e io=True.
+EP reusa worker.py (entrenamiento) con la configuracion de E01 (XOR_exactos) y n_h=4, io=False.
 Salida: experimentos/resultados/COMP_RETROPROPAGACION_XOR/resumen.json
 """
 import argparse
@@ -36,10 +36,10 @@ Y_XOR = np.array([0, 1, 1, 0])
 # Codificacion de fase del oscilador: 0 o pi, como worker.patrones_booleanos.
 X_FASE = np.pi * X_XOR
 
-# ---- EP: configuracion de E01 con patrones exactos, 2/1/1 y con conexion directa ----
+# ---- EP: configuracion de E01 con patrones exactos, 2/4/1 y sin conexion directa ----
 E01 = EXPERIMENTOS["E01_xor"][0]
 EXACTOS = dict(E01, ruido=0.0, n_por_patron=1, exactos=True)
-CFG_EP = dict(EXACTOS, n_h=1, io=True, nombre="ep_2_1_1", experimento=EXP)
+CFG_EP = dict(EXACTOS, n_h=4, io=False, nombre="ep_2_4_1", experimento=EXP)
 EP_EPOCAS = int(CFG_EP["epocas"])
 EP_PASOS_LIBRE = round(CFG_EP["T"] / CFG_EP["paso"])      # 12 / 0.15 = 80
 EP_PASOS_NUDGE = round(CFG_EP["T_nudge"] / CFG_EP["paso"])  # 6 / 0.15 = 40
@@ -67,9 +67,9 @@ def evaluar_ep(seed):
     acc = float((gep.decode(to) == Y_XOR).mean())
     Y = gep.target_phase(Y_XOR, K)
     costo = float(np.mean(np.sum(1 - np.cos(to - Y), axis=1)))
-    # Parametros entrenables: W_ih, b_h, W_ho, b_o y W_io (la conexion directa); W_hh y W_oo quedan en cero.
-    entrenables = sum(pesos[k].size for k in ("W_ih", "b_h", "W_ho", "b_o", "W_io"))
-    fijos_nulos = all(np.all(pesos[k] == 0) for k in ("W_hh", "W_oo") if k in pesos)
+    # Parametros entrenables: W_ih, b_h, W_ho, b_o (W_io, W_hh y W_oo quedan fijos en cero sin io/hh/oo).
+    entrenables = sum(pesos[k].size for k in ("W_ih", "b_h", "W_ho", "b_o"))
+    fijos_nulos = all(np.all(pesos[k] == 0) for k in ("W_io", "W_hh", "W_oo") if k in pesos)
     tiempo = None
     with (carpeta / "resumen.jsonl").open() as f:
         ultimo = json.loads(f.readlines()[-1])
@@ -88,7 +88,7 @@ def evaluar_ep(seed):
     }
 
 
-# ---- Retropropagacion: perceptron 2/1/1 con conexion directa, tanh oculta, sigmoidea de salida, entropia cruzada binaria ----
+# ---- Retropropagacion: perceptron 2/4/1, tanh oculta, sigmoidea de salida, entropia cruzada binaria ----
 def sigmoide(z):
     return 1.0 / (1.0 + np.exp(-z))
 
@@ -100,20 +100,18 @@ def bce(z, y):
 
 def entrenar_perceptron(seed, epocas=2000, tasa=0.5):
     rng = np.random.default_rng(seed)
-    W1 = rng.normal(0.0, 0.5, size=(2, 1))
-    b1 = np.zeros(1)
-    W2 = rng.normal(0.0, 0.5, size=(1, 1))
+    W1 = rng.normal(0.0, 0.5, size=(2, 4))
+    b1 = np.zeros(4)
+    W2 = rng.normal(0.0, 0.5, size=(4, 1))
     b2 = np.zeros(1)
-    Wd = rng.normal(0.0, 0.5, size=(2, 1))   # conexion directa entrada-salida
     X, y = X_XOR, Y_XOR.reshape(-1, 1).astype(float)
     n = len(X)
     for _ in range(epocas):
         H = np.tanh(X @ W1 + b1)
-        z = H @ W2 + X @ Wd + b2
+        z = H @ W2 + b2
         p = sigmoide(z)
         dz = (p - y) / n                      # gradiente de la entropia cruzada media respecto de z
         gW2 = H.T @ dz
-        gWd = X.T @ dz
         gb2 = dz.sum(axis=0)
         dA = (dz @ W2.T) * (1.0 - H ** 2)
         gW1 = X.T @ dA
@@ -121,11 +119,10 @@ def entrenar_perceptron(seed, epocas=2000, tasa=0.5):
         W1 -= tasa * gW1
         b1 -= tasa * gb1
         W2 -= tasa * gW2
-        Wd -= tasa * gWd
         b2 -= tasa * gb2
-    z = np.tanh(X @ W1 + b1) @ W2 + X @ Wd + b2
+    z = np.tanh(X @ W1 + b1) @ W2 + b2
     acc = float(((sigmoide(z) >= 0.5).astype(int).ravel() == Y_XOR).mean())
-    parametros = W1.size + b1.size + W2.size + Wd.size + b2.size
+    parametros = W1.size + b1.size + W2.size + b2.size
     return {
         "semilla": seed,
         "exactitud_entrenamiento": acc,
@@ -165,7 +162,7 @@ def main():
 
     metodos = {
         "retropropagacion_perceptron": {
-            "descripcion": "perceptron 2/1/1 con conexion directa entrada-salida, tanh oculta, sigmoidea de salida, entropia cruzada binaria, "
+            "descripcion": "perceptron 2/4/1, tanh oculta, sigmoidea de salida, entropia cruzada binaria, "
                            "pesos normales de desvio 0,5, sesgos nulos, descenso de gradiente de lote completo, tasa 0,5",
             "entradas": "x en {0,1}^2 (los cuatro patrones de XOR)",
             "semillas": SEMILLAS,
@@ -177,8 +174,8 @@ def main():
             "resultados_por_semilla": filas_bp,
             "exactitud_final": resumen_estadistico([f["exactitud_entrenamiento"] for f in filas_bp]),
         },
-        "EP_oscilador_2_1_1": {
-            "descripcion": "red de osciladores 2/1/1 con conexion directa (io=True), sigma0=0,9, eta=0,6, beta=0,35, "
+        "EP_oscilador_2_4_1": {
+            "descripcion": "red de osciladores 2/4/1 sin conexion directa (io=False), sigma0=0,9, eta=0,6, beta=0,35, "
                            "250 epocas, fase libre T=12 con 80 pasos, fase perturbada T=6 con 40 pasos (+beta y -beta)",
             "entradas": "fases 0 o pi para los cuatro patrones de XOR",
             "semillas": SEMILLAS,
@@ -195,7 +192,7 @@ def main():
     out = {
         "experimento": EXP,
         "tarea": "XOR, cuatro patrones exactos; entrenamiento y prueba sobre los mismos cuatro patrones",
-        "topologia": "2 entradas, 1 oculta, 1 salida, con conexion directa entrada-salida, 7 parametros entrenables",
+        "topologia": "2 entradas, 4 ocultas, 1 salida, sin conexion directa entrada-salida, 17 parametros entrenables",
         "semillas": SEMILLAS,
         "metodos": metodos,
         "notas": [

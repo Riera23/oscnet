@@ -87,7 +87,7 @@ La curva tiene una meseta larga en exactitud $0{,}75$ y costo entre $0{,}58$ y $
 \subsubsection{Comparación con retropropagación}
 \label{subsec:c7-xor-bp}
 
-La comparación con retropropagación se hizo para XOR con la misma topología, dos entradas, una oculta, una salida y conexión directa entrada--salida ($7$ parámetros), con ocho semillas (apéndice~\ref{ap:experimentos}). Un perceptrón entrenado por retropropagación alcanzó exactitud de entrenamiento y de prueba de $1{,}000$ en las ocho semillas. EP, con $250$ épocas, tuvo media $0{,}688$, desvío muestral $0{,}116$, mediana $0{,}750$ y mínimo $0{,}500$; seis de las ocho semillas quedaron en $0{,}750$ y dos en $0{,}500$, y ninguna llegó a exactitud completa. Los presupuestos de épocas no son iguales y los costos finales no son comparables, porque EP reporta un término de fase y la retropropagación una entropía cruzada; tampoco se comparó el costo de cómputo.
+La comparación con retropropagación se hizo para XOR con la misma topología, dos entradas, cuatro ocultas, una salida, sin conexión directa entrada--salida ($17$ parámetros), con ocho semillas (apéndice~\ref{ap:experimentos}). Un perceptrón entrenado por retropropagación alcanzó exactitud de entrenamiento y de prueba de $1{,}000$ en las ocho semillas. EP, con $250$ épocas, tuvo media $0{,}844$, desvío muestral $0{,}129$, mediana $0{,}750$, mínimo $0{,}750$ y máximo $1{,}000$; cinco de las ocho semillas quedaron en $0{,}750$ y tres llegaron a $1{,}000$. Los presupuestos de épocas no son iguales y los costos finales no son comparables, porque EP reporta un término de fase y la retropropagación una entropía cruzada; tampoco se comparó el costo de cómputo.
 
 % ============================================================
 \subsection{Iris}

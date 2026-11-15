@@ -90,7 +90,7 @@ Con paso de $1\,\mu\mathrm{s}$ y con paso de $5\,\mu\mathrm{s}$ coinciden las de
 \section{Comparación con retropropagación}
 \label{sec:ap-bp}
 
-Se comparó EP con un perceptrón multicapa de iguales dimensiones entrenado por retropropagación, en XOR con los cuatro patrones exactos, con entrenamiento y prueba sobre los mismos cuatro patrones. Ambos modelos tienen dos entradas, una oculta y una salida, con conexión directa entre entrada y salida, y $7$ parámetros entrenables (cinco pesos y dos sesgos). Se usaron ocho semillas ($0$ a $7$) en cada método.
+Se comparó EP con un perceptrón multicapa de iguales dimensiones entrenado por retropropagación, en XOR con los cuatro patrones exactos, con entrenamiento y prueba sobre los mismos cuatro patrones. Ambos modelos tienen dos entradas, cuatro ocultas y una salida, sin conexión directa entre entrada y salida, y $17$ parámetros entrenables (doce pesos y cinco sesgos). Se usaron ocho semillas ($0$ a $7$) en cada método.
 
 El perceptrón usó tangente hiperbólica en la capa oculta, salida sigmoidea y entropía cruzada binaria, con entradas cero y uno. Los pesos iniciales se sortearon de una normal de desvío $0{,}5$ y los sesgos fueron nulos. El descenso por gradiente de lote completo tuvo tasa de aprendizaje $0{,}5$ y $2000$ épocas.
 
@@ -105,13 +105,13 @@ La red de osciladores tuvo entradas en fases cero y $\pi$, $\sigma_0=0{,}9$, $25
     \toprule
     Método & Media & Mediana & Desvío & Mínimo & Máximo \\
     \midrule
-    Retropropagación, perceptrón $2/1/1$ & $1{,}000$ & $1{,}000$ & $0{,}000$ & $1{,}000$ & $1{,}000$ \\
-    EP, red $2/1/1$ con conexión directa & $0{,}688$ & $0{,}750$ & $0{,}116$ & $0{,}500$ & $0{,}750$ \\
+    Retropropagación, perceptrón $2/4/1$ & $1{,}000$ & $1{,}000$ & $0{,}000$ & $1{,}000$ & $1{,}000$ \\
+    EP, red $2/4/1$ sin conexión directa & $0{,}844$ & $0{,}750$ & $0{,}129$ & $0{,}750$ & $1{,}000$ \\
     \bottomrule
   \end{tabular}
 \end{table}
 
-El perceptrón resolvió XOR con las ocho semillas. La red de osciladores no llegó a exactitud $1$ con ninguna de ellas; seis semillas alcanzaron $0{,}750$ y dos, $0{,}500$ (tabla~\ref{tab:ap-bp}). Las exactitudes de entrenamiento y de prueba coinciden, porque el conjunto de prueba está formado por los mismos cuatro patrones. La comparación cambia a la vez el método, la codificación de las entradas y el costo, por lo que solo sostiene conclusiones sobre esta tarea y esta topología.
+El perceptrón resolvió XOR con las ocho semillas. La red de osciladores llegó a exactitud $1$ en tres de ellas y dejó las otras cinco en $0{,}750$ (tabla~\ref{tab:ap-bp}). Las exactitudes de entrenamiento y de prueba coinciden, porque el conjunto de prueba está formado por los mismos cuatro patrones. La comparación cambia a la vez el método, la codificación de las entradas y el costo, por lo que solo sostiene conclusiones sobre esta tarea y esta topología.
 
 \section{Solución explícita de XOR}
 \label{sec:ap-xor-explicita}
@@ -154,7 +154,7 @@ Pregunta & Factor que se varía \\
 ¿Resuelve EP los problemas de complejidad creciente? & XOR, Iris, MNIST-5 y MNIST-10 \\
 ¿Son necesarias la oculta y el sesgo en XOR? & Red sin oculta (barrido de los dos pesos de entrada); red sin sesgo (construcción explícita y muestreo de pesos; ninguno de los dos aísla el efecto del sesgo) \\
 ¿Cómo escala la dificultad con el número de clases? & MNIST-5 frente a MNIST-10, entrenados por separado \\
-¿Cómo se compara EP con la retropropagación? & Perceptrón $2/1/1$ por retropropagación y red de osciladores $2/1/1$ por EP en XOR, de iguales dimensiones, con conexión directa y $7$ parámetros \\
+¿Cómo se compara EP con la retropropagación? & Perceptrón $2/4/1$ por retropropagación y red de osciladores $2/4/1$ por EP en XOR, de iguales dimensiones, sin conexión directa y $17$ parámetros \\
 ¿Tolera la red imperfecciones físicas? & Desajuste de frecuencia natural, error de fase en la codificación, amortiguación y ruido de fase, sobre la solución explícita de XOR \\
 ¿Qué funciones lógicas puede representar? & Las $16$ funciones booleanas de dos entradas con ruido de codificación \\
 ¿Sirve un sustrato pasivo? & Acoplamiento y sesgo no negativos en XOR e Iris \\
