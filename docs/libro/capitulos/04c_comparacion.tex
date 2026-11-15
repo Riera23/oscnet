@@ -2,7 +2,28 @@
 %  CAPÍTULO 4 — RESULTADOS Y DISCUSIONES — COMPARACIÓN SIMULACIÓN Y HARDWARE
 % ============================================================
 
-El modelo de fase pura y el circuito RLC completo, simulado en ngspice, se contrastaron sobre la red de Iris de la configuración de referencia: $30$ semillas, de $0$ a $29$, y paso de $5\,\mathrm{\mu s}$ en el circuito (sección~\ref{sec:c8-hw-iris}). Las redes de XOR, AND y OR y la de MNIST-5 también se simularon en circuito, con el mismo criterio de acuerdo con el modelo (secciones~\ref{sec:c8-hw-xor}, \ref{sec:c8-hw-bool} y \ref{sec:c8-hw-mnist}), y la solución explícita de XOR con resistores de valores comerciales, que es la red del montaje, tiene su corrida nominal en la sección~\ref{sec:c8-hw-e24}. La comparación con las mediciones del montaje físico de la red XOR se incorpora al cierre: \textbf{[pendiente: mediciones del montaje de XOR]}.
+El modelo de fase pura y el circuito RLC completo, simulado en ngspice, se contrastaron sobre la red de Iris de la configuración de referencia: $30$ semillas, de $0$ a $29$, y paso de $5\,\mathrm{\mu s}$ en el circuito (sección~\ref{sec:c8-hw-iris}). Las redes de XOR, AND y OR y la de MNIST-5 también se simularon en circuito, con el mismo criterio de acuerdo con el modelo (secciones~\ref{sec:c8-hw-xor}, \ref{sec:c8-hw-bool} y \ref{sec:c8-hw-mnist}), y la solución explícita de XOR con resistores de valores comerciales, que es la red del montaje, tiene su corrida nominal en la sección~\ref{sec:c8-hw-e24}. Las mediciones del montaje físico de la red XOR se comparan con esa corrida en la tabla~\ref{tab:c8-comparacion-montaje}.
+
+\begin{table}[t]
+\centering
+\caption{Montaje físico de la red XOR frente a la simulación de circuito de la misma red: frecuencia libre de un tanque aislado, umbral de enganche del par acoplado, fase de salida de los patrones mixtos y patrones bien clasificados.}
+\label{tab:c8-comparacion-montaje}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lcc}
+\toprule
+Magnitud & Simulación de circuito & Montaje \\
+\midrule
+Frecuencia libre (Hz) & $1005{,}51$ & \textbf{[dato: frecuencia libre media medida, Hz]} \\
+Umbral del par, desintonía $0{,}5\,\%$ ($\Omega$) & $1263{,}6$ (predicho) & \textbf{[dato: umbral medido 0,5 \%, ohm]} \\
+Umbral del par, desintonía $1\,\%$ ($\Omega$) & $631{,}8$ (predicho) & \textbf{[dato: umbral medido 1 \%, ohm]} \\
+Fase de salida, patrón $(1,0)$ (rad) & $-2{,}119$ & \textbf{[dato: fase de salida patrón (1,0), rad]} \\
+Fase de salida, patrón $(0,1)$ (rad) & $-2{,}120$ & \textbf{[dato: fase de salida patrón (0,1), rad]} \\
+Patrones bien clasificados & $4$ de $4$ & \textbf{[dato: patrones bien clasificados, de 4]} \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+La tabla~\ref{tab:c8-comparacion-montaje} compara el montaje con la simulación de circuito. La frecuencia libre medida difiere de la simulada en \textbf{[dato: diferencia de frecuencia libre montaje-simulación, \%]}. Los umbrales de enganche medidos difieren de los predichos por la ecuación~\eqref{eq:c8-rlc-kc} en \textbf{[dato: diferencia de umbral 0,5 \%, \%]} y \textbf{[dato: diferencia de umbral 1 \%, \%]}. En los patrones mixtos, la simulación de circuito se aparta $0{,}6$ rad del equilibrio del modelo de fase; la fase medida se aparta de la simulada en \textbf{[dato: diferencia de fase de salida montaje-simulación, rad]}. El montaje clasificó bien \textbf{[dato: patrones bien clasificados, de 4]} de los cuatro patrones, frente a cuatro de cuatro en la simulación.
 
 \begin{table}[t]
 \centering
