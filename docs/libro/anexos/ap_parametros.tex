@@ -1,12 +1,12 @@
 Los parámetros con que se corrió cada experimento del capítulo~\ref{cap:experimentos} (datos y particiones, hiperparámetros de EP, semillas y configuración de las búsquedas) se fijaron como sigue. Las redes se definen en la sección~\ref{cap:metodologia} y el algoritmo de entrenamiento en la sección~\ref{cap:entrenamiento}. Los parámetros de la comparación con retropropagación están en la sección~\ref{sec:ap-bp} del apéndice~\ref{ap:experimentos}.
 
-\paragraph{Integración temporal.} En XOR, el entrenamiento integró las relajaciones con Runge--Kutta de orden cuatro (RK4) de paso fijo, $\Delta t=0{,}15$, y arranque por software, con fases iniciales de $0{,}1\,\mathrm{rad}$ en las ocultas y de $-0{,}1\,\mathrm{rad}$ en las salidas. En Iris y MNIST, el integrador también es RK4, con arranque por hardware (la fase de cada oscilador oculto o de salida es la de la suma compleja de sus entradas) y paso adaptativo, descrito a continuación. Los estudios de XOR con los cuatro patrones exactos usaron RK45 con las tolerancias de la tabla~\ref{tab:c7-ap-xor}.
+\paragraph{Integración temporal.} En XOR, el entrenamiento integró las relajaciones con Runge--Kutta de orden cuatro (RK4) de paso fijo, $\Delta t=0{,}15$, con fases iniciales de $0{,}1\,\mathrm{rad}$ en las ocultas y de $-0{,}1\,\mathrm{rad}$ en las salidas. En Iris y MNIST, el integrador también es RK4, con inicialización por suma compleja (cada oscilador oculto o de salida parte de la fase de la suma compleja de sus entradas fijas y de su sesgo) y paso adaptativo, descrito a continuación. Los estudios de XOR con los cuatro patrones exactos usaron RK45 con las tolerancias de la tabla~\ref{tab:c7-ap-xor}.
 
 \paragraph{Paso adaptativo de entrenamiento (Iris y MNIST).} Al comienzo de cada época se toma una submuestra aleatoria de $\min(200,\,N_{\mathrm{tr}})$ casos del conjunto de entrenamiento, con una semilla igual a $1000$ veces la semilla de la corrida más el número de época $e$. El paso de la época es
 \[
   \Delta t=\min\!\Bigl(\frac{20}{150},\;\frac{2}{\rho_{\mathrm{tot}}+\beta\,W_{\max}}\Bigr),
 \]
-donde $\rho_{\mathrm{tot}}$ es el mayor módulo de autovalor de la jacobiana del estado libre, evaluado sobre la submuestra tras $60$ unidades de tiempo de fase libre, y $W_{\max}$ es el mayor peso de la regla de EP en el lote. Con pesos uniformes o con el peso unitario de la clase correcta, $W_{\max}=1$. En las demás épocas, el paso lo fija el término de rigidez (la leyenda de la tabla~\ref{tab:c7-ap-ep} da la fracción de épocas en que rige la cota).
+donde $\rho_{\mathrm{tot}}$ es el mayor módulo de autovalor de la jacobiana del estado libre, evaluado sobre la submuestra tras $60$ unidades de tiempo de fase libre, y $W_{\max}$ es el mayor peso de la regla de EP en el lote. Con pesos uniformes o con el peso unitario de la clase correcta, $W_{\max}=1$. La cota $20/150$ rige cuando la rigidez es baja, y en las demás épocas el paso lo fija el término de rigidez. La leyenda de la tabla~\ref{tab:c7-ap-ep} da la fracción de épocas en que rige la cota.
 
 \paragraph{Actualización de EP.} La actualización es la de las ecuaciones~\eqref{eq:c6-regla-K} y~\eqref{eq:c6-regla-b}, con $\varrho=\eta/(2\beta)$.
 
@@ -14,6 +14,8 @@ donde $\rho_{\mathrm{tot}}$ es el mayor módulo de autovalor de la jacobiana del
 
 \section{Datos y particiones}
 \label{sec:c7-ap-datos}
+
+La tabla~\ref{tab:c7-ap-datos} fija, para cada experimento, el preprocesamiento de los datos y el tamaño y la semilla de la partición.
 
 \begin{table}[ht]
   \centering
@@ -25,7 +27,7 @@ donde $\rho_{\mathrm{tot}}$ es el mayor módulo de autovalor de la jacobiana del
     Experimento & Entr./prueba & Preprocesamiento & Semilla de partición \\
     \midrule
     XOR, configuración de referencia & $60/20$ & $20$ réplicas de cada patrón, con ruido gaussiano de desvío $0{,}12\,\mathrm{rad}$ sumado a cada fase de entrada ($80$ muestras); fases cero y $\pi$ & $0$; prueba $25\,\%$ \\
-    Iris \cite{fisher1936} & $112/38$ & normalización mínimo--máximo por variable sobre las $150$ muestras (con normalización solo de entrenamiento, la exactitud media de prueba difiere en $-0{,}011$, con intervalo t pareado de $95\,\%$ de $-0{,}030$ a $0{,}009$; sección~\ref{subsec:c4-entradas}); $\theta=\pi\tilde{x}$ & semilla de la corrida; prueba de $38$ muestras \\
+    Iris \cite{fisher1936} & $112/38$ & normalización mínimo--máximo por variable sobre las $150$ muestras (la alternativa con normalización solo de entrenamiento está en la sección~\ref{sec:ap-iris-norm} del apéndice~\ref{ap:experimentos}); $\theta=\pi\tilde{x}$ & semilla de la corrida; prueba de $38$ muestras \\
     MNIST-5 \cite{lecun1998} & $1200/300$ & $300$ imágenes por clase de los dígitos cero a cuatro, sorteadas del conjunto de $70\,000$ y barajadas; PCA con blanqueo ajustada en entrenamiento ($30$ componentes); percentiles $2$ y $98$ de entrenamiento; $\theta=\pi\tilde{x}$ & semilla de la corrida; prueba $20\,\%$ \\
     MNIST-10 & $2400/600$ & $300$ imágenes por clase de los dígitos cero a nueve, con el mismo preprocesamiento que MNIST-5 ($30$ componentes, blanqueo, percentiles $2$ y $98$); $\theta=\pi\tilde{x}$ & semilla de la corrida; prueba $20\,\%$ \\
     Iris, acoplamiento no negativo & $112/38$ & igual que Iris, con partición por semilla & semilla de la corrida, de $0$ a $19$ \\
@@ -59,6 +61,8 @@ Las redes planas de MNIST tienen conexión directa entre entradas y salidas; la 
 
 \section{Parámetros de XOR con los cuatro patrones exactos}
 \label{sec:c7-ap-xor-exacto}
+
+La tabla~\ref{tab:c7-ap-xor} reúne los parámetros de los estudios de márgenes de energía, muestreo de pesos, alcanzabilidad, relajación monótona y red sin unidad oculta, hechos sobre los cuatro patrones exactos.
 
 \begin{table}[ht]
   \centering
@@ -116,26 +120,28 @@ La búsqueda de arquitectura se hizo con MOEA/D sobre el problema de Iris, con c
     Épocas por pliegue & $100$ \\
     $\eta$, $\beta$ & $1{,}5$, $0{,}4$ \\
     $T$ libre / perturbada & $60$ / $30$ \\
-    Arranque y escala inicial & por hardware; $\sigma_0=0{,}7$ \\
+    Inicialización y escala inicial & por suma compleja; $\sigma_0=0{,}7$ \\
     Paso & adaptativo, con cota $20/150$ \\
     Semillas de la búsqueda & $0$, $1$ y $2$, tres búsquedas independientes \\
     \multicolumn{2}{@{}l}{\emph{Reevaluación del frente}} \\
     Semillas, épocas & $20$ ($0$ a $19$), $200$; sensibilidad a $300$ épocas en dos candidatos \\
-    Configuración & la de Iris: partición por semilla, prueba de $38$ muestras, arranque por hardware y paso adaptativo \\
+    Configuración & la de Iris: partición por semilla, prueba de $38$ muestras, inicialización por suma compleja y paso adaptativo \\
     \bottomrule
   \end{tabular}
 \end{table}
 
 La codificación usa un genotipo continuo $\mathbf{q}\in[0,1]^{78}$, y la decisión binaria $\mathbf{z}$ se obtiene umbralizando cada componente de $\mathbf{q}$ en $0{,}5$. Las primeras nueve componentes indican qué osciladores ocultos están activos, y las restantes $69$ indican qué aristas están presentes: $12$ entre las entradas y la primera capa, $18$ entre capas consecutivas, $27$ entre las capas y las salidas (solo cuenta la última capa activa) y $12$ entre entradas y salidas. La reparación y los operadores están descritos en la sección~\ref{sec:c4-moead}.
 
-Cada arquitectura se entrenó por EP en cada pliegue. Los pesos del pliegue $k$ se sortearon con la semilla $k$ y se enmascararon con la arquitectura. El entrenamiento usó el conjunto de entrenamiento completo y un paso $\min\bigl(20/150,\,2/(\rho_{\mathrm{tot}}+\beta)\bigr)$, donde $\rho_{\mathrm{tot}}$ es el mayor módulo de autovalor de la jacobiana en el estado libre tras $60$ unidades de tiempo. A diferencia del paso descrito al inicio de este apéndice, aquí $\rho_{\mathrm{tot}}$ se calculó sobre el lote completo, sin submuestra, y $W_{\max}=1$. La clase predicha es la salida de mayor coseno en la relajación libre. La prueba de Iris no intervino en la búsqueda, salvo por la normalización descrita en la sección~\ref{subsec:c4-entradas}.
+Cada arquitectura se entrenó por EP en cada pliegue. Los pesos del pliegue $k$ se sortearon con la semilla $k$ y se enmascararon con la arquitectura. El entrenamiento usó el conjunto de entrenamiento completo y un paso $\min\bigl(20/150,\,2/(\rho_{\mathrm{tot}}+\beta)\bigr)$, donde $\rho_{\mathrm{tot}}$ es el mayor módulo de autovalor de la jacobiana en el estado libre tras $60$ unidades de tiempo. A diferencia del paso descrito al inicio de este apéndice, donde $\rho_{\mathrm{tot}}$ se calculó sobre el lote completo, sin submuestra, y $W_{\max}=1$. La clase predicha es la salida de mayor coseno en la relajación libre. La prueba de Iris no intervino en la búsqueda, salvo por la normalización descrita en la sección~\ref{subsec:c4-entradas}.
 
-Se usó la descomposición de Tchebycheff, $g^{\mathrm{tch}}(\mathfrak{a}\mid\mathbf{w}^{k},\mathbf{p}^{\ast})=\max_m w^{k}_{m}\,\lvert \mathcal{O}_m(\mathfrak{a})-p^{\ast}_m\rvert$, con pesos $\mathbf{w}^{k}=(i/8,\,j/8,\,(8-i-j)/8)$ para $i,j\ge0$ e $i+j\le8$. Las componentes nulas de $\mathbf{w}^{k}$ se reemplazaron por $10^{-6}$, y el punto ideal $\mathbf{p}^{\ast}$ es el mínimo de cada objetivo observado hasta el momento. El mutante es $\mathbf{v}=\mathbf{q}_{r_1}+F_{\mathrm{DE}}\,(\mathbf{q}_{r_2}-\mathbf{q}_{r_3})$, con $r_1$, $r_2$ y $r_3$ índices distintos, y con $\mathrm{CR}=1{,}0$ el hijo toma todas las componentes del mutante. El archivo de soluciones no dominadas no admite duplicados. El hipervolumen con referencia $\mathcal{O}^{\mathrm{ref}}=(1,1,1)$ sigue la convergencia y no guía la búsqueda.
+La descomposición de Tchebycheff (sección~\ref{sec:c6-descomposicion}) usó la rejilla de $D_s=8$ divisiones, con pesos $\mathbf{w}^{k}=(i/8,\,j/8,\,(8-i-j)/8)$ para $i,j\ge0$ e $i+j\le8$. Con $\mathrm{CR}=1{,}0$ el hijo toma todas las componentes del mutante diferencial. El archivo de soluciones no dominadas no admite duplicados, y el hipervolumen con referencia $\mathcal{O}^{\mathrm{ref}}=(1,1,1)$ sigue la convergencia y no guía la búsqueda.
 
 La búsqueda de la semilla $0$ terminó con un frente de $11$ arquitecturas no dominadas, y cada una se reentrenó con $20$ semillas con la configuración de Iris. Las búsquedas con semillas $1$ y $2$ terminaron con frentes de $10$ y $9$ arquitecturas; de ellas se reentrenaron los candidatos de la tabla~\ref{tab:c7-candidatos} del capítulo~\ref{cap:experimentos}.
 
 \section{Desajustes, amortiguación y capacidad booleana}
 \label{sec:c7-ap-robustez}
+
+Las tablas~\ref{tab:c7-ap-robustez} y~\ref{tab:c7-ap-otros} dan los parámetros de los estudios de robustez de la solución explícita de XOR, de las funciones booleanas y del acoplamiento no negativo.
 
 \begin{table}[ht]
   \centering
@@ -148,7 +154,7 @@ La búsqueda de la semilla $0$ terminó con un frente de $11$ arquitecturas no d
     \midrule
     Desajuste de frecuencia & deriva $\omega_{\mathrm{c}}$ común a $\omega_3$ y $\omega_4$, sumada a la dinámica libre; $\Delta t=0{,}02$, $t\in[0,60]$; grilla de $31$ valores de $\omega_{\mathrm{c}}\in[0,3]$ con $\kappa=1$; frontera de éxito por bisección (paso grueso $0{,}1$, $\mathrm{tol}=10^{-3}$) para $\kappa\in\{0{,}25;0{,}5;0{,}75;1;1{,}5;2;3\}$; criterio: exactitud perfecta en los cuatro patrones \\
     Desajuste de fase de entrada & $\theta_i=\vartheta(x_i)+\delta_i$, con $\vartheta(x_i)$ la fase ideal de la entrada y $\delta_i$ uniforme en $[-\delta_{\max},\delta_{\max}]$, independiente por entrada, patrón y repetición; $13$ valores de $\delta_{\max}$ entre cero y $\pi/2\,\mathrm{rad}$; $60$ repeticiones de los cuatro patrones por valor ($240$ relajaciones); semilla $7$; $\kappa=1$; criterio de tolerancia: exactitud $\geq0{,}99$ \\
-    Segundo orden con amortiguación & $m=1$, velocidad inicial nula, $\Delta t=0{,}01$, $t\in[0,40]$; trayectorias con $\gamma\in\{0{,}3;1;2;6\}$ (unidad de tiempo inversa); tiempo de asentamiento con banda de $0{,}05\,\mathrm{rad}$ respecto del valor en $t=40$, $25$ valores de $\gamma$ entre $0{,}2$ y $8$ \\
+    Segundo orden con amortiguación & $m=1$, velocidad inicial nula, $\Delta t=0{,}01$, $t\in[0,40]$; trayectorias con $\gamma\in\{0{,}3;1;2;6\}$ (unidad de tiempo inversa); barrido de $25$ valores de $\gamma$ entre $0{,}2$ y $8$ con paso $0{,}325$, con decodificación de los cuatro patrones \\
     Ruido de fase con amortiguación & incremento gaussiano $\sigma\sqrt{\Delta t}$ sobre las fases en cada paso, $\sigma=0{,}15\,\mathrm{rad}/\sqrt{\text{unidad de tiempo}}$; $\gamma\in\{0{,}3;1;3;8\}$; $80$ repeticiones de cada patrón ($320$ por $\gamma$); semilla $3$ \\
     \bottomrule
   \end{tabular}
@@ -164,7 +170,7 @@ La búsqueda de la semilla $0$ terminó con un frente de $11$ arquitecturas no d
     Estudio & Parámetros \\
     \midrule
     Funciones booleanas & las $16$ tablas de verdad de dos entradas; con los hiperparámetros de XOR de la tabla~\ref{tab:c7-ap-ep} (red $2/1/1$ con sesgo y conexión directa, $20$ réplicas ruidosas por patrón, partición $60/20$); $30$ semillas ($0$ a $29$) por función \\
-    Acoplamiento no negativo, Iris & red $4/1/3$ con $K=3$ y conexión directa; partición por semilla, con $38$ muestras de prueba; arranque por hardware; paso adaptativo; $\sigma_0=0{,}7$; $200$ épocas, $\eta=1{,}5$, $\beta=0{,}4$; relajación libre de $T=60$ y perturbada de $T=30$; proyección $K_{ij}\geq0$ y $b_i\geq0$ tras cada época; $20$ semillas ($0$ a $19$) \\
+    Acoplamiento no negativo, Iris & red $4/1/3$ con tres clases de salida y conexión directa; partición por semilla, con $38$ muestras de prueba; inicialización por suma compleja; paso adaptativo; $\sigma_0=0{,}7$; $200$ épocas, $\eta=1{,}5$, $\beta=0{,}4$; relajación libre de $T=60$ y perturbada de $T=30$; proyección $K_{ij}\geq0$ y $b_i\geq0$ tras cada época; $20$ semillas ($0$ a $19$) \\
     Acoplamiento no negativo, XOR & hiperparámetros de XOR de la tabla~\ref{tab:c7-ap-ep}; cuatro patrones exactos y réplicas con ruido de la configuración de referencia; $20$ semillas ($0$ a $19$) \\
     \bottomrule
   \end{tabular}
@@ -177,7 +183,7 @@ Las simulaciones de circuito usaron tanques con $C_0=25\,\mu\mathrm{F}$ y $L_i=1
 
 \begin{table}[ht]
   \centering
-  \caption{Resistencia unitaria $R_U$ y tasa $\mu=1/(2C_0R_U)$, con $C_0=25\,\mu\mathrm{F}$, de cada red simulada en circuito. «XOR, red entrenada» es la de la semilla $3$ de la configuración de referencia. La solución explícita de XOR se simuló con resistores de la serie E24 y con tolerancias, y es la red del montaje físico.}
+  \caption{Resistencia unitaria $R_U$ y tasa $\mu=1/(2C_0R_U)$, con $C_0=25\,\mu\mathrm{F}$, de cada red simulada en circuito. «XOR, red entrenada» es la de la semilla $3$ de la configuración de referencia. La solución explícita de XOR se simuló con valores comerciales de resistencia y con tolerancias, y es la red del montaje físico.}
   \label{tab:c7-ap-ru}
   \small
   \begin{tabular}{@{}p{7.2cm}rr@{}}
@@ -194,4 +200,4 @@ Las simulaciones de circuito usaron tanques con $C_0=25\,\mu\mathrm{F}$ y $L_i=1
   \end{tabular}
 \end{table}
 
-Con estos valores, $\mu$ queda entre $7$ y $28\,\mathrm{s}^{-1}$ (sección~\ref{subsec:c8-rlc-mapeo}).
+Con estos valores, $\mu$ queda entre $7$ y $28\,\mathrm{s}^{-1}$ (sección~\ref{subsec:c8-rlc-mapeo}). En la solución explícita de XOR, con $g_0=500\,\mathrm{s^{-1}}$, el cociente $\sum_j\mu_{ij}/g_0$ vale $0{,}40$ en el nodo $3$ y $0{,}20$ en el nodo $4$, y $0{,}39$ y $0{,}19$ con valores comerciales de resistencia y $R_F=39\,\Omega$ ($g_0=513\,\mathrm{s^{-1}}$). Los demás cocientes están en la sección~\ref{subsec:c8-rlc-mapeo}.

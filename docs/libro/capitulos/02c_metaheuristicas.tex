@@ -12,19 +12,17 @@ El nivel externo tiene varios objetivos en conflicto. El error de clasificación
 \subsection{Representación y evaluación}
 \label{sec:c6-codificacion}
 
-Cada arquitectura se representa con un \emph{genotipo} $\mathbf{q}\in[0,1]^{d}$ de longitud fija $d$. Un umbral de $0{,}5$ aplicado a cada componente de $\mathbf{q}$ da el vector binario de decisión $\mathbf{z}$, que indica qué aristas y osciladores ocultos están presentes; los osciladores ocultos se agrupan en capas ordenadas desde la primera. Los genotipos que no corresponden a una red factible se reparan antes de evaluarse (subsección~\ref{sec:c6-factibilidad}). El error usado en la búsqueda es el error medio de validación cruzada con cuatro pliegues estratificados sobre el conjunto de entrenamiento, y la exactitud de cada arquitectura seleccionada se mide aparte, con datos que no intervinieron en la búsqueda. Los valores concretos están en el apéndice~\ref{ap:parametros}, sección~\ref{ap:parametros-moead}.
+Cada arquitectura se representa con un \emph{genotipo} $\mathbf{q}\in[0,1]^{d}$ de longitud fija $d$. Un umbral de $0{,}5$ aplicado a cada componente de $\mathbf{q}$ da el vector binario de decisión $\mathbf{z}$, que indica qué aristas y osciladores ocultos están presentes; los osciladores ocultos se agrupan en capas ordenadas desde la primera. Los genotipos que no corresponden a una red factible se reparan antes de evaluarse (sección~\ref{sec:c6-factibilidad}). El error usado en la búsqueda es el error medio de validación cruzada con cuatro pliegues estratificados sobre el conjunto de entrenamiento, y la exactitud de cada arquitectura seleccionada se mide aparte, con datos que no intervinieron en la búsqueda. Los valores concretos están en el apéndice~\ref{ap:parametros}, sección~\ref{ap:parametros-moead}.
 
 \subsection{Factibilidad y reparación}
 \label{sec:c6-factibilidad}
 
 Un genotipo arbitrario puede no corresponder a una red factible. Antes de evaluarse, el genotipo se decodifica y se repara. La reparación elimina los elementos que no pueden formar parte de una trayectoria de entrada a salida y asegura que cada salida sea alcanzable desde alguna entrada. La reparación consta de cuatro pasos: (i) se conservan solo las capas contiguas desde la primera, y las posteriores a una capa vacía se desactivan; (ii) se desactivan los osciladores ocultos sin entrada o sin salida, repitiendo el proceso hasta que no quede ninguno; (iii) si una salida no es alcanzable desde ninguna entrada, se activa la arista directa desde la primera entrada hacia esa salida; (iv) si no queda ningún oscilador oculto, o si la desactivación no se estabiliza en un número de iteraciones igual a cuatro veces el de osciladores ocultos posibles, la arquitectura se reemplaza por un único oscilador en la primera capa, con arista desde la primera entrada y hacia todas las salidas; en ese reemplazo se conservan además las aristas directas entrada--salida del genotipo.
 
-La reparación no reemplaza el genotipo: el vector original permanece en la población y conserva los bits que la reparación descartó. La red que se evalúa es la reparada.
-
 \subsection{Objetivos}
 \label{sec:c6-objetivos}
 
-Se minimizan tres objetivos sobre la arquitectura $\mathfrak{a}$: el error medio de validación cruzada $\mathcal{O}_{1}$; la fracción de aristas presentes respecto de las admisibles, $\mathcal{O}_{2}$; y la fracción de osciladores ocultos activos, $\mathcal{O}_{3}$. Los objetivos $\mathcal{O}_{2}$ y $\mathcal{O}_{3}$ se dividen por el tamaño del conjunto admisible máximo ($69$ aristas y nueve osciladores ocultos, con la capacidad máxima de la búsqueda: tres capas de tres osciladores), de modo que los tres queden en $[0,1]$ con un rango comparable. Como solo cuentan las aristas hacia las salidas de la última capa activa, $\mathcal{O}_{2}$ no supera $51/69$; $\mathcal{O}_{3}$ sí alcanza $1$.
+Se minimizan tres objetivos sobre la arquitectura $\mathfrak{a}$: el error medio de validación cruzada $\mathcal{O}_{1}$; la fracción de aristas presentes respecto de las admisibles, $\mathcal{O}_{2}$; y la fracción de osciladores ocultos activos, $\mathcal{O}_{3}$. Los objetivos $\mathcal{O}_{2}$ y $\mathcal{O}_{3}$ se dividen por su máximo posible en la búsqueda, de modo que los tres queden en $[0,1]$ con un rango comparable. La codificación solo admite aristas hacia las salidas desde la última capa activa, así que $\mathcal{O}_{2}$ no llega a $1$; $\mathcal{O}_{3}$ sí puede llegar a $1$.
 
 \subsection{Descomposición de Tchebycheff}
 \label{sec:c6-descomposicion}
@@ -58,7 +56,7 @@ Después se aplica un cruce diferencial \cite{storn1995}. Con tres padres $\math
 
 El vector resultante se recorta a $[0,1]$. A continuación se aplica una mutación polinomial \cite{deb2001moo} con índice de distribución $\eta_{m}$ y probabilidad $1/d$ por componente, sobre el intervalo $[0,1]$. Con $\varpi$ uniforme en $[0,1]$, sorteado en cada caso, si $\varpi<\tfrac12$ la componente $o_{i}$ se cambia a $o_{i}+\varkappa\,o_{i}$, con $\varkappa=(2\varpi)^{1/(\eta_{m}+1)}-1$; si $\varpi\ge\tfrac12$, se cambia a $o_{i}+\varkappa\,(1-o_{i})$, con $\varkappa=1-\bigl(2(1-\varpi)\bigr)^{1/(\eta_{m}+1)}$. La mutación mantiene el vector en $[0,1]$.
 
-Por último, el vector $\mathbf{o}$ se decodifica, se repara si hace falta y se evalúa con los objetivos de la subsección~\ref{sec:c6-objetivos}.
+Por último, el vector $\mathbf{o}$ se decodifica, se repara si hace falta y se evalúa con los objetivos de la sección~\ref{sec:c6-objetivos}.
 
 \subsection{Actualización de la población}
 \label{sec:c6-actualizacion}
@@ -67,17 +65,17 @@ La población se actualiza por lotes parciales: en cada generación se generan $
 
 Un hijo $\mathbf{o}$ generado para el subproblema $j$, decodificado como la arquitectura $\mathfrak{a}$, recorre los vecinos $k\in\mathcal{N}(j)$ en orden aleatorio y reemplaza al vecino si $g^{\mathrm{tch}}(\mathfrak{a}\mid\mathbf{w}^{k},\mathbf{p}^{*})$ no es mayor que el valor de la solución actual del subproblema $k$. Se reemplazan como máximo $n_{r}$ subproblemas por hijo, con $n_{r}=2$ fijado en este trabajo.
 
-\subsection{Archivo externo y medida de calidad}
+\subsection{Conjunto no dominado y medida de calidad}
 \label{sec:c6-archivo}
 
-Una arquitectura $\mathfrak{a}$ \emph{domina} a $\mathfrak{b}$ si ninguno de sus objetivos $\mathcal{O}_{m}(\mathfrak{a})$ es mayor que el correspondiente de $\mathfrak{b}$ y al menos uno es menor. El \emph{archivo externo} contiene las arquitecturas no dominadas entre todas las evaluadas, con sus objetivos, y no repite objetivos ya presentes. Se actualiza con cada hijo evaluado, de modo que una arquitectura descartada de la población puede seguir en el archivo, y el archivo final es el frente de Pareto que devuelve la búsqueda.
+Una arquitectura $\mathfrak{a}$ \emph{domina} a $\mathfrak{b}$ si ninguno de sus objetivos $\mathcal{O}_{m}(\mathfrak{a})$ es mayor que el correspondiente de $\mathfrak{b}$ y al menos uno es menor. El \emph{conjunto no dominado} contiene las arquitecturas no dominadas entre todas las evaluadas, con sus objetivos, y no repite objetivos ya presentes. Se actualiza con cada hijo evaluado, de modo que una arquitectura descartada de la población puede seguir en el conjunto, y el conjunto final es el frente de Pareto que devuelve la búsqueda.
 
 La calidad de un conjunto no dominado $\mathcal{A}$ se mide con su \emph{hipervolumen} \cite{zitzler1999} respecto del punto de referencia $\mathcal{O}^{\mathrm{ref}}=(1,1,1)$, cota superior de los tres objetivos. Es el volumen de la región de puntos que son dominados por algún elemento de $\mathcal{A}$ y que están por debajo de $\mathcal{O}^{\mathrm{ref}}$ en cada objetivo. Un punto nuevo que no es dominado débilmente por ningún elemento del conjunto, y que está por debajo de $\mathcal{O}^{\mathrm{ref}}$ en cada objetivo, aumenta el valor de forma estricta.
 
 \subsection{Síntesis de la sección}
 \label{sec:c6-sintesis}
 
-La búsqueda de arquitectura se plantea como un problema de dos niveles. El nivel externo elige la conectividad sobre genotipos reparables, y el interno entrena con EP cada red candidata. Los tres objetivos, error medio de validación cruzada, aristas presentes y osciladores ocultos activos, se normalizan en $[0,1]$, y la descomposición de Tchebycheff reparte la búsqueda entre $n_{\mathrm{sub}}$ subproblemas con vecindades propias. El resultado es un archivo de arquitecturas no dominadas entre las evaluadas, cuyos errores son estimaciones sobre datos de búsqueda; este trabajo no compara MOEA/D con otros métodos de búsqueda. La selección y la exactitud con datos de prueba se reportan en el capítulo~\ref{cap:experimentos}, y los valores de los parámetros están en el apéndice~\ref{ap:parametros}, sección~\ref{ap:parametros-moead}.
+La búsqueda de arquitectura se plantea como un problema de dos niveles. El nivel externo elige la conectividad sobre genotipos reparables, y el interno entrena con EP cada red candidata. Los tres objetivos, error medio de validación cruzada, aristas presentes y osciladores ocultos activos, se normalizan en $[0,1]$, y la descomposición de Tchebycheff reparte la búsqueda entre $n_{\mathrm{sub}}$ subproblemas con vecindades propias. El resultado es un conjunto de arquitecturas no dominadas entre las evaluadas, cuyos errores son estimaciones sobre datos de búsqueda; este trabajo no compara MOEA/D con otros métodos de búsqueda. Los valores de los parámetros están en el apéndice~\ref{ap:parametros}, sección~\ref{ap:parametros-moead}.
 
 \subsection*{Síntesis del capítulo}
 

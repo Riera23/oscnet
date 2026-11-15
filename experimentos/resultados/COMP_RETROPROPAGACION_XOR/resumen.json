@@ -1,7 +1,7 @@
 {
   "experimento": "COMP_RETROPROPAGACION_XOR",
   "tarea": "XOR, cuatro patrones exactos; entrenamiento y prueba sobre los mismos cuatro patrones",
-  "topologia": "2 entradas, 4 ocultas, 1 salida, sin conexion directa entrada-salida, 17 parametros entrenables",
+  "topologia": "2 entradas, 1 oculta, 1 salida, con conexion directa entrada-salida, 7 parametros entrenables",
   "semillas": [
     0,
     1,
@@ -14,7 +14,7 @@
   ],
   "metodos": {
     "retropropagacion_perceptron": {
-      "descripcion": "perceptron 2/4/1, tanh oculta, sigmoidea de salida, entropia cruzada binaria, pesos normales de desvio 0,5, sesgos nulos, descenso de gradiente de lote completo, tasa 0,5",
+      "descripcion": "perceptron 2/1/1 con conexion directa entrada-salida, tanh oculta, sigmoidea de salida, entropia cruzada binaria, pesos normales de desvio 0,5, sesgos nulos, descenso de gradiente de lote completo, tasa 0,5",
       "entradas": "x en {0,1}^2 (los cuatro patrones de XOR)",
       "semillas": [
         0,
@@ -27,82 +27,82 @@
         7
       ],
       "epocas": 2000,
-      "n_parametros": 17,
+      "n_parametros": 7,
       "evaluaciones_gradiente_por_epoca": 1,
       "evaluaciones_gradiente_totales": 2000,
-      "tiempo_total_s": 0.18,
+      "tiempo_total_s": 0.23,
       "resultados_por_semilla": [
         {
           "semilla": 0,
           "exactitud_entrenamiento": 1.0,
           "exactitud_prueba": 1.0,
-          "costo_final": 0.0015941803910147039,
+          "costo_final": 0.02084607454027501,
           "costo_final_unidades": "entropia cruzada binaria media",
           "epocas": 2000,
-          "n_parametros": 17
+          "n_parametros": 7
         },
         {
           "semilla": 1,
           "exactitud_entrenamiento": 1.0,
           "exactitud_prueba": 1.0,
-          "costo_final": 0.002518894239015779,
+          "costo_final": 0.014511386531054344,
           "costo_final_unidades": "entropia cruzada binaria media",
           "epocas": 2000,
-          "n_parametros": 17
+          "n_parametros": 7
         },
         {
           "semilla": 2,
           "exactitud_entrenamiento": 1.0,
           "exactitud_prueba": 1.0,
-          "costo_final": 0.001626619996270747,
+          "costo_final": 0.022358911826932677,
           "costo_final_unidades": "entropia cruzada binaria media",
           "epocas": 2000,
-          "n_parametros": 17
+          "n_parametros": 7
         },
         {
           "semilla": 3,
           "exactitud_entrenamiento": 1.0,
           "exactitud_prueba": 1.0,
-          "costo_final": 0.0025433603769775357,
+          "costo_final": 0.014063240303959933,
           "costo_final_unidades": "entropia cruzada binaria media",
           "epocas": 2000,
-          "n_parametros": 17
+          "n_parametros": 7
         },
         {
           "semilla": 4,
           "exactitud_entrenamiento": 1.0,
           "exactitud_prueba": 1.0,
-          "costo_final": 0.0015503819124793343,
+          "costo_final": 0.014314686094123754,
           "costo_final_unidades": "entropia cruzada binaria media",
           "epocas": 2000,
-          "n_parametros": 17
+          "n_parametros": 7
         },
         {
           "semilla": 5,
           "exactitud_entrenamiento": 1.0,
           "exactitud_prueba": 1.0,
-          "costo_final": 0.0022443242627082057,
+          "costo_final": 0.014390230260367332,
           "costo_final_unidades": "entropia cruzada binaria media",
           "epocas": 2000,
-          "n_parametros": 17
+          "n_parametros": 7
         },
         {
           "semilla": 6,
           "exactitud_entrenamiento": 1.0,
           "exactitud_prueba": 1.0,
-          "costo_final": 0.0024735321063659287,
+          "costo_final": 0.014177529259783059,
           "costo_final_unidades": "entropia cruzada binaria media",
           "epocas": 2000,
-          "n_parametros": 17
+          "n_parametros": 7
         },
         {
           "semilla": 7,
           "exactitud_entrenamiento": 1.0,
           "exactitud_prueba": 1.0,
-          "costo_final": 0.002309870039008831,
+          "costo_final": 0.022963669448467665,
           "costo_final_unidades": "entropia cruzada binaria media",
           "epocas": 2000,
-          "n_parametros": 17
+          "n_parametros": 7
         }
       ],
       "exactitud_final": {
@@ -113,8 +113,8 @@
         "desvio_estandar_muestral": 0.0
       }
     },
-    "EP_oscilador_2_4_1": {
-      "descripcion": "red de osciladores 2/4/1 sin conexion directa (io=False), sigma0=0,9, eta=0,6, beta=0,35, 250 epocas, fase libre T=12 con 80 pasos, fase perturbada T=6 con 40 pasos (+beta y -beta)",
+    "EP_oscilador_2_1_1": {
+      "descripcion": "red de osciladores 2/1/1 con conexion directa (io=True), sigma0=0,9, eta=0,6, beta=0,35, 250 epocas, fase libre T=12 con 80 pasos, fase perturbada T=6 con 40 pasos (+beta y -beta)",
       "entradas": "fases 0 o pi para los cuatro patrones de XOR",
       "semillas": [
         0,
@@ -127,115 +127,115 @@
         7
       ],
       "epocas": 250,
-      "n_parametros": 17,
+      "n_parametros": 7,
       "relajaciones_por_epoca": 3,
       "pasos_integracion_por_epoca": 160,
       "relajaciones_totales": 750,
-      "tiempo_total_s": 141.8,
+      "tiempo_total_s": 309.6,
       "resultados_por_semilla": [
         {
           "semilla": 0,
           "exactitud_entrenamiento": 0.75,
           "exactitud_prueba": 0.75,
-          "costo_final": 0.5015762969163585,
+          "costo_final": 0.5006311172930785,
           "costo_final_unidades": "1 - cos(fase_salida - fase_objetivo), media sobre patrones (no es entropia cruzada)",
           "epocas": 250,
-          "n_parametros": 17,
+          "n_parametros": 7,
           "control_acc_worker": 0.75,
           "control_fijos_nulos": true,
-          "tiempo_s": 18.3
+          "tiempo_s": 38.6
         },
         {
           "semilla": 1,
           "exactitud_entrenamiento": 0.75,
           "exactitud_prueba": 0.75,
-          "costo_final": 0.5034383670676789,
+          "costo_final": 0.5007024702511745,
           "costo_final_unidades": "1 - cos(fase_salida - fase_objetivo), media sobre patrones (no es entropia cruzada)",
           "epocas": 250,
-          "n_parametros": 17,
+          "n_parametros": 7,
           "control_acc_worker": 0.75,
           "control_fijos_nulos": true,
-          "tiempo_s": 17.7
+          "tiempo_s": 38.5
         },
         {
           "semilla": 2,
           "exactitud_entrenamiento": 0.75,
           "exactitud_prueba": 0.75,
-          "costo_final": 0.502022880998519,
+          "costo_final": 0.5026707004896765,
           "costo_final_unidades": "1 - cos(fase_salida - fase_objetivo), media sobre patrones (no es entropia cruzada)",
           "epocas": 250,
-          "n_parametros": 17,
+          "n_parametros": 7,
           "control_acc_worker": 0.75,
           "control_fijos_nulos": true,
-          "tiempo_s": 17.7
+          "tiempo_s": 38.5
         },
         {
           "semilla": 3,
           "exactitud_entrenamiento": 0.75,
           "exactitud_prueba": 0.75,
-          "costo_final": 0.5022792895203062,
+          "costo_final": 0.5000080244772475,
           "costo_final_unidades": "1 - cos(fase_salida - fase_objetivo), media sobre patrones (no es entropia cruzada)",
           "epocas": 250,
-          "n_parametros": 17,
+          "n_parametros": 7,
           "control_acc_worker": 0.75,
           "control_fijos_nulos": true,
-          "tiempo_s": 18.3
+          "tiempo_s": 38.6
         },
         {
           "semilla": 4,
-          "exactitud_entrenamiento": 1.0,
-          "exactitud_prueba": 1.0,
-          "costo_final": 0.0016979576969706478,
+          "exactitud_entrenamiento": 0.5,
+          "exactitud_prueba": 0.5,
+          "costo_final": 0.9999207962712983,
           "costo_final_unidades": "1 - cos(fase_salida - fase_objetivo), media sobre patrones (no es entropia cruzada)",
           "epocas": 250,
-          "n_parametros": 17,
-          "control_acc_worker": 1.0,
+          "n_parametros": 7,
+          "control_acc_worker": 0.5,
           "control_fijos_nulos": true,
-          "tiempo_s": 17.2
+          "tiempo_s": 39.1
         },
         {
           "semilla": 5,
           "exactitud_entrenamiento": 0.75,
           "exactitud_prueba": 0.75,
-          "costo_final": 0.5020908591677706,
+          "costo_final": 0.5158391977028127,
           "costo_final_unidades": "1 - cos(fase_salida - fase_objetivo), media sobre patrones (no es entropia cruzada)",
           "epocas": 250,
-          "n_parametros": 17,
+          "n_parametros": 7,
           "control_acc_worker": 0.75,
           "control_fijos_nulos": true,
-          "tiempo_s": 17.1
+          "tiempo_s": 38.5
         },
         {
           "semilla": 6,
-          "exactitud_entrenamiento": 1.0,
-          "exactitud_prueba": 1.0,
-          "costo_final": 0.0038578721055769205,
+          "exactitud_entrenamiento": 0.5,
+          "exactitud_prueba": 0.5,
+          "costo_final": 1.0005522658891344,
           "costo_final_unidades": "1 - cos(fase_salida - fase_objetivo), media sobre patrones (no es entropia cruzada)",
           "epocas": 250,
-          "n_parametros": 17,
-          "control_acc_worker": 1.0,
+          "n_parametros": 7,
+          "control_acc_worker": 0.5,
           "control_fijos_nulos": true,
-          "tiempo_s": 17.9
+          "tiempo_s": 38.6
         },
         {
           "semilla": 7,
-          "exactitud_entrenamiento": 1.0,
-          "exactitud_prueba": 1.0,
-          "costo_final": 0.006856908572891091,
+          "exactitud_entrenamiento": 0.75,
+          "exactitud_prueba": 0.75,
+          "costo_final": 0.5002701774524169,
           "costo_final_unidades": "1 - cos(fase_salida - fase_objetivo), media sobre patrones (no es entropia cruzada)",
           "epocas": 250,
-          "n_parametros": 17,
-          "control_acc_worker": 1.0,
+          "n_parametros": 7,
+          "control_acc_worker": 0.75,
           "control_fijos_nulos": true,
-          "tiempo_s": 17.6
+          "tiempo_s": 39.2
         }
       ],
       "exactitud_final": {
-        "media": 0.84375,
+        "media": 0.6875,
         "mediana": 0.75,
-        "minimo": 0.75,
-        "maximo": 1.0,
-        "desvio_estandar_muestral": 0.12938729237669142
+        "minimo": 0.5,
+        "maximo": 0.75,
+        "desvio_estandar_muestral": 0.11572751247156893
       }
     }
   },

@@ -1,49 +1,22 @@
-Ejecutar la red entrenada con EP sobre un sustrato físico exige osciladores con fase observable y un acoplamiento programable. Los criterios de selección, la comparación de siete familias de dispositivos y la derivación del tanque RLC activo tipo van der Pol fijan el sustrato elegido. La sección~\ref{sec:rlc-resultados} presenta su simulación y la sección~\ref{sec:resultados-hardware}, el montaje.
+El sustrato debe sostener una oscilación con fase bien definida y realizar el acoplamiento con el signo que la red entrenada necesita. Esta sección explica por qué el tanque RLC activo cumple esos requisitos y de qué ecuación de fase parte el resto del trabajo. La sección~\ref{sec:rlc-resultados} presenta su simulación y la sección~\ref{sec:c8-hw-montaje}, el montaje.
 
-Un sistema con un ciclo límite estable, una fase bien definida y un acoplamiento ajustable entre pares puede, en principio, implementar la red. Lo que distingue a un sustrato de otro es si realiza el acoplamiento con el signo y la programabilidad que la red entrenada necesita.
-
-\subsection{Criterios de selección}
+% ============================================================
+\subsection{Requisitos del sustrato}
 \label{sec:c8-seleccion}
+% ============================================================
 
-El formalismo del capítulo~\ref{cap:fundamentos} impone requisitos a cualquier sustrato. Cada nodo debe tener un ciclo límite estable cuya fase esté bien definida. El acoplamiento debe poder expresarse, al menos en un régimen de operación, como gradiente de una energía, lo que exige $K_{ij}=K_{ji}$ según el teorema de la sección~\ref{sec:c6-teorema}, y pesos de ambos signos. Hace falta un acoplamiento programable a una referencia de fase fija, que realiza el sesgo. La fase debe ser una variable continua en $\Scircle$ para la codificación de Iris y MNIST. Por último, el sustrato debe admitir dos relajaciones con la misma ley dinámica, una de ellas con el término de empuje sobre las salidas, y una regla de actualización que dependa solo de las fases de los dos nodos de cada enlace en ambos equilibrios.
+Cada nodo debe tener un ciclo límite estable con fase bien definida. El acoplamiento debe poder expresarse como gradiente de una energía, lo que exige $K_{ij}=K_{ji}$ según la proposición~\ref{prop:simetria-gradiente}, y debe admitir pesos de ambos signos. Hace falta además un acoplamiento programable a una referencia de fase fija, que realiza el sesgo. La fase debe ser continua en el círculo, como exige la codificación de Iris y MNIST. Por último, el sustrato debe ejecutar dos relajaciones con la misma ley dinámica, una de ellas con la perturbación sobre las salidas, y la regla de actualización debe depender solo de las fases de los dos nodos de cada enlace en ambos equilibrios.
 
-Se revisaron siete familias de dispositivos: tanques RLC activos, nano-osciladores de par de espín (STNO), arreglos de uniones Josephson, osciladores paramétricos ópticos (OPO), dispositivos memristivos, resonadores electromecánicos y sistemas químicos y electroquímicos. Las familias se compararon según criterios cualitativos: sostenimiento de la oscilación, topología admisible, programabilidad y signo de los pesos, velocidad característica, escalabilidad demostrada, sensibilidad al ruido, simulación disponible y equipamiento disponible en el proyecto. No se asignaron puntajes agregados, porque los criterios no son comparables entre sí sin una función de utilidad que este trabajo no define. La tabla~\ref{tab:c8-familias} resume los rasgos que intervinieron en la decisión.
+El tanque RLC activo cumple cada requisito por una razón física. Un tanque LC con resistencia negativa tiene un ciclo límite estable, y su fase está bien definida. Una rama de impedancia $\mathcal{Z}_{ij}$ entre dos tanques los acopla de forma simétrica cuando $\mathcal{Z}_{ij}=\mathcal{Z}_{ji}$, y un inversor de ganancia $-1$ en la rama da el signo negativo. La reducción a fase es cerrada (sección~\ref{sec:c8-rlc}), de modo que la regla de actualización se escribe en términos de las fases de los dos nodos.
 
-\begin{table}[t]
-  \centering
-  \small
-  \caption{Síntesis de las familias de sustratos revisadas. «Externa»: los pesos se programan mediante un lazo de lectura, cálculo y escritura fuera del dispositivo; «fija»: el acoplamiento queda determinado por el diseño y no se reprograma; «limitada»: el signo y la magnitud del acoplamiento dependen de la geometría y de la polarización, sin un lazo de programación; «intrínseca»: el propio dispositivo almacena el peso en su conductancia. Las frecuencias son estimaciones propias de orden de magnitud, sin cita por fila; para el tanque RLC resultan de las listas de conexiones (\emph{netlists}) de diseño, con $L_i=1\,\mathrm{mH}$ y $C_0=25\,\mu\mathrm{F}$, y valen cerca de $1\,\mathrm{kHz}$. Las celdas expresan criterios de este trabajo y no resultados de la literatura. $\alpha$ es el desfase de Sakaguchi, la fase de la impedancia de la rama de acoplamiento.}
-  \label{tab:c8-familias}
-  \begin{tabular}{@{}p{2.1cm}p{2.1cm}p{2.7cm}p{3.4cm}p{2.6cm}@{}}
-    \toprule
-    Familia & Frecuencia típica (estimación propia) & Programación de $K_{ij}$ y signo & Principal limitación & Uso en este trabajo \\
-    \midrule
-    RLC activo & depende de $L_i$ y $C_0$; libre de elección & Externa; resistiva ($\alpha=0$) o reactiva ($\alpha\neq0$) & Resistencia negativa activa por oscilador & Sustrato elegido \\
-    STNO & del orden de $1\,\mathrm{GHz}$ & Limitada; el signo depende de la geometría y la polarización & No isocronía, ruido térmico, lectura de alta velocidad & Referencia \\
-    Josephson & del orden de $1\,\mathrm{GHz}$ & Fija (sin programación; determinada por el diseño) & Criogenia & Descartada \\
-    Fotónica (OPO) & portadora óptica; operación del orden de $1\,\mathrm{GHz}$ & Externa, matrices densas con signo & Fase binaria; infraestructura óptica & Referencia \\
-    Memristor & $1\,\mathrm{kHz}$ a $1\,\mathrm{MHz}$ en circuitos osciladores; el dispositivo solo no oscila & Intrínseca (conductancia), sin cambio de signo & Variabilidad ciclo a ciclo, no linealidad de la respuesta a pulsos & Descartado \\
-    Electromecánica & $1\,\mathrm{kHz}$ a $1\,\mathrm{MHz}$ & Externa, un actuador por enlace & Frecuencia fija por geometría, número de conexiones por nodo & Descartada \\
-    Química y electroquímica & segundos a minutos (período) & Lazo de control externo & Reproducibilidad, duración del experimento & Descartada \\
-    \bottomrule
-  \end{tabular}
-\end{table}
-
-La revisión deja dos resultados. Primero, oscilar y sincronizar no basta para implementar EP. Las demostraciones experimentales de cómputo con osciladores acoplados, como el reconocimiento de vocales con cuatro STNO \cite{romera2018} o las máquinas de Ising coherentes \cite{mcmahon2016}, entrenan una capa de lectura externa o resuelven instancias fijas de optimización. Hasta donde se revisó la bibliografía de este trabajo sobre cómputo con osciladores acoplados, ninguna obra ejecuta físicamente las dos fases y la regla contrastiva local sobre una red de osciladores.
-
-Segundo, en cuatro de las siete familias (RLC, OPO, electromecánica y química) los pesos se programan mediante un lazo externo de lectura, cálculo y escritura; en los STNO la programación es limitada, en el memristor es intrínseca y en las uniones Josephson el acoplamiento queda fijo en el diseño del circuito. Para las familias con programación externa, la localidad de EP se conserva en sentido algorítmico y no como autonomía física.
-
-Con esos criterios y los recursos del proyecto (cómputo propio e instrumentación de laboratorio estándar) se descartaron las uniones Josephson, que exigen operación criogénica, incompatible con la instrumentación de laboratorio estándar. También se descartaron los resonadores electromecánicos, de frecuencia fija por geometría y con un actuador por enlace, y los sistemas químicos, cuyos períodos de segundos a minutos son incompatibles con cientos de relajaciones por época. Los STNO y la fotónica paramétrica quedaron como referencias conceptuales. El enlace memristivo \cite{chua1971} se descartó como línea de acoplamiento porque la conductancia de un memristor pasivo no cambia de signo, y un peso con signo exigiría un par diferencial que no se modela. Se eligió como sustrato el tanque RLC activo tipo van der Pol (sección~\ref{sec:c8-rlc}), que admite la reducción de fase cerrada que se deriva a continuación.
-
+% ============================================================
 \subsection{El sustrato elegido: tanque RLC activo}
 \label{sec:c8-rlc}
+% ============================================================
 
-\subsubsection{Por qué un tanque RLC activo}
-\label{subsec:c8-rlc-porque}
+El tanque RLC activo admite una reducción analítica completa, desde las ecuaciones del circuito hasta la ecuación de Kuramoto--Sakaguchi, sin simulación numérica intermedia (apéndice~\ref{ap:deducciones}). La configuración de referencia de entrenamiento usa $\alpha=0$, que corresponde a una rama de acoplamiento puramente resistiva. Solo una reactancia en la rama produce $\alpha\neq0$, y su efecto sobre el entrenamiento de XOR se describe en la sección~\ref{subsec:c8-rlc-sakaguchi}. La reducción permite comparar Kuramoto con Kuramoto--Sakaguchi, porque el ángulo de Sakaguchi \cite{sakaguchi1986} tiene un origen físico concreto: la fase de la impedancia de acoplamiento.
 
-El tanque RLC activo admite una reducción analítica completa, desde las ecuaciones del circuito hasta la ecuación de Kuramoto--Sakaguchi, sin una simulación numérica intermedia (apéndice~\ref{ap:deducciones}). La configuración de referencia de entrenamiento usa $\alpha=0$, que corresponde a una rama de acoplamiento puramente resistiva. Solo con reactancia en la rama aparece $\alpha\neq0$, y el efecto de $\alpha$ sobre el entrenamiento de XOR se describe en la sección~\ref{subsec:c8-rlc-sakaguchi}. Esa reducción permite comparar Kuramoto con Kuramoto--Sakaguchi, porque el ángulo de Sakaguchi \cite{sakaguchi1986} aparece con un origen físico concreto, la fase de la impedancia de acoplamiento.
-
-\subsubsection{El oscilador: un tanque LC con resistencia negativa}
+\subsubsection{Oscilador: tanque LC con resistencia negativa}
 \label{subsec:c8-rlc-oscilador}
 
 Un tanque LC pasivo no sostiene una oscilación, porque las pérdidas resistivas la amortiguan. Hace falta la versión activa: un tanque LC en paralelo con un elemento de resistencia negativa, por ejemplo un conversor de impedancia negativa con un amplificador operacional. Su curva corriente--tensión es
@@ -51,7 +24,9 @@ Un tanque LC pasivo no sostiene una oscilación, porque las pérdidas resistivas
   i_{\mathrm{NL}}(V) = -g_1 V + g_3 V^3, \qquad g_1, g_3 > 0,
   \label{eq:c8-rlc-nolineal}
 \end{equation}
-donde $g_1$ se mide en S y $g_3$ en S/V$^2$. Cerca de $V=0$ el término lineal inyecta energía, y el término cúbico satura la amplitud y fija un ciclo límite estable. Las ecuaciones de corrientes y tensiones del circuito, la ecuación de van der Pol que de ellas resulta y su promediado se derivan en la sección~\ref{sec:ap-rlc} del apéndice~\ref{ap:deducciones}. Con $\omega_{0,i}=1/\sqrt{L_iC_0}$, la amplitud de la tensión en el ciclo límite es $2V_\star$, con $V_\star=\sqrt{g_1/(3g_3)}$. El parámetro de la resistencia negativa del tanque $i$ es $\zeta_i=g_1/(\omega_{0,i}C_0)$, y la reducción siguiente supone $\zeta_i\ll1$.
+donde $g_1$ se mide en S y $g_3$ en S/V$^2$. Cerca de $V=0$ el término lineal inyecta energía, y el término cúbico satura la amplitud y fija un ciclo límite estable. Las ecuaciones de corrientes y tensiones del circuito, la ecuación de van der Pol que de ellas resulta y su promediado se derivan en la sección~\ref{sec:ap-rlc} del apéndice~\ref{ap:deducciones}. Con $\omega_{0,i}=1/\sqrt{L_iC_0}$, la amplitud de la tensión en el ciclo límite es $2V_\star$, con $V_\star=\sqrt{g_1/(3g_3)}$. El parámetro de la resistencia negativa del tanque $i$ es $\zeta_i=g_1/(\omega_{0,i}C_0)$, y la reducción siguiente supone $\zeta_i\ll1$. Con $g_1=25\,\mathrm{mS}$, $L_i=1\,\mathrm{mH}$ y $C_0=25\,\mu\mathrm{F}$ resulta $\omega_{0,i}\approx6{,}32\times10^{3}\,\mathrm{rad/s}$ y $\zeta_i\approx0{,}16$.
+
+La derivación usa la curva cúbica, pero el circuito simulado y construido satura de forma lineal a tramos, porque el elemento activo es un amplificador operacional con saturación (sección~\ref{sec:c8-implementacion-fisica}). Para ese circuito $g_3$, $V_\star$ y la tasa de relajación de la amplitud no están definidos, y la curva cúbica es una aproximación. La reducción a fase se aplica al circuito como hipótesis: supone que la amplitud de cada tanque se relaja a un valor común. Su acuerdo con el circuito se midió en las simulaciones de circuito (sección~\ref{sec:resultados-hardware}).
 
 \subsubsection{De van der Pol a Kuramoto}
 \label{subsec:c8-rlc-reduccion}
@@ -61,7 +36,7 @@ El promediado de la envolvente compleja $A_i$ del tanque da la ecuación de Stua
   \dot\psi_i=(g_0+\mathrm{i}\,\delta\omega_i-|\psi_i|^2)\,\psi_i.
   \label{eq:c8-rlc-sl}
 \end{equation}
-Aquí $\delta\omega_i=\omega_{0,i}-\omega_{\mathrm{ref}}$ y $g_0=g_1/(2C_0)$, y el radio del ciclo límite es $\sqrt{g_0}$. Todos los tanques tienen la misma capacitancia $C_0$ y los mismos coeficientes $g_1$ y $g_3$ (el mismo elemento activo), de modo que $g_0$ es común. El acoplamiento entre tanques es una rama de impedancia $\mathcal{Z}_{ij}$. Con $\mathcal{Z}_{ij}=R_{ij}$ resistiva, la rama aporta $\mu_{ij}(\psi_j-\psi_i)$, con $\mu_{ij}=1/(2C_0R_{ij})$. Si la rama tiene además una componente reactiva, $\mathcal{Z}_{ij}=R_{ij}+\mathrm{i}X_{ij}$, el acoplamiento se vuelve complejo, $\mu_{ij}\,\mathrm{e}^{-\mathrm{i}\alpha_{ij}}(\psi_j-\psi_i)$, con $\alpha_{ij}=\arg\mathcal{Z}_{ij}=\arctan(X_{ij}/R_{ij})$ y $\mu_{ij}=1/(2C_0|\mathcal{Z}_{ij}|)$. La sección~\ref{sec:ap-rlc} del apéndice~\ref{ap:deducciones} obtiene esta forma bajo las hipótesis que allí se enuncian.
+Con $\delta\omega_i=\omega_{0,i}-\omega_{\mathrm{ref}}$ y $g_0=g_1/(2C_0)$, y el radio del ciclo límite es $\sqrt{g_0}$. Todos los tanques tienen la misma capacitancia $C_0$ y los mismos coeficientes $g_1$ y $g_3$ (el mismo elemento activo), de modo que $g_0$ es común. El acoplamiento entre tanques es una rama de impedancia $\mathcal{Z}_{ij}$. Con $\mathcal{Z}_{ij}=R_{ij}$ resistiva, la rama aporta $\mu_{ij}(\psi_j-\psi_i)$, con $\mu_{ij}=1/(2C_0R_{ij})$. Si la rama tiene además una componente reactiva, $\mathcal{Z}_{ij}=R_{ij}+\mathrm{i}X_{ij}$, el acoplamiento se vuelve complejo, $\mu_{ij}\,\mathrm{e}^{-\mathrm{i}\alpha_{ij}}(\psi_j-\psi_i)$, con $\alpha_{ij}=\arg\mathcal{Z}_{ij}=\arctan(X_{ij}/R_{ij})$ y $\mu_{ij}=1/(2C_0|\mathcal{Z}_{ij}|)$. La sección~\ref{sec:ap-rlc} del apéndice~\ref{ap:deducciones} obtiene esta forma bajo las hipótesis que allí se enuncian.
 
 Con la amplitud relajada en $|\psi_i|=\sqrt{g_0}$ y solo la fase evolucionando lento, el tanque se reduce a la ecuación de Kuramoto con desfase,
 \begin{equation}
@@ -76,15 +51,19 @@ La reducción supone $\zeta_i\ll1$, $\sum_j\mu_{ij}\ll g_0$ y $|\omega_{0,i}-\om
 \subsubsection{Correspondencia entre la red y el circuito}
 \label{subsec:c8-rlc-mapeo}
 
-La arquitectura entrenada (sección~\ref{sec:c4-arquitecturas}) se traslada directamente al circuito. Cada oscilador oculto o de salida es un tanque RLC activo. Los pesos de acoplamiento $K_{ij}$ son proporcionales a las conductancias $1/R_{ij}$ entre nodos, con el factor que se precisa más adelante. Las entradas fijas se obtienen por enganche por inyección (\emph{injection locking}) \cite{pikovsky2001}: cada nodo de entrada se alimenta con una fuente externa a la frecuencia natural de la red, con la fase del dato y la misma amplitud que el tanque libre. En la lista de conexiones (\emph{netlist}) cada fuente es ideal, y la fase de entrada queda impuesta a través de la resistencia de acoplamiento. El oscilador de referencia es un nodo adicional con fase fija en cero, acoplado resistivamente a cada oscilador libre; cumple el papel de las entradas, pero su acoplamiento es entrenable y realiza el sesgo.
+La arquitectura entrenada (sección~\ref{sec:c4-arquitecturas}) se traslada directamente al circuito. Cada oscilador oculto o de salida es un tanque RLC activo. Los pesos de acoplamiento $K_{ij}$ son proporcionales a las conductancias $1/R_{ij}$ entre nodos, con el factor que se precisa más adelante. Las entradas fijas se obtienen por enganche por inyección (\emph{injection locking}) \cite{pikovsky2001}: cada nodo de entrada se alimenta con una fuente externa a la frecuencia natural de la red, con la fase del dato y la misma amplitud que el tanque libre. En la lista de conexiones (\emph{netlist}) cada fuente es ideal, y la fase de entrada queda impuesta a través de la resistencia de acoplamiento.
+
+El oscilador de referencia es un nodo adicional con fase fija en cero, acoplado resistivamente a cada oscilador libre. Su acoplamiento es entrenable y realiza el sesgo. Las entradas también tienen fase fija, y sus acoplamientos con los osciladores libres son entrenables como los del oscilador de referencia.
 
 El entrenamiento no cambia. Se deja relajar la red libre, se mide la fase de salida, se inyecta una perturbación pequeña hacia la fase objetivo y se deja relajar de nuevo con el signo de la perturbación invertido. La diferencia entre ambos equilibrios da la regla de actualización de cada conductancia (sección~\ref{cap:entrenamiento}).
 
-Cada peso se convierte en resistencia mediante $R_{ij}=R_U/|K_{ij}|$. La resistencia unitaria $R_U$ fija la escala entre los pesos del modelo y las resistencias del circuito, y toma un valor por red. Como $K_{ij}$ es adimensional, la tasa de acoplamiento resulta $\mu_{ij}=1/(2C_0R_{ij})=\mu\,|K_{ij}|$, con $\mu=1/(2C_0R_U)$ en s$^{-1}$ para $R_U$ en ohmios y $C_0$ en faradios. Con el tiempo medido en unidades de $1/\mu$, una unidad de tiempo del modelo equivale a $1/\mu$ segundos, y el acoplamiento de la ecuación de Kuramoto es $K_{ij}$. Con $C_0=25\,\mu\mathrm{F}$, $\mu=1\,\mathrm{s^{-1}}$ exigiría $R_U=1/(2C_0)=20\,\mathrm{k}\Omega$. El valor de $R_U$ de cada red simulada y la tasa $\mu$ resultante figuran en la tabla~\ref{tab:c7-ap-ru}, con $\mu$ entre $7$ y $28\,\mathrm{s}^{-1}$.
+Los pesos $K_{ij}$ son números reales de ambos signos. Cada peso se convierte en resistencia mediante $R_{ij}=R_U/|K_{ij}|$, y su signo lo fija un inversor de ganancia $-1$ en la rama. La resistencia unitaria $R_U$ fija la escala entre los pesos del modelo y las resistencias del circuito, y toma un valor por red. Como $K_{ij}$ es adimensional, la tasa de acoplamiento resulta $\mu_{ij}=1/(2C_0R_{ij})=\mu\,|K_{ij}|$, con $\mu=1/(2C_0R_U)$ en s$^{-1}$ para $R_U$ en ohms y $C_0$ en faradios. Con el tiempo medido en unidades de $1/\mu$, una unidad de tiempo del modelo equivale a $1/\mu$ segundos, y el acoplamiento de la ecuación de Kuramoto es $K_{ij}$. Con $C_0=25\,\mu\mathrm{F}$, $\mu=1\,\mathrm{s^{-1}}$ exigiría $R_U=1/(2C_0)=20\,\mathrm{k}\Omega$. El valor de $R_U$ de cada red simulada y la tasa $\mu$ resultante figuran en la tabla~\ref{tab:c7-ap-ru}.
 
-En XOR, AND, OR y MNIST-5, $R_U$ se fijó para que la mediana de las resistencias de acoplamiento sea de $2\,\mathrm{k}\Omega$, con la mediana tomada sobre los pesos y sesgos no nulos ($|K_{ij}|>10^{-6}$). En Iris, $R_U=2{,}5\,\mathrm{k}\Omega$ se fijó con el criterio de $0{,}4\,\mathrm{mS}$ por unidad de $K_{ij}$. Un peso negativo se realizó con un inversor de ganancia $-1$ sobre la rama (un amplificador operacional con dos resistores de $10\,\mathrm{k}\Omega$, con saturación de $\pm20\,\mathrm{V}$), incluido en las listas de conexiones de las redes con pesos negativos.
+En XOR, AND, OR y MNIST-5, $R_U$ se fijó para que la mediana de las resistencias de acoplamiento sea de $2\,\mathrm{k}\Omega$, con la mediana tomada sobre los pesos y sesgos no nulos ($|K_{ij}|>10^{-6}$). En Iris, $R_U=2{,}5\,\mathrm{k}\Omega$ se fijó con el criterio de $0{,}4\,\mathrm{mS}$ por unidad de $K_{ij}$. El inversor es un amplificador operacional con dos resistores de $10\,\mathrm{k}\Omega$ y saturación de $\pm20\,\mathrm{V}$, incluido en las listas de conexiones de las redes con pesos negativos. Un inversor es unidireccional, de modo que un peso negativo simétrico, $K_{ij}=K_{ji}<0$, exige dos ramas inversoras, una por sentido, cada una con $R_{ij}=R_U/|K_{ij}|$. La carga de amplitud sobre el nodo $i$ es $\sum_j\mu_{ij}=\mu\sum_j|K_{ij}|$.
 
-Con estos valores de $R_U$ y con $g_0=500\,\mathrm{s^{-1}}$ (que resulta de $g_1=25\,\mathrm{mS}$ y $C_0=25\,\mu\mathrm{F}$), el máximo de $\sum_j\mu_{ij}/g_0$ sobre los osciladores vale $0{,}13$ en XOR, $0{,}17$ en Iris (semilla $0$; entre $0{,}15$ y $0{,}36$ en las $30$ semillas) y $1{,}7$ en MNIST-5. La hipótesis $\sum_j\mu_{ij}\ll g_0$ de la reducción se cumple en XOR y, con margen menor, en Iris, y se incumple en MNIST-5, donde la conductancia total de salida, de unos $43\,\mathrm{mS}$, supera a $g_1$. La reducción a fase no está justificada en la red de MNIST-5, y el acuerdo de su circuito con el modelo de fase (sección~\ref{sec:resultados-hardware}) se lee como una coincidencia medida y no como una consecuencia de la reducción.
+La reducción supone que esa carga de amplitud es pequeña frente a la conductancia $g_0$, es decir, $\sum_j\mu_{ij}\ll g_0$. Con los valores de $R_U$ de arriba y $g_0=500\,\mathrm{s^{-1}}$ (que resulta de $g_1=25\,\mathrm{mS}$ y $C_0=25\,\mu\mathrm{F}$), se calculó el máximo de $\sum_j\mu_{ij}/g_0$ sobre los osciladores de cada red. Ese cociente vale $0{,}13$ en la red entrenada de XOR, $0{,}17$ en Iris (semilla $0$; entre $0{,}15$ y $0{,}36$ en las $30$ semillas) y $1{,}7$ en MNIST-5. En la solución explícita de XOR, con $\mu=20\,\mathrm{s^{-1}}$, el nodo $3$ tiene $\sum_j|K_{3j}|=10$ y el cociente vale $0{,}40$; el nodo $4$ tiene $\sum_j|K_{4j}|=5$ y vale $0{,}20$. Con valores comerciales de resistencia y $R_F=39\,\Omega$, el nodo $3$ vale $0{,}39$ y el nodo $4$, $0{,}19$.
+
+La hipótesis se cumple en la red entrenada de XOR y, con margen menor, en Iris y en la solución explícita, cuyo nodo $3$ supera al máximo de Iris. No se cumple en MNIST-5, donde la conductancia total de salida, de unos $43\,\mathrm{mS}$, supera a $g_1$. Para esa red la reducción a fase no está justificada, y el acuerdo de su circuito con el modelo de fase (sección~\ref{sec:resultados-hardware}) se lee como una coincidencia medida y no como consecuencia de la reducción.
 
 \subsubsection{Umbral de sincronización de dos osciladores}
 \label{subsec:c8-rlc-kc}
@@ -101,34 +80,93 @@ porque $\sin(\theta_2-\theta_1)-\sin(\theta_1-\theta_2)=-2\sin\Delta\theta_{12}$
 \end{equation}
 Con $\mu_{12}=1/(2C_0R_{12})$, el bloqueo ocurre si $\mu_{12}\ge\mu_{\mathrm{c}}$, es decir, si $R_{12}\le 1/(C_0|\Delta\omega_{12}|)$. Este resultado supone $\alpha=0$, es decir, acoplamiento puramente resistivo.
 
-El umbral se midió en simulación de circuito del par acoplado, con dos desintonías de frecuencia entre los tanques, de $0{,}5\,\%$ y $1\,\%$, obtenidas con inductancias $L_2=0{,}9901\,\mathrm{mH}$ y $0{,}9803\,\mathrm{mH}$. La predicción usa la diferencia $\Delta\omega_{12}$ medida en los tanques aislados y no la nominal, por lo que no es una predicción a priori. Las predicciones y los umbrales medidos figuran en la tabla~\ref{tab:ap-circuito} y en la sección~\ref{sec:rlc-resultados}. \textbf{[pendiente: mediciones del montaje de XOR]}
+El umbral se midió en simulación de circuito del par acoplado, con dos desintonías de frecuencia entre los tanques, de $0{,}5\,\%$ y $1\,\%$, obtenidas con inductancias $L_2=0{,}9901\,\mathrm{mH}$ y $0{,}9803\,\mathrm{mH}$. La predicción usa la diferencia $\Delta\omega_{12}$ medida en los tanques aislados y no la nominal, por lo que no es una predicción a priori. Las predicciones y los umbrales medidos figuran en la tabla~\ref{tab:ap-circuito} y en la sección~\ref{sec:rlc-resultados}.
 
+% ============================================================
 \subsection{Construcción del circuito}
 \label{sec:c8-implementacion-fisica}
+% ============================================================
 
 El circuito de cada red fija el valor de cada componente, la topología de acoplamiento y el criterio para pasar de los pesos entrenados a componentes reales.
 
-Las redes de XOR, AND y OR, la de Iris y la de MNIST-5 se dibujaron como listas de conexiones para el simulador de circuitos Falstad \cite{falstad} y se simularon en ngspice \cite{ngspice}. En las simulaciones el elemento activo es un amplificador operacional saturante, con saturación de $\pm2\,\mathrm{V}$, ganancia en lazo abierto de $2000$ y realimentación con $R_F=40\,\Omega$ y $R_A=R_B=1\,\mathrm{k}\Omega$, que da $g_1=25\,\mathrm{mS}$. La amplitud medida en el tanque libre fue de $2{,}476\,\mathrm{V}$; la saturación de $\pm2\,\mathrm{V}$ es la del amplificador y no acota la tensión del tanque. La curva cúbica es el modelo analítico de la reducción. ngspice integró durante $3\,\mathrm{s}$ con el método de Gear (en Iris, con el trapezoidal, que es el método por defecto), con condiciones iniciales nulas y con el paso máximo del análisis transitorio que se declara con cada cifra. Se midieron la exactitud por patrón, su acuerdo con el modelo de fase, el tiempo de asentamiento de cada patrón, la frecuencia libre de los osciladores y el umbral de sincronización del par acoplado; en Iris y en MNIST-5, la exactitud de prueba en circuito.
+Los circuitos de XOR, AND y OR se dibujaron como listas de conexiones para el simulador de circuitos Falstad \cite{falstad} y se simularon en ngspice \cite{ngspice}. Cada circuito tiene un tanque oculto y uno de salida, con inductores de $1\,\mathrm{mH}$ y capacitores de $25\,\mu\mathrm{F}$. El elemento activo es un amplificador operacional saturante, con saturación de $\pm2\,\mathrm{V}$, ganancia en lazo abierto de $2000$, resistencias $R_A=R_B=1\,\mathrm{k}\Omega$ y realimentación $R_F=40\,\Omega$, que da $g_1=25\,\mathrm{mS}$. La amplitud medida del tanque libre es de $2{,}476\,\mathrm{V}$; la saturación de $\pm2\,\mathrm{V}$ es la del amplificador y no acota la tensión del tanque. El amplificador satura de forma lineal a tramos, y la curva cúbica es el modelo analítico de la reducción, que lo aproxima (sección~\ref{subsec:c8-rlc-oscilador}).
 
-El tiempo de asentamiento de un patrón es el último instante en que la fase demodulada (con ventana de dos períodos) difiere en más de $0{,}05\,\mathrm{rad}$ de la fase de los últimos $0{,}1\,\mathrm{s}$ de la simulación. Depende del paso: con $5\,\mu\mathrm{s}$, el XOR llega hasta $2{,}64\,\mathrm{s}$ y el AND baja a $0{,}015\,\mathrm{s}$ o menos, mientras que con $1\,\mu\mathrm{s}$ el XOR llega hasta $2{,}20\,\mathrm{s}$.
+ngspice integró durante $3\,\mathrm{s}$ con el método de Gear y condiciones iniciales nulas. Se usó un paso de $1\,\mu\mathrm{s}$ para la frecuencia libre, el umbral del par, el asentamiento y la decodificación de XOR, AND y OR, y de $5\,\mu\mathrm{s}$ para Iris, MNIST-5, los sorteos de tolerancias y la red del montaje. Las decodificaciones de XOR, AND y OR coinciden con ambos pasos. Con $10\,\mu\mathrm{s}$ la decodificación empeora, de modo que el paso de $5\,\mu\mathrm{s}$ tiene un margen de un factor dos. El tiempo de asentamiento de un patrón es el último instante en que la fase demodulada, con ventana de dos períodos, difiere en más de $0{,}05\,\mathrm{rad}$ de la fase de los últimos $0{,}1\,\mathrm{s}$ de la simulación. Las cifras de estas simulaciones están en la tabla~\ref{tab:ap-circuito} del apéndice~\ref{ap:experimentos}.
 
-Se usó paso de $1\,\mu\mathrm{s}$ para la frecuencia libre, el umbral del par, el asentamiento y la decodificación de XOR, AND y OR con los cuatro patrones, y de $5\,\mu\mathrm{s}$ para Iris, MNIST-5 y los sorteos de tolerancias (tabla~\ref{tab:ap-circuito}). Las decodificaciones de XOR, AND y OR coinciden con ambos pasos. La frecuencia libre medida es de $1005{,}51\,\mathrm{Hz}$ con paso de $1\,\mu\mathrm{s}$ ($-0{,}107\,\%$) y de $1005{,}17\,\mathrm{Hz}$ con $5\,\mu\mathrm{s}$ ($-0{,}140\,\%$), frente a $1006{,}58\,\mathrm{Hz}$ nominal. La fuente de las corridas de XOR, AND y OR se fijó en $1005{,}17\,\mathrm{Hz}$, la frecuencia libre medida con paso de $5\,\mu\mathrm{s}$. Con paso de $10\,\mu\mathrm{s}$, XOR, AND y OR dejan de decodificar bien (uno, tres y tres patrones de cuatro), de modo que el margen respecto del paso de $5\,\mu\mathrm{s}$ es de un factor dos.
+La fuente de las corridas de XOR, AND y OR se fijó en la frecuencia libre medida en la simulación con paso de $5\,\mu\mathrm{s}$ (tabla~\ref{tab:ap-circuito}), y no en la nominal.
 
-Cada lista de conexiones corresponde a una red concreta. Como se indicó en la sección~\ref{subsec:c4-xor}, «XOR» designa la red entrenada con EP y la solución explícita. La primera es la red $2/1/1$ entrenada con EP de la semilla $3$ de la configuración de referencia, que se simuló en ngspice. La segunda es la solución explícita con sesgo (sección~\ref{sec:ap-xor-explicita}), con $K_{13}=K_{23}=3$, $K_{14}=K_{24}=1$, $K_{34}=-2$, sesgos $b_3=2$ y $b_4=1$ y $R_U=1\,\mathrm{k}\Omega$, que se simuló con resistores de la serie E24 y con tolerancias, y que es la red del montaje físico. AND y OR son redes entrenadas con los pesos de la semilla $26$ de las funciones booleanas, la de menor costo final de entrenamiento entre las semillas con exactitud de entrenamiento perfecta. La red entrenada de XOR, AND y OR decodifica los cuatro patrones en circuito y coincide con el modelo de fase en los cuatro.
+Como se indicó en la sección~\ref{subsec:c4-xor}, «XOR» designa dos redes. Una es la solución explícita con sesgo, $K_{13}=K_{23}=3$, $K_{14}=K_{24}=1$, $K_{34}=-2$, sesgos $b_3=2$ y $b_4=1$, y $R_U=1\,\mathrm{k}\Omega$, que es la red del montaje físico (sección~\ref{sec:ap-xor-explicita} del apéndice~\ref{ap:experimentos}). La otra es la red $2/1/1$ entrenada con EP de la semilla $3$ de la configuración de referencia. Ambas se simularon. Las redes de AND y OR son entrenadas con los pesos de la semilla $26$ de las funciones booleanas, la de menor costo final de entrenamiento entre las semillas con exactitud de entrenamiento perfecta.
 
-Iris en circuito es la red completa de $19$ aristas con un oscilador oculto y pesos entrenados, la de referencia y no la red de $14$ aristas elegida por la búsqueda; se simuló con $30$ semillas.
+Con los pesos ideales, el mínimo de la energía en los patrones mixtos es degenerado (apéndice~\ref{ap:experimentos}). Los valores comerciales cambian $K_{13}=K_{23}$ y $K_{34}=b_3$, y el mínimo deja de ser degenerado, aunque su menor autovalor queda en $0{,}03$ en unidades del modelo.
 
-Los $3\,\mathrm{s}$ simulados cubren $22{,}9$ unidades de tiempo del modelo en XOR y $84{,}8$ en MNIST-5, más que el horizonte de entrenamiento ($12$ y $60$). En Iris cubren $24$, menos que $60$, y el acuerdo medio con el modelo de fase se lee con esa salvedad.
+La tabla~\ref{tab:c8-componentes} lista los componentes de los tres circuitos con valores comerciales, y las figuras~\ref{fig:c8-circuito-xor}, \ref{fig:c8-circuito-and} y \ref{fig:c8-circuito-or} muestran cada circuito.
 
-MNIST-5 usa la red de referencia, con $30$ entradas, $20$ ocultos y cinco salidas, con los pesos de la semilla $0$, y se simuló sobre $30$ muestras de prueba sorteadas al azar entre las $300$ (semilla de muestreo $0$, sin estratificar). Las bobinas y los capacitores tienen valores de catálogo, $1\,\mathrm{mH}$ y $25\,\mu\mathrm{F}$ en la simulación; en las redes entrenadas, cada resistor de acoplamiento toma el valor que corresponde a la conductancia de su peso. Los valores resultantes de cada componente y la impedancia que cada fuente debe entregar se verificaron en la sección~\ref{sec:resultados-hardware}.
+\begin{table}[t]
+  \centering
+  \small
+  \caption{Componentes de los circuitos de XOR (solución explícita con sesgo, red del montaje), AND y OR (redes entrenadas con la semilla $26$), con valores comerciales. Cada columna da la cantidad de ese componente en el circuito. Los resistores de $510\,\Omega$ del montaje se armaron cada uno en serie con uno de $180\,\Omega$ y otro de $330\,\Omega$. Las fuentes ideales de inyección no se incluyen.}
+  \label{tab:c8-componentes}
+  \begin{tabular}{@{}llrrrp{4.6cm}@{}}
+    \toprule
+    Elemento & Valor comercial & XOR & AND & OR & Función \\
+    \midrule
+    Resistor & $39\,\Omega$ & $2$ & $2$ & $2$ & $R_F$, realimentación de cada amplificador \\
+    Resistor & $1\,\mathrm{k}\Omega$ & $7$ & $4$ & $6$ & $R_A$ y $R_B$ (cuatro en cada red); en XOR y OR, además, acoplamientos y sesgo \\
+    Resistor & $330\,\Omega$ & $2$ & -- & -- & $K_{13}$ y $K_{23}$ \\
+    Resistor & $510\,\Omega$ & $3$ & -- & -- & $K_{34}$ (dos ramas) y $b_3$ \\
+    Resistor & $1{,}2\,\mathrm{k}\Omega$ & -- & $2$ & -- & acoplamiento \\
+    Resistor & $1{,}6\,\mathrm{k}\Omega$ & -- & -- & $1$ & acoplamiento \\
+    Resistor & $1{,}8\,\mathrm{k}\Omega$ & -- & $1$ & -- & acoplamiento \\
+    Resistor & $2\,\mathrm{k}\Omega$ & -- & $1$ & $1$ & acoplamiento \\
+    Resistor & $2{,}7\,\mathrm{k}\Omega$ & -- & -- & $1$ & acoplamiento \\
+    Resistor & $3{,}6\,\mathrm{k}\Omega$ & -- & -- & $1$ & acoplamiento \\
+    Resistor & $3{,}9\,\mathrm{k}\Omega$ & -- & $1$ & -- & acoplamiento \\
+    Resistor & $4{,}3\,\mathrm{k}\Omega$ & -- & $1$ & -- & acoplamiento \\
+    Resistor & $5{,}6\,\mathrm{k}\Omega$ & -- & -- & $1$ & acoplamiento \\
+    Resistor & $10\,\mathrm{k}\Omega$ & $4$ & -- & -- & dos resistores por inversor \\
+    Resistor & $12\,\mathrm{k}\Omega$ & -- & $1$ & -- & acoplamiento \\
+    Inductor & $1\,\mathrm{mH}$ & $2$ & $2$ & $2$ & inductancia de cada tanque \\
+    Capacitor & $25\,\mu\mathrm{F}$ & $2$ & $2$ & $2$ & capacitancia de cada tanque \\
+    Amplificador operacional & saturante & $4$ & $2$ & $2$ & resistencia negativa de cada tanque; en XOR, además, dos inversores \\
+    \bottomrule
+  \end{tabular}
+\end{table}
 
-Los resistores de acoplamiento de la solución explícita de XOR valen idealmente $500\,\Omega$, que la serie E24 redondea a $510\,\Omega$. Por disponibilidad en el laboratorio, cada uno se armó en serie con uno de $180\,\Omega$ y otro de $330\,\Omega$, de suma nominal $510\,\Omega$. Con una tolerancia de $\pm1\,\%$ en cada resistor, supuesta en el análisis de tolerancias, la del conjunto es de $\pm1\,\%$ en el peor caso, $\pm5{,}1\,\Omega$. La desviación de $2\,\%$ frente a $500\,\Omega$ queda fuera de esa tolerancia y se incluye en la variante con serie E24 de la simulación. La serie E24 cambia la solución explícita de XOR respecto de sus pesos ideales; el efecto de esa discretización sobre la exactitud se trata en la sección~\ref{sec:resultados-hardware}.
+\begin{figure}[t]
+  \centering
+  \framebox[0.9\linewidth][c]{\rule{0pt}{7cm}}
+  % Lugar del PNG del circuito de XOR (solución explícita con sesgo).
+  \caption{Circuito de la solución explícita de XOR, la red del montaje, con valores comerciales de resistencia (tabla~\ref{tab:c8-componentes}). Los índices $1$ y $2$ son las entradas, $3$ la oculta y $4$ la salida. Cada tanque tiene un inductor de $1\,\mathrm{mH}$, un capacitor de $25\,\mu\mathrm{F}$ y un amplificador que produce la resistencia negativa. Los dos inversores del acoplamiento entre $3$ y $4$ invierten el signo de esa rama.}
+  \label{fig:c8-circuito-xor}
+\end{figure}
 
-El análisis de tolerancias varió además cada capacitor en $\pm5\,\%$ y simuló cada sorteo con un horizonte de $0{,}6\,\mathrm{s}$, menor que los $3\,\mathrm{s}$ de la simulación nominal; los sorteos de frecuencias de los tanques usaron un horizonte de $0{,}3\,\mathrm{s}$. Tres de sesenta sorteos de tolerancias decodificaron bien los cuatro patrones (sección~\ref{sec:resultados-hardware}), cifra que vale a ese horizonte.
+\begin{figure}[t]
+  \centering
+  \framebox[0.9\linewidth][c]{\rule{0pt}{7cm}}
+  % Lugar del PNG del circuito de AND.
+  \caption{Circuito de la red AND entrenada con la semilla $26$ de las funciones booleanas, con valores comerciales de resistencia (tabla~\ref{tab:c8-componentes}). Hay un tanque oculto y uno de salida, cada uno con un inductor de $1\,\mathrm{mH}$, un capacitor de $25\,\mu\mathrm{F}$ y un amplificador que produce la resistencia negativa. Las fuentes ideales de inyección de las entradas no se representan.}
+  \label{fig:c8-circuito-and}
+\end{figure}
 
-Con los resistores así armados se construyó un montaje físico de la red XOR en el Instituto de Física del Litoral (IFIS). Su plan de medición incremental (oscilador aislado, par acoplado y red completa) es el mismo que el de la simulación. \textbf{[pendiente: mediciones del montaje de XOR]} Iris no se implementó en un montaje físico.
+\begin{figure}[t]
+  \centering
+  \framebox[0.9\linewidth][c]{\rule{0pt}{7cm}}
+  % Lugar del PNG del circuito de OR.
+  \caption{Circuito de la red OR entrenada con la semilla $26$ de las funciones booleanas, con valores comerciales de resistencia (tabla~\ref{tab:c8-componentes}). Hay un tanque oculto y uno de salida, cada uno con un inductor de $1\,\mathrm{mH}$, un capacitor de $25\,\mu\mathrm{F}$ y un amplificador que produce la resistencia negativa. Las fuentes ideales de inyección de las entradas no se representan.}
+  \label{fig:c8-circuito-or}
+\end{figure}
 
+Con $R_U=1\,\mathrm{k}\Omega$ y $R_{ij}=R_U/|K_{ij}|$, los resistores de acoplamiento de la solución explícita de XOR valen idealmente $333{,}3\,\Omega$ ($|K|=3$: $K_{13}$ y $K_{23}$), $1\,\mathrm{k}\Omega$ ($|K|=1$: $K_{14}$, $K_{24}$ y $b_4$) y $500\,\Omega$ ($|K|=2$: las dos ramas de $K_{34}$ y $b_3$). Los valores comerciales más cercanos son $330\,\Omega$, $1\,\mathrm{k}\Omega$ y $510\,\Omega$. Los de $330\,\Omega$ y $1\,\mathrm{k}\Omega$ son un solo resistor. Los tres de $510\,\Omega$, por disponibilidad en el laboratorio, se armaron cada uno en serie con uno de $180\,\Omega$ y otro de $330\,\Omega$, de suma nominal $510\,\Omega$. Con una tolerancia de $\pm1\,\%$ en cada resistor, supuesta en el análisis de tolerancias, la del conjunto es de $\pm1\,\%$ en el peor caso, $\pm5{,}1\,\Omega$. La desviación de $2\,\%$ de $510\,\Omega$ frente a $500\,\Omega$ queda fuera de esa tolerancia y se incluye en la simulación con valores comerciales. La discretización cambia la solución explícita respecto de sus pesos ideales, y su efecto sobre la exactitud está en la sección~\ref{sec:resultados-hardware}.
+
+El análisis de tolerancias varió además cada capacitor en $\pm5\,\%$ y simuló cada sorteo con un horizonte de $0{,}6\,\mathrm{s}$, menor que los $3\,\mathrm{s}$ de la simulación nominal. Los sorteos de frecuencias de los tanques usaron un horizonte de $0{,}3\,\mathrm{s}$. Sus resultados están en la sección~\ref{sec:resultados-hardware}.
+
+Con los resistores así armados se construyó en el Instituto de Física del Litoral (IFIS) un montaje físico de la red XOR. Sobre el montaje se medirán las frecuencias libres de los osciladores, la capacitancia, la inductancia y la resistencia de los componentes y, sobre todo, si cada una de las cuatro entradas se clasifica bien. \textbf{[pendiente: mediciones del montaje de XOR]} Iris no se implementó en un montaje físico.
+
+Iris (red completa de $19$ aristas, con un oscilador oculto y pesos entrenados, con $30$ semillas) y MNIST-5 (red de referencia con $30$ entradas, $20$ ocultos y cinco salidas, sobre $30$ muestras de prueba) también se simularon en ngspice con elementos reales. Sus resultados están en la sección~\ref{sec:resultados-hardware}.
+
+% ============================================================
 \subsection{Síntesis}
 \label{sec:c8-sintesis}
+% ============================================================
 
-La sección eligió el tanque RLC activo tipo van der Pol, porque admite una reducción de fase cerrada hasta la ecuación de Kuramoto (sección~\ref{subsec:c8-rlc-reduccion}), y trasladó cada red entrenada a un circuito con resistencias $R_{ij}=R_U/|K_{ij}|$ (sección~\ref{subsec:c8-rlc-mapeo}). La hipótesis de la reducción se cumple en XOR y, con margen menor, en Iris, y se incumple en MNIST-5. Las simulaciones y las mediciones están en las secciones~\ref{sec:rlc-resultados} y~\ref{sec:resultados-hardware}.
+Se eligió el tanque RLC activo tipo van der Pol porque admite una reducción de fase cerrada hasta la ecuación de Kuramoto (sección~\ref{subsec:c8-rlc-reduccion}). Cada red entrenada se trasladó a un circuito con resistencias $R_{ij}=R_U/|K_{ij}|$ (sección~\ref{subsec:c8-rlc-mapeo}). La hipótesis de la reducción se cumple en la red entrenada de XOR y, con margen menor, en Iris y en la solución explícita, y no se cumple en MNIST-5. Las simulaciones y las mediciones están en las secciones~\ref{sec:rlc-resultados} y~\ref{sec:resultados-hardware}.

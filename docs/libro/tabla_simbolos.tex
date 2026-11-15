@@ -22,12 +22,12 @@ $\omega_{\circ}$ & Valor de referencia del vector de frecuencias naturales en la
 $\tilde\omega_{i}$ & Frecuencia natural efectiva del oscilador $i$ tras absorber el término $\sin\alpha$ del acoplamiento: $\omega_{i}+c\sin\alpha$ en la reducción de Stuart--Landau y $\omega_{0,i}-\omega_{\mathrm{ref}}+\sum_{j}\mu_{ij}\sin\alpha_{ij}$ en el sustrato RLC. \\
 $\delta\omega_{i}$ & Heterogeneidad de frecuencia del tanque $i$ respecto de la referencia, $\delta\omega_{i}=\omega_{0,i}-\omega_{\mathrm{ref}}$. \\
 $\Delta\omega_{12}$ & Diferencia de frecuencias naturales entre los osciladores $1$ y $2$. \\
-$K_{ij}$ & Peso de acoplamiento de $j$ sobre $i$, sin el factor $1/N$; $K_{ij}=K_{ji}$. En el sustrato RLC es adimensional, $K_{ij}=R_{U}/R_{ij}$. \\
+$K_{ij}$ & Peso de acoplamiento de $j$ sobre $i$, sin el factor $1/N$; $K_{ij}=K_{ji}\in\R$. En el sustrato RLC es adimensional, $|K_{ij}|=R_{U}/R_{ij}$, y el signo negativo lo da un inversor. \\
 $K$ & Intensidad común de acoplamiento; en el campo medio, $K_{ij}=K/N$. \\
 $\mathbf{K}$ & Matriz de pesos de acoplamiento. \\
 $\alpha$ & Desfase de Sakaguchi--Kuramoto uniforme ($\alpha=0$ en las redes entrenadas). \\
 $\alpha_{ij}$ & Desfase por arista; coincide con el de Sakaguchi--Kuramoto solo si es uniforme ($\alpha_{ij}=\varphi_{ij}$ en el sustrato RLC). \\
-$w_{ij}$ & Peso de interacción simétrico de la reducción de fase, $w_{ij}=w_{ji}\geq0$. \\
+$w_{ij}$ & Peso de interacción simétrico de la reducción de fase, $w_{ij}=w_{ji}\in\R$. \\
 $b_{i}$, $\theta_{\mathrm{r}}$ & Sesgo del nodo $i$ (arista con el oscilador de referencia) y fase de referencia fija, $\theta_{\mathrm{r}}\equiv 0$. \\
 $\vartheta_{\mathrm{r}}$ & Fase de referencia de un nodo libre anclado, $\vartheta_{\mathrm{r}}\in\{0,\pi\}$ (sección~\ref{sec:c9-omega}); no es $\vartheta(x_{i})$. \\
 $\vartheta(x_{i})$ & Fase ideal con que se codifica la entrada $x_{i}$. \\
@@ -43,7 +43,7 @@ $\boldsymbol{u}$, $u_{i}$ & Estado vectorial de la EDO genérica y, con subíndi
 $u^{*}(t)$, $\mathcal{U}$ & Ciclo límite de período $T_{p}$ en la EDO genérica y su entorno tubular. \\
 $\Sigma$ & Órbita del ciclo límite, $\Sigma=\{u^{*}(t):t\in[0,T_{p})\}$. \\
 $\mathcal{B}(\Sigma)$ & Cuenca de atracción del conjunto invariante $\Sigma$. \\
-$v$ & Perturbación transversal al ciclo límite en la reducción de fase. \\
+$v$ & Perturbación transversal al ciclo límite en la reducción de fase; no es un autovector $v_{k}$ de la hessiana. \\
 $f$ & Campo vectorial genérico de la dinámica de un oscilador. \\
 $\delta u$ & Perturbación $u-u^{*}$ de la linealización alrededor de un punto fijo $u^{*}$. \\
 $\Delta_{i}$ & Desintonía normalizada, $\Delta_{i}=(\omega_{i}-\omega)/\varepsilon$. \\
@@ -53,7 +53,7 @@ $\hat a_{m}$, $\hat b_{m}$ & Coeficientes de Fourier de $\Gamma$ (no confundir c
 $\Pi$, $\mathsf{p}$, $\mathbf{B}$ & Función de interacción de la red de osciladores (definida en la sección~\ref{sec:modelos-osciladores}), y su descomposición $\Pi(u_{i},u_{j})=\mathsf{p}(u_{i})+\mathbf{B}\,u_{j}$ en parte no lineal y matriz constante del primer armónico. \\
 $r$, $\Psi$ & Módulo y fase media del parámetro de orden, $r\,\mathrm{e}^{\mathrm{i}\Psi}$. \\
 $\bs$, $s(t)$ & Estado genérico de un sistema y trayectoria de sincronización. \\
-$g(\omega)$, $K_{c}$, $\mu_{c}$, $\Delta$ & Densidad de frecuencias naturales, acoplamiento crítico de campo medio de Kuramoto ($K_{c}=2/(\pi g(0))$), umbral de enganche de dos osciladores $\mu_{c}$ (en $\mathrm{s}^{-1}$), y semiancho $\Delta$ de la densidad lorentziana. \\
+$g(\omega)$, $K_{c}$, $\mu_{c}$, $\gamma_{\mathrm{L}}$ & Densidad de frecuencias naturales, acoplamiento crítico de campo medio de Kuramoto ($K_{c}=2/(\pi g(0))$), umbral de enganche de dos osciladores $\mu_{c}$ (en $\mathrm{s}^{-1}$), y semiancho $\gamma_{\mathrm{L}}$ de la densidad lorentziana. \\
 \multicolumn{2}{@{}l}{\emph{Osciladores de Stuart--Landau}} \\
 $\psi_{i}$ & Estado complejo del oscilador de Stuart--Landau $i$. \\
 $a$, $\rho_{i}$ & Parámetro de crecimiento de Stuart--Landau (el radio del ciclo es $\sqrt{a}$) y módulo de $\psi_{i}$, $\psi_{i}=\rho_{i}\mathrm{e}^{\mathrm{i}\theta_{i}}$. \\
@@ -67,9 +67,11 @@ $F_{\omega}$ & Energía con frecuencias naturales, $F_{\omega}=E-\sum_{i}\omega_
 $\Phi_{\beta}$, $F_{\beta}$ & Función auxiliar del apéndice~\ref{ap:deducciones}, $\Phi_{\beta}=F_{\omega}+\beta C$, y su valor con $\omega=0$, $F_{\beta}=\Phi_{\beta}|_{\omega=0}$. \\
 $\mathsf{k}$ & Cociente de EP, $\mathsf{k}(\beta,\lambda)=\partial_{\lambda}E_{\lambda}(\bs^{\beta}(\lambda))$. \\
 $\mathcal{K}$ & Compacto del espacio de parámetros en el que se acota el error del cociente (apéndice~\ref{ap:deducciones}). \\
-$\Xi$, $\Xi_{\omega}$ & Funciones auxiliares de EP con y sin frecuencias fijas, $\Xi(\lambda,\beta)=F_{\beta}(\bs^{\beta}(\lambda),\lambda)$. \\
+$\Xi$, $\Xi_{\omega}$ & Funciones auxiliares de EP sin y con frecuencias fijas, $\Xi(\lambda,\beta)=F_{\beta}(\bs^{\beta}(\lambda),\lambda)$. \\
 $\mathbf{g}$, $\mathbf{g}_{\omega}$ & Campo $\partial F_{\beta}/\partial\bs$ en la demostración del teorema del gradiente, y función cuyo cero define la rama de puntos críticos en la proposición de frecuencias fijas (apéndice~\ref{ap:deducciones}). \\
 $\mathcal{M}_{E}$ & Cota de la norma de $\partial^{2}E/\partial\lambda\,\partial\theta_{F}$ (apéndice~\ref{ap:deducciones}). \\
+$q$, $\Delta$, $D(t)$ & Cociente de la condición (QE), $q=2\varrho\,\mathcal{M}_{E}^{2}/\nu_{1}$; distancia máxima $\Delta=\max_{\pm}\|\bs^{\pm}-\bs^{0}\|$ de los equilibrios perturbados al libre, y desviación máxima $D(t)$ de las trayectorias perturbadas respecto del libre (apéndice~\ref{ap:deducciones}). \\
+$\theta_{\mathrm{ini}}$ & Condición inicial de la relajación libre, fija o función continua de $\lambda$ (inicialización de referencia). \\
 $\tau_{0}$ & Corrimiento global de las fases, $\btheta+\tau_{0}\mathbf{1}$. \\
 $\mathrm{cod}$ & Codificación de un bit en una fase, $\mathrm{cod}(0)=0$ y $\mathrm{cod}(1)=\pi$. \\
 $a_{C}$, $b_{C}$ & Constantes de la cota $C\leq a_{C}E_{\lambda}+b_{C}$ de coercividad. \\
@@ -80,7 +82,7 @@ $\mathcal{W}$, $\mathcal{W}_{\omega}$ & Entornos de los parámetros y de las fre
 $H$, $H_{\beta}$ & Hessiana de la energía en un equilibrio y hessiana de $F_{\beta}$. \\
 $\bs^{0}$, $\bs^{\beta}$ & Equilibrios libre y perturbado (nudged). \\
 $\delta s$, $\chi_{k}$ & Desviación del estado respecto del equilibrio en la linealización y coeficiente modal de esa desviación en la dirección propia $k$, $\chi_{k}=v_{k}^{\top}\delta s(0)$ (sección~\ref{sec:modelos-osciladores}). \\
-$\nu_{k}$ & Autovalores de la hessiana, con $\nu_{1}$ el menor. \\
+$\nu_{k}$ & Autovalores de la hessiana, con $\nu_{1}$ el menor, que fija la frecuencia de relajación más lenta. \\
 $\iota_{k}$, $\mathbf{D}_{\iota}$ & Aporte del nodo libre $k$ a la diagonal de la hessiana por sus conexiones a nodos fijos y al sesgo, y su matriz diagonal. \\
 $K_{\mathrm{tot},i}$ & Rigidez total del nodo libre $i$, $K_{\mathrm{tot},i}=\sum_{j}|K_{ij}|+|b_{i}|$. \\
 $C$, $\mathcal{L}$ & Función de costo de EP de una muestra y pérdida evaluada en el equilibrio libre. \\
@@ -95,8 +97,8 @@ $W$, $W_{\max}$ & Pesos de la regla de EP (1 en la clase correcta) y mayor peso 
 $x$, $y$ & Entrada de muestra y objetivo de una muestra. \\
 $\mathrm{tol}$ & Tolerancia de la bisección. \\
 \multicolumn{2}{@{}l}{\emph{Hipótesis}} \\
-$(\mathrm{H}1)$--$(\mathrm{H}3)$ & Hipótesis de la regla de gradiente; (H3) se enuncia respecto de la rama que sigue la relajación desde el equilibrio libre. \\
-$(\mathrm{T})$, $(\mathrm{QE})$ & Hipótesis de primer armónico de la reducción de fase y de cuasiestacionariedad: la deriva acumulada de $\lambda$ queda acotada por la identidad exacta de la telescopia, con $2\varrho\,\mathcal{M}_{E}^{2}\ll\nu_{1}$ (apéndice~\ref{ap:deducciones}); no confundir (T) con el horizonte $T$. \\
+$(\mathrm{H}1)$--$(\mathrm{H}3)$ & Hipótesis de la regla de gradiente; (H2) pide hessiana invertible y (H3), la continuidad de la rama de equilibrios. \\
+$(\mathrm{T})$, $(\mathrm{QE})$ & Hipótesis de primer armónico de la reducción de fase y de cuasiestacionariedad, $q=2\varrho\,\mathcal{M}_{E}^{2}/\nu_{1}<1$, que compara tasas en las unidades del modelo (apéndice~\ref{ap:deducciones}); no confundir (T) con el horizonte $T$. \\
 $(\mathrm{A}1)$--$(\mathrm{A}2)$ & Hipótesis sobre el toro de fases. \\
 $(\mathrm{F}1)$--$(\mathrm{F}3)$ & Hipótesis de frecuencias naturales fijas. \\
 \multicolumn{2}{@{}l}{\emph{Redes, entrenamiento y tiempos}} \\
@@ -135,8 +137,8 @@ $n_{\mathrm{sub}}$, $D_{s}$, $T_{v}$ & Número de subproblemas, divisiones del s
 $n_{\mathrm{hijos}}$, $n_{r}$ & Hijos producidos por generación y reemplazos máximos por hijo. \\
 $p_{v}$ & Probabilidad de elegir los padres de la vecindad (MOEA/D). \\
 $F_{\mathrm{DE}}$, $CR$, $\eta_{m}$ & Escala de la cruza diferencial, probabilidad de cruza e índice de la mutación polinomial. \\
-$\varpi$, $\varkappa_{q}$ & Número uniforme en $[0,1]$ sorteado en la mutación polinomial y factor de la mutación. \\
-$\mathbf{v}$, $\mathbf{o}$ & Mutante diferencial de MOEA/D y descendiente generado para un subproblema. \\
+$\varpi$, $\varkappa$ & Número uniforme en $[0,1]$ sorteado en la mutación polinomial y factor de la mutación. \\
+$\mathbf{q}^{\mathrm{mut}}$, $\mathbf{o}$ & Mutante diferencial de MOEA/D y descendiente generado para un subproblema. \\
 \multicolumn{2}{@{}l}{\emph{Sustrato RLC activo}} \\
 $\omega_{0,i}$ & Frecuencia natural del tanque $i$, $\omega_{0,i}=1/\sqrt{L_{i}C_{0}}$. \\
 $C_{0}$, $L_{i}$ & Capacitancia común del tanque e inductancia del tanque $i$. \\
@@ -150,7 +152,9 @@ $V_{\star}$ & Parámetro de amplitud del ciclo límite del tanque; la amplitud d
 $\mathcal{S}_{i}$ & Escala de amplitud del tanque $i$, que normaliza el término cúbico, $\psi_{i}=\mathcal{S}_{i}A_{i}$. \\
 $R_{U}$ & Resistencia unitaria ($\Omega$); $K_{ij}=R_{U}/R_{ij}$ es adimensional. \\
 $R_{ij}$, $X_{ij}$ & Resistencia y reactancia de la rama de acoplamiento. \\
+$R_{F}$, $R_{A}$, $R_{B}$ & Resistencias de realimentación del convertidor de impedancia negativa; con $R_{A}=R_{B}$, $g_{1}=1/R_{F}$. \\
+$\mathcal{N}$, $\rho_{s}$ & Función descriptiva de la corriente del elemento activo, $\mathcal{N}(\rho)=g_{1}-\tfrac34 g_{3}\rho^{2}$ en el caso cúbico, y amplitud $\rho_{s}$ del ciclo, el cero de $\mathcal{N}$ (apéndice~\ref{ap:deducciones}). \\
 $\mathcal{Z}_{ij}$, $Y_{ij}$, $\varphi_{ij}$ & Impedancia y admitancia de la rama de acoplamiento $ij$, y fase de la impedancia. \\
-$\mu$, $\mu_{ij}$ & Tasa de referencia del sustrato, $\mu=1/(2C_{0}R_{U})$ en $\mathrm{s}^{-1}$, y acoplamiento (tasa) de la rama $ij$, $\mu_{ij}=\mu K_{ij}$. \\
+$\mu$, $\mu_{ij}$ & Tasa de referencia del sustrato, $\mu=1/(2C_{0}R_{U})$ en $\mathrm{s}^{-1}$, y acoplamiento (tasa) de la rama $ij$, $\mu_{ij}=\mu K_{ij}$, negativo en una rama con inversor. \\
 \bottomrule
 \end{longtable}

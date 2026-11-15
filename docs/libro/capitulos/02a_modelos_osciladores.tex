@@ -2,7 +2,7 @@
 %  FUNDAMENTOS TEÓRICOS — MODELOS DE OSCILADORES
 % ============================================================
 
-Todas las redes del libro siguen una sola convención de acoplamiento, que fija la forma de la interacción, el signo del desfase y la ausencia de normalización por el número de osciladores. La dinámica de referencia es
+Este trabajo usa una sola convención de acoplamiento, que fija la forma de la interacción, el signo del desfase y la ausencia de normalización por el número de osciladores. La dinámica de referencia es
 \begin{equation}
     \dot\theta_{i} = \omega_{i} + \sum_{j=1}^{N} K_{ij}\,\sin(\theta_{j}-\theta_{i}-\alpha),
     \label{eq:convencion-acoplamiento}
@@ -100,7 +100,7 @@ Sea $E$ de clase $C^{2}$ (sobre $\R^{n}$ o sobre el toro), $s^{*}$ un punto crí
 
 La perturbación decae como $\mathrm{e}^{-\nu_{1}t}$, de modo que el autovalor
 mínimo fija la tasa de convergencia local; cuando $\nu_{1}$ se acerca a cero
-la relajación se vuelve lenta (desaceleración crítica, \emph{critical slowing down}), lo que encarece las relajaciones de EP. Si $H\succeq 0$ es singular, el criterio lineal no decide: $E(s)=s^{4}$ y $E(s)=-s^{4}$ tienen $H=0$ en $s^{*}=0$, que es estable en el primer caso e inestable en el segundo.
+la relajación se hace lenta (desaceleración crítica, \emph{critical slowing down}), lo que encarece el aprendizaje por equilibrio de la sección~\ref{cap:ep}. Si $H\succeq 0$ es singular, el criterio lineal no decide: $E(s)=s^{4}$ y $E(s)=-s^{4}$ tienen $H=0$ en $s^{*}=0$, que es estable en el primer caso e inestable en el segundo.
 
 \subsubsection{Ciclos límite}
 \label{subsec:ciclos-limite}
@@ -111,16 +111,13 @@ oscilación que interesa es el ciclo límite estable.
 \begin{definition}[Ciclo límite estable]
 \label{def:ciclo-limite}
 Una solución periódica $u^{*}(t)$ de \eqref{eq:ode-autonoma}, de período mínimo
-$T_{p}>0$ y órbita $\Sigma=\{u^{*}(t): t\in[0,T_{p})\}$, es un ciclo límite estable
-si (i) es estable en el sentido de Lyapunov respecto de $\Sigma$ (para todo entorno abierto $\mathcal U_{1}$ de $\Sigma$ existe un entorno abierto $\mathcal U_{2}\subset\mathcal U_{1}$ tal que toda trayectoria que parte de $\mathcal U_{2}$ permanece en $\mathcal U_{1}$ para $t\geq0$), (ii) existe un entorno tubular abierto $\mathcal{U}_{3}$ de $\Sigma$ tal que toda trayectoria que parte de $\mathcal{U}_{3}$ converge asintóticamente a $\Sigma$ y (iii) es hiperbólico: los $n-1$ multiplicadores de Floquet distintos de uno tienen módulo menor que uno.
+$T_{p}>0$ y órbita $\Sigma=\{u^{*}(t): t\in[0,T_{p})\}$, es un \emph{ciclo límite estable} (hiperbólico) si, de sus $n$ multiplicadores de Floquet, uno vale $1$ (el de la perturbación tangente a la órbita) y los $n-1$ restantes, contados con su multiplicidad, tienen módulo menor que uno.
 \end{definition}
 
-La estabilidad se mide con los exponentes de Floquet del sistema variacional
-linealizado a lo largo de $u^{*}$. En un ciclo límite de $\R^{n}$ uno de los $n$
-multiplicadores de Floquet vale uno (exponente nulo), el de las perturbaciones tangentes a la
-órbita, y la condición (iii) pide que los $n-1$ restantes tengan módulo menor que uno (exponentes con parte real negativa) \cite{guckenheimer1983}. El multiplicador unitario
-proviene de la invarianza por traslación temporal de los sistemas autónomos: el
-vector $\dot u^{*}(t)$ cumple la ecuación variacional con multiplicador unitario.
+Los multiplicadores de Floquet son los autovalores de la matriz que describe cómo evoluciona, en un período completo, una perturbación lineal pequeña alrededor de $u^{*}$. En un ciclo límite de $\R^{n}$ uno de los $n$
+multiplicadores vale uno (exponente nulo): el multiplicador unitario
+proviene de la invarianza por traslación temporal de los sistemas autónomos, pues el
+vector $\dot u^{*}(t)$ cumple la ecuación variacional con ese multiplicador. La definición pide que los $n-1$ restantes tengan módulo menor que uno (exponentes con parte real negativa). Esa sola condición implica que el ciclo es estable en el sentido de Lyapunov respecto de $\Sigma$ y que existe un entorno tubular de $\Sigma$ cuyas trayectorias convergen a $\Sigma$ \cite{guckenheimer1983}.
 
 Una perturbación desplaza el estado fuera del ciclo, pero la amplitud se
 recupera; lo que queda alterado, en primera aproximación, es la posición sobre la
@@ -133,7 +130,7 @@ Sea $u^{*}$ un ciclo límite estable (hiperbólico) de período $T_{p}$. Su frec
 $\omega=2\pi/T_{p}$ y la fase sobre la órbita se define por $\theta(u^{*}(t))=\omega t
 \pmod{2\pi}$, de modo que $\dot\theta=\omega$. La fase se extiende a toda la
 cuenca de atracción $\mathcal{B}(\Sigma)$ mediante la \emph{fase asintótica}: para el flujo $\phi_{t}$ de \eqref{eq:ode-autonoma}, $\theta(u)$ es el único $\theta_{0}\in\R/2\pi\mathbb{Z}$ con
-$\lVert\phi_{t}(u)-u^{*}(t+\theta_{0}/\omega)\rVert\to0$ cuando $t\to\infty$, de donde $\theta(\phi_{t}(u))=\theta(u)+\omega t$. Para un ciclo hiperbólico estable la fase asintótica existe y es de clase $C^{1}$ en un entorno tubular de $\Sigma$ \cite{guckenheimer1983}; sin hiperbolicidad puede no existir.
+$\lVert\phi_{t}(u)-u^{*}(t+\theta_{0}/\omega)\rVert\to0$ cuando $t\to\infty$, de donde $\theta(\phi_{t}(u))=\theta(u)+\omega t$. Para un ciclo hiperbólico estable la fase asintótica existe y es de clase $C^{1}$ en un entorno tubular de $\Sigma$ \cite{guckenheimer1983}, y su regularidad es la de $f$ (de clase $C^{k}$ si $f$ lo es); sin hiperbolicidad puede no existir.
 Las superficies de nivel de $\theta$ se denominan \emph{isocronas} \cite{winfree1980}.
 
 % ============================================================
@@ -158,9 +155,8 @@ Sea un oscilador con ciclo límite estable sometido a una perturbación débil,
     \dot{u} = f(u) + \varepsilon\, \boldsymbol{\varsigma}(t), \qquad 0<\varepsilon\ll 1.
     \label{eq:oscilador-perturbado}
 \end{equation}
-Por la regla de la cadena, $\dot\theta=\omega+\varepsilon\,\nabla_{u}\theta\cdot
-\boldsymbol{\varsigma}(t)$. Tras un transitorio, la trayectoria permanece a distancia $O(\varepsilon)$ del ciclo, de modo que el gradiente de la fase puede evaluarse sobre la órbita con un error
-$O(\varepsilon^{2})$. Si la fase $\theta$ es de clase $C^{1}$ en un entorno tubular de $\Sigma$, se define la \emph{función de respuesta de fase} (PRC, por
+con $\boldsymbol\varsigma$ acotada. Por la regla de la cadena, $\dot\theta=\omega+\varepsilon\,\nabla_{u}\theta\cdot
+\boldsymbol{\varsigma}(t)$. Tras un transitorio, la trayectoria permanece a distancia $O(\varepsilon)$ del ciclo. Si $f$ es de clase $C^{2}$, la fase $\theta$ es de clase $C^{2}$ en un entorno tubular de $\Sigma$ y $\nabla\theta$ es lipschitziana, de modo que el gradiente puede evaluarse sobre la órbita con un error $O(\varepsilon)$ y el resto de la ecuación de fase es $O(\varepsilon^{2})$; con $f$ solo de clase $C^{1}$, $\nabla\theta$ es continua y el resto es $o(\varepsilon)$. Con $f\in C^{2}$ se define la \emph{función de respuesta de fase} (PRC, por
 \emph{phase response curve})
 \begin{equation}
     Z(\theta) \coloneqq \nabla_{u}\theta\big|_{u=u^{*}(\theta/\omega)},
@@ -182,8 +178,8 @@ con la normalización $Z(\theta)\cdot f(u^{*}(\theta/\omega))=\omega$
 \subsubsection{Red de osciladores débilmente acoplados}
 \label{subsec:promediado}
 
-Sea una red de $N$ osciladores con pesos de interacción simétricos $w_{ij}=w_{ji}\geq 0$ y una función de interacción
-$\Pi$ continua y de clase $C^{1}$. El oscilador $i$ tiene un campo local $f_{i}=f+O(\varepsilon)$, con ciclo límite estable de frecuencia natural $\omega_{i}=\omega+O(\varepsilon)$:
+Sea una red de $N$ osciladores con pesos de interacción simétricos $w_{ij}=w_{ji}\in\R$ y una función de interacción
+$\Pi$ de clase $C^{1}$. El oscilador $i$ tiene un campo local $f_{i}=f+O(\varepsilon)$, con ciclo límite estable de frecuencia natural $\omega_{i}=\omega+O(\varepsilon)$:
 \begin{equation}
     \dot{u}_{i} = f_{i}(u_{i}) + \varepsilon\sum_{j=1}^{N} w_{ij}\,\Pi(u_{i},u_{j}),
     \qquad i=1,\dots,N.
@@ -195,25 +191,23 @@ Aplicando la ecuación de fase reducida \eqref{eq:fase-reducida} a cada oscilado
     Z(\theta_{i})\cdot \Pi\bigl(u^{*}(\theta_{i}/\omega),u^{*}(\theta_{j}/\omega)\bigr).
     \label{eq:fases-acopladas}
 \end{equation}
-Cada oscilador tiene su propio ciclo, de frecuencia $\omega_{i}$. Como $f_{i}-f=O(\varepsilon)$, evaluar
-el ciclo y la PRC con la frecuencia común $\omega$ cambia el segundo miembro, que ya está multiplicado por
-$\varepsilon$, en $O(\varepsilon^{2})$, dentro del error de la reducción.
-Si las frecuencias están próximas y satisfacen condiciones de no resonancia, el
-teorema de promediado \cite{sanders2007} reemplaza el segundo
-miembro por su promedio sobre un período de la oscilación rápida:
+Cada oscilador tiene su propio ciclo, de frecuencia $\omega_{i}$. Como $f_{i}-f=O(\varepsilon)$, evaluar el ciclo y la PRC con la frecuencia común $\omega$ cambia el segundo miembro, que ya está multiplicado por $\varepsilon$, en $O(\varepsilon^{2})$, dentro del error de la reducción.
+
+Con frecuencias próximas, $\omega_{i}=\omega+O(\varepsilon)$, hay una sola frecuencia rápida, $\omega$, y no hace falta condición de no resonancia. El teorema de promediado de primer orden \cite{sanders2007} reemplaza el segundo miembro por su promedio sobre un período de la oscilación rápida:
 \begin{equation}
     \dot\theta_{i} = \omega_{i} + \varepsilon\sum_{j=1}^{N} w_{ij}\,
-    \Gamma(\theta_{j}-\theta_{i}),
+    \Gamma(\theta_{j}-\theta_{i}) + O(\varepsilon^{2}),
     \label{eq:promediado}
 \end{equation}
-con la función de acoplamiento promediada
+donde la función de acoplamiento promediada es
 \begin{equation}
     \Gamma(\Delta\theta) = \frac{1}{2\pi}\int_{0}^{2\pi}
     Z(\theta)\cdot \Pi\bigl(u^{*}(\theta/\omega),u^{*}((\theta+\Delta\theta)/\omega)\bigr)\,\dd\theta.
     \label{eq:gamma-promediada}
 \end{equation}
-La aproximación tiene error $O(\varepsilon)$ en intervalos de tiempo
-$O(1/\varepsilon)$, con una sola frecuencia rápida ($\omega_i-\omega=O(\varepsilon)$); con varias, exige la no resonancia de la observación~\ref{rem:hipotesis-reduccion}.
+El término $O(\varepsilon^{2})$ de \eqref{eq:promediado} es el que deja fuera el promediado de primer orden.
+
+La aproximación tiene error $O(\varepsilon)$ en intervalos de tiempo $O(1/\varepsilon)$. Las redes de este trabajo se leen en el equilibrio, es decir, cuando $t\to\infty$, y el promediado de primer orden solo cubre $t=O(1/\varepsilon)$. Por eso, para que cada equilibrio de la ecuación promediada dé, a primer orden y para todo $t$, un estado estacionario de la red completa, hace falta que el equilibrio promediado sea hiperbólico. En la formulación energética, esto exige que la hessiana $H$ sea no singular (sección~\ref{subsec:hessiana-laplaciano}). Si $H$ es singular, la correspondencia de equilibrios no está garantizada.
 
 Que el promedio dependa solo de la diferencia de fases $\Delta\theta=\theta_{j}-\theta_{i}$ se sigue del cambio de variable $\theta=\omega t+\tilde\theta_{i}$ (apéndice~\ref{ap:deducciones}, sección~\ref{sec:ap-promediado}). El caso de campo
 medio corresponde a $w_{ij}=1/N$, que mantiene $O(\varepsilon)$ la influencia total
@@ -222,17 +216,12 @@ sobre cada oscilador.
 \begin{remark}[Hipótesis de la reducción]
 \label{rem:hipotesis-reduccion}
 La reducción requiere un ciclo límite estable y aislado para cada oscilador,
-acoplamiento débil ($\varepsilon\ll 1$) y condiciones de no resonancia entre las
-frecuencias. La amplitud debe estar esclavizada al ciclo, lo que supone que el acoplamiento sea
-pequeño frente a la tasa de relajación de la amplitud; cuando el acoplamiento es comparable a la
-amplitud de la oscilación, la reducción no vale. Esto incluye la vecindad inmediata del umbral de
-Hopf, donde la amplitud se relaja lentamente. Con frecuencias distribuidas de forma continua la no resonancia
-no puede verificarse par a par, y el resultado se acepta en el sentido estadístico
-del límite $N\to\infty$, como es habitual en la literatura de Kuramoto \cite{kuramoto1984};
-no se demuestra aquí.
+acoplamiento débil ($\varepsilon\ll 1$) y frecuencias próximas, $\omega_{i}-\omega=O(\varepsilon)$. La amplitud debe estar esclavizada al ciclo, lo que supone que el acoplamiento sea
+pequeño frente a la tasa de relajación de la amplitud; si el acoplamiento se acerca a esa tasa, la reducción no vale. Esto incluye la vecindad inmediata del umbral de
+Hopf, donde la amplitud se relaja lentamente. Con una densidad $g(\omega)$ de ancho $O(1)$ la derivación no se aplica, porque no hay una sola frecuencia rápida. El modelo de Kuramoto con frecuencias distribuidas de forma continua se adopta como modelo, como es habitual \cite{kuramoto1984}; sus resultados de campo medio se toman de esa referencia y no se deducen de la reducción en este trabajo.
 \end{remark}
 
-\subsubsection{Truncación al primer armónico}
+\subsubsection{Truncamiento al primer armónico}
 \label{subsec:primer-armonico}
 
 La función $\Gamma$ es $2\pi$-periódica y se desarrolla en serie de Fourier,
@@ -241,11 +230,11 @@ La función $\Gamma$ es $2\pi$-periódica y se desarrolla en serie de Fourier,
     \label{eq:fourier-gamma}
 \end{equation}
 donde se escribe aparte el término constante: aporta $\varepsilon\hat c\sum_{j}w_{ij}$ a $\dot\theta_{i}$ y se absorbe en las frecuencias, $\omega_{i}\leftarrow\omega_{i}+\varepsilon\hat c\sum_{j}w_{ij}$, que pasan así a depender del grado ponderado. La
-aproximación de Kuramoto conserva solo $m=1$. Esa truncación no se justifica por el orden de aproximación, porque los coeficientes $\hat a_{m}$ y $\hat b_{m}$ son de orden uno. Se justifica por la hipótesis siguiente:
+aproximación de Kuramoto conserva solo $m=1$. Ese truncamiento no se justifica por el orden de aproximación, porque los coeficientes $\hat a_{m}$ y $\hat b_{m}$ son de orden uno. Se justifica por la hipótesis siguiente:
 \begin{description}[leftmargin=1.5em]
   \item[(T)] Para cada par de osciladores, $\Gamma$ tiene solo primer armónico en $\Delta\theta$, es decir $\hat a_{m}=\hat b_{m}=0$ para $m\geq 2$.
 \end{description}
-Basta que $Z$ y $u^{*}$ tengan solo primer armónico y que $\Pi$ sea lineal en su segundo argumento; la comprobación y los casos en que (T) vale, entre ellos la forma normal de Stuart--Landau con acoplamiento difusivo \cite{izhikevich2007}, están en el apéndice~\ref{ap:deducciones}, sección~\ref{sec:ap-promediado}. Fuera de (T) la truncación es una aproximación cuyo error depende de los armónicos de $Z$ y $\Pi$, y no se acota aquí.
+Basta que $Z$ o $u^{*}$ tenga solo primer armónico y que $\Pi$ sea lineal en su segundo argumento; la comprobación y los casos en que (T) vale, entre ellos la forma normal de Stuart--Landau con acoplamiento difusivo \cite{izhikevich2007}, están en el apéndice~\ref{ap:deducciones}, sección~\ref{sec:ap-promediado}. Fuera de (T) el truncamiento es una aproximación cuyo error depende de los armónicos de $Z$ y $\Pi$, y su error no está acotado.
 
 Bajo (T) y con el término constante absorbido, $\Gamma$ es impar si y solo si $\hat b_{1}=0$, y entonces
 \begin{equation}
@@ -269,7 +258,7 @@ con matriz de acoplamiento,
     \dot\theta_{i} = \omega_{i} + \sum_{j=1}^{N} K_{ij}\sin(\theta_{j}-\theta_{i}),
     \label{eq:kuramoto-general}
 \end{equation}
-que es \eqref{eq:convencion-acoplamiento} con $\alpha=0$. Aquí $\theta_{i}\in\Scircle=\R/2\pi\mathbb{Z}$ es la fase del
+que es \eqref{eq:convencion-acoplamiento} con $\alpha=0$. En esta ecuación, $\theta_{i}\in\Scircle=\R/2\pi\mathbb{Z}$ es la fase del
 oscilador $i$, $\omega_{i}$ su frecuencia natural y $K_{ij}$ el peso con que el
 oscilador $j$ actúa sobre el $i$. Un peso positivo tiende a igualar las fases y
 uno negativo a oponerlas. En el modelo original \cite{kuramoto1984} el acoplamiento es global y
@@ -303,7 +292,7 @@ Recíprocamente, si $K_{ij}=K_{ji}$, sea $E(\btheta)=-\sum_{i<j}K_{ij}\cos(\thet
 \end{proof}
 
 Si $K_{ij}\neq K_{ji}$ la dinámica no deriva de ningún potencial escalar y se
-pierde la formulación energética que hace posible el aprendizaje por EP. En lo
+pierde la formulación energética que hace posible el aprendizaje por EP, como se verá en la sección~\ref{cap:ep}. En lo
 sucesivo se supone $K_{ij}=K_{ji}\in\R$; los pesos entrenados pueden ser negativos.
 
 % ============================================================
@@ -344,6 +333,8 @@ Con acoplamiento global $K_{ij}=K/N$, la ecuación \eqref{eq:kuramoto} queda
 Cada oscilador interactúa solo con el campo colectivo $(r,\Psi)$. La fuerza de
 arrastre $Kr$ crece con la coherencia, lo que da la retroalimentación positiva
 propia de la transición de sincronización.
+
+Si los pesos son otro valor uniforme $K_{ij}=\kappa$, la identidad \eqref{eq:campo-medio-identidad} da $\sum_{j}\kappa\sin(\theta_{j}-\theta_{i})=N\kappa\,r\sin(\Psi-\theta_{i})$, y la ecuación queda $\dot\theta_{i}=\omega_{i}+N\kappa\,r\sin(\Psi-\theta_{i})$. El acoplamiento efectivo es entonces $K=N\kappa$, la relación que usa la transición de la sección~\ref{subsec:transicion}. Con pesos que no son uniformes, la identidad no reduce la suma a un campo medio.
 
 \subsubsection{Transición de sincronización}
 \label{subsec:transicion}
@@ -425,18 +416,18 @@ origen. Con acoplamiento difusivo complejo entre todos los pares,
     \dot{\psi}_{i}=(a+\mathrm{i}\omega_{i})\psi_{i}-|\psi_{i}|^{2}\psi_{i}+\frac{c\,\mathrm{e}^{-\mathrm{i}\alpha}}{N}\sum_{j=1}^{N}(\psi_{j}-\psi_{i}),
     \label{eq:stuart-landau-acoplado}
 \end{equation}
-con $c>0$ la intensidad del acoplamiento y $a>0$, y amplitud esclavizada ($a\gg c$, con error $O(c^{2}/a)$ en la fase), la fase obedece
+con $c>0$ la intensidad del acoplamiento y $a>0$, y amplitud esclavizada ($a\gg c$, con error $O(c^{2}/a)$ en $\dot\theta_{i}$), la fase obedece
 \begin{equation}
     \dot\theta_{i} = \omega_{i}+c\sin\alpha + \frac{c}{N}\sum_{j=1}^{N}\sin(\theta_{j}-\theta_{i}-\alpha),
     \label{eq:fase-SL-reducida}
 \end{equation}
 es decir, el modelo de Sakaguchi--Kuramoto \eqref{eq:sakaguchi-kuramoto} con
-$K=c$ y frecuencias desplazadas en una constante. La suma de la reducción incluye $j=i$. En la red original ese término es nulo ($\psi_{i}-\psi_{i}=0$), pero en \eqref{eq:fase-SL-reducida} vale $-(c/N)\sin\alpha$. Por eso la constante es $c\sin\alpha$ con la suma completa y $c(1-1/N)\sin\alpha$ con la suma restringida a $j\neq i$; con $\alpha=0$ el término $j=i$ es nulo. El paso intermedio está en el
+$K=c$ y frecuencias desplazadas en una constante. La suma de la reducción incluye $j=i$. En la red original ese término es nulo ($\psi_{i}-\psi_{i}=0$), pero en \eqref{eq:fase-SL-reducida} vale $-(c/N)\sin\alpha$. Por eso la constante es $c\sin\alpha$ con la suma completa y $c(1-1/N)\sin\alpha$ con la suma restringida a $j\neq i$; con $\alpha=0$ el término $j=i$ es nulo. El paso intermedio, que usa la persistencia de la variedad de amplitudes casi constantes, está en el
 apéndice~\ref{ap:deducciones}, sección~\ref{sec:ap-stuart-landau}.
 
-Stuart--Landau justifica así la truncación al
+Stuart--Landau justifica así el truncamiento al
 primer armónico: con amplitudes iguales y fijas, el acoplamiento es exactamente sinusoidal. Cuando $a$ se acerca a $c$, la amplitud deja de estar
-esclavizada y la reducción falla. Este trabajo opera directamente sobre el modelo de fase.
+esclavizada y la reducción falla. Este trabajo usa directamente el modelo de fase.
 
 % ============================================================
 \subsection{Formulación energética}
@@ -459,7 +450,7 @@ con la energía
     \label{eq:energia}
 \end{equation}
 La verificación de que $-\partial E/\partial\theta_{i}$ es el segundo miembro está en la demostración de la proposición~\ref{prop:simetria-gradiente}. Por la identidad de Lyapunov \eqref{eq:lyapunov}, $E$ decrece a lo largo de las
-trayectorias y la trayectoria converge al conjunto de puntos críticos de $E$ (subsección~\ref{subsec:sistemas-gradiente-general}).
+trayectorias, y cada trayectoria converge al conjunto de puntos críticos de $E$ (sección~\ref{subsec:sistemas-gradiente-general}) y, por la analiticidad de $E$, a un punto crítico (sección~\ref{subsec:dinamica-optimizacion}).
 
 \subsubsection{Mínimos}
 \label{subsec:minimos}
@@ -484,7 +475,7 @@ estadística, con espines continuos sobre el círculo,
     E_{\mathrm{XY}} = -\sum_{i<j}J_{ij}\cos(\theta_{i}-\theta_{j}),
     \label{eq:hamiltoniano-XY}
 \end{equation}
-con $J_{ij}=K_{ij}$. Difiere de la red de fases en la dinámica, que aquí es de primer orden, sin inercia y determinista.
+con $J_{ij}=K_{ij}$. Lo que cambia es la dinámica: en la red de fases es de primer orden, sin inercia y determinista, mientras que el modelo XY se estudia habitualmente por muestreo a temperatura finita.
 
 La red de Hopfield continua \cite{hopfield1984} minimiza una energía de estructura
 parecida,
@@ -550,8 +541,8 @@ Los parámetros entrenables son
 
 \begin{remark}[Frecuencias naturales no nulas]
 \label{rem:omega-cero}
-Sin entradas fijas ni sesgos, una frecuencia $\omega$ común a todos los osciladores se elimina con el marco rotante $\tilde\theta=\theta-\omega t$; lo que rompe la estructura de gradiente es la heterogeneidad $\omega_{i}-\bar\omega$. Con entradas fijas o sesgos, que fijan una referencia de fase, cualquier $\omega_{i}\neq0$ de un nodo libre la rompe: la dinámica libre es el gradiente de
-$F_{\omega}=E-\sum_{i}\omega_{i}\theta_{i}$ en $\R^{n}$, y no el gradiente de $E$, de modo que $\dot E$ puede ser positiva a lo largo de la trayectoria. La función $F_{\omega}$ no es
+Sin entradas fijas ni sesgos, una frecuencia $\omega$ común a todos los osciladores se elimina con el marco rotante $\tilde\theta=\theta-\omega t$; lo que rompe la estructura de gradiente es la heterogeneidad $\omega_{i}-\bar\omega$. Con entradas fijas o sesgos, que fijan una referencia de fase, cualquier $\omega_{i}\neq0$ de un nodo libre la rompe: la dinámica libre es menos el gradiente de
+$F_{\omega}=E-\sum_{i}\omega_{i}\theta_{i}$ en $\R^{M_{F}}$, y no el de $E$, de modo que $\dot E$ puede ser positiva a lo largo de la trayectoria. La función $F_{\omega}$ no es
 periódica, y en el toro la dinámica es un flujo que no proviene de una
 función univaluada. La identidad de EP vale con $\boldsymbol\omega$ fija bajo las hipótesis
 (F1)--(F3) del apéndice~\ref{ap:deducciones}, sección~\ref{sec:ap-omega}, y $\boldsymbol\omega$ no entra en el
@@ -573,9 +564,9 @@ Para $\tau_{0}=\pi$ la simetría es compatible con la codificación binaria de e
 eso limita qué puede leerse de una arquitectura sin sesgo. Si se cumple la correspondencia de equilibrios
 $\btheta^{*}(\mathbf{1}\oplus x)=\btheta^{*}(x)+\pi\mathbf{1}$, con $x$ la entrada, $\oplus$ la suma módulo $2$ y $\mathbf 1\oplus x$ el patrón complementario, las salidas de patrones complementarios difieren en $\pi$. Una decodificación $\mathrm{Dec}$ es \emph{autodual} en los equilibrios si $\mathrm{Dec}(\btheta_{O}^{*}(x)+\pi\mathbf{1})=1-\mathrm{Dec}(\btheta_{O}^{*}(x))$ para todo $x\in\{0,1\}^{2}$. Bajo la correspondencia, ninguna decodificación autodual resuelve XOR (teorema~\ref{teo:imposibilidad}); el resultado no excluye una lectura que no distinga $\theta$ de $\theta+\pi$.
 
-La correspondencia se cumple si, para cada patrón, la energía tiene un único mínimo local y la relajación desde la condición inicial fijada converge a él. Para que ese mínimo sea no degenerado hace falta amplitud efectiva no nula en cada salida; esa condición no basta para la unicidad cuando hay ocultas. La correspondencia no está demostrada para la
-relajación desde una condición inicial fija cuando la energía tiene varios mínimos no emparejados por
-$\pi$. El enunciado preciso y su alcance están en el apéndice~\ref{ap:deducciones}, sección~\ref{sec:ap-inversion}.
+La correspondencia se cumple en tres casos, todos con energía sin sesgos: (a) para cada patrón la energía tiene un único mínimo local y la relajación desde la condición inicial converge a él; (b) el equilibrio es el mínimo global y la regla de selección entre minimizadores es equivariante por el corrimiento de $\pi$; (c) la condición inicial es equivariante, $\btheta(0;\mathbf 1\oplus x)=\btheta(0;x)+\pi\mathbf 1$, y entonces la trayectoria del patrón complementario es la trasladada en todo instante $t$, sin que haga falta convergencia. Para que el mínimo de (a) sea no degenerado hace falta amplitud efectiva no nula en cada salida; esa condición no basta para la unicidad cuando hay ocultas. La correspondencia no está demostrada para la relajación desde una condición inicial fija, la misma para todos los patrones, cuando la energía tiene varios mínimos no emparejados por $\pi$. El enunciado preciso y su alcance están en el apéndice~\ref{ap:deducciones}, sección~\ref{sec:ap-inversion}.
+
+Una correspondencia de equilibrios que valga para todo $t$ exige además que la hessiana sea no singular (sección~\ref{subsec:promediado}). La solución explícita de XOR con sesgo (sección~\ref{sec:ap-xor-explicita}) no lo cumple: en los patrones mixtos su mínimo global tiene hessiana singular. Para esa solución no valen (H2) del teorema~\ref{thm:gradiente-ep}, (A2) del apéndice~\ref{ap:deducciones}, sección~\ref{sec:ap-ep-toro}, ni (F3) de la sección~\ref{sec:ap-omega}. El caso se desarrolla en el párrafo \emph{Un caso en que (A2) no vale} de esa sección del apéndice.
 
 \subsubsection{Laplaciano del grafo}
 \label{subsec:laplaciano}
@@ -603,14 +594,14 @@ segundas derivadas de \eqref{eq:energia-red} son
 y $H_{kl}=0$ si $\{k,l\}\notin\mathcal{E}$. Por tanto $H=\mathbf{L}_{\mathrm{ef}}+\mathbf{D}_{\iota}$, donde
 $\mathbf{L}_{\mathrm{ef}}$ es el laplaciano del subgrafo inducido por $\mathcal{V}_{F}$ con pesos efectivos
 $K^{\mathrm{ef}}_{kl}=K_{kl}\cos(\theta_{k}^{*}-\theta_{l}^{*})$, y
-$\mathbf{D}_{\iota}=\mathrm{diag}(\iota_{k})$ recoge las conexiones a nodos fijos y a la referencia. Para
+$\mathbf{D}_{\iota}=\mathrm{diag}(\iota_{k})$ agrupa las conexiones a nodos fijos y a la referencia. Para
 cualquier vector $u\in\R^{M_{F}}$,
 \begin{equation}
     u^{\top}Hu=\sum_{\{k,l\}}K^{\mathrm{ef}}_{kl}(u_{k}-u_{l})^{2}+\sum_{k}\iota_{k}u_{k}^{2},
     \label{eq:dirichlet}
 \end{equation}
 de donde $H\succ 0$ si $K^{\mathrm{ef}}_{kl}\geq 0$, $\iota_{k}\geq 0$ y, en cada
-componente conexa del grafo de las aristas libres con $K^{\mathrm{ef}}_{kl}>0$, algún $\iota_{k}>0$: la forma \eqref{eq:dirichlet} se anula solo si $u$ es constante en cada una de esas componentes y nulo donde $\iota_{k}>0$. Si algún $K^{\mathrm{ef}}_{kl}$ es negativo (por $K_{kl}<0$ o por una diferencia de fases mayor que $\pi/2$), la condición anterior deja de ser suficiente. Las conexiones a tierra son las que aseguran la
+componente conexa del grafo de las aristas libres con $K^{\mathrm{ef}}_{kl}>0$, algún $\iota_{k}>0$: la forma \eqref{eq:dirichlet} se anula solo si $u$ es constante en cada una de esas componentes y nulo donde $\iota_{k}>0$. Si algún $K^{\mathrm{ef}}_{kl}$ es negativo, lo que ocurre con $K_{kl}>0$ y $\lvert\theta_{k}^{*}-\theta_{l}^{*}\rvert>\pi/2$ o con $K_{kl}<0$ y $\lvert\theta_{k}^{*}-\theta_{l}^{*}\rvert<\pi/2$ (diferencia tomada en $(-\pi,\pi]$), no se cumple la hipótesis de esa condición, que por tanto no garantiza la definitud. Las conexiones a tierra son las que aseguran la
 definitud: sin entradas fijas ni sesgos, $\mathbf{D}_{\iota}=0$ y aparece el modo nulo de la
 sección~\ref{subsec:simetria-global}.
 
@@ -634,7 +625,7 @@ local es $\nu_{1}(H)$, el menor autovalor de $H$. Como $H=\mathbf{L}_{\mathrm{ef
 
 Si la dinámica cumple \eqref{eq:gradiente-tilde}, la evolución es un descenso de
 gradiente continuo sobre $E$ en el toro $(\Scircle)^{M_{F}}$, con las fases de
-entrada fijas. Cada condición inicial converge a un punto crítico de $E$. Si todos los puntos críticos de $E$ son no degenerados, para casi toda condición inicial el límite es un mínimo local, pues las variedades estables de las sillas y de los máximos no degenerados tienen medida nula. El equilibrio alcanzado es la inferencia de la red para
+entrada fijas. Como $E$ es una suma finita de cosenos (analítica) y el toro es compacto, toda trayectoria converge a un único punto crítico de $E$, por la desigualdad de Łojasiewicz, resultado conocido sobre flujos gradiente de funciones analíticas; sin analiticidad, la convergencia a un punto exige que los puntos críticos sean aislados. Si todos los puntos críticos de $E$ son no degenerados, para casi toda condición inicial el límite es un mínimo local, pues las variedades estables de las sillas y de los máximos no degenerados tienen medida nula. El equilibrio alcanzado es la inferencia de la red para
 la entrada $x$. Si los pesos se eligen de modo que ese mínimo sea la respuesta
 correcta para cada entrada, la red resuelve el problema supervisado. Así, (i)~el
 diseño de $E$, es decir, de los pesos, determina qué problema se resuelve, y (ii)~el
@@ -645,4 +636,4 @@ para XOR se presenta en la sección~\ref{sec:c7-xor}.
 \subsection{Síntesis de la sección}
 \label{subsec:sintesis-modelos}
 
-La red de fases queda definida por la energía \eqref{eq:energia-red}; es un sistema gradiente si $\alpha=0$, $\omega_{i}=0$ y $K_{ij}=K_{ji}$, y su hessiana en un equilibrio es un laplaciano con conexión a tierra cuya definitud gobierna la estabilidad. La reducción de fase y el primer armónico justifican el modelo de Kuramoto como descripción de osciladores débilmente acoplados, y la analogía con los modelos XY y de Hopfield sitúa a la energía de fases entre los modelos basados en energía. La partición en entradas, salidas y ocultas, con el sesgo como acoplamiento a una referencia fija, completa la energía \eqref{eq:energia-red} que usa EP, y la simetría de fase global y el laplaciano con conexión a tierra fijan cuándo su mínimo es estable y qué puede leerse de una red sin sesgo.
+La red de fases queda definida por la energía \eqref{eq:energia-red}; es un sistema gradiente si $\alpha=0$, $\omega_{i}=0$ y $K_{ij}=K_{ji}$, y su hessiana en un equilibrio es un laplaciano con conexión a tierra cuya definitud gobierna la estabilidad. La reducción de fase y el primer armónico justifican el modelo de Kuramoto como descripción de osciladores débilmente acoplados, y la analogía con los modelos XY y de Hopfield sitúa a la energía de fases entre los modelos basados en energía. La partición en entradas, salidas y ocultas, con el sesgo como acoplamiento a una referencia fija, completa la energía \eqref{eq:energia-red}, y la simetría de fase global y el laplaciano con conexión a tierra fijan cuándo su mínimo es estable y qué puede leerse de una red sin sesgo.

@@ -1,4 +1,4 @@
-Los experimentos adicionales del capítulo~\ref{cap:experimentos} se describen aquí con su configuración y, cuando corresponde, sus cifras. El capítulo interpreta los resultados, y el apéndice~\ref{ap:parametros} da los parámetros de las corridas.
+Los experimentos adicionales del capítulo~\ref{cap:experimentos} se describen con su configuración y, cuando corresponde, sus cifras. El capítulo interpreta los resultados, y el apéndice~\ref{ap:parametros} da los parámetros de las corridas.
 
 \section{MNIST-10 en red plana}
 \label{sec:ap-mnist10}
@@ -20,7 +20,7 @@ La clasificación de los diez dígitos con la arquitectura de MNIST-5 usó la re
   \end{tabular}
 \end{table}
 
-La exactitud de prueba media fue de $0{,}759$ con diez clases, frente a $0{,}1$ del azar, con desvío de $0{,}017$ entre semillas.
+En las diez semillas la exactitud de prueba superó con holgura la del azar con diez clases, que es de $0{,}1$.
 
 \section{Arquitectura espacial local en MNIST-5}
 \label{sec:ap-espacial}
@@ -30,7 +30,7 @@ La arquitectura espacial reemplaza la reducción por componentes principales por
 \section{MNIST-10 con arquitectura espacial}
 \label{sec:ap-mnist10-espacial}
 
-La clasificación de los diez dígitos con la codificación espacial de la sección~\ref{subsec:c4-espacial} usó una grilla de entrada de $13\times13$ (ventanas de $4\times4$ píxeles con paso de dos píxeles), $36$ osciladores ocultos en una grilla de $6\times6$, diez salidas y ninguna conexión directa entre entradas y salidas. Se entrenó con diez semillas ($0$ a $9$) y la misma configuración que MNIST-5 espacial, con la tasa de aprendizaje de MNIST-10. Los valores fueron $200$ épocas, $\eta=12{,}0$, $\beta=0{,}1$, fase libre de $60$ unidades de tiempo y perturbada de $30$, paso adaptativo, arranque por hardware, $2400$ muestras de entrenamiento y $600$ de prueba, con partición por semilla. La tabla~\ref{tab:ap-mnist10-espacial} reúne los resultados y los compara con los de la red plana.
+La clasificación de los diez dígitos con la codificación espacial de la sección~\ref{subsec:c4-espacial} usó una grilla de entrada de $13\times13$ (ventanas de $4\times4$ píxeles con paso de dos píxeles), $36$ osciladores ocultos en una grilla de $6\times6$, diez salidas y ninguna conexión directa entre entradas y salidas. Se entrenó con diez semillas ($0$ a $9$) y la misma configuración que MNIST-5 espacial, con la tasa de aprendizaje de MNIST-10. Los valores fueron $200$ épocas, $\eta=12{,}0$, $\beta=0{,}1$, fase libre de $60$ unidades de tiempo y perturbada de $30$, paso adaptativo, inicialización por suma compleja, $2400$ muestras de entrenamiento y $600$ de prueba, con partición por semilla. La tabla~\ref{tab:ap-mnist10-espacial} reúne los resultados y los compara con los de la red plana.
 
 \begin{table}[ht]
   \centering
@@ -76,7 +76,8 @@ Las cifras de las simulaciones de circuito del sustrato RLC figuran en la tabla~
     AND (semilla $26$) & $4$ de $4$ en circuito; acuerdo $4$ de $4$; asentamiento hasta $1{,}33\,\mathrm{s}$ & $1\,\mu\mathrm{s}$ \\
     OR (semilla $26$) & $4$ de $4$ en circuito; acuerdo $4$ de $4$; asentamiento hasta $0{,}72\,\mathrm{s}$ & $1\,\mu\mathrm{s}$ \\
     XOR, AND y OR a mayor paso & decodifican bien $1$, $3$ y $3$ patrones de $4$ & $10\,\mu\mathrm{s}$ \\
-    XOR, solución explícita con serie E24 y tolerancias & $3$ de $60$ sorteos decodifican bien los cuatro patrones (horizonte de $0{,}6\,\mathrm{s}$) & $5\,\mu\mathrm{s}$ \\
+    XOR, solución explícita con valores comerciales de resistencia (red del montaje), sin tolerancias &$4$ de $4$ en circuito; fases de salida de los patrones $(0,0)$, $(0,1)$, $(1,0)$ y $(1,1)$: $-0{,}025$, $-2{,}12$, $-2{,}119$ y $-0{,}153\,\mathrm{rad}$; asentamiento hasta $0{,}91\,\mathrm{s}$ (horizonte de $3\,\mathrm{s}$) & $5\,\mu\mathrm{s}$ \\
+    XOR, solución explícita con valores comerciales de resistencia y tolerancias &$3$ de $60$ sorteos decodifican bien los cuatro patrones (horizonte de $0{,}6\,\mathrm{s}$) & $5\,\mu\mathrm{s}$ \\
     MNIST-5, $30$ muestras de prueba sorteadas al azar (semilla de muestreo $0$, sin estratificar) & $29$ de $30$ en circuito ($0{,}967$; intervalo de Wilson de $95\,\%$ de $0{,}833$ a $0{,}994$), $28$ de $30$ en el modelo ($0{,}933$; intervalo de $0{,}787$ a $0{,}982$); acuerdo $29$ de $30$ & $5\,\mu\mathrm{s}$ \\
     Iris, $30$ semillas (agregado) & exactitud $0{,}828$ en circuito y $0{,}848$ en el modelo; acuerdo $0{,}925$ & $5\,\mu\mathrm{s}$ \\
     Iris, semilla $0$, $38$ muestras de prueba & $32$ de $38$ en circuito, $33$ de $38$ en el modelo, acuerdo $37$ de $38$ & $5\,\mu\mathrm{s}$ \\
@@ -84,14 +85,14 @@ Las cifras de las simulaciones de circuito del sustrato RLC figuran en la tabla~
   \end{tabular}
 \end{table}
 
-Con paso de $1\,\mu\mathrm{s}$ y con paso de $5\,\mu\mathrm{s}$ coinciden las decodificaciones de XOR, AND y OR. Sobre las $300$ muestras de prueba, el modelo de fase de MNIST-5 tiene una exactitud de $0{,}937$. Las simulaciones de MNIST-5 se hicieron sobre $30$ muestras y no sobre las $300$, y el circuito de MNIST-10 no se simuló en este trabajo. La red de MNIST-5 incumple la hipótesis de la reducción a fase (sección~\ref{subsec:c8-rlc-mapeo}), y su acuerdo con el modelo se lee con esa salvedad. \textbf{[pendiente: mediciones del montaje de XOR]}
+Con paso de $1\,\mu\mathrm{s}$ y con paso de $5\,\mu\mathrm{s}$ coinciden las decodificaciones de XOR, AND y OR. Sobre las $300$ muestras de prueba, el modelo de fase de MNIST-5 tiene una exactitud de $0{,}937$. Las simulaciones de MNIST-5 se hicieron sobre $30$ muestras y no sobre las $300$, y el circuito de MNIST-10 no se simuló en este trabajo. La red de MNIST-5 incumple la hipótesis de la reducción a fase (sección~\ref{subsec:c8-rlc-mapeo}), y su acuerdo con el modelo se lee con esa salvedad.
 
 \section{Comparación con retropropagación}
 \label{sec:ap-bp}
 
-Se comparó EP con retropropagación sobre la misma topología en XOR con los cuatro patrones exactos, con entrenamiento y prueba sobre los mismos cuatro patrones. Ambos modelos tienen dos entradas, cuatro ocultas y una salida, sin conexión directa entre entrada y salida, y $17$ parámetros entrenables ($2\cdot4+4$ en la capa oculta y $4\cdot1+1$ en la de salida). Se usaron ocho semillas ($0$ a $7$) en cada método.
+Se comparó EP con un perceptrón multicapa de iguales dimensiones entrenado por retropropagación, en XOR con los cuatro patrones exactos, con entrenamiento y prueba sobre los mismos cuatro patrones. Ambos modelos tienen dos entradas, una oculta y una salida, con conexión directa entre entrada y salida, y $7$ parámetros entrenables (cinco pesos y dos sesgos). Se usaron ocho semillas ($0$ a $7$) en cada método.
 
-El perceptrón multicapa usó tangente hiperbólica en la capa oculta, salida sigmoidea y entropía cruzada binaria, con entradas cero y uno. Los pesos iniciales se sortearon de una normal de desvío $0{,}5$ y los sesgos fueron nulos. El descenso por gradiente de lote completo tuvo tasa de aprendizaje $0{,}5$ y $2000$ épocas.
+El perceptrón usó tangente hiperbólica en la capa oculta, salida sigmoidea y entropía cruzada binaria, con entradas cero y uno. Los pesos iniciales se sortearon de una normal de desvío $0{,}5$ y los sesgos fueron nulos. El descenso por gradiente de lote completo tuvo tasa de aprendizaje $0{,}5$ y $2000$ épocas.
 
 La red de osciladores tuvo entradas en fases cero y $\pi$, $\sigma_0=0{,}9$, $250$ épocas, $\eta=0{,}6$ y $\beta=0{,}35$. La fase libre duró $12$ unidades de tiempo con $80$ pasos y la perturbada, $6$ con $40$ pasos, con perturbaciones $+\beta$ y $-\beta$. El costo de EP es $1-\cos$ de la fase de salida, y el de retropropagación es la entropía cruzada binaria media. Los costos finales de los dos métodos no son comparables, y tampoco lo es el costo de cómputo, porque los tiempos no se midieron en un mismo equipo.
 
@@ -104,18 +105,22 @@ La red de osciladores tuvo entradas en fases cero y $\pi$, $\sigma_0=0{,}9$, $25
     \toprule
     Método & Media & Mediana & Desvío & Mínimo & Máximo \\
     \midrule
-    Retropropagación, perceptrón $2/4/1$ & $1{,}000$ & $1{,}000$ & $0{,}000$ & $1{,}000$ & $1{,}000$ \\
-    EP, red $2/4/1$ sin conexión directa & $0{,}844$ & $0{,}750$ & $0{,}129$ & $0{,}750$ & $1{,}000$ \\
+    Retropropagación, perceptrón $2/1/1$ & $1{,}000$ & $1{,}000$ & $0{,}000$ & $1{,}000$ & $1{,}000$ \\
+    EP, red $2/1/1$ con conexión directa & $0{,}688$ & $0{,}750$ & $0{,}116$ & $0{,}500$ & $0{,}750$ \\
     \bottomrule
   \end{tabular}
 \end{table}
 
-El perceptrón resolvió XOR con las ocho semillas; la red de osciladores, con tres de ocho (tabla~\ref{tab:ap-bp}). Las exactitudes de entrenamiento y de prueba coinciden, porque el conjunto de prueba está formado por los mismos cuatro patrones. La comparación cambia a la vez el método, la codificación de las entradas y el costo, por lo que solo sostiene conclusiones sobre esta tarea y esta topología.
+El perceptrón resolvió XOR con las ocho semillas. La red de osciladores no llegó a exactitud $1$ con ninguna de ellas; seis semillas alcanzaron $0{,}750$ y dos, $0{,}500$ (tabla~\ref{tab:ap-bp}). Las exactitudes de entrenamiento y de prueba coinciden, porque el conjunto de prueba está formado por los mismos cuatro patrones. La comparación cambia a la vez el método, la codificación de las entradas y el costo, por lo que solo sostiene conclusiones sobre esta tarea y esta topología.
 
 \section{Solución explícita de XOR}
 \label{sec:ap-xor-explicita}
 
-Con una unidad oculta y sesgo se halló una familia de soluciones explícitas de XOR, de pesos $K_{13}=K_{23}=3\kappa$, $K_{14}=K_{24}=\kappa$, $K_{34}=-2\kappa$, $b_3=2\kappa$ y $b_4=\kappa$, donde los índices uno y dos corresponden a las entradas, tres a la oculta y cuatro a la salida, la energía tiene su mínimo global en la codificación correcta de los cuatro patrones, con márgenes de energía estrictamente positivos. Se verificó numéricamente para $\kappa\in\{0{,}3;0{,}5;1;2\}$ (apéndice~\ref{ap:parametros}). Esta solución no se usó para entrenar. Sirve como punto de referencia, como red fija en los estudios de desajuste y amortiguación y como red del montaje físico.
+Con una unidad oculta y sesgo se halló una familia de soluciones explícitas de XOR, de pesos $K_{13}=K_{23}=3\kappa$, $K_{14}=K_{24}=\kappa$, $K_{34}=-2\kappa$, $b_3=2\kappa$ y $b_4=\kappa$. Los índices uno y dos corresponden a las entradas, tres a la oculta y cuatro a la salida. La energía tiene su mínimo global en la codificación correcta de los cuatro patrones, con márgenes de energía estrictamente positivos, y se verificó numéricamente para $\kappa\in\{0{,}3;0{,}5;1;2\}$ (apéndice~\ref{ap:parametros}).
+
+En los patrones mixtos, $(0,\pi)$ y $(\pi,0)$, la energía de las fases libres es $\kappa\,[\,2\cos(\theta_3-\theta_4)-2\cos\theta_3-\cos\theta_4\,]$. Su mínimo global es $(\theta_3,\theta_4)=(0,\pm\pi)$, con energía $-3\kappa$, y su hessiana, $\kappa\begin{psmallmatrix}4&-2\\-2&1\end{psmallmatrix}$, tiene autovalores $0$ y $5\kappa$: el mínimo es degenerado. La relajación libre hacia él es algebraica, y la distancia de $\theta_4$ a $\pi$ decrece como $\sqrt{5/(\kappa t)}$. Con $\kappa=1$ y condición inicial $(0{,}3;-0{,}2)\,\mathrm{rad}$, esa distancia fue de $0{,}453\,\mathrm{rad}$ en $t=25$ y de $0{,}291\,\mathrm{rad}$ en $t=60$, frente a $0{,}447$ y $0{,}289$ predichos. Por eso, el valor de $\theta_4$ a esos tiempos es un valor transitorio y no un equilibrio. En los patrones $(0,0)$ y $(\pi,\pi)$ los mínimos son no degenerados, con autovalores $0{,}298$ y $6{,}702$ para $\kappa=1$.
+
+Esta solución no se usó para entrenar. Sirve como punto de referencia, como red fija en los estudios de desajuste y amortiguación y como red del montaje físico. Con valores comerciales de resistencia los pesos cambian y la hessiana en los patrones mixtos deja de ser singular (sección~\ref{sec:c8-implementacion-fisica}).
 
 \section{Estudio con los cuatro patrones exactos de XOR}
 \label{sec:ap-xor-exactos}
@@ -126,6 +131,11 @@ La verificación de la solución explícita y el estudio de acoplamiento no nega
 \label{subsec:c4-positivo}
 
 En un sustrato pasivo, como una red de resistencias o de resortes, las constantes de acoplamiento no son negativas. La simetría $K_{ij}=K_{ji}$ ya está impuesta por construcción. La no negatividad se impuso proyectando $K_{ij}\geq0$ y $b_i\geq0$ tras cada actualización de EP, con los pesos iniciales también recortados a ese ortante. La proyección se aplicó a las redes de XOR e Iris; los resultados de XOR están en la sección~\ref{sec:resultados-software}. En Iris, con partición por semilla, $38$ muestras de prueba y $20$ semillas, la exactitud media de prueba fue de $0{,}613$ (mediana $0{,}658$, mínimo $0{,}447$, máximo $0{,}684$), frente a $0{,}862$ sin la restricción en las mismas semillas. La caída de $0{,}249$ indica que las soluciones de Iris dependen de acoplamientos repulsivos.
+
+\section{Normalización de Iris con las muestras de entrenamiento}
+\label{sec:ap-iris-norm}
+
+La normalización mínimo--máximo de Iris usa las $150$ muestras, incluidas las de prueba (sección~\ref{subsec:c4-entradas}). Con la red de referencia y $30$ semillas, la normalización calculada solo con las muestras de entrenamiento de cada partición dio una exactitud media de prueba de $0{,}838$ (desvío $0{,}081$), frente a $0{,}848$ ($0{,}092$) con la normalización sobre las $150$ muestras. La diferencia, de $-0{,}011$, tiene un intervalo de confianza t pareado de $95\,\%$ de $-0{,}030$ a $0{,}009$, que contiene al cero. La búsqueda de arquitectura no se rehizo con la normalización de entrenamiento.
 
 \section{Ablaciones y correspondencia con las preguntas}
 \label{sec:c4-ablaciones}
@@ -144,8 +154,8 @@ Pregunta & Factor que se varía \\
 ¿Resuelve EP los problemas de complejidad creciente? & XOR, Iris, MNIST-5 y MNIST-10 \\
 ¿Son necesarias la oculta y el sesgo en XOR? & Red sin oculta (barrido de los dos pesos de entrada); red sin sesgo (construcción explícita y muestreo de pesos; ninguno de los dos aísla el efecto del sesgo) \\
 ¿Cómo escala la dificultad con el número de clases? & MNIST-5 frente a MNIST-10, entrenados por separado \\
-¿Cómo se compara EP con la retropropagación? & Perceptrón $2/4/1$ por retropropagación y red de osciladores $2/4/1$ por EP en XOR, con la misma topología y $17$ parámetros \\
-¿Tolera la red imperfecciones físicas? & Desajuste de frecuencia natural, error de fase en la codificación, amortiguación y ruido de fase, sobre la solución analítica de XOR \\
+¿Cómo se compara EP con la retropropagación? & Perceptrón $2/1/1$ por retropropagación y red de osciladores $2/1/1$ por EP en XOR, de iguales dimensiones, con conexión directa y $7$ parámetros \\
+¿Tolera la red imperfecciones físicas? & Desajuste de frecuencia natural, error de fase en la codificación, amortiguación y ruido de fase, sobre la solución explícita de XOR \\
 ¿Qué funciones lógicas puede representar? & Las $16$ funciones booleanas de dos entradas con ruido de codificación \\
 ¿Sirve un sustrato pasivo? & Acoplamiento y sesgo no negativos en XOR e Iris \\
 \bottomrule
@@ -184,9 +194,9 @@ La comparación integró $N$ fases con frecuencias de distribución normal y fas
   \label{fig:c5-tiempos}
 \end{figure}
 
-En exactitud, frente a una referencia de Radau con $\mathrm{rtol}=\mathrm{atol}=10^{-12}$ (calculada solo hasta $N=100$ por su costo), el error máximo está en la tabla~\ref{tab:c5-errores}.
+En exactitud, frente a una referencia de Radau con $\mathrm{rtol}=\mathrm{atol}=10^{-12}$ (calculada solo hasta $N=100$ por su costo), el error máximo está en la tabla~\ref{tab:c5-errores}. En el ensayo con $N=50$ y $t\in[0,20]$, el de Radau quedó por debajo de $9\times10^{-8}$, ventaja en parte artificial porque comparte familia con la referencia, y el de LSODA por debajo de $2\times10^{-7}$.
 
-Con $N=50$ y $t\in[0,20]$, el régimen de acoplamiento débil ($K=0{,}2$) requirió $190$ pasos en CasADi y $218$ evaluaciones del campo en RK45; el de acoplamiento fuerte cercano a la sincronización ($K=8$), $289$ pasos y $752$ evaluaciones. Radau quedó por debajo de $9\times10^{-8}$, ventaja en parte artificial porque comparte familia con la referencia, y LSODA por debajo de $2\times10^{-7}$.
+Con $N=50$ y $t\in[0,20]$, el régimen de acoplamiento débil ($K=0{,}2$) requirió $190$ pasos en CasADi y $218$ evaluaciones del campo en RK45; el de acoplamiento fuerte cercano a la sincronización ($K=8$), $289$ pasos y $752$ evaluaciones.
 
 A $N=10$ y con tolerancia $10^{-12}$ en ambos, CasADi/CVODES y Radau difirieron en $9{,}3\times10^{-10}$. En una red de $20$ osciladores con $K$ simétrica y $\boldsymbol{\omega}=\mathbf{0}$, el centroide de fase, que es invariante, derivó $2{,}9\times10^{-14}\,\mathrm{rad}$ con CasADi y $7{,}1\times10^{-15}\,\mathrm{rad}$ con RK45, al nivel del redondeo.
 

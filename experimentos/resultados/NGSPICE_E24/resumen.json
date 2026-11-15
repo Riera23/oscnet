@@ -1,0 +1,595 @@
+{
+  "paso_tran_s": 5e-06,
+  "tstop_s": 3.0,
+  "frecuencia_fuente_hz": 1005.1724620163881,
+  "casos": {
+    "XOR explicita, b4 = 1 (montaje)": {
+      "R_U_ohm": 1000.0,
+      "resistencias": [
+        {
+          "nombre": "Rfh",
+          "ideal_ohm": 40.0,
+          "e24_ohm": 39.0
+        },
+        {
+          "nombre": "Rah",
+          "ideal_ohm": 1000.0,
+          "e24_ohm": 1000.0
+        },
+        {
+          "nombre": "Rbh",
+          "ideal_ohm": 1000.0,
+          "e24_ohm": 1000.0
+        },
+        {
+          "nombre": "Rfo",
+          "ideal_ohm": 40.0,
+          "e24_ohm": 39.0
+        },
+        {
+          "nombre": "Rao",
+          "ideal_ohm": 1000.0,
+          "e24_ohm": 1000.0
+        },
+        {
+          "nombre": "Rbo",
+          "ideal_ohm": 1000.0,
+          "e24_ohm": 1000.0
+        },
+        {
+          "nombre": "R13",
+          "ideal_ohm": 333.3,
+          "e24_ohm": 330.0
+        },
+        {
+          "nombre": "R23",
+          "ideal_ohm": 333.3,
+          "e24_ohm": 330.0
+        },
+        {
+          "nombre": "R14",
+          "ideal_ohm": 1000.0,
+          "e24_ohm": 1000.0
+        },
+        {
+          "nombre": "R24",
+          "ideal_ohm": 1000.0,
+          "e24_ohm": 1000.0
+        },
+        {
+          "nombre": "Rb3",
+          "ideal_ohm": 500.0,
+          "e24_ohm": 510.0
+        },
+        {
+          "nombre": "Rb4",
+          "ideal_ohm": 1000.0,
+          "e24_ohm": 1000.0
+        },
+        {
+          "nombre": "Rinh",
+          "ideal_ohm": 10000.0,
+          "e24_ohm": 10000.0
+        },
+        {
+          "nombre": "Rfbh",
+          "ideal_ohm": 10000.0,
+          "e24_ohm": 10000.0
+        },
+        {
+          "nombre": "Rino",
+          "ideal_ohm": 10000.0,
+          "e24_ohm": 10000.0
+        },
+        {
+          "nombre": "Rfbo",
+          "ideal_ohm": 10000.0,
+          "e24_ohm": 10000.0
+        },
+        {
+          "nombre": "R34a",
+          "ideal_ohm": 500.0,
+          "e24_ohm": 510.0
+        },
+        {
+          "nombre": "R34b",
+          "ideal_ohm": 500.0,
+          "e24_ohm": 510.0
+        }
+      ],
+      "conteo_por_valor": {
+        "39.0": 2,
+        "330.0": 2,
+        "510.0": 3,
+        "1000.0": 7,
+        "10000.0": 4
+      },
+      "tabla": "0110",
+      "decodificados": 4,
+      "patrones": [
+        {
+          "patron": [
+            0,
+            0
+          ],
+          "fase_salida_rad": -0.025,
+          "bit": 0,
+          "esperado": 0,
+          "t_asentamiento_s": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "patron": [
+            0,
+            1
+          ],
+          "fase_salida_rad": -2.12,
+          "bit": 1,
+          "esperado": 1,
+          "t_asentamiento_s": [
+            0.54,
+            0.73
+          ]
+        },
+        {
+          "patron": [
+            1,
+            0
+          ],
+          "fase_salida_rad": -2.119,
+          "bit": 1,
+          "esperado": 1,
+          "t_asentamiento_s": [
+            0.54,
+            0.73
+          ]
+        },
+        {
+          "patron": [
+            1,
+            1
+          ],
+          "fase_salida_rad": -0.153,
+          "bit": 0,
+          "esperado": 0,
+          "t_asentamiento_s": [
+            0.67,
+            0.91
+          ]
+        }
+      ]
+    },
+    "XOR explicita, b4 = 1/1,2": {
+      "R_U_ohm": 1000.0,
+      "resistencias": [
+        {
+          "nombre": "Rfh",
+          "ideal_ohm": 40.0,
+          "e24_ohm": 39.0
+        },
+        {
+          "nombre": "Rah",
+          "ideal_ohm": 1000.0,
+          "e24_ohm": 1000.0
+        },
+        {
+          "nombre": "Rbh",
+          "ideal_ohm": 1000.0,
+          "e24_ohm": 1000.0
+        },
+        {
+          "nombre": "Rfo",
+          "ideal_ohm": 40.0,
+          "e24_ohm": 39.0
+        },
+        {
+          "nombre": "Rao",
+          "ideal_ohm": 1000.0,
+          "e24_ohm": 1000.0
+        },
+        {
+          "nombre": "Rbo",
+          "ideal_ohm": 1000.0,
+          "e24_ohm": 1000.0
+        },
+        {
+          "nombre": "R13",
+          "ideal_ohm": 333.3,
+          "e24_ohm": 330.0
+        },
+        {
+          "nombre": "R23",
+          "ideal_ohm": 333.3,
+          "e24_ohm": 330.0
+        },
+        {
+          "nombre": "R14",
+          "ideal_ohm": 1000.0,
+          "e24_ohm": 1000.0
+        },
+        {
+          "nombre": "R24",
+          "ideal_ohm": 1000.0,
+          "e24_ohm": 1000.0
+        },
+        {
+          "nombre": "Rb3",
+          "ideal_ohm": 500.0,
+          "e24_ohm": 510.0
+        },
+        {
+          "nombre": "Rb4",
+          "ideal_ohm": 1200.0,
+          "e24_ohm": 1200.0
+        },
+        {
+          "nombre": "Rinh",
+          "ideal_ohm": 10000.0,
+          "e24_ohm": 10000.0
+        },
+        {
+          "nombre": "Rfbh",
+          "ideal_ohm": 10000.0,
+          "e24_ohm": 10000.0
+        },
+        {
+          "nombre": "Rino",
+          "ideal_ohm": 10000.0,
+          "e24_ohm": 10000.0
+        },
+        {
+          "nombre": "Rfbo",
+          "ideal_ohm": 10000.0,
+          "e24_ohm": 10000.0
+        },
+        {
+          "nombre": "R34a",
+          "ideal_ohm": 500.0,
+          "e24_ohm": 510.0
+        },
+        {
+          "nombre": "R34b",
+          "ideal_ohm": 500.0,
+          "e24_ohm": 510.0
+        }
+      ],
+      "conteo_por_valor": {
+        "39.0": 2,
+        "330.0": 2,
+        "510.0": 3,
+        "1000.0": 6,
+        "1200.0": 1,
+        "10000.0": 4
+      },
+      "tabla": "0110",
+      "decodificados": 4,
+      "patrones": [
+        {
+          "patron": [
+            0,
+            0
+          ],
+          "fase_salida_rad": -0.031,
+          "bit": 0,
+          "esperado": 0,
+          "t_asentamiento_s": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "patron": [
+            0,
+            1
+          ],
+          "fase_salida_rad": 2.526,
+          "bit": 1,
+          "esperado": 1,
+          "t_asentamiento_s": [
+            2.19,
+            2.44
+          ]
+        },
+        {
+          "patron": [
+            1,
+            0
+          ],
+          "fase_salida_rad": 2.527,
+          "bit": 1,
+          "esperado": 1,
+          "t_asentamiento_s": [
+            2.19,
+            2.44
+          ]
+        },
+        {
+          "patron": [
+            1,
+            1
+          ],
+          "fase_salida_rad": -0.472,
+          "bit": 0,
+          "esperado": 0,
+          "t_asentamiento_s": [
+            1.61,
+            2.16
+          ]
+        }
+      ]
+    },
+    "AND": {
+      "R_U_ohm": 2784.413823166926,
+      "resistencias": [
+        {
+          "nombre": "Rfh1",
+          "ideal_ohm": 40.0,
+          "e24_ohm": 39.0
+        },
+        {
+          "nombre": "Rah1",
+          "ideal_ohm": 1000.0,
+          "e24_ohm": 1000.0
+        },
+        {
+          "nombre": "Rbh1",
+          "ideal_ohm": 1000.0,
+          "e24_ohm": 1000.0
+        },
+        {
+          "nombre": "Rfo1",
+          "ideal_ohm": 40.0,
+          "e24_ohm": 39.0
+        },
+        {
+          "nombre": "Rao1",
+          "ideal_ohm": 1000.0,
+          "e24_ohm": 1000.0
+        },
+        {
+          "nombre": "Rbo1",
+          "ideal_ohm": 1000.0,
+          "e24_ohm": 1000.0
+        },
+        {
+          "nombre": "Rih0_0",
+          "ideal_ohm": 1233.9,
+          "e24_ohm": 1200.0
+        },
+        {
+          "nombre": "Rio0_0",
+          "ideal_ohm": 2000.0,
+          "e24_ohm": 2000.0
+        },
+        {
+          "nombre": "Rih1_0",
+          "ideal_ohm": 1232.6,
+          "e24_ohm": 1200.0
+        },
+        {
+          "nombre": "Rio1_0",
+          "ideal_ohm": 1799.5,
+          "e24_ohm": 1800.0
+        },
+        {
+          "nombre": "Rbh0",
+          "ideal_ohm": 12276.0,
+          "e24_ohm": 12000.0
+        },
+        {
+          "nombre": "Rbo0",
+          "ideal_ohm": 4197.5,
+          "e24_ohm": 4300.0
+        },
+        {
+          "nombre": "Rho0_0",
+          "ideal_ohm": 3853.4,
+          "e24_ohm": 3900.0
+        }
+      ],
+      "conteo_por_valor": {
+        "39.0": 2,
+        "1000.0": 4,
+        "1200.0": 2,
+        "1800.0": 1,
+        "2000.0": 1,
+        "3900.0": 1,
+        "4300.0": 1,
+        "12000.0": 1
+      },
+      "tabla": "0001",
+      "decodificados": 4,
+      "patrones": [
+        {
+          "patron": [
+            0,
+            0
+          ],
+          "fase_salida_rad": -0.017,
+          "bit": 0,
+          "esperado": 0,
+          "t_asentamiento_s": [
+            0.01,
+            0.01
+          ]
+        },
+        {
+          "patron": [
+            0,
+            1
+          ],
+          "fase_salida_rad": -0.177,
+          "bit": 0,
+          "esperado": 0,
+          "t_asentamiento_s": [
+            0.33,
+            0.24
+          ]
+        },
+        {
+          "patron": [
+            1,
+            0
+          ],
+          "fase_salida_rad": -0.116,
+          "bit": 0,
+          "esperado": 0,
+          "t_asentamiento_s": [
+            0.07,
+            0.01
+          ]
+        },
+        {
+          "patron": [
+            1,
+            1
+          ],
+          "fase_salida_rad": 3.105,
+          "bit": 1,
+          "esperado": 1,
+          "t_asentamiento_s": [
+            0.01,
+            0.01
+          ]
+        }
+      ]
+    },
+    "OR": {
+      "R_U_ohm": 2431.547790959244,
+      "resistencias": [
+        {
+          "nombre": "Rfh1",
+          "ideal_ohm": 40.0,
+          "e24_ohm": 39.0
+        },
+        {
+          "nombre": "Rah1",
+          "ideal_ohm": 1000.0,
+          "e24_ohm": 1000.0
+        },
+        {
+          "nombre": "Rbh1",
+          "ideal_ohm": 1000.0,
+          "e24_ohm": 1000.0
+        },
+        {
+          "nombre": "Rfo1",
+          "ideal_ohm": 40.0,
+          "e24_ohm": 39.0
+        },
+        {
+          "nombre": "Rao1",
+          "ideal_ohm": 1000.0,
+          "e24_ohm": 1000.0
+        },
+        {
+          "nombre": "Rbo1",
+          "ideal_ohm": 1000.0,
+          "e24_ohm": 1000.0
+        },
+        {
+          "nombre": "Rih0_0",
+          "ideal_ohm": 1025.1,
+          "e24_ohm": 1000.0
+        },
+        {
+          "nombre": "Rio0_0",
+          "ideal_ohm": 2000.0,
+          "e24_ohm": 2000.0
+        },
+        {
+          "nombre": "Rih1_0",
+          "ideal_ohm": 959.9,
+          "e24_ohm": 1000.0
+        },
+        {
+          "nombre": "Rio1_0",
+          "ideal_ohm": 1651.2,
+          "e24_ohm": 1600.0
+        },
+        {
+          "nombre": "Rbh0",
+          "ideal_ohm": 3481.5,
+          "e24_ohm": 3600.0
+        },
+        {
+          "nombre": "Rbo0",
+          "ideal_ohm": 5591.0,
+          "e24_ohm": 5600.0
+        },
+        {
+          "nombre": "Rho0_0",
+          "ideal_ohm": 2804.2,
+          "e24_ohm": 2700.0
+        }
+      ],
+      "conteo_por_valor": {
+        "39.0": 2,
+        "1000.0": 6,
+        "1600.0": 1,
+        "2000.0": 1,
+        "2700.0": 1,
+        "3600.0": 1,
+        "5600.0": 1
+      },
+      "tabla": "0111",
+      "decodificados": 4,
+      "patrones": [
+        {
+          "patron": [
+            0,
+            0
+          ],
+          "fase_salida_rad": -0.037,
+          "bit": 0,
+          "esperado": 0,
+          "t_asentamiento_s": [
+            0.0,
+            0.01
+          ]
+        },
+        {
+          "patron": [
+            0,
+            1
+          ],
+          "fase_salida_rad": 3.061,
+          "bit": 1,
+          "esperado": 1,
+          "t_asentamiento_s": [
+            0.01,
+            0.01
+          ]
+        },
+        {
+          "patron": [
+            1,
+            0
+          ],
+          "fase_salida_rad": 2.963,
+          "bit": 1,
+          "esperado": 1,
+          "t_asentamiento_s": [
+            0.08,
+            0.14
+          ]
+        },
+        {
+          "patron": [
+            1,
+            1
+          ],
+          "fase_salida_rad": 3.123,
+          "bit": 1,
+          "esperado": 1,
+          "t_asentamiento_s": [
+            0.01,
+            0.01
+          ]
+        }
+      ]
+    }
+  }
+}

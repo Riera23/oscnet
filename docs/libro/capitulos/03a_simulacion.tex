@@ -4,68 +4,56 @@
 
 \label{cap:metodologia}
 
-El procedimiento del capítulo~\ref{cap:fundamentos} se implementó en un simulador numérico. Se describen aquí los problemas de clasificación, la conversión de datos en fases y de fases en clases, la familia de arquitecturas entrenadas y su búsqueda, la evaluación, el procedimiento de entrenamiento y los integradores con los que se ejecutó. Los valores numéricos de cada experimento están en el apéndice~\ref{ap:parametros}, y los experimentos adicionales en el apéndice~\ref{ap:experimentos}. La construcción del circuito de la red XOR está en la sección~\ref{sec:c8-implementacion-fisica} y sus mediciones, en la sección~\ref{sec:resultados-hardware}.
-
-Dos restricciones valen para todo lo que sigue. La dinámica es la relajación por gradiente de la energía, con frecuencias naturales nulas en el entrenamiento (observación~\ref{rem:omega-cero}), salvo los estudios de dispersión de frecuencias (sección~\ref{sec:c6-problema}), que fijan $\omega$ como dato. Los únicos parámetros entrenables son los acoplamientos $K_{ij}$ y los sesgos $b_i$.
+La dinámica de la red es la relajación por gradiente de la energía. Durante el entrenamiento, las frecuencias naturales de los osciladores libres son nulas (observación~\ref{rem:omega-cero}); solo los estudios de dispersión de frecuencias del capítulo~\ref{cap:experimentos} las fijan como dato del problema. Los únicos parámetros entrenables son los acoplamientos $K_{ij}$ y los sesgos $b_i$.
 
 % ============================================================
 \subsection{Problemas de clasificación}
 \label{sec:c4-problemas}
+\label{subsec:c4-xor}
+\label{subsec:c4-iris}
+\label{subsec:c4-mnist}
 % ============================================================
 
-Los problemas se ordenaron por dificultad creciente: XOR, Iris y dos subconjuntos de MNIST. Sus dimensiones están en el apéndice~\ref{ap:parametros}.
+Los problemas de clasificación tratados son XOR y las demás funciones booleanas de dos entradas, Iris, y dos subconjuntos de MNIST, de cinco y de diez clases. Se ordenan por dificultad creciente, y sus dimensiones están en el apéndice~\ref{ap:parametros}.
 
-\subsubsection{XOR}
-\label{subsec:c4-xor}
+XOR es la función $x_1\oplus x_2$ sobre $\{0,1\}^2$, el problema más pequeño que ningún discriminante lineal resuelve \cite{minsky1969}. Tiene cuatro patrones, así que el resultado de cada uno puede examinarse por completo. Las dieciséis funciones booleanas de dos entradas se entrenaron con la configuración de XOR (apéndice~\ref{ap:parametros}).
 
-La función $x_1\oplus x_2$ sobre $\{0,1\}^2$ es el caso más pequeño de clasificación que ningún discriminante lineal resuelve \cite{minsky1969}. Como solo hay cuatro patrones, el resultado de cada uno puede examinarse por completo.
+En este trabajo, «XOR» designa dos redes. La primera es la red $2/1/1$ con conexión directa entrada--salida y sesgo, entrenada con EP. La segunda es una solución explícita con una unidad oculta y sesgo, cuyos pesos se fijaron a mano y no se entrenan (sección~\ref{sec:ap-xor-explicita}). Los estudios de márgenes de energía, desajustes, amortiguación y acoplamiento no negativo usan la solución explícita o los cuatro patrones exactos. Las curvas de entrenamiento y la exactitud de referencia usan la primera red; las simulaciones de circuito usan ambas.
 
-En este trabajo «XOR» designa dos redes distintas. La primera es la red $2/1/1$ con conexión directa entrada--salida y sesgo, entrenada con EP, cuya configuración de referencia está en el apéndice~\ref{ap:parametros}. La segunda es la solución explícita con una unidad oculta y sesgo, de pesos fijados a mano (sección~\ref{sec:ap-xor-explicita}), que no se entrena. Los estudios de márgenes de energía, desajustes, amortiguación y acoplamiento no negativo usan la solución explícita o los cuatro patrones exactos; las curvas de entrenamiento, la exactitud de referencia y las simulaciones de circuito de la red entrenada usan la primera. Se indica cuál se usó en cada caso.
+Con entradas exactamente en $0$ o $\pi$, el estado con todas las fases libres en cero es estacionario, porque $\sin(k\pi)=0$, y en él la regla de EP no recibe señal. Por eso cada patrón se replicó con ruido gaussiano sumado a las fases de entrada (apéndice~\ref{ap:deducciones}), y las fases iniciales no son nulas (sección~\ref{sec:c4-codificacion}). Las réplicas miden la tolerancia a perturbaciones pequeñas de la codificación; en XOR no hay patrones no vistos que medir.
 
-Cuando las entradas valen exactamente $0$ o $\pi$, el estado con todas las fases libres nulas es estacionario, porque $\sin(k\pi)=0$, y en él la regla de EP no recibe señal. Para evitarlo, las fases iniciales parten de un valor pequeño no nulo y cada patrón se replicó con ruido gaussiano sumado a las fases de entrada (apéndice~\ref{ap:deducciones}). Las réplicas miden la tolerancia a una perturbación pequeña de la codificación; en XOR no hay patrones no vistos que medir.
+Iris \cite{fisher1936}, disponible en el repositorio UCI, tiene 150 muestras de tres especies, descritas por cuatro medidas continuas. Frente a XOR, agrega entradas continuas y tres clases en lugar de dos. Por eso la salida necesita un oscilador por clase (sección~\ref{sec:c4-codificacion}).
 
-\subsubsection{Iris}
-\label{subsec:c4-iris}
+MNIST \cite{lecun1998} reúne imágenes de dígitos manuscritos de $28\times28$ píxeles, es decir, 784 intensidades por imagen. Se usaron dos subconjuntos anidados: MNIST-5, con los dígitos $0$ a $4$, y MNIST-10, con los diez dígitos. Cada uno se entrenó por separado. La dificultad nueva es la dimensión de la entrada y, en MNIST-10, la cantidad de salidas.
 
-El conjunto de Iris \cite{fisher1936}, disponible en el repositorio UCI, tiene tres especies descritas por cuatro medidas. Agrega a XOR entradas continuas y más de dos clases, y obliga a una lectura con un oscilador de salida por clase (sección~\ref{sec:c4-codificacion}).
+Relajar cada muestra por completo en cada época es costoso, así que no se usó el conjunto entero. Se tomó una submuestra de $300$ imágenes por clase, extraída del conjunto completo sin respetar la división original, y se partió en entrenamiento y prueba (sección~\ref{sec:c4-particiones}). Los resultados de MNIST se refieren a esas submuestras y no son comparables con los obtenidos con el conjunto completo de entrenamiento.
 
-\subsubsection{MNIST: MNIST-5 y MNIST-10}
-\label{subsec:c4-mnist}
-
-MNIST \cite{lecun1998} reúne imágenes de dígitos manuscritos de $28\times28$ píxeles. Se tomaron dos subconjuntos de clases anidados, MNIST-5 con los dígitos $0$ a $4$ y MNIST-10 con los diez dígitos, y cada uno se entrenó por separado.
-
-Relajar cada muestra por completo en cada época es costoso, de modo que no se usó el conjunto entero. Se tomó una submuestra estratificada por clase, extraída del conjunto completo sin respetar la división original entre entrenamiento y prueba, y se partió en entrenamiento y prueba según la sección~\ref{sec:c4-particiones}. Los resultados de MNIST de este trabajo se refieren a esas submuestras y no son comparables con los obtenidos con el conjunto completo de entrenamiento.
-
-Las $784$ intensidades de cada imagen se redujeron en tres pasos. Primero, un análisis de componentes principales (PCA) se ajustó solo con las imágenes de entrenamiento y cada imagen se proyectó sobre las componentes retenidas. Segundo, cada componente se blanqueó, es decir, se escaló a varianza unitaria. Tercero, cada componente se normalizó con los percentiles de entrenamiento, como se indica en la codificación de la sección~\ref{subsec:c4-entradas}. El número de componentes retenidas es un parámetro del experimento y figura en el apéndice~\ref{ap:parametros}. La arquitectura espacial local (sección~\ref{subsec:c4-espacial}) no usa PCA, porque la reducción destruye la disposición espacial que esa arquitectura aprovecha.
+En las redes planas de MNIST, las 784 intensidades se redujeron en tres pasos. Primero, un análisis de componentes principales (PCA) se ajustó solo con las imágenes de entrenamiento, y cada imagen se proyectó sobre las componentes retenidas. Segundo, cada componente se blanqueó, es decir, se escaló a varianza unitaria. Tercero, cada componente se normalizó con los percentiles de entrenamiento (sección~\ref{sec:c4-codificacion}). El número de componentes, $30$, figura en el apéndice~\ref{ap:parametros}. La arquitectura espacial (sección~\ref{subsec:c4-espacial}) no usa PCA, para conservar la disposición de los píxeles.
 
 % ============================================================
 \subsection{Codificación de las entradas y lectura de las salidas}
 \label{sec:c4-codificacion}
+\label{subsec:c4-entradas}
+\label{subsec:c4-salidas}
 % ============================================================
 
-\subsubsection{Entradas como fases fijas}
-\label{subsec:c4-entradas}
-
-Cada variable de entrada fija la fase de un oscilador de entrada durante toda la relajación. Con esa codificación la dinámica sigue siendo la de la clase de gradiente de la sección~\ref{sec:c6-teorema}.
+Cada variable de entrada fija la fase de un oscilador de entrada durante toda la relajación. Con esa codificación, la dinámica sigue siendo la de la clase de gradiente de la sección~\ref{sec:c6-teorema}.
 
 La codificación continua asigna a cada variable normalizada $\tilde{x}_i\in[0,1]$ una fase
 \begin{equation}
     \theta_i = \pi\,\tilde{x}_i,
     \label{eq:c4-codificacion}
 \end{equation}
-que extiende de forma afín y monótona la codificación binaria $0\mapsto0$, $1\mapsto\pi$. Los datos ocupan el semicírculo $[0,\pi]$, y ninguno cruza el punto de empalme de la circunferencia. La normalización depende del problema:
+que extiende de forma afín la codificación binaria $0\mapsto0$, $1\mapsto\pi$. Los datos ocupan el semicírculo $[0,\pi]$, de modo que ninguno cruza el punto de empalme de la circunferencia. La normalización depende del problema:
 
 \begin{itemize}
   \item \emph{XOR.} Los bits $0$ y $1$ se llevaron a $0$ y $\pi$, más el ruido de las réplicas.
-  \item \emph{Iris.} Normalización mínimo--máximo por variable, calculada sobre las $150$ muestras en la búsqueda de arquitectura, en la reevaluación del frente y en las cifras de referencia.
+  \item \emph{Iris.} Normalización mínimo--máximo por variable, calculada sobre las $150$ muestras. Así se hizo en la búsqueda de arquitectura, en la reevaluación del frente y en las cifras de referencia.
   \item \emph{MNIST con PCA.} Cada componente se normalizó con los percentiles $2$ y $98$ de las imágenes de entrenamiento, $\tilde{z}=\operatorname{clip}\bigl((z-p_{2})/(p_{98}-p_{2}),0,1\bigr)$.
-  \item \emph{Entrada espacial.} Cada entrada es la intensidad media de una ventana de $4\times4$ píxeles con paso de dos píxeles sobre la imagen de $28\times28$, que forma una grilla de $13\times13$ valores en $[0,1]$, codificados con la ecuación~\eqref{eq:c4-codificacion}. No se aplicó PCA. Cada oscilador oculto recibe una ventana de $3\times3$ valores de esa grilla, con paso de dos valores (sección~\ref{subsec:c4-espacial}).
+  \item \emph{Entrada espacial.} Cada valor de la grilla de $13\times13$ es la intensidad media de un bloque de $4\times4$ píxeles con paso de dos, dividida por $255$; así queda en $[0,1]$. Se codifica con la ecuación~\eqref{eq:c4-codificacion}. No se aplicó PCA.
 \end{itemize}
 
-La normalización de Iris incorpora a la codificación los extremos de las muestras de prueba. Con la red de referencia y $30$ semillas, la normalización calculada solo con las muestras de entrenamiento de cada partición dio una exactitud media de prueba de $0{,}838$ (desvío $0{,}081$), frente a $0{,}848$ ($0{,}092$) con la normalización sobre las $150$ muestras. La diferencia, de $-0{,}011$, tiene un intervalo de confianza t pareado de $95\,\%$ de $-0{,}030$ a $0{,}009$, que contiene al cero. La búsqueda de arquitectura no se rehizo con la normalización de entrenamiento.
-
-\subsubsection{Salidas: fases objetivo y regla de lectura}
-\label{subsec:c4-salidas}
+La normalización de Iris incorpora a la codificación los extremos de las muestras de prueba. La comparación con una normalización calculada solo sobre las muestras de entrenamiento de cada partición está en el apéndice~\ref{ap:experimentos}.
 
 Con $M>2$ clases se usó un oscilador de salida por clase. Para una muestra de clase $\ell\in\{1,\dots,M\}$, la fase objetivo del oscilador $k$ es
 \begin{equation}
@@ -76,7 +64,7 @@ Con $M>2$ clases se usó un oscilador de salida por clase. Para una muestra de c
     \end{cases}
     \label{eq:c4-objetivo}
 \end{equation}
-El costo es el de la ecuación~\eqref{eq:costo-osciladores}. Con $M=2$ basta un único oscilador de salida, con objetivo $y=\pi\ell$ para $\ell\in\{0,1\}$. La predicción se lee en el equilibrio libre $\theta_O^{0}$ frente a la referencia fija $\theta_0\equiv0$:
+El costo es el de la ecuación~\eqref{eq:costo-osciladores}. Con $M=2$ basta un único oscilador de salida, con objetivo $y=\pi\ell$ para $\ell\in\{0,1\}$. La predicción se lee en el equilibrio libre $\theta_O^{0}$ frente a la referencia fija $\theta_{\mathrm{r}}\equiv0$:
 \begin{equation}
     \hat{\ell} =
     \begin{cases}
@@ -85,51 +73,42 @@ El costo es el de la ecuación~\eqref{eq:costo-osciladores}. Con $M=2$ basta un 
     \end{cases}
     \label{eq:c4-lectura}
 \end{equation}
-La lectura es absoluta, porque la clase se decide por cuánto se alinea cada salida con la referencia y no por diferencias entre fases. Con varias clases, la puntuación $\cos\theta_k^{0}$ de cada salida compite con las demás.
+La lectura es absoluta: la clase se decide por cuánto se alinea cada salida con la referencia, no por diferencias entre fases. Con varias clases, la puntuación $\cos\theta_k^{0}$ de cada salida compite con las demás.
 
-El equilibrio libre se tomó como el estado final de la fase libre, integrada durante el horizonte de relajación de cada problema. La condición inicial es determinista. En el arranque por software (XOR) las fases ocultas parten de un valor pequeño positivo y las de salida de uno negativo, para evitar el punto estacionario exacto en cero. En el arranque por hardware, cada oscilador oculto o de salida parte de la fase de la suma compleja de sus entradas fijas y de su sesgo; la salida usa solo las aristas directas entrada--salida y su sesgo, sin incluir las ocultas. El arranque por hardware se usó en las configuraciones de referencia de Iris, MNIST-5, MNIST-10 y entrada espacial, y en las simulaciones de circuito; el arranque por software, en XOR.
+El equilibrio libre es el estado final de la fase libre, integrada durante el horizonte de relajación de cada problema. Cada corrida parte de un estado inicial determinista, y se usa una de dos reglas. En XOR, las fases ocultas empiezan en $+0{,}1$ rad y las de salida en $-0{,}1$ rad, para salir del punto estacionario en cero. En los demás problemas, cada oscilador libre empieza en el argumento de la suma compleja de sus entradas fijas y de su sesgo; en las salidas, esa suma incluye solo las aristas directas entrada--salida y el sesgo, sin las ocultas. Esta segunda regla se usó en Iris, en MNIST, en la entrada espacial y en las simulaciones de circuito. Se calcula en el simulador de fases, y el circuito no la ejecuta. La condición inicial que resulta es función de los parámetros $\blambda$, continua salvo donde la suma compleja se anula.
 
-Para cada corrida se registró la fracción de muestras cuya velocidad queda por debajo de $10^{-3}\,\mathrm{rad}$ por unidad de tiempo al final de la fase libre y de las perturbadas, de modo que el alcance del equilibrio puede comprobarse caso por caso. La velocidad de cada muestra se estimó con un paso adicional de Runge--Kutta, como el máximo sobre las salidas de $|\Delta\theta_i|$ dividido por el paso.
+Para cada corrida se registró la fracción de muestras cuya velocidad queda por debajo de $10^{-3}\,\mathrm{rad}$ por unidad de tiempo al final de la fase libre y de las perturbadas. La velocidad de cada muestra se estimó con un paso adicional de Runge--Kutta, como el máximo de $|\Delta\theta_i|$ sobre los osciladores de salida, dividido por el paso. Como no se midió sobre los ocultos, la fracción comprueba el asentamiento de las salidas y no el de todos los nodos libres. El horizonte de asentamiento de las simulaciones de circuito se compara con el de entrenamiento en la sección~\ref{sec:c8-implementacion-fisica}.
 
 % ============================================================
 \subsection{Arquitecturas utilizadas}
 \label{sec:c4-arquitecturas}
+\label{subsec:c4-tripartita}
+\label{subsec:c4-sin-io}
+\label{subsec:c4-tierra}
+\label{subsec:c4-dispersas}
 % ============================================================
 
-\subsubsection{Red tripartita de entrada, ocultas y salida}
-\label{subsec:c4-tripartita}
-
-Todas las redes pertenecen a una misma familia. Tienen $N_I$ osciladores de entrada con fase fija, $N_H$ ocultos y $N_O$ de salida, y un oscilador de referencia $\theta_0\equiv0$ al que se acoplan todos los osciladores libres con pesos $b_i$ (sección~\ref{subsec:c4-tierra}). Los bloques de aristas son entrada--oculta, oculta--salida y entrada--salida, todos densos, con pesos simétricos $K_{ij}=K_{ji}$, un escalar por arista. No hay aristas entre entradas, entre ocultas ni entre salidas en la red base. El número de parámetros entrenables es
+Todas las redes entrenadas tienen la misma forma. Hay $N_I$ osciladores de entrada con fase fija, $N_H$ ocultos y $N_O$ de salida, y un oscilador de referencia $\theta_{\mathrm{r}}\equiv0$ al que se acoplan todos los osciladores libres con pesos $b_i$. Los bloques de aristas son entrada--oculta, oculta--salida y entrada--salida, todos densos, con pesos simétricos $K_{ij}=K_{ji}$, un escalar por arista. La red base no tiene aristas entre entradas, ni entre osciladores ocultos de la misma capa, ni entre salidas. El número de parámetros entrenables es
 \begin{equation}
     N_{\mathrm{par}} = N_IN_H + N_HN_O + N_IN_O + N_H + N_O,
     \label{eq:c4-parametros}
 \end{equation}
-donde los dos últimos términos son los sesgos. Los valores de $N_I$, $N_H$ y $N_O$ de cada problema están en el apéndice~\ref{ap:parametros}, y $N_{\mathrm{par}}$ se obtiene de la ecuación~\eqref{eq:c4-parametros}. Los pesos iniciales se sortean de una normal de media cero, con desvío que depende del problema.
+donde los dos últimos términos son los sesgos. Los valores de $N_I$, $N_H$ y $N_O$ de cada problema están en el apéndice~\ref{ap:parametros}, y de ahí se obtiene $N_{\mathrm{par}}$. Los pesos iniciales se sortean de una normal de media cero, con un desvío que depende del problema.
 
-\subsubsection{Con y sin conexión directa entrada--salida}
-\label{subsec:c4-sin-io}
+El bloque entrada--salida permite que la salida resuelva, sin pasar por las ocultas, una dicotomía linealmente separable. La variante sin conexión directa fija ese bloque en cero y lo excluye de la actualización, de modo que toda influencia de la entrada sobre la salida pasa por las ocultas. Ambas variantes se entrenan con los mismos datos, particiones y semillas.
 
-El bloque entrada--salida permite resolver sin pasar por las ocultas una dicotomía ya separable linealmente. La variante sin conexión directa fija ese bloque en cero y lo excluye de la actualización, de modo que toda influencia de la entrada sobre la salida pasa por las ocultas. Ambas variantes se entrenan con los mismos datos, particiones y semillas.
+El sesgo $b_i$ es el peso de la arista que une el oscilador $i$ con el oscilador de referencia fijo. A diferencia de las entradas, la referencia no depende del patrón. Todas las redes entrenadas llevan sesgo en todos sus osciladores libres. La imposibilidad de XOR con lectura absoluta sin sesgo se demuestra en el apéndice~\ref{ap:deducciones} (proposición de invariancia y teorema de imposibilidad), bajo una correspondencia de equilibrios. Esa correspondencia vale si la energía tiene un único mínimo local al que converge la relajación, si el equilibrio es el mínimo global y la regla de selección entre minimizadores conmuta con el corrimiento por $\pi$, o si la condición inicial está acoplada al patrón. Para la relajación desde una condición inicial fija e independiente del patrón, como la de las simulaciones de XOR, no está demostrada.
 
-\subsubsection{Oscilador de referencia y sesgo}
-\label{subsec:c4-tierra}
+La búsqueda de topología trata la presencia de cada arista como una variable binaria, sobre un conjunto admisible (sección~\ref{sec:c4-moead}). Un candidato es un vector binario $\mathbf{z}$ sobre ese conjunto, que se traduce en máscaras booleanas $m_{ij}\in\{0,1\}$ sobre los bloques de pesos. Un peso enmascarado vale cero y permanece en cero durante toda la actualización. Las aristas entre salidas no se incluyeron en las búsquedas realizadas.
 
-El sesgo $b_i$ es el peso de la arista que une el oscilador $i$ al oscilador de referencia fijo, que, a diferencia de las entradas, no depende del patrón. Todas las redes entrenadas llevan sesgo en todos sus osciladores libres. La imposibilidad de XOR con lectura absoluta sin sesgo se demuestra en el apéndice~\ref{ap:deducciones} (proposición de invariancia y teorema de imposibilidad), bajo la correspondencia de equilibrios que allí se enuncia. Esa correspondencia vale si el equilibrio es único, si es el mínimo global de la energía o si la condición inicial está acoplada al patrón. No está demostrada para la relajación desde una condición inicial fija, que es la de las simulaciones.
+Cada candidato se entrenó con EP sobre el conjunto de entrenamiento, sin acceso a las muestras de prueba, salvo por la normalización de Iris (sección~\ref{subsec:c4-entradas}). El procedimiento de búsqueda está en la sección~\ref{sec:c4-moead} y sus resultados, en la sección~\ref{sec:resultados-software}.
 
-\subsubsection{Máscaras de conectividad}
-\label{subsec:c4-dispersas}
-
-La búsqueda de topología trata la presencia de cada arista como una variable binaria, sobre un conjunto admisible que se define en la sección~\ref{sec:c4-moead}. Las aristas entre salidas no se incluyeron en las búsquedas realizadas. Un candidato es un vector binario $\mathbf{z}$ sobre ese conjunto, que se traduce en máscaras booleanas $m_{ij}\in\{0,1\}$ sobre los bloques de pesos. Un peso enmascarado vale cero y permanece en cero durante toda la actualización.
-
-Cada candidato se entrenó con EP sobre el conjunto de entrenamiento, sin acceso a las muestras de prueba, salvo por la normalización de Iris (sección~\ref{subsec:c4-entradas}). La sección~\ref{sec:c4-moead} describe el procedimiento de búsqueda, y la sección~\ref{sec:resultados-software}, sus resultados.
-
-% ============================================================
 \subsubsection{Arquitectura espacial local}
 \label{subsec:c4-espacial}
 
-Para MNIST-5 y MNIST-10 se ensayó también una arquitectura que conserva la disposición espacial de la imagen y no usa PCA. Cada muestra se representa con $169$ entradas, la intensidad media de cada ventana de $4\times4$ píxeles con paso de dos píxeles sobre la imagen de $28\times28$, que forman una grilla de $13\times13$. Hay $36$ osciladores ocultos, dispuestos en una grilla de $6\times6$. El oculto de posición $(a,b)$ recibe las nueve entradas de la ventana de $3\times3$ de la grilla de entrada que empieza en $(2a,2b)$, y ventanas vecinas se solapan en una fila y una columna. Las salidas, una por clase, se conectan a todos los ocultos. No hay aristas entre ocultos, no hay conexión directa entrada--salida y el bloque entrada--salida se fija en cero. Cada oscilador libre tiene sesgo, como en el resto de las redes.
+Para MNIST-5 y MNIST-10 se ensayó también una arquitectura que conserva la disposición espacial de la imagen y no usa PCA. Cada muestra se representa con $169$ entradas, la intensidad media de cada ventana de $4\times4$ píxeles con paso de dos píxeles sobre la imagen de $28\times28$, que forman una grilla de $13\times13$. Hay $36$ osciladores ocultos, dispuestos en una grilla de $6\times6$. El oculto de posición $(a,b)$ recibe las nueve entradas de la ventana de $3\times3$ de la grilla de entrada que empieza en $(2a,2b)$, y las ventanas vecinas se solapan en una fila y una columna. Las salidas, una por clase, se conectan a todos los ocultos. No hay aristas entre ocultos, no hay conexión directa entre entrada y salida, y el bloque entrada--salida se fija en cero. Cada oscilador libre tiene sesgo, como en el resto de las redes.
 
-Con diez clases, la capa de salida tiene diez osciladores y el resto de la arquitectura no cambia. Esta arquitectura se entrenó con diez semillas ($0$ a $9$) y con la configuración de referencia de cada problema, la de MNIST-5 y la de MNIST-10, con $\eta=12$ (apéndice~\ref{ap:parametros}). Sus resultados están en la sección~\ref{sec:resultados-software}.
+Con diez clases, la capa de salida tiene diez osciladores y el resto de la arquitectura no cambia. Esta arquitectura se entrenó con diez semillas ($0$ a $9$) y con la configuración de referencia de cada problema: $\eta=3{,}0$ en MNIST-5 y $\eta=12$ en MNIST-10 (apéndice~\ref{ap:parametros}). Sus resultados están en la sección~\ref{sec:resultados-software}.
 
 % ============================================================
 \subsection{Búsqueda de arquitectura con MOEA/D}
@@ -138,64 +117,35 @@ Con diez clases, la capa de salida tiene diez osciladores y el resto de la arqui
 
 La búsqueda de conectividad se ejecutó con MOEA/D \cite{zhang2007moead} sobre el problema de Iris, con cuatro entradas y tres salidas, con las semillas $0$, $1$ y $2$. La teoría del método está en la sección~\ref{sec:metaheuristicas}.
 
-\emph{Codificación.} Una arquitectura $\mathfrak{a}$ se representó con un genotipo continuo $\mathbf{q}$ de longitud fija $d$, que cubre una capacidad de tres capas ocultas con hasta tres osciladores por capa. Las primeras componentes codifican los osciladores ocultos y las restantes las aristas admisibles. Estas aristas son de cuatro familias: de la entrada a la primera capa, entre capas consecutivas, de la última capa activa a la salida, y de la entrada directa a la salida. Quedaron excluidas las aristas dentro de una capa, las que unen salidas entre sí y las que saltan entre capas no contiguas. Los sesgos están siempre presentes y no forman parte de la búsqueda. Cada componente de $\mathbf{q}$ es un número en $[0,1]$, y el bit correspondiente de $\mathbf{z}$ vale uno si la componente es al menos un medio. Los valores de la capacidad y del tamaño del genotipo están en el sección~\ref{ap:parametros-moead} del apéndice~\ref{ap:parametros}.
+\emph{Codificación.} Una arquitectura $\mathfrak{a}$ se representó con un genotipo continuo $\mathbf{q}$ de longitud fija $d$, que cubre una capacidad de tres capas ocultas con hasta tres osciladores por capa. Las primeras componentes codifican los osciladores ocultos y las restantes, las aristas admisibles. Estas son de cuatro familias: entrada a la primera capa, entre capas consecutivas, última capa activa a salida, y entrada directa a salida. Quedan excluidas las aristas dentro de una capa, las que unen salidas entre sí y las que saltan entre capas no contiguas. Los sesgos están siempre presentes y no forman parte de la búsqueda. Cada componente de $\mathbf{q}$ es un número en $[0,1]$, y el bit correspondiente de $\mathbf{z}$ vale uno si la componente es al menos un medio. Los valores de la capacidad y del tamaño del genotipo están en la sección~\ref{ap:parametros-moead} del apéndice~\ref{ap:parametros}.
 
-\emph{Factibilidad y reparación.} Un genotipo arbitrario se decodificó y se reparó antes de evaluarse. La reparación siguió cuatro pasos:
-\begin{enumerate}[label=(\roman*),noitemsep]
-  \item se conservaron solo las capas contiguas desde la primera, y las posteriores a una capa vacía se desactivaron;
-  \item se desactivaron los osciladores ocultos que no tienen entrada o no tienen salida, y se repitió el proceso hasta que no quedó ninguno;
-  \item si una salida no era alcanzable desde ninguna entrada, se activó la arista directa desde la primera entrada hacia esa salida;
-  \item si no quedaba ningún oscilador oculto, o si la desactivación no se estabilizaba en un número acotado de iteraciones, la arquitectura se reemplazó por un único oscilador en la primera capa, con arista desde la primera entrada y hacia todas las salidas, y se conservaron las aristas directas entrada--salida del genotipo.
-\end{enumerate}
-La reparación no reemplaza el genotipo: el vector original permanece en la población y conserva los bits que la reparación descartó.
+\emph{Procedimiento.} Los operadores de variación, la descomposición de Tchebycheff, la actualización por lotes parciales y el archivo externo con hipervolumen son los de la sección~\ref{sec:metaheuristicas}, sin cambios. Los valores de los parámetros del método, el número de generaciones y el tamaño de la población están en la tabla~\ref{tab:ap-moead-parametros}. El primer objetivo usa la exactitud de cada arquitectura, que se define a continuación.
 
-\emph{Objetivos.} Se minimizaron tres objetivos $\mathcal{O}_1,\mathcal{O}_2,\mathcal{O}_3$ en $[0,1]$. El primero, $\mathcal{O}_1$, es uno menos la exactitud media de validación cruzada, el segundo, $\mathcal{O}_2$, la fracción de aristas presentes respecto del conjunto admisible y el tercero, $\mathcal{O}_3$, la fracción de osciladores ocultos activos respecto de la capacidad. Los dos últimos se dividieron por el tamaño máximo del conjunto admisible ($69$ aristas y nueve osciladores ocultos). Como solo cuenta la última capa activa, $\mathcal{O}_2$ no supera $51/69$ con esta capacidad, y $\mathcal{O}_3$ llega a uno. La exactitud se define en el párrafo de evaluación de cada arquitectura.
+\emph{Evaluación de cada arquitectura.} Cada arquitectura se evaluó con validación cruzada interna de cuatro pliegues estratificados sobre el conjunto de entrenamiento de la partición de búsqueda, que es la de semilla $0$. Los datos de prueba de esa partición no intervinieron en el entrenamiento ni en la selección, salvo por la normalización de Iris sobre las $150$ muestras (sección~\ref{subsec:c4-entradas}). En cada pliegue la red se entrenó con EP y con los hiperparámetros de la configuración de referencia de Iris (sección~\ref{subsec:c4-hiperparametros}), salvo las épocas, que fueron $100$. Cada pliegue usó las máscaras de la arquitectura y una semilla de inicialización igual a su índice, común a todas las arquitecturas. La exactitud de la arquitectura es la media de las exactitudes de los pliegues retenidos, y el primer objetivo es uno menos esa media.
 
-\emph{Descomposición.} Los subproblemas escalares se definieron con vectores de pesos tomados de una rejilla del símplex con $D_s$ divisiones, que da $n_{\mathrm{sub}}$ subproblemas. Cada componente de peso se truncó a un mínimo positivo, para que ningún subproblema ignore por completo un objetivo. El subproblema $j$ se resolvió con la función de Tchebycheff respecto del punto ideal, que es el mínimo observado de cada objetivo entre las arquitecturas evaluadas hasta el momento. Cada subproblema tuvo una vecindad formada por los $T_v$ vectores de pesos más cercanos, que determinó con quién se cruzó y a quién se reemplazó. La población inicial tuvo un genotipo por subproblema, uniforme en $[0,1]^{d}$; cada uno se decodificó, se reparó y se evaluó, y el punto ideal partió de sus mínimos.
-
-\emph{Operadores.} Para generar un hijo $\mathbf{o}$ del subproblema $j$, los padres se tomaron de su vecindad con probabilidad $p_v$ y de toda la población en otro caso. Con tres padres distintos se formó el mutante diferencial, con factor de escala $F_{\mathrm{DE}}$. El vector de prueba tomó cada componente del mutante con probabilidad $\mathrm{CR}$ y, en otro caso, la del padre objetivo, con cruce binomial por componente. Luego el vector se recortó a $[0,1]$ y se aplicó una mutación polinomial, con probabilidad $1/d$ por componente e índice de distribución $\eta_m$. Por último, el hijo se decodificó, se reparó y se evaluó. Los valores de $p_v$, $F_{\mathrm{DE}}$, $\mathrm{CR}$ y $\eta_m$ se fijaron en este trabajo y figuran en el sección~\ref{ap:parametros-moead} del apéndice~\ref{ap:parametros}.
-
-\emph{Actualización por lotes parciales.} En cada generación se generaron $n_{\mathrm{hijos}}$ hijos, con $n_{\mathrm{hijos}}<n_{\mathrm{sub}}$, todos a partir de la población al inicio de la generación. Los subproblemas se recorrieron en orden aleatorio, y al agotarse el orden se concatenó uno nuevo. En promedio, cada subproblema recibió un hijo cada $n_{\mathrm{sub}}/n_{\mathrm{hijos}}$ generaciones. Antes de incorporar los hijos, el punto ideal se actualizó con todos ellos, y luego se incorporaron en orden aleatorio. Un hijo generado para el subproblema $j$ reemplazó, en orden aleatorio, a los vecinos $k$ de su vecindad para los cuales el valor de Tchebycheff del hijo no supera el de la solución actual del subproblema $k$, hasta un máximo de $n_r$ reemplazos. El número máximo de reemplazos $n_r$ se fijó en dos. El número de generaciones y el tamaño de la población están en el sección~\ref{ap:parametros-moead} del apéndice~\ref{ap:parametros}.
-
-\emph{Archivo externo e hipervolumen.} El archivo externo guardó las arquitecturas no dominadas entre todas las evaluadas, con sus tres objetivos, y se actualizó con cada hijo. La calidad del frente se midió con el hipervolumen tridimensional respecto del punto de referencia $\mathcal{O}^{\mathrm{ref}}=(1,1,1)$, cota superior de los tres objetivos, que se calculó al final de cada generación.
-
-\emph{Evaluación de cada arquitectura.} Cada arquitectura se evaluó con validación cruzada interna de cuatro pliegues estratificados sobre el conjunto de entrenamiento de la partición de búsqueda, que es la de semilla $0$. Los datos de prueba de esa partición no intervinieron en el entrenamiento ni en la selección, salvo por la normalización de Iris sobre las $150$ muestras (sección~\ref{subsec:c4-entradas}). En cada pliegue la red se entrenó con EP con los hiperparámetros de la configuración de referencia de Iris (sección~\ref{subsec:c4-hiperparametros}), salvo las épocas, que fueron $100$ para reducir el costo. Se usaron las máscaras de la arquitectura y una semilla de inicialización propia de cada pliegue, igual a su índice y común a todas las arquitecturas. La exactitud de la arquitectura es la media de las exactitudes medidas sobre los pliegues retenidos, y el primer objetivo es uno menos esa media.
-
-\emph{Reevaluación del frente.} Las arquitecturas del frente obtenido al terminar la búsqueda se reentrenaron fuera de ella con la configuración de referencia de Iris, con $200$ épocas y $20$ semillas, con una partición y una inicialización propias de cada semilla, y se informó la exactitud de prueba de cada una. Esa reevaluación es la que se informa en la sección~\ref{sec:resultados-software}, y no interviene en la selección de arquitecturas. Todas las arquitecturas del frente tienen una sola capa oculta activa, de modo que la reevaluación no ejercita las capas múltiples que admite la capacidad de la búsqueda.
+\emph{Reevaluación del frente.} Las arquitecturas del frente obtenido al terminar la búsqueda se reentrenaron fuera de ella con la configuración de referencia de Iris, con $200$ épocas y $20$ semillas. Cada semilla tuvo una partición y una inicialización propias. La reevaluación se informa en la sección~\ref{sec:resultados-software} y no interviene en la selección de arquitecturas. Todas las arquitecturas del frente tienen una sola capa oculta activa, de modo que la reevaluación no ejercita las capas múltiples que admite la capacidad de la búsqueda.
 
 % ============================================================
-\subsection{Particiones y criterios de evaluación}
+\subsection{Particiones, semillas y criterios de evaluación}
 \label{sec:c4-particiones}
+\label{subsec:c4-particiones}
+\label{subsec:c4-semillas}
+\label{subsec:c4-metricas}
+\label{subsec:c4-variabilidad}
+\label{subsec:c4-hiperparametros}
 % ============================================================
 
-\subsubsection{Particiones}
-\label{subsec:c4-particiones}
+Cada partición se fija con una semilla y, cuando es posible, se estratifica por clase. En las configuraciones de referencia de Iris, MNIST-5, MNIST-10 y la entrada espacial, la semilla de la partición es la de la corrida. En XOR, en las funciones booleanas y en las demás corridas, la partición usa la semilla $0$. Los parámetros de preprocesamiento de MNIST se calcularon solo con las muestras de entrenamiento. Las proporciones y los tamaños de cada partición están en el apéndice~\ref{ap:parametros}.
 
-Cada partición se fija con una semilla, y cuando fue posible se estratifica por clase. En las configuraciones de referencia de Iris, MNIST-5, MNIST-10 y la entrada espacial, la semilla de la partición es la de la corrida. En XOR, en las funciones booleanas y en las demás corridas, la partición usa la semilla $0$. Los parámetros de preprocesamiento de MNIST se calcularon solo con las muestras de entrenamiento. Las proporciones y los tamaños de cada partición están en el apéndice~\ref{ap:parametros}.
+Cada época usa todo el conjunto de entrenamiento, y no se separó un conjunto de validación para entrenar las redes. Los hiperparámetros de EP no se ajustaron contra la partición de prueba. La búsqueda de topología evalúa sus candidatos mediante validación cruzada interna sobre el conjunto de entrenamiento (sección~\ref{sec:c4-moead}).
 
-Cada paso de EP, es decir cada época, usa todo el conjunto de entrenamiento. No se separó un conjunto de validación para el entrenamiento de las redes. Los hiperparámetros de EP no se ajustaron contra la partición de prueba, y la búsqueda de topología evalúa sus candidatos mediante validación cruzada interna sobre el conjunto de entrenamiento (sección~\ref{sec:c4-moead}).
+Cada corrida tiene dos semillas: la de los pesos iniciales y la de la partición. Las fases iniciales de XOR son deterministas, y el resto de los generadores aleatorios usa una semilla fija o derivada (apéndice~\ref{ap:parametros}). Cuando se entrenan varias semillas se informan la media, el rango y la fracción de semillas que alcanzan una exactitud de al menos $0{,}99$. Así se distingue si EP puede resolver un problema de con qué frecuencia lo logra. En Iris, la configuración de referencia se entrenó con $30$ semillas ($0$ a $29$); sus resultados están en la sección~\ref{sec:resultados-software}.
 
-\subsubsection{Semillas y selección}
-\label{subsec:c4-semillas}
+La métrica principal es la exactitud, la fracción de muestras bien clasificadas según la ecuación~\eqref{eq:c4-lectura}, en entrenamiento y en prueba. Se compara con el azar, $1/M$. En XOR y en MNIST las clases están balanceadas por construcción, de modo que la exactitud no está sesgada por la prevalencia. En Iris la partición es estratificada, también en el estudio de acoplamiento no negativo. La exactitud se complementa con la matriz de confusión y con precisión, exhaustividad y medida F1 por clase, porque la lectura absoluta puede hacer que una clase quede absorbida por otra sin que la exactitud global lo muestre. Durante el entrenamiento se registran además el costo medio y las normas de los bloques de pesos. La exactitud de entrenamiento de las curvas se calcula en el equilibrio libre antes de cada actualización, y la reportada al final corresponde al estado previo a la última actualización.
 
-Intervienen dos semillas de la corrida, la de los pesos iniciales y la de la partición de los datos. Las fases iniciales del arranque por software son deterministas, y el resto de los generadores aleatorios usa una semilla fija o derivada (apéndice~\ref{ap:parametros}).
+Con una partición y una semilla solo puede cuantificarse la incertidumbre del tamaño finito de la muestra de prueba, con el error estándar de una proporción. Ese intervalo no incluye la variabilidad por inicialización ni por partición, que no se estimaron con una sola semilla y pueden ser mayores. Donde hubo varias semillas se informan la media, el rango y la tasa de éxito. En XOR, la semilla de menor costo final de entrenamiento entre las $20$ de la configuración de referencia se usa para la curva de entrenamiento y la matriz de confusión. Esa selección no usa datos de prueba.
 
-Cuando se entrenan varias semillas se informan la media, el rango y la fracción de semillas que alcanzan una exactitud de al menos $0{,}99$. Esto separa la pregunta de si EP puede resolver un problema de la de con qué frecuencia lo hace. En Iris, la configuración de referencia se entrenó con $30$ semillas ($0$ a $29$); sus resultados están en la sección~\ref{sec:resultados-software}.
-
-\subsubsection{Métricas}
-\label{subsec:c4-metricas}
-
-La métrica principal es la exactitud, la fracción de muestras bien clasificadas según la ecuación~\eqref{eq:c4-lectura}, en entrenamiento y en prueba. Se la compara con el azar, $1/M$. En XOR y en MNIST las clases están balanceadas por construcción, y la exactitud no está sesgada por prevalencia. En Iris la partición es estratificada, también en el estudio de acoplamiento no negativo. Se complementa con la matriz de confusión y con precisión, exhaustividad y medida F1 por clase, porque la lectura absoluta puede hacer que una clase sea absorbida por otra sin que la exactitud global lo muestre. Durante el entrenamiento se registran además el costo medio y las normas de los bloques de pesos. La exactitud de entrenamiento de las curvas se calcula en el equilibrio libre antes de cada actualización, y la reportada al final corresponde al estado previo a la última actualización.
-
-\subsubsection{Variabilidad}
-\label{subsec:c4-variabilidad}
-
-Con una partición y una semilla solo puede cuantificarse la incertidumbre del tamaño finito de la muestra de prueba, con el error estándar de una proporción. Ese intervalo no incluye la variabilidad por inicialización ni por partición, que no se estimaron con una sola semilla y pueden ser mayores. Donde hubo varias semillas se informan la media, el rango y la tasa de éxito. En XOR, la semilla de menor costo final de entrenamiento entre las $20$ de la configuración de referencia se usa para la curva de entrenamiento y la matriz de confusión, y esa selección no usa datos de prueba.
-
-\subsubsection{Hiperparámetros}
-\label{subsec:c4-hiperparametros}
-
-Los hiperparámetros de EP (tasa de aprendizaje $\eta$, amplitud de perturbación $\beta$, número de épocas, horizontes de relajación, desvío de la inicialización y tipo de paso de integración) se fijaron por problema. Sus valores están en el apéndice~\ref{ap:parametros}, junto con las semillas. En MNIST la tasa de aprendizaje escala con el cuadrado del número de clases, $\eta=\eta_0\,(M/M_0)^2$, con constantes $\eta_0$ y $M_0$ que figuran en el apéndice; en Iris y XOR es constante. No se hizo una búsqueda sistemática de hiperparámetros.
+Los hiperparámetros de EP (tasa de aprendizaje $\eta$, amplitud de perturbación $\beta$, número de épocas, horizontes de relajación, desvío de la inicialización y tipo de paso de integración) se fijaron por problema, y sus valores están en el apéndice~\ref{ap:parametros}. En MNIST la tasa de aprendizaje escala con el cuadrado del número de clases, $\eta=\eta_0\,(M/M_0)^2$, con constantes $\eta_0$ y $M_0$ que figuran en el apéndice. En Iris y XOR es constante. No se hizo una búsqueda sistemática de hiperparámetros.
 
 % ============================================================
 \subsection{Procedimiento de entrenamiento}
@@ -203,12 +153,12 @@ Los hiperparámetros de EP (tasa de aprendizaje $\eta$, amplitud de perturbació
 \label{cap:entrenamiento}
 % ============================================================
 
-El procedimiento minimiza el costo de las salidas con la regla de EP de dos fases; su fundamento teórico está en la sección~\ref{sec:c6-teorema} del capítulo~\ref{cap:fundamentos}.
+El procedimiento minimiza el costo de las salidas con la regla de EP de dos fases. Su fundamento teórico está en la sección~\ref{sec:c6-teorema} del capítulo~\ref{cap:fundamentos}.
 
-\subsubsection{Parámetros entrenables y pérdida media}
+\subsubsection{Parámetros entrenables y pérdida}
 \label{sec:c6-problema}
 
-La red es la tripartita de la sección~\ref{subsec:c4-tripartita}, con $N_{I}$ osciladores de entrada fijados por el dato, $N_{H}$ ocultos y $N_{O}$ de salida. Los parámetros entrenables son los pesos $K_{ij}$ de las aristas presentes y un sesgo $b_{i}$ por cada oscilador libre, es decir, el vector $\blambda$. Las frecuencias naturales no forman parte de $\blambda$: los osciladores libres tienen $\omega_{i}=0$, y el módulo de entrenamiento no las incluye entre los parámetros entrenables. Los experimentos con dispersión de frecuencias del capítulo~\ref{cap:experimentos} fijan $\omega$ como un dato del problema, nunca como variable que EP ajuste.
+La red es la tripartita de la sección~\ref{subsec:c4-tripartita}, con $N_{I}$ osciladores de entrada fijados por el dato, $N_{H}$ ocultos y $N_{O}$ de salida. Los parámetros entrenables son los pesos $K_{ij}$ de las aristas presentes y un sesgo $b_{i}$ por cada oscilador libre, es decir, el vector $\blambda$. Las frecuencias naturales no forman parte de $\blambda$: los osciladores libres tienen $\omega_{i}=0$. Los experimentos con dispersión de frecuencias del capítulo~\ref{cap:experimentos} fijan $\omega$ como dato del problema, nunca como variable que EP ajuste.
 
 Dado un conjunto de entrenamiento $\{(x_{n},y_{n})\}_{n=1}^{N_{\mathrm{tr}}}$, la pérdida que se busca reducir es el promedio del costo \eqref{eq:costo-osciladores} sobre los equilibrios libres,
 \begin{equation}
@@ -219,12 +169,14 @@ donde $\btheta_{O}^{0}(x_{n};\blambda)$ son las fases de salida en el equilibrio
 
 \subsubsection{Procedimiento de una época}
 \label{sec:c6-epoca}
+\label{sec:c6-lectura}
+\label{sec:c6-descenso}
 
 Una época procesa todo el conjunto de entrenamiento como un único lote, y consta de cuatro pasos.
 
 \begin{enumerate}[label=(\roman*),noitemsep]
-  \item \emph{Fase libre.} Con las entradas fijas en $\btheta_{I}(x_{n})$ y $\beta=0$, se integra la dinámica libre para todas las muestras a la vez, desde el estado inicial de cada muestra (fijo en XOR, con arranque por software, y dado por el arranque por hardware en los demás problemas), hasta el tiempo final de la fase. El resultado es $\btheta_{F}^{0}$, sobre el que se lee la predicción y se evalúa el costo.
-  \item \emph{Fases perturbadas.} Desde $\btheta_{F}^{0}$ se integra la dinámica con empuje dos veces, con $+\beta$ y con $-\beta$, y se obtienen $\btheta_{F}^{+\beta}$ y $\btheta_{F}^{-\beta}$. El empuje sobre cada salida equivale, salvo una constante de la energía, a un acoplamiento de peso $\beta$ con un oscilador virtual fijo en la fase objetivo. Una prueba automática comprueba esa equivalencia en la implementación general de EP, no en la relajación de PyTorch del entrenamiento.
+  \item \emph{Fase libre.} Con las entradas fijas en $\btheta_{I}(x_{n})$ y $\beta=0$, se integra la dinámica libre para todas las muestras a la vez, desde el estado inicial de cada muestra (sección~\ref{sec:c4-codificacion}), hasta el tiempo final de la fase. El resultado es $\btheta_{F}^{0}$, sobre el que se lee la predicción y se evalúa el costo.
+  \item \emph{Fases perturbadas.} Desde $\btheta_{F}^{0}$ se integra la dinámica con la perturbación dos veces, con $+\beta$ y con $-\beta$, y se obtienen $\btheta_{F}^{+\beta}$ y $\btheta_{F}^{-\beta}$. La perturbación sobre cada salida equivale, salvo una constante de la energía, a un acoplamiento de peso $\beta$ con un oscilador virtual fijo en la fase objetivo.
   \item \emph{Estimación del gradiente.} Con el estimador simétrico, el gradiente de $\bar{\mathcal{L}}$ respecto de cada parámetro es la diferencia centrada de la derivada de la energía en los dos equilibrios perturbados, promediada sobre el lote.
   \item \emph{Actualización.} Cada parámetro se actualiza restando $\eta$ veces ese gradiente.
 \end{enumerate}
@@ -238,7 +190,7 @@ Al sustituir las derivadas de la energía, la regla que se ejecutó es
 \end{align}
 donde todas las fases corresponden a la muestra $n$ y, si uno de los extremos de la arista es una entrada, su fase es la misma en ambas fases perturbadas. Cada parámetro se actualiza con las fases de los dos osciladores que conecta. En Iris y en MNIST, el horizonte de una época es de $60$ unidades de tiempo en la fase libre y de $2\cdot30$ en las dos fases perturbadas. En Iris, con paso máximo $20/150$ unidades de tiempo, resultan al menos $900$ pasos de Runge--Kutta de cuarto orden sobre todo el lote, y el paso puede reducirse cuando la rigidez lo exige. En XOR, el horizonte es de $12$ unidades de tiempo en la fase libre y de $2\cdot6$ en las perturbadas, con paso fijo $0{,}15$.
 
-Cuando el empuje se balancea entre clases, la salida de la clase verdadera recibe peso $1$ y cada salida incorrecta, $1/(M-1)$. La configuración de referencia de Iris no balancea el empuje, y los experimentos de MNIST sí.
+La perturbación de cada salida $k$ lleva un peso $W_k$, y el costo que EP deriva es $C=\sum_{k}W_k\,[1-\cos(\theta_k-y_k)]$. En XOR y en la configuración de referencia de Iris, $W_k=1$ y $C$ es el costo de la ecuación~\eqref{eq:costo-osciladores}. En los experimentos de MNIST el peso se balancea entre clases: la salida de la clase verdadera recibe $W_k=1$ y cada salida incorrecta, $W_k=1/(M-1)$. Allí EP estima el gradiente de este costo ponderado, que es el que promedia la pérdida de la ecuación~\eqref{eq:c6-perdida-media}.
 
 La conectividad entra en la regla mediante una máscara. Los pesos se almacenan en bloques densos de dimensión fija, uno por clase de arista. Cada bloque tiene una máscara booleana $m_{ij}\in\{0,1\}$ que multiplica al peso en el campo vectorial y al paso de actualización,
 \begin{equation}
@@ -247,57 +199,32 @@ La conectividad entra en la regla mediante una máscara. Los pesos se almacenan 
 \end{equation}
 y se aplica también a los valores iniciales. Un peso enmascarado parte de cero y no se aparta de él, y una arista ausente queda desconectada sin recurrir a matrices de dimensión variable. Los sesgos de los osciladores presentes no se enmascaran; un oscilador oculto inactivo no tiene sesgo.
 
-\subsubsection{Costo, codificación y lectura}
-\label{sec:c6-lectura}
+Las entradas se codifican como fases según la sección~\ref{sec:c4-codificacion}. El costo de entrenamiento es el costo ponderado de esta sección, y la clase se lee con la ecuación~\eqref{eq:c4-lectura}. El costo y la exactitud que se registran durante el entrenamiento se evalúan sobre el equilibrio libre antes de aplicar la actualización de esa época. La exactitud de prueba se mide aparte, relajando la fase libre con los parámetros finales sobre datos no vistos.
 
-Las entradas se codifican como fases según la sección~\ref{sec:c4-codificacion}. El costo de entrenamiento es la suma sobre todas las salidas de $1-\cos(\theta_{k}-y_{k})$, y la clase se lee con la ecuación~\eqref{eq:c4-lectura}. El costo y la exactitud que se registran durante el entrenamiento se evalúan sobre el equilibrio libre antes de aplicar la actualización de esa época. La exactitud de prueba se mide aparte, relajando la fase libre con los parámetros finales sobre datos no vistos.
+El procedimiento es un descenso de gradiente de lote completo, con paso constante $\eta$, sobre la pérdida media de la ecuación~\eqref{eq:c6-perdida-media}, cuyo gradiente se estima con EP. Los valores de $\eta$ y $\beta$ se mantienen constantes durante cada corrida. La regla usa el cociente $\varrho=\eta/(2\beta)$, que vale $0{,}86$ en XOR, $1{,}9$ en Iris, $15$ en MNIST-5 y $60$ en MNIST-10. El valor de $\beta$ interviene además en los equilibrios perturbados, por lo que conviene elegir $\eta$ y $\beta$ en conjunto. La regla supone que los pesos varían lento frente a la relajación. La condición de cuasiestacionariedad (QE), enunciada en la sección~\ref{sec:b-condiciones} del apéndice~\ref{ap:deducciones}, precisa esa hipótesis y acota la deriva acumulada de los parámetros. La condición (QE) no se verificó en las corridas de referencia; medir las magnitudes que intervienen en ella queda fuera de este trabajo.
 
-\subsubsection{Descenso con EP}
-\label{sec:c6-descenso}
-
-El procedimiento es un descenso de gradiente de lote completo, con paso constante $\eta$, sobre la pérdida media de la ecuación~\eqref{eq:c6-perdida-media}, cuyo gradiente se estima con EP. Los valores de $\eta$ y $\beta$ se mantienen constantes durante cada corrida. La regla usa el cociente $\varrho=\eta/(2\beta)$, que vale $0{,}86$ en XOR, $1{,}9$ en Iris, $15$ en MNIST-5 y $60$ en MNIST-10, y $\beta$ interviene además en los equilibrios perturbados, por lo que conviene elegir $\eta$ y $\beta$ en conjunto. La regla supone que los pesos varían lento frente a la relajación. La condición de cuasiestacionariedad (QE), enunciada en la sección~\ref{sec:b-condiciones} del apéndice~\ref{ap:deducciones}, precisa esa hipótesis y acota la deriva acumulada de los parámetros. La condición (QE) no se verificó en las corridas de referencia; medir las magnitudes que intervienen en ella queda fuera de este trabajo.
-
-Las aristas entrada--salida pueden excluirse del modelo, como en la sección~\ref{subsec:c4-sin-io}. La regla de actualización no distingue entre aristas presentes y ausentes; la máscara \eqref{eq:c6-mascara} mantiene inmóviles a las segundas. El mismo código entrena la red totalmente conectada y cualquiera de sus subgrafos.
+Las aristas entrada--salida pueden excluirse del modelo, como en la sección~\ref{subsec:c4-tripartita}. La regla de actualización no distingue entre aristas presentes y ausentes; la máscara \eqref{eq:c6-mascara} mantiene inmóviles a las segundas. El mismo código entrena la red totalmente conectada y cualquiera de sus subgrafos.
 
 % ============================================================
 \subsection{Integradores y simulador}
 \label{sec:c5-integradores}
 \label{cap:modelado}
+\label{sec:c5-validacion}
 % ============================================================
 
 La biblioteca implementa la dinámica de fase de Kuramoto, con y sin desfase, y la de Stuart--Landau, sobre un grafo de acoplamiento denso. En Kuramoto la convención de acoplamiento es la del capítulo~\ref{cap:fundamentos}: intensidad absoluta por arista, sin normalizar por el número de osciladores, y desfase con signo negativo. En Stuart--Landau la intensidad se divide por el número de osciladores. La energía se calcula solo cuando el modelo es gradiente, y el simulador rechaza pedirla en los demás casos.
 
 El integrador por defecto de la biblioteca es el integrador adaptativo de SciPy \cite{scipy2020}, con el método RK45 sobre una evaluación numérica del campo y tolerancias $\mathrm{rtol}=10^{-8}$ y $\mathrm{atol}=10^{-10}$. CasADi \cite{casadi2019}, con el integrador CVODES, se usó para la diferenciación exacta que requiere el análisis del paso y como verificación cruzada de SciPy.
 
-La relajación de entrenamiento es un Runge--Kutta de cuarto orden en PyTorch \cite{paszke2019}, en doble precisión, vectorizado sobre las muestras del lote, con el estado dividido en entradas fijadas, ocultas y salidas. Los experimentos de simulación usaron esa relajación con la regla de actualización, la inicialización y la lectura de la implementación general de EP de la biblioteca. Las máscaras provienen del módulo de búsqueda de topología en las arquitecturas de búsqueda y de la implementación general de EP en las demás. La relajación en NumPy de la implementación general es de paso fijo, sin el paso adaptativo del entrenamiento.
+La relajación de entrenamiento es un Runge--Kutta de cuarto orden en PyTorch \cite{paszke2019}, en doble precisión, vectorizado sobre las muestras del lote, con el estado dividido en entradas fijadas, ocultas y salidas. Los experimentos de simulación usaron esa relajación con la regla de actualización, la inicialización y la lectura de la implementación general de EP de la biblioteca. Las máscaras provienen del módulo de búsqueda de topología en las arquitecturas de búsqueda y de la implementación general de EP en las demás.
 
-En los experimentos de Iris y MNIST el paso es adaptativo, $\Delta t=\min\bigl(20/150,\,2/(\rho_{\mathrm{tot}}+\beta\,W_{\max})\bigr)$. Aquí $\rho_{\mathrm{tot}}$ es el mayor módulo de autovalor de la jacobiana de la rigidez en el estado de la fase libre tras $60$ unidades de tiempo, estimado sobre hasta $200$ casos tomados al azar del lote, y $W_{\max}$ es el mayor peso de la regla en el lote, de modo que el término $\beta\,W_{\max}$ cubre la fase perturbada. La muestra se elige con una semilla que depende de la semilla de la corrida y de la época, y el paso se recalcula en cada época. El apéndice~\ref{ap:parametros} indica el tipo de paso de cada experimento.
+En los experimentos de Iris y MNIST el paso es adaptativo, $\Delta t=\min\bigl(20/150,\,2/(\rho_{\mathrm{tot}}+\beta\,W_{\max})\bigr)$. Donde $\rho_{\mathrm{tot}}$ es el mayor módulo de autovalor de la jacobiana de la rigidez en el estado de la fase libre tras $60$ unidades de tiempo, estimado sobre hasta $200$ casos tomados al azar del lote. $W_{\max}$ es el mayor peso de la regla en el lote, de modo que el término $\beta\,W_{\max}$ cubre la fase perturbada. La muestra se elige con una semilla que depende de la semilla de la corrida y de la época, y el paso se recalcula en cada época. El apéndice~\ref{ap:parametros} indica el tipo de paso de cada experimento.
 
-Las mediciones de costo y de exactitud numérica de los integradores, y el análisis del paso de integración, están en el apéndice~\ref{ap:experimentos}.
+Las mediciones de costo y de exactitud numérica de los integradores, y el análisis del paso de integración, están en el apéndice~\ref{ap:experimentos}. La biblioteca incluye pruebas automáticas de sus integradores y de su energía. La relajación de PyTorch con la que se entrenó no tiene prueba automática.
 
-\subsection{Validación}
-\label{sec:c5-validacion}
-
-Las pruebas automáticas del simulador comparan con soluciones cerradas, con el umbral de sincronización, entre integradores y con magnitudes conservadas.
-
-Un oscilador de Kuramoto aislado y una red desacoplada reproducen su solución exacta $\theta_i(t)=\theta_i(0)+\omega_i t$ con un error absoluto menor que $10^{-6}\,\mathrm{rad}$, y un oscilador de Stuart--Landau aislado converge al ciclo límite de radio $\sqrt{a}$ si $a>0$ y decae a cero si $a<0$, con un error en el radio menor que $10^{-3}$.
-
-La prueba del umbral de sincronización de dos osciladores, derivado en la sección~\ref{subsec:c8-rlc-kc}, verifica que la diferencia de fases se traba por encima del umbral y deriva por debajo, con un criterio grueso que comprueba signo y escala.
-
-Otras pruebas comparan integradores y magnitudes conservadas. CasADi y SciPy coinciden dentro de $10^{-4}$ en el caso de Kuramoto y dentro de $10^{-3}$ en el de Stuart--Landau. El centroide de fase se conserva con una deriva menor que $10^{-5}\,\mathrm{rad}$ en el caso simétrico con $\omega=0$. La derivada temporal de la energía, calculada en el código por diferenciación exacta, coincide con la derivada por diferencias finitas de la energía muestreada dentro de $10^{-3}$.
-
-La búsqueda de arquitectura usó una relajación por lotes propia. Una prueba fuera de la batería de pruebas automáticas comparó una época de esa relajación con la de PyTorch (capacidad de $4\times4$ osciladores y paso fijo) y dio una diferencia máxima de $2{,}2\times10^{-16}$, y comprobó que $500$ arquitecturas reparadas eran factibles. Esa prueba no cubre el paso adaptativo. No hay una prueba automática que compare la relajación de PyTorch con la versión en NumPy de la implementación general de EP, ni la época completa del entrenamiento con la del módulo general, por lo que la equivalencia de ambos entrenamientos no está verificada.
-
-Además, pruebas de regresión fijan el signo de $\alpha$ en Kuramoto. Queda una debilidad conocida: la energía de una trayectoria ya calculada está escrita a mano, sin pasar por CasADi, y debe mantenerse sincronizada con el método de energía del modelo; no hay una única fuente de verdad.
-
-\subsection{Decisiones de diseño}
-\label{sec:c5-decisiones}
-
-Dos decisiones condicionan lo que sigue. Primero, la matriz de acoplamiento es siempre densa: si se entrega una matriz dispersa o un grafo, se densifica. La topología queda entonces como ceros en la matriz, y en las búsquedas de arquitectura es una máscara binaria sobre bloques densos de tamaño fijo, de modo que un único grafo simbólico sirve para cualquier conjunto de pesos de un tamaño dado.
-
-Segundo, el entrenamiento no pasa por el modelo general de la biblioteca. Ese modelo puede integrarse con un grafo simbólico de CasADi, cuyo costo crece con el número de osciladores, y una búsqueda de arquitectura requiere miles de relajaciones. Con ese fin, el entrenamiento usa una relajación por lotes propia. La relación entre la implementación general de EP de la biblioteca y el modelo de referencia se comprueba con pruebas que construyen una matriz de acoplamiento aumentada, con un nodo de tierra en fase cero para los sesgos, y verifican que el campo y la energía de esa implementación coinciden con los del modelo de referencia para los mismos parámetros y estado. Esas pruebas no cubren la relajación de PyTorch con la que se ejecutó el entrenamiento, que no tiene prueba automática (sección~\ref{sec:c5-integradores}).
-
+% ============================================================
 \subsection{Síntesis del simulador}
 \label{sec:c5-sintesis}
+% ============================================================
 
-La sección definió los tres problemas de clasificación, la codificación de entradas y salidas, la familia de arquitecturas y su búsqueda con MOEA/D, la evaluación y el procedimiento de entrenamiento por EP. El simulador implementa la dinámica de fase y de Stuart--Landau sobre una red de acoplamiento denso, con una convención fijada por pruebas. El entrenamiento usa un Runge--Kutta de cuarto orden en PyTorch, vectorizado sobre el lote, con paso fijo en XOR y paso adaptativo entre épocas en Iris y MNIST, y la búsqueda de arquitectura usa las máscaras de la sección~\ref{subsec:c4-dispersas}. La validación cubre soluciones cerradas, el umbral de sincronización y la derivada de la energía. Quedaron fijadas la convención de acoplamiento y la métrica de exactitud (sección~\ref{subsec:c4-metricas}) que usan los experimentos del capítulo~\ref{cap:experimentos}.
+Se definieron los cuatro problemas de clasificación, la codificación de entradas y salidas, la familia de arquitecturas y su búsqueda con MOEA/D, las particiones, las métricas y el procedimiento de entrenamiento por EP. El simulador integra la dinámica de fase y la de Stuart--Landau sobre una red de acoplamiento denso. El entrenamiento usa un Runge--Kutta de cuarto orden en PyTorch, vectorizado sobre el lote, con paso fijo en XOR y paso adaptativo entre épocas en Iris y MNIST. Quedaron fijadas la convención de acoplamiento (sección~\ref{sec:c5-integradores}) y la métrica de exactitud (sección~\ref{subsec:c4-metricas}) que usan los experimentos del capítulo~\ref{cap:experimentos}.
