@@ -2,17 +2,14 @@
 %  CAPÍTULO 4 — RESULTADOS Y DISCUSIONES — DISCUSIÓN
 % ============================================================
 
-\label{sec:c9-intro}
 
 Las secciones siguientes tratan la meseta de XOR, el sesgo, el circuito y las frecuencias naturales. La última reúne las limitaciones.
 
 \subsection{Meseta de XOR}
-\label{sec:c9-meseta}
 
 En XOR, $17$ de las $20$ semillas terminaron con exactitud de entrenamiento entre $0{,}733$ y $0{,}767$, con un patrón mal decodificado de cuatro; una quedó en $0{,}5$, y las semillas $3$ y $10$ llegaron a $1{,}000$ y $0{,}983$ (sección~\ref{subsec:c7-xor-principal}). Una causa plausible es la degeneración de las esquinas de $\{0,\pi\}^{2}$ (sección~\ref{sec:c6-integracion} del apéndice~\ref{ap:deducciones}), donde la regla no recibe señal. Un sesgo del estimador por $\beta$ finito queda descartado: en una esquina exacta el gradiente es nulo y EP lo estima bien. Queda como explicación posible un mínimo local genuino de la pérdida, y un control que conserve las esquinas y cambie lo demás la separaría; no se corrió.
 
 \subsection{Sesgo y lectura diferencial}
-\label{sec:c9-invariancia}
 
 La invariancia de la energía bajo el corrimiento global de fase (proposición~\ref{teo:invarianza-pi}) tiene una consecuencia verificada numéricamente: la solución explícita sin sesgo da márgenes de $(0,0)$ y $(1,1)$ de signo opuesto e igual magnitud, y con sesgo los cuatro márgenes son positivos (tabla~\ref{tab:c7-margenes}).
 
@@ -21,7 +18,6 @@ El teorema~\ref{teo:imposibilidad} afirma que ninguna red sin sesgo con lectura 
 De ahí sale la consecuencia de diseño: el oscilador de referencia forma parte de la arquitectura, y los sesgos son los acoplamientos de cada oscilador libre con él. La lectura diferencial entre dos salidas es invariante al corrimiento global y podría resolver XOR sin sesgo; no se ensayó.
 
 \subsection{Circuito}
-\label{sec:c9-rlc}
 
 La red del montaje es la solución explícita de XOR con los valores comerciales de resistores. Decodificó los cuatro patrones en la corrida nominal, con paso de $5\,\mathrm{\mu s}$, y AND y OR también decodificaron los cuatro patrones con esos valores (sección~\ref{sec:c8-hw-e24}). El diseño ideal tiene en los patrones mixtos un mínimo degenerado, en el que la relajación es algebraica. Con valores comerciales, el punto $(0,\pi)$ pasa a ser una silla y el mínimo se desdobla en $\theta_{4}=\pm2{,}75$ rad (apéndice~\ref{ap:deducciones}, sección~\ref{sec:c6-integracion}). Con el mismo horizonte, la fase de salida de esos patrones queda en $-2{,}12\,\mathrm{rad}$, lejos de $\pi$.
 

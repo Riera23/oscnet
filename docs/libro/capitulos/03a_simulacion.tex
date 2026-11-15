@@ -8,10 +8,7 @@ La dinámica de la red es la relajación por gradiente de la energía. Durante e
 
 % ============================================================
 \subsection{Problemas de clasificación}
-\label{sec:c4-problemas}
 \label{subsec:c4-xor}
-\label{subsec:c4-iris}
-\label{subsec:c4-mnist}
 % ============================================================
 
 Los problemas de clasificación tratados son XOR y las demás funciones booleanas de dos entradas, Iris, y dos subconjuntos de MNIST, de cinco y de diez clases. Se ordenan por dificultad creciente, y sus dimensiones están en el apéndice~\ref{ap:parametros}.
@@ -62,7 +59,6 @@ Con $M>2$ clases se usó un oscilador de salida por clase. Para una muestra de c
         0, & k=\ell,\\
         \pi, & k\neq\ell.
     \end{cases}
-    \label{eq:c4-objetivo}
 \end{equation}
 El costo es el de la ecuación~\eqref{eq:costo-osciladores}. Con $M=2$ basta un único oscilador de salida, con objetivo $y=\pi\ell$ para $\ell\in\{0,1\}$. La predicción se lee en el equilibrio libre $\theta_O^{0}$ frente a la referencia fija $\theta_{\mathrm{r}}\equiv0$:
 \begin{equation}
@@ -84,8 +80,6 @@ Para cada corrida se registró la fracción de muestras cuya velocidad queda por
 \label{sec:c4-arquitecturas}
 \label{subsec:c4-tripartita}
 \label{subsec:c4-sin-io}
-\label{subsec:c4-tierra}
-\label{subsec:c4-dispersas}
 % ============================================================
 
 Todas las redes entrenadas tienen la misma forma. Hay $N_I$ osciladores de entrada con fase fija, $N_H$ ocultos y $N_O$ de salida, y un oscilador de referencia $\theta_{\mathrm{r}}\equiv0$ al que se acoplan todos los osciladores libres con pesos $b_i$. Los bloques de aristas son entrada--oculta, oculta--salida y entrada--salida, todos densos, con pesos simétricos $K_{ij}=K_{ji}$, un escalar por arista. La red base no tiene aristas entre entradas, ni entre osciladores ocultos de la misma capa, ni entre salidas. El número de parámetros entrenables es
@@ -127,10 +121,7 @@ La búsqueda de conectividad se ejecutó con MOEA/D \cite{zhang2007moead} sobre 
 % ============================================================
 \subsection{Particiones, semillas y criterios de evaluación}
 \label{sec:c4-particiones}
-\label{subsec:c4-particiones}
 \label{subsec:c4-semillas}
-\label{subsec:c4-metricas}
-\label{subsec:c4-variabilidad}
 \label{subsec:c4-hiperparametros}
 % ============================================================
 
@@ -148,14 +139,12 @@ Los hiperparámetros de EP (tasa de aprendizaje $\eta$, amplitud de perturbació
 
 % ============================================================
 \subsection{Procedimiento de entrenamiento}
-\label{sec:c6-ep}
 \label{cap:entrenamiento}
 % ============================================================
 
 El procedimiento minimiza el costo de las salidas con la regla de EP con perturbación simétrica (una relajación libre y dos perturbadas). Su fundamento teórico está en la sección~\ref{sec:c6-teorema} del capítulo~\ref{cap:fundamentos}.
 
 \subsubsection{Parámetros entrenables y pérdida}
-\label{sec:c6-problema}
 
 La red es la tripartita de la sección~\ref{subsec:c4-tripartita}, con $N_{I}$ osciladores de entrada fijados por el dato, $N_{H}$ ocultos y $N_{O}$ de salida. Los parámetros entrenables son los pesos $K_{ij}$ de las aristas presentes y un sesgo $b_{i}$ por cada oscilador libre; el vector $\blambda$ reúne a todos. Las frecuencias naturales no forman parte de $\blambda$: los osciladores libres tienen $\omega_{i}=0$. Los experimentos con dispersión de frecuencias del capítulo~\ref{cap:experimentos} fijan $\omega$ como dato del problema, nunca como variable que EP ajuste.
 
@@ -167,8 +156,6 @@ Dado un conjunto de entrenamiento $\{(x_{n},y_{n})\}_{n=1}^{N_{\mathrm{tr}}}$, l
 donde $\btheta_{O}^{0}(x_{n};\blambda)$ son las fases de salida en el equilibrio libre para la entrada $x_{n}$.
 
 \subsubsection{Procedimiento de una época}
-\label{sec:c6-epoca}
-\label{sec:c6-lectura}
 \label{sec:c6-descenso}
 
 Una época procesa todo el conjunto de entrenamiento como un único lote. La fase libre integra la dinámica con las entradas fijas en $\btheta_{I}(x_{n})$ y $\beta=0$, desde el estado inicial de cada muestra (sección~\ref{sec:c4-codificacion}), hasta el tiempo final de la fase; de ahí se leen la predicción y el costo. Desde $\btheta_{F}^{0}$ se integran dos fases perturbadas, con $+\beta$ y con $-\beta$, que dan $\btheta_{F}^{+\beta}$ y $\btheta_{F}^{-\beta}$. La perturbación sobre cada salida equivale, salvo una constante de la energía, a un acoplamiento de peso $\beta$ con un oscilador virtual fijo en la fase objetivo. Con el estimador simétrico, el gradiente de $\bar{\mathcal{L}}$ respecto de cada parámetro es la diferencia centrada de la derivada de la energía en los dos equilibrios perturbados, promediada sobre el lote, y cada parámetro se actualiza restando $\eta$ veces ese gradiente.
@@ -200,8 +187,6 @@ Las aristas entrada--salida pueden excluirse del modelo, como en la sección~\re
 % ============================================================
 \subsection{Integradores y simulador}
 \label{sec:c5-integradores}
-\label{cap:modelado}
-\label{sec:c5-validacion}
 % ============================================================
 
 La biblioteca implementa la dinámica de fase de Kuramoto, con y sin desfase, y la de Stuart--Landau, sobre un grafo de acoplamiento denso. En Kuramoto la convención de acoplamiento es la del capítulo~\ref{cap:fundamentos}: intensidad absoluta por arista, sin normalizar por el número de osciladores, y desfase con signo negativo. En Stuart--Landau la intensidad se divide por el número de osciladores. La energía se calcula solo cuando el modelo es gradiente, y el simulador rechaza pedirla en los demás casos.

@@ -2,12 +2,10 @@
 %  CAPÍTULO 1 — INTRODUCCIÓN — ESTADO DEL ARTE
 % ============================================================
 
-\label{sec:c1-estado-arte}
 
 Cuatro líneas de la literatura avanzaron casi sin contacto: la teoría de la sincronización de osciladores acoplados, el cómputo con esos osciladores, el aprendizaje en modelos basados en energía y la realización de todo ello en dispositivos físicos.
 
 \subsection{Sincronización de osciladores acoplados}
-\label{sec:c1-sincronizacion}
 
 El tratamiento matemático general de la sincronización entre sistemas con ritmos propios distintos data de los años setenta y ochenta. Kuramoto planteó un modelo de fases en el que cada oscilador tiene una frecuencia natural propia y recibe la influencia sinusoidal de los demás, y mostró que, al aumentar el acoplamiento, una población de frecuencias dispersas pasa de un estado incoherente a otro parcialmente sincronizado \cite{kuramoto1984}. La transición se caracteriza por un parámetro de orden, el módulo del promedio complejo de las fases, que es nulo en el régimen incoherente y se vuelve positivo a partir de un acoplamiento crítico. La revisión de Acebrón y colaboradores reúne los análisis posteriores del modelo, sus extensiones con ruido, inercia y topologías no globales \cite{acebron2005}.
 
@@ -22,7 +20,6 @@ Hoppensteadt e Izhikevich propusieron una arquitectura en la que osciladores de 
 Durante las dos décadas siguientes la línea se desplazó hacia los dispositivos. Csaba y Porod revisan las formas de codificar y procesar información con osciladores acoplados, incluidas la memoria asociativa, la optimización combinatoria y el procesamiento de imágenes, y discuten las dificultades de implementar las arquitecturas propuestas en circuitos reales \cite{csaba2020}; Todri-Sanial y colaboradores revisan más tarde los fundamentos teóricos, los dispositivos y las demostraciones de cómputo con osciladores \cite{todrisanial2024}. Torrejón y colaboradores usaron un solo nano-oscilador de espín como reservorio, con la capa de lectura entrenada fuera del dispositivo \cite{torrejon2017}, y Romera y colaboradores, cuatro nano-osciladores acoplados con acoplamientos fijos para reconocer vocales \cite{romera2018}. Ninguna de las demostraciones revisadas ajusta los acoplamientos del propio sistema con un procedimiento de aprendizaje que use la dinámica del sustrato. Una familia vecina, las máquinas de Ising coherentes, usa osciladores paramétricos ópticos de fase binaria para resolver problemas de optimización combinatoria, no de aprendizaje \cite{mcmahon2016}.
 
 \subsection{Modelos basados en energía y aprendizaje}
-\label{sec:c1-energia}
 
 La relación entre relajación y mínimo de energía tiene su formulación clásica en las redes de Hopfield, donde una dinámica con pesos simétricos disminuye una función de energía y los estados estables funcionan como memorias \cite{hopfield1982}. La energía de un conjunto de osciladores de fase con acoplamiento simétrico y sin desfase tiene la misma forma, con el coseno de la diferencia de fases en lugar del producto de dos estados. Esa analogía es la que permite tratar una red de osciladores como un modelo basado en energía y plantear su entrenamiento. Para redes con dinámica recurrente, la regla hebbiana contrastiva, con dos fases de relajación, una libre y otra con las salidas sujetas al objetivo, es el antecedente directo de la regla de dos fases que se usa en el presente trabajo \cite{movellan1991}.
 
@@ -33,14 +30,12 @@ La aplicación de EP a osciladores es más reciente. Wang, Wanjura y Marquardt e
 EP también se vincula con los sustratos analógicos en general: las redes resistivas no lineales son modelos basados en energía, porque las leyes de Kirchhoff imponen una función de energía, y por tanto pueden entrenarse con EP \cite{kendall2020}. Este antecedente no incluye osciladores.
 
 \subsection{Sustratos físicos}
-\label{sec:c1-sustratos}
 
 Un oscilador apto para esta clase de redes necesita una fase observable, un mecanismo de acoplamiento con peso ajustable y estabilidad suficiente frente a la variabilidad de fabricación. % COTEJAR (atribucion): "tanques RLC activos" entre los candidatos, sin cita; verificar fuente.
 Los candidatos de la literatura difieren en madurez tecnológica, en escala y en la facilidad para programar el acoplamiento: tanques RLC activos, nano-osciladores de espín \cite{romera2018}, arreglos de uniones Josephson \cite{csaba2020,todrisanial2024}, osciladores paramétricos ópticos \cite{mcmahon2016}, memristores \cite{chua1971}, resonadores electromecánicos y sistemas químicos y electroquímicos; para memristores, resonadores y sistemas químicos no se revisó una demostración de redes acopladas, y se los trata por sus propiedades generales. Las revisiones citadas incluyen también osciladores de relajación CMOS/RC y de transición metal-aislante, que la comparación de la sección~\ref{cap:fisica} no incluye. En la mayoría de ellos los pesos de acoplamiento se programan con un control externo; en otros quedan fijos por el diseño o dependen de la conductancia del propio dispositivo. % COTEJAR (atribucion): "agravada por el ruido térmico" a las revisiones citadas; verificar fuentes.
 Las revisiones citadas señalan como limitaciones comunes la variabilidad entre dispositivos, agravada por el ruido térmico, y la dificultad de integrar muchos osciladores acoplados con pesos individuales. El sustrato elegido, un tanque RLC activo, cumple los requisitos que impone el formalismo y se describe en la sección~\ref{cap:fisica}; las demás familias no se compararon en este trabajo.
 
 \subsection{Lo que la literatura no reúne}
-\label{sec:c1-brecha}
 
 Las cuatro líneas se cruzan de a pares, pero ningún trabajo revisado las reúne. Las simulaciones de EP con osciladores de fase se hacen en simulación, sin un sustrato que las ejecute; las redes resistivas entrenadas con EP no incluyen osciladores; y ninguna de las demostraciones con osciladores físicos revisadas en la subsección~\ref{sec:c1-computo} entrena sus propios acoplamientos. Rageau y Grollier \cite{rageau2025} estudiaron la sincronización del entrenamiento cuando las frecuencias iniciales están dispersas, y Wang y colaboradores \cite{wang2024} compararon redes totalmente conectadas con redes por capas. Ninguno de los dos trabajos analiza conjuntamente la topología, la dispersión de frecuencias y la capacidad de representación, ni deriva el sustrato a partir de un circuito. No se halló, en la búsqueda bibliográfica de este trabajo, una demostración de EP ejecutado sobre un sustrato físico de osciladores acoplados.
 

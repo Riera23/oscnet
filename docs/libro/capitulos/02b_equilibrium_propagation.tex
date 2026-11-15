@@ -2,18 +2,15 @@ EP, de Scellier y Bengio \cite{scellier2017}, obtiene el gradiente de una pérdi
 
 % ============================================================
 \subsection{Formulación general}
-\label{sec:ep}
 % ============================================================
 
 \subsubsection{Marco formal}
-\label{subsec:ep-marco}
 
 Sea $\bs\in\R^{n}$ el estado de las variables libres y $\blambda\in\R^{P}$ el vector de
 parámetros entrenables de dimensión $P$, con componentes $\lambda_{a}$, $a=1,\dots,P$. Un \emph{modelo basado en energía} es una función
 $E_{\blambda}(\bs)$ de clase $C^{2}$ en $(\bs,\blambda)$ con dinámica de relajación
 \begin{equation}
     \dot{\bs} = -\frac{\partial E_{\blambda}}{\partial \bs}(\bs).
-    \label{eq:relajacion}
 \end{equation}
 Un equilibrio $\bs^{*}$ anula el gradiente; si la hessiana es definida positiva es
 un mínimo local aislado y exponencialmente estable
@@ -28,7 +25,6 @@ Para un par $(x,y)$ de entrada y objetivo, sea $C(\bs,y)$ una función de costo 
 clase $C^{2}$ en $\bs$ que no depende de $\blambda$. La energía perturbada es
 \begin{equation}
     F_{\beta}(\bs,\blambda) = E_{\blambda}(\bs)+\beta\,C(\bs,y),\qquad\beta\in\R.
-    \label{eq:energia-perturbada}
 \end{equation}
 El parámetro $\beta$, la intensidad de la perturbación, mide cuánto se deja que el
 objetivo sesgue el equilibrio dentro de una relajación; la tasa de aprendizaje
@@ -37,7 +33,6 @@ $\eta$ actúa en cambio entre relajaciones, al actualizar los parámetros.
 En la fase libre ($\beta=0$) el sistema relaja hasta el equilibrio
 \begin{equation}
     \bs^{0}(\blambda):\quad \frac{\partial E_{\blambda}}{\partial\bs}(\bs^{0})=0,
-    \label{eq:equilibrio-libre}
 \end{equation}
 que es la respuesta natural a la entrada, y la pérdida se evalúa sobre él,
 \begin{equation}
@@ -50,13 +45,11 @@ En la fase perturbada ($\beta\neq 0$, $|\beta|$ pequeño) la dinámica es
 \begin{equation}
     \dot{\bs} = -\frac{\partial F_{\beta}}{\partial\bs}
     = -\frac{\partial E_{\blambda}}{\partial\bs}-\beta\,\frac{\partial C}{\partial\bs},
-    \label{eq:relajacion-nudged}
 \end{equation}
 y termina en el equilibrio perturbado
 \begin{equation}
     \bs^{\beta}(\blambda):\quad
     \frac{\partial F_{\beta}}{\partial\bs}(\bs^{\beta},\blambda)=0.
-    \label{eq:equilibrio-nudged}
 \end{equation}
 La fuerza $-\beta\,\partial C/\partial\bs$ desplaza el equilibrio en el sentido que
 reduce el costo cuando la hessiana es definida positiva en $\bs^{0}$, pues entonces $\mathrm{d}C/\mathrm{d}\beta|_{0}=-\nabla C^{\top}H^{-1}\nabla C\leq0$, con $H$ la hessiana de $E_{\blambda}$ en $\bs^{0}$ y $\nabla C=\partial C/\partial\bs(\bs^{0},y)$ (se sigue de la derivada del equilibrio, ecuación~\eqref{eq:ap-ds} del apéndice~\ref{ap:deducciones}). En la red de fases, $C$ depende solo de las salidas, y la fuerza actúa solo sobre ellas. Si la hessiana de $E_{\blambda_{0}}$ en $\bs^{0}(\blambda_{0})$ es invertible, el teorema de la
@@ -65,7 +58,6 @@ de clase $C^{1}$ en $(\blambda,\beta)$, única dentro de ese entorno \cite{scell
 resultado es local: no garantiza que la relajación de $F_{\beta}$ desde $\bs^{0}$ llegue a esa rama, lo que no es hipótesis del teorema~\ref{thm:gradiente-ep} y se prueba aparte para la red de fases (corolario~\ref{thm:c6-gradiente}; segunda limitación de la sección~\ref{sec:limitaciones}).
 
 \subsubsection{Gradiente exacto}
-\label{subsec:ep-gradiente}
 
 Sea $\Xi(\blambda,\beta)\coloneqq F_{\beta}(\bs^{\beta}(\blambda),\blambda)$. La identidad de EP se obtiene en tres pasos (apéndice~\ref{ap:deducciones}, sección~\ref{sec:ap-gradiente-rn}, con la regularidad necesaria).
 \begin{enumerate}[label=\arabic*.,leftmargin=*]
@@ -101,14 +93,12 @@ Sea $\mathsf{k}(\beta,\blambda)\coloneqq\partial_{\blambda}E_{\blambda}(\bs^{\be
 \end{corollary}
 
 \subsubsection{Regla de actualización}
-\label{subsec:ep-regla}
 
 Con $\beta$ pequeño pero finito,
 \begin{equation}
     \frac{\partial\mathcal{L}}{\partial\blambda}
     = \frac{1}{\beta}\left[\frac{\partial E_{\blambda}}{\partial\blambda}(\bs^{\beta})
     -\frac{\partial E_{\blambda}}{\partial\blambda}(\bs^{0})\right]+O(\beta).
-    \label{eq:gradiente-ep-aprox}
 \end{equation}
 El estimador de un solo lado tiene error sistemático $O(\beta)$ si $E_{\blambda}$ y $C$ son de clase $C^{3}$. La perturbación simétrica evalúa $\bs^{+\beta}$ y $\bs^{-\beta}$, los equilibrios de $F_{+\beta}$ y de
 $F_{-\beta}$ relajados desde el mismo equilibrio libre $\bs^{0}$, y toma
@@ -141,11 +131,9 @@ relajación completa, solo los estados finales de cada fase.
 
 % ============================================================
 \subsection{EP en redes de osciladores de fase}
-\label{sec:ep-osciladores}
 % ============================================================
 
 \subsubsection{Identificación de los objetos}
-\label{subsec:ep-identificacion}
 
 La instancia sobre osciladores identifica el estado $\bs$ con las fases libres
 $\btheta_{F}\in(\Scircle)^{M_{F}}$, los parámetros $\blambda$ con los pesos y sesgos
@@ -163,7 +151,6 @@ distancia geodésica cerca del objetivo, y satura en $2$ para un desfase de $\pi
 Con $\omega_{i}=0$, las dos relajaciones convergen al conjunto de puntos críticos de $E$ y de $F_{\beta}$ por compacidad del toro (hipótesis (A1) del apéndice~\ref{ap:deducciones}, sección~\ref{sec:ap-ep-toro}; principio de LaSalle, sección~\ref{subsec:sistemas-gradiente-general}). Con $\omega_{i}\neq0$ no hay función de Lyapunov sobre el toro: $F_{\omega}=E-\boldsymbol\omega\cdot\btheta$ no está acotada inferiormente en $\R^{M_{F}}$ y la relajación puede deslizar fases sin converger; en ese caso la identidad de EP se formula con $\Phi_{\beta}=F_{\omega}+\beta C$ en lugar de $F_{\beta}=E+\beta C$ (observación~\ref{rem:omega-cero} y apéndice~\ref{ap:deducciones}, sección~\ref{sec:ap-omega}).
 
 \subsubsection{Dinámica de las dos fases}
-\label{subsec:ep-dinamica}
 
 En la fase libre, los nodos libres obedecen
 \begin{equation}
@@ -177,7 +164,6 @@ la fase perturbada se añade, en las salidas, la fuerza $-\beta\,\partial C/\par
 \begin{equation}
     \dot\theta_{k} = -\frac{\partial E}{\partial\theta_{k}}-\beta\sin(\theta_{k}-y_{k}),
     \qquad k\in \mathcal{V}_{O}.
-    \label{eq:dinamica-nudged}
 \end{equation}
 Las unidades ocultas siguen \eqref{eq:dinamica-libre}, pero acopladas a salidas
 perturbadas, por lo que su equilibrio cambia de forma indirecta. El equilibrio
@@ -218,7 +204,6 @@ Si los pesos cambian durante la relajación, la igualdad con la regla discreta e
 condición de separación de escalas (apéndice~\ref{ap:deducciones}, sección~\ref{sec:b-condiciones}).
 
 \subsubsection{Lectura de la predicción}
-\label{subsec:codificacion}
 
 Las fases de los osciladores de entrada se fijan a partir del dato, y las de salida
 son las que se comparan con el objetivo $y$. En clasificación con varias clases hay
@@ -227,7 +212,6 @@ $\cos\theta_{k}^{0}$. Con una sola salida binaria, la clase es $1$ si
 $\cos\theta^{0}<0$. Los objetivos son $y_k\in\{0,\pi\}$; la codificación de entradas y salidas se describe en la sección~\ref{sec:c4-codificacion}.
 
 \subsubsection{EP en tiempo continuo}
-\label{subsec:ep-continuo}
 
 En la versión con dos fases la dinámica se detiene entre ellas, se lee
 $\btheta_{F}^{0}$ y se conserva como referencia antes de iniciar la fase perturbada.
@@ -253,7 +237,6 @@ Sea $\btheta_{F}^{\beta}(\blambda)$ el equilibrio de la energía perturbada $F_{
     \frac{\partial\mathcal{L}}{\partial K_{ij}} &= \lim_{\beta\to 0}\frac{1}{\beta}\Bigl[\cos\bigl(\theta_{i}^{0}-\theta_{j}^{0}\bigr)-\cos\bigl(\theta_{i}^{\beta}-\theta_{j}^{\beta}\bigr)\Bigr],
     \label{eq:c6-grad-K}\\
     \frac{\partial\mathcal{L}}{\partial b_{i}} &= \lim_{\beta\to 0}\frac{1}{\beta}\Bigl[\cos\theta_{i}^{0}-\cos\theta_{i}^{\beta}\Bigr].
-    \label{eq:c6-grad-b}
 \end{align}
 \end{corollary}
 
@@ -313,7 +296,6 @@ Varias hipótesis del corolario anterior y del marco general condicionan su uso 
 
 % ============================================================
 \subsection{EP frente a retropropagación}
-\label{sec:c6-bp}
 % ============================================================
 
 En el límite $\beta\to 0$ y con relajaciones completas, EP y la retropropagación (BP) calculan el mismo gradiente para redes recurrentes con entrada estática \cite{ernoult2019}. La inferencia de una red de fases es una relajación; en principio, nada impide entrenarla con BP. Las dos reglas difieren en lo que el sustrato necesita para ejecutarlas. BP exige un segundo pase estructuralmente distinto del primero, con transporte de la transpuesta de los pesos y una señal de error global; con pesos de retroalimentación aleatorios se evita ese transporte, pero el error aún se propaga hacia atrás en un pase separado \cite{lillicrap2016}. Las dos fases de EP, en cambio, son la misma relajación, y la regla \eqref{eq:regla-K}--\eqref{eq:regla-b} es local, sin transponer nada \cite{scellier2017}. El argumento se desarrolla en la discusión (sección~\ref{sec:c9-ep-bp}).

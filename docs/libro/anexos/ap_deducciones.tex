@@ -2,7 +2,6 @@ El apéndice contiene las demostraciones y deducciones del capítulo~\ref{cap:fu
 
 % ============================================================
 \section{Teorema del gradiente de EP}
-\label{sec:ap-gradiente-ep}
 % ============================================================
 
 \subsection{Demostración en $\R^{n}$}
@@ -12,7 +11,6 @@ Se usa el marco de la sección~\ref{subsec:ep-fases}, $F_{\beta}=E_{\blambda}+\b
 \begin{equation}
     \mathbf g(\bs,\blambda,\beta)\coloneqq\frac{\partial F_{\beta}}{\partial\bs}(\bs,\blambda)
     =\frac{\partial E_{\blambda}}{\partial\bs}(\bs)+\beta\frac{\partial C}{\partial\bs}(\bs,y).
-    \label{eq:ap-campo}
 \end{equation}
 
 \paragraph{Regularidad de la rama de equilibrios.} Por (H1), $\mathbf g$ es de clase $C^{1}$
@@ -69,7 +67,6 @@ cociente incremental
 \begin{equation}
     \lim_{\beta\to 0}\frac{1}{\beta}\left[\frac{\partial E_{\blambda}(\bs^{\beta})}{\partial\lambda_{a}}
     -\frac{\partial E_{\blambda}(\bs^{0})}{\partial\lambda_{a}}\right].
-    \label{eq:ap-limite}
 \end{equation}
 Igualando ambos se obtiene \eqref{eq:gradiente-ep}. Bajo (H1)--(H3) el cociente unilateral converge a $\partial\mathcal{L}/\partial\lambda_{a}$; sin regularidad adicional no se obtiene una tasa de convergencia, que se establece a continuación.
 
@@ -131,7 +128,6 @@ Sobre el toro, ninguna función no constante de clase $C^{1}$ tiene un único pu
 Las frecuencias naturales $\boldsymbol\omega=(\omega_{i})$ de los nodos libres se tratan como parámetros fijos: con $\omega_{i}$ no nulas, la dinámica libre es $\dot\btheta=-\nabla_{\btheta}F_{\omega}$, con
 \begin{equation}
     F_{\omega}(\btheta;\blambda)=E_{\blambda}(\btheta)-\sum_{i}\omega_{i}\theta_{i}.
-    \label{eq:ap-F-omega}
 \end{equation}
 La función $F_{\omega}$ vive en $\R^{n}$ y no es periódica. Como el término $-\boldsymbol\omega\cdot\btheta$ es lineal, no altera la hessiana ni depende de $\blambda$. Se fija $\boldsymbol\omega$ y se escriben $\Phi_{\beta}=F_{\omega}+\beta C$, $\btheta^{\beta}(\blambda)$ para la rama de puntos críticos de $\Phi_{\beta}$ que parte de $\btheta^{0}(\blambda)$, $\mathcal Q(\blambda,\boldsymbol\omega)=C(\btheta^{0}(\blambda,\boldsymbol\omega);y)$ (el costo depende solo de las componentes de salida) y $\mathsf{k}(\beta)=\partial_{\blambda}E_{\blambda}(\btheta^{\beta}(\blambda))$. Con $\boldsymbol\omega$ fijo, $\mathcal Q(\blambda)$ abrevia $\mathcal Q(\blambda,\boldsymbol\omega)$. Para $\boldsymbol\omega=\mathbf 0$, $\mathcal Q$ es la pérdida $\mathcal L$ de la sección~\ref{subsec:ep-fases}. La función $\Phi_{\beta}$ no debe confundirse con $F_{\beta}=E_{\blambda}+\beta C$, que no contiene $\boldsymbol\omega$.
 
@@ -250,13 +246,11 @@ Se considera la red de $N$ osciladores de Stuart--Landau con $a>0$ y acoplamient
 \begin{equation}
     \dot\psi_{i}=(a+\mathrm{i}\omega_{i})\psi_{i}-|\psi_{i}|^{2}\psi_{i}
     +\frac{c\,\mathrm{e}^{-\mathrm{i}\alpha}}{N}\sum_{j=1}^{N}(\psi_{j}-\psi_{i}).
-    \label{eq:ap-SL-acoplado}
 \end{equation}
 Con $\psi_{i}=\rho_{i}\mathrm{e}^{\mathrm{i}\theta_{i}}$ y dividiendo por $\psi_{i}$,
 \begin{equation}
     \frac{\dot\rho_{i}}{\rho_{i}}+\mathrm{i}\dot\theta_{i}=a+\mathrm{i}\omega_{i}-\rho_{i}^{2}
     +\frac{c}{N}\sum_{j}\mathrm{e}^{-\mathrm{i}\alpha}\Bigl[\frac{\rho_{j}}{\rho_{i}}\mathrm{e}^{\mathrm{i}(\theta_{j}-\theta_{i})}-1\Bigr].
-    \label{eq:ap-SL-polar}
 \end{equation}
 La parte real da la amplitud y la imaginaria la fase:
 \begin{align}
@@ -358,7 +352,6 @@ EP en tiempo continuo, según Ernoult y colaboradores \cite{ernoult2020}, acumul
 
 % ============================================================
 \subsection{Dinámica de relajación en tiempo continuo}
-\label{sec:b-dinamica}
 % ============================================================
 
 Las fases libres obedecen, en tiempo continuo,
@@ -381,7 +374,6 @@ a una escala de tiempo más lenta.
 
 % ============================================================
 \subsection{Actualización continua de los pesos}
-\label{sec:b-regla}
 % ============================================================
 
 Sean $\btheta_{F}^{\pm}(t)$, $t\in[0,T]$, las trayectorias perturbadas con $\pm\beta$, ambas desde $\btheta_{F}^{0}$. Si $\blambda$ se mantiene fijo, para cada signo la función $t\mapsto\partial E/\partial\lambda_{a}(\btheta_{F}^{\pm}(t);\blambda)$
@@ -389,7 +381,6 @@ es diferenciable y, por el teorema fundamental del cálculo,
 \begin{equation}
     \frac{\partial E}{\partial\lambda_{a}}(\btheta_{F}^{\pm}(T))-\frac{\partial E}{\partial\lambda_{a}}(\btheta_{F}^{0})
     =\int_{0}^{T}\frac{\partial^{2}E}{\partial\lambda_{a}\,\partial\btheta_{F}}(\btheta_{F}^{\pm}(t))\cdot\dot{\btheta}_{F}^{\pm}(t)\,\dd t.
-    \label{eq:b-telescopia}
 \end{equation}
 Restando los dos casos, el término en $\btheta_{F}^{0}$ se cancela:
 \begin{equation}
@@ -424,7 +415,6 @@ $\partial E/\partial b_{i}=-\cos\theta_{i}$, la regla \eqref{eq:b-regla} se escr
     -\sin(\theta_{i}^{-}-\theta_{j}^{-})(\dot\theta_{i}^{-}-\dot\theta_{j}^{-})\Bigr],
     \label{eq:b-regla-K}\\
     \dot b_{i}&=-\varrho\bigl[\sin\theta_{i}^{+}\,\dot\theta_{i}^{+}-\sin\theta_{i}^{-}\,\dot\theta_{i}^{-}\bigr].
-    \label{eq:b-regla-b}
 \end{align}
 Cada peso depende solo de las fases y de las velocidades de los dos osciladores que une; la
 localidad de \eqref{eq:regla-K} se conserva. Integrando \eqref{eq:b-regla-K} entre $0$ y $T$, y
@@ -455,7 +445,6 @@ Para la energía de la red \eqref{eq:energia-red}, que es afín en $\blambda=(K,
 se cumple como igualdad. La aproximación de \eqref{eq:b-equivalencia} está entonces solo en que $\btheta_{F}^{\pm}(T)$ difiere de la fase perturbada de la regla discreta, que mantiene $\blambda(0)$ fijo y cuyo límite es el equilibrio de $F_{\pm\beta}(\cdot;\blambda(0))$. La proposición siguiente acota esa diferencia sin suponer que sea pequeña.
 
 \begin{proposition}[Cota de la deriva de $\blambda$ y condición (QE)]
-\label{prop:qe}
 Sea $E$ afín en $\blambda$, $\bs^{0}=\btheta_{F}^{0}$ el equilibrio libre de $E(\cdot;\blambda(0))$, $\btheta_{F}^{\pm}(t)$ las trayectorias perturbadas del flujo acoplado con \eqref{eq:b-regla} y $\boldsymbol\vartheta^{\pm}(t)$ las de $F_{\pm\beta}(\cdot;\blambda(0))$, todas desde $\bs^{0}$. Sean $r,r_{\lambda}>0$, $\nu_{1}>0$ y $\mathcal M_{E}$ como arriba, tales que $\nabla^{2}_{\btheta_{F}}F_{\pm\beta}(\cdot;\blambda)\succeq\nu_{1}\mathrm{Id}$ en la bola $B(\bs^{0},r)$ de una carta convexa para todo $\blambda$ con $\lVert\blambda-\blambda(0)\rVert\leq r_{\lambda}$, y sean $\bs^{\pm}\in B(\bs^{0},r)$ los equilibrios de $F_{\pm\beta}(\cdot;\blambda(0))$, $\Delta\coloneqq\max_{\pm}\lVert\bs^{\pm}-\bs^{0}\rVert$ y $q\coloneqq2\varrho\,\mathcal M_{E}^{2}/\nu_{1}$. Si
 \[
 q<1,\qquad \frac{2\Delta}{1-q}<r,\qquad \frac{4\varrho\,\mathcal M_{E}\Delta}{1-q}<r_{\lambda},
@@ -496,20 +485,17 @@ Mientras las trayectorias y $\blambda(t)$ estén en la región de la hipótesis,
 La cota no crece con $T$: la deriva total de $\blambda$ es proporcional a $\varrho$, e independiente del número de pasos. La hipótesis central de la proposición es
 \begin{equation}
     q=\frac{2\varrho\,\mathcal{M}_{E}^{2}}{\nu_{1}}<1,
-    \label{eq:b-QE}
 \end{equation}
 la condición de cuasiestacionariedad (QE); las otras dos fijan el tamaño de la región donde vale la convexidad fuerte. La condición compara dos tasas, $\varrho$ y $\nu_{1}$, expresadas en las unidades del modelo: $K_{ij}$ y $E$ son tasas, no números puros, y se miden con el tiempo del modelo. El cociente $q$ no depende de la unidad de tiempo. Para energías no afines en $\blambda$ el segundo término de \eqref{eq:b-termino-extra} no es nulo y habría que acotarlo aparte. La condición no se deduce de (H1)--(H3): debe imponerse al elegir $\eta$ y $\beta$.
 
 \paragraph{Condición necesaria.} La hessiana de $F_{\pm\beta}$ tiene en la diagonal $H_{ii}=\sum_{j}K_{ij}\cos(\theta_{i}-\theta_{j})+b_{i}\cos\theta_{i}\pm\beta\,\partial^{2}C/\partial\theta_{i}^{2}$, con $\lvert\partial^{2}C/\partial\theta_{i}^{2}\rvert\leq1$ y, por tanto, $\lvert H_{ii}\rvert\leq K_{\mathrm{tot},i}+\lvert\beta\rvert$, y su menor autovalor no supera ninguna entrada diagonal, y así $\nu_{1}\leq\min_{i}K_{\mathrm{tot},i}+\lvert\beta\rvert$. Con $\mathcal M_{E}^{2}\geq2$, $q\geq2(\eta/\beta)/(\min_{i}K_{\mathrm{tot},i}+\lvert\beta\rvert)$, y $q<1$ exige
 \begin{equation}
     \min_{i}K_{\mathrm{tot},i}+\lvert\beta\rvert>\frac{2\eta}{\beta},
-    \label{eq:b-QE-necesaria}
 \end{equation}
 con $2\varrho=\eta/\beta$. En las configuraciones de referencia (sección~\ref{sec:c6-descenso}), $2\eta/\beta$ vale $3{,}4$ en XOR, $7{,}5$ en Iris, $60$ en MNIST-5 y $240$ en MNIST con diez clases (con $\varrho=\eta/(2\beta)$ igual a $0{,}86$, $1{,}9$, $15$ y $60$). Con los pesos entrenados, la condición no se cumple en MNIST-5 ni en MNIST-10: la mediana de $\min_{i}K_{\mathrm{tot},i}$ es $13{,}3$ en el primero, donde ninguna de las $30$ redes llega a $60$, y $20{,}7$ en el segundo, donde ninguna de las $10$ llega a $240$. En XOR, la red de la semilla $3$ la cumple por poco ($3{,}12+0{,}35>3{,}4$); en Iris, la cumplen $13$ de las $30$ redes. La proposición vale para la variante continua, que no se implementó; el entrenamiento de dos fases fija los pesos durante cada relajación y así no la requiere. No se midieron $\nu_{1}$ ni $\mathcal{M}_{E}$ durante el entrenamiento, así que (QE) no se verificó en esas configuraciones.
 
 % ============================================================
 \subsection{Relación con el entrenamiento de referencia}
-\label{sec:b-implementacion}
 % ============================================================
 
 El entrenamiento de las simulaciones fue la versión discreta de dos fases con perturbación simétrica. Las relajaciones con $+\beta$ y $-\beta$ partieron del equilibrio libre, y la actualización fue la regla \eqref{eq:regla-simetrica-osc} con $\varrho=\eta/(2\beta)$, igual para los sesgos y promediada sobre las muestras del lote. En
@@ -569,7 +555,6 @@ Para el promedio se usan
 que se obtienen de la descomposición $V_i=(A_i\mathrm{e}^{\mathrm{i}\omega_{\mathrm{ref}}t}+\bar A_i\mathrm{e}^{-\mathrm{i}\omega_{\mathrm{ref}}t})/2$ conservando solo el armónico de frecuencia $\omega_{\mathrm{ref}}$ de cada producto. Sustituyendo en \eqref{eq:ap-rlc-promedio},
 \begin{equation}
     \dot A_i=\frac{g_1}{2C_0}\Bigl(A_i-\frac{|A_i|^{2}A_i}{4V_\star^{2}}\Bigr)+\frac{1}{2C_0}\sum_j\frac{A_j-A_i}{R_{ij}}+\mathrm{i}\,\delta\omega_i\,A_i.
-    \label{eq:ap-rlc-envolvente}
 \end{equation}
 Con $g_1/(8C_0V_\star^{2})=3g_3/(8C_0)$ y $\mu_{ij}=1/(2C_0R_{ij})$, esto es
 \begin{equation}

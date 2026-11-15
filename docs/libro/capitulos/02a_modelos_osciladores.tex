@@ -11,11 +11,9 @@ con fases $\theta_{i}\in\Scircle$ que forman el vector $\btheta\in(\Scircle)^{N}
 
 % ============================================================
 \subsection{Sistemas dinámicos y osciladores}
-\label{sec:sistemas-dinamicos}
 % ============================================================
 
 \subsubsection{Sistemas dinámicos continuos autónomos}
-\label{subsec:sistemas-continuos}
 
 Un sistema dinámico continuo autónomo queda determinado por una ecuación
 diferencial ordinaria
@@ -31,7 +29,6 @@ intervalo finito alrededor de $t=0$ \cite{khalil2002}. La curva $t\mapsto u(t)$ 
 \emph{trayectoria} u \emph{órbita}.
 
 \subsubsection{Estados estacionarios y estabilidad}
-\label{subsec:estabilidad}
 
 Un punto $\bar u$ es un \emph{equilibrio} de \eqref{eq:ode-autonoma} si $f(\bar u)=0$. Es
 \emph{estable en el sentido de Lyapunov} si toda trayectoria que parte suficientemente
@@ -40,7 +37,6 @@ además converge a $\bar u$ cuando $t\to+\infty$, e \emph{inestable} si no es es
 Linealizando alrededor de $\bar u$ con $\delta u=u-\bar u$,
 \begin{equation}
     \dot{\delta u} = Df(\bar u)\,\delta u + o(\norm{\delta u}),
-    \label{eq:linealizacion}
 \end{equation}
 donde $Df(\bar u)$ es la matriz jacobiana. Si todos sus autovalores tienen parte
 real negativa, $\bar u$ es asintóticamente estable \cite{khalil2002}; si alguno
@@ -75,7 +71,6 @@ críticos de $E$, y a un único punto si estos son aislados.
 Un equilibrio $s^{*}$ de \eqref{eq:flujo-gradiente} es un punto crítico de $E$, y su estabilidad se decide con la hessiana $H=\partial^{2}E/\partial s^{2}(s^{*})$, que es simétrica. Sus autovalores reales se ordenan $\nu_{1}\leq\cdots\leq\nu_{n}$, con autovectores ortonormales $v_{k}$. Linealizando \eqref{eq:flujo-gradiente} con $\delta s=s-s^{*}$,
 \begin{equation}
     \dot{\delta s} = -H\,\delta s + o(\norm{\delta s}),
-    \label{eq:sistema-linealizado}
 \end{equation}
 cuya parte lineal se resuelve en
 \begin{equation}
@@ -103,13 +98,11 @@ mínimo fija la tasa de convergencia local; cuando $\nu_{1}$ se acerca a cero
 la relajación se hace lenta (desaceleración crítica, \emph{critical slowing down}), lo que encarece el aprendizaje por equilibrio de la sección~\ref{cap:ep}. Si $H\succeq 0$ es singular, el criterio lineal no decide: $E(s)=s^{4}$ y $E(s)=-s^{4}$ tienen $H=0$ en $s^{*}=0$, que es estable en el primer caso e inestable en el segundo.
 
 \subsubsection{Ciclos límite}
-\label{subsec:ciclos-limite}
 
 Un oscilador es un sistema dinámico con trayectorias periódicas. El tipo de
 oscilación que interesa es el ciclo límite estable.
 
 \begin{definition}[Ciclo límite estable]
-\label{def:ciclo-limite}
 Una solución periódica $u^{*}(t)$ de \eqref{eq:ode-autonoma}, de período mínimo
 $T_{p}>0$ y órbita $\Sigma=\{u^{*}(t): t\in[0,T_{p})\}$, es un \emph{ciclo límite estable} (hiperbólico) si, de sus $n$ multiplicadores de Floquet, uno vale $1$ (el de la perturbación tangente a la órbita) y los $n-1$ restantes, contados con su multiplicidad, tienen módulo menor que uno.
 \end{definition}
@@ -124,7 +117,6 @@ recupera; lo que queda alterado, en primera aproximación, es la posición sobre
 órbita, que es la fase.
 
 \subsubsection{Frecuencia y fase}
-\label{subsec:fase-ciclo-limite}
 
 Sea $u^{*}$ un ciclo límite estable (hiperbólico) de período $T_{p}$. Su frecuencia natural es
 $\omega=2\pi/T_{p}$ y la fase sobre la órbita se define por $\theta(u^{*}(t))=\omega t
@@ -135,11 +127,9 @@ Las superficies de nivel de $\theta$ se denominan \emph{isocronas} \cite{winfree
 
 % ============================================================
 \subsection{Reducción de fase}
-\label{sec:reduccion-fase}
 % ============================================================
 
 \subsubsection{De la dinámica completa a la dinámica de fase}
-\label{subsec:motivacion-reduccion}
 
 Con $N$ osciladores de dimensión $n$ el estado colectivo tiene dimensión $nN$. Si
 el acoplamiento es débil, la dinámica puede aproximarse, con error controlado, por
@@ -148,7 +138,6 @@ resumen en la observación~\ref{rem:hipotesis-reduccion}; la derivación complet
 está en el apéndice~\ref{ap:deducciones}, sección~\ref{sec:ap-promediado}.
 
 \subsubsection{Función de respuesta de fase}
-\label{subsec:prc}
 
 Sea un oscilador con ciclo límite estable sometido a una perturbación débil,
 \begin{equation}
@@ -162,7 +151,6 @@ con $0<\varepsilon\ll 1$ y $\boldsymbol\varsigma$ acotada. La reducción a una e
   \item Con $f\in C^{2}$ se define la \emph{función de respuesta de fase} (PRC, por \emph{phase response curve})
   \begin{equation}
       Z(\theta) \coloneqq \nabla_{u}\theta\big|_{u=u^{*}(\theta/\omega)},
-      \label{eq:prc}
   \end{equation}
   $2\pi$-periódica y con valores en $\R^{n}$, y la ecuación de fase reducida es
   \begin{equation}
@@ -226,7 +214,6 @@ Hopf, donde la amplitud se relaja lentamente. Con una densidad $g(\omega)$ de an
 \end{remark}
 
 \subsubsection{Truncamiento al primer armónico}
-\label{subsec:primer-armonico}
 
 La función $\Gamma$ es $2\pi$-periódica y se desarrolla en serie de Fourier,
 \begin{equation}
@@ -249,11 +236,9 @@ Si $\hat b_{1}\neq 0$ aparece el desfase de Sakaguchi--Kuramoto, de la sección~
 
 % ============================================================
 \subsection{El modelo de Kuramoto}
-\label{sec:kuramoto}
 % ============================================================
 
 \subsubsection{Formulación}
-\label{subsec:kuramoto-derivacion}
 
 Sustituir la función de acoplamiento \eqref{eq:gamma-kuramoto} en la ecuación promediada \eqref{eq:promediado} y definir los pesos
 $K_{ij}\coloneqq\varepsilon\,w_{ij}\hat a_{1}$ da la ecuación de Kuramoto en su forma
@@ -278,7 +263,6 @@ marco rotante $\tilde\theta_{i}=\theta_{i}-\bar\omega t$ la ecuación conserva s
 frecuencias pasan a $\omega_{i}-\bar\omega$, de media nula; basta tratar ese caso.
 
 \subsubsection{Simetría del acoplamiento y sistema gradiente}
-\label{subsec:kuramoto-simetria}
 
 \begin{proposition}[Condición de sistema gradiente]
 \label{prop:simetria-gradiente}
@@ -299,11 +283,9 @@ sucesivo se supone $K_{ij}=K_{ji}\in\R$; los pesos entrenados pueden ser negativ
 
 % ============================================================
 \subsection{Parámetro de orden y sincronización}
-\label{sec:parametro-orden}
 % ============================================================
 
 \subsubsection{Definición}
-\label{subsec:parametro-def}
 
 El grado de sincronización colectiva se mide con el parámetro de orden complejo
 \cite{kuramoto1984}
@@ -319,7 +301,6 @@ estados parcialmente coherentes, en los que un grupo de osciladores queda
 bloqueado en frecuencia y el resto rota libremente.
 
 \subsubsection{Campo medio}
-\label{subsec:campo-medio}
 
 Multiplicando \eqref{eq:parametro-orden} por $\mathrm{e}^{-\mathrm{i}\theta_{i}}$ y tomando la
 parte imaginaria,
@@ -330,7 +311,6 @@ parte imaginaria,
 Con acoplamiento global $K_{ij}=K/N$, la ecuación \eqref{eq:kuramoto} queda
 \begin{equation}
     \dot\theta_{i} = \omega_{i} + K r\sin(\Psi-\theta_{i}).
-    \label{eq:kuramoto-campo-medio}
 \end{equation}
 Cada oscilador interactúa solo con el campo colectivo $(r,\Psi)$. La fuerza de
 arrastre $Kr$ crece con la coherencia, lo que da la retroalimentación positiva
@@ -347,7 +327,6 @@ estado estacionario es el incoherente, $r=0$; para $K>K_{c}$ aparece uno
 parcialmente coherente con $r>0$. El acoplamiento crítico es
 \begin{equation}
     K_{c} = \frac{2}{\pi g(0)}.
-    \label{eq:Kc}
 \end{equation}
 Para una densidad lorentziana de semiancho $\gamma_{\mathrm{L}}$ resulta $K_{c}=2\gamma_{\mathrm{L}}$ y
 $r=\sqrt{1-K_{c}/K}$ si $K>K_{c}$; para una gaussiana de desviación típica $\sigma_{\omega}$,
@@ -355,7 +334,6 @@ $K_{c}=\sqrt{8/\pi}\,\sigma_{\omega}$. Cerca del umbral $r\sim(K-K_{c})^{1/2}$, 
 exponente de una transición continua de campo medio.
 
 \begin{remark}[Papel de $r$ en el modelo computacional]
-\label{rem:r-computacional}
 En las redes entrenadas la clasificación no se decide con $r$ sino con las fases
 de equilibrio de los osciladores de salida. El parámetro de orden sirve como
 diagnóstico del estado de la red.
@@ -363,7 +341,6 @@ diagnóstico del estado de la red.
 
 % ============================================================
 \subsection{Extensiones del modelo}
-\label{sec:extensiones}
 % ============================================================
 
 \subsubsection{Modelo de Sakaguchi--Kuramoto}
@@ -401,14 +378,12 @@ régimen con $\alpha\neq0$ aparece cuando la impedancia de acoplamiento tiene re
 de $\alpha$ se presenta en la sección~\ref{subsec:c8-rlc-sakaguchi}.
 
 \subsubsection{Oscilador de Stuart--Landau}
-\label{subsec:stuart-landau}
 
 El oscilador de Stuart--Landau es la forma normal de un sistema cerca de una
 bifurcación de Hopf supercrítica \cite{guckenheimer1983}:
 \begin{equation}
     \dot{\psi}_{i} = (a+\mathrm{i}\omega_{i})\,\psi_{i}-|\psi_{i}|^{2}\psi_{i},
     \qquad \psi_{i}\in\mathbb{C},
-    \label{eq:stuart-landau}
 \end{equation}
 donde $a$ es el parámetro de bifurcación. Con $\psi_{i}=\rho_{i}\mathrm{e}^{\mathrm{i}\theta_{i}}$ se separan
 $\dot\rho_{i}=(a-\rho_{i}^{2})\rho_{i}$ y $\dot\theta_{i}=\omega_{i}$. Para $a>0$ hay un
@@ -416,7 +391,6 @@ ciclo límite estable de radio $\sqrt{a}$; para $a<0$ el único atractor es el
 origen. Con acoplamiento difusivo complejo entre todos los pares,
 \begin{equation}
     \dot{\psi}_{i}=(a+\mathrm{i}\omega_{i})\psi_{i}-|\psi_{i}|^{2}\psi_{i}+\frac{c\,\mathrm{e}^{-\mathrm{i}\alpha}}{N}\sum_{j=1}^{N}(\psi_{j}-\psi_{i}),
-    \label{eq:stuart-landau-acoplado}
 \end{equation}
 con $c>0$ la intensidad del acoplamiento y $a>0$, y amplitud esclavizada ($a\gg c$, con error $O(c^{2}/a)$ en $\dot\theta_{i}$), la fase obedece
 \begin{equation}
@@ -433,18 +407,15 @@ esclavizada y la reducción falla. Este trabajo usa directamente el modelo de fa
 
 % ============================================================
 \subsection{Formulación energética}
-\label{sec:energia}
 % ============================================================
 
 \subsubsection{Sistema gradiente y función de energía}
-\label{subsec:sistema-gradiente}
 
 Sean $\alpha=0$, $\omega_{i}\equiv\omega$ para todo $i$ y pesos simétricos. En el marco
 rotante $\tilde\theta_{i}=\theta_{i}-\omega t$, la dinámica \eqref{eq:kuramoto-general} es
 \begin{equation}
     \dot{\tilde\theta}_{i} = \sum_{j}K_{ij}\sin(\tilde\theta_{j}-\tilde\theta_{i})
     = -\frac{\partial E}{\partial\tilde\theta_{i}},
-    \label{eq:gradiente-tilde}
 \end{equation}
 con la energía
 \begin{equation}
@@ -455,13 +426,11 @@ La verificación de que $-\partial E/\partial\theta_{i}$ es el segundo miembro e
 trayectorias, y cada trayectoria converge al conjunto de puntos críticos de $E$ (sección~\ref{subsec:sistemas-gradiente-general}); si ese conjunto es discreto, la convergencia es a un único punto crítico.
 
 \subsubsection{Mínimos}
-\label{subsec:minimos}
 
 Con acoplamiento uniforme $K_{ij}=K/N$ y $K>0$, el mínimo global de
 \eqref{eq:energia} es el estado sincronizado,
 \begin{equation}
     E_{\min}=-\frac{K}{N}\binom{N}{2}=-\frac{K(N-1)}{2},
-    \label{eq:emin}
 \end{equation}
 alcanzado con todas las fases iguales. En general existen mínimos locales que
 corresponden a bloqueos parciales de fase; su número y su profundidad dependen de
@@ -469,13 +438,11 @@ la topología y de los pesos, y determinan a qué configuración converge cada
 condición inicial.
 
 \subsubsection{Analogía con modelos de la física y del aprendizaje}
-\label{subsec:analogia}
 
 La energía \eqref{eq:energia} tiene la forma del modelo XY clásico de la mecánica
 estadística, con espines continuos sobre el círculo,
 \begin{equation}
     E_{\mathrm{XY}} = -\sum_{i<j}J_{ij}\cos(\theta_{i}-\theta_{j}),
-    \label{eq:hamiltoniano-XY}
 \end{equation}
 con $J_{ij}=K_{ij}$. Lo que cambia es la dinámica: en la red de fases es de primer orden, sin inercia y determinista, mientras que el modelo XY se estudia habitualmente por muestreo a temperatura finita.
 
@@ -484,7 +451,6 @@ parecida,
 \begin{equation}
     E_{\mathrm{H}}(s) = \sum_{i}\int_{0}^{\sigma_H(s_{i})}\sigma_H^{-1}(v)\,\dd v
     -\sum_{i<j}J_{ij}\,\sigma_H(s_{i})\sigma_H(s_{j}) - \sum_{i}b_{i}\sigma_H(s_{i}),
-    \label{eq:energia-hopfield}
 \end{equation}
 con estados reales $s_{i}$, pesos simétricos $J_{ij}$, una activación no lineal
 $\sigma_H$ monótona creciente y sesgos $b_{i}$. Con $\sigma_H$ la identidad, la integral da $\tfrac12\sum_i s_i^2$. Hopfield mostró antes, para la versión binaria con actualización
@@ -497,11 +463,9 @@ osciladores sobre esta correspondencia (sección~\ref{cap:ep}).
 
 % ============================================================
 \subsection{Redes con entradas, salidas y sesgo}
-\label{sec:topologia}
 % ============================================================
 
 \subsubsection{Partición funcional de los nodos}
-\label{subsec:particion}
 
 Para el aprendizaje supervisado los osciladores se dividen en tres grupos
 \cite{wang2024}. Los de entrada, $\mathcal{V}_{I}$, tienen la fase fijada desde
@@ -522,14 +486,12 @@ $K_{ij}=K_{ji}$. La suma incluye las aristas entre nodos libres y las aristas en
 entrada; $\mathcal{E}$ excluye las aristas entre nodos de entrada, que dan una energía constante.
 
 \subsubsection{El sesgo como acoplamiento a una referencia}
-\label{subsec:sesgo}
 
 El término $-b_{i}\cos\theta_{i}$ equivale al acoplamiento de $i$ con un oscilador
 de referencia fijo en $\theta_{\mathrm{r}}\equiv 0$:
 \begin{equation}
     -b_{i}\cos\theta_{i} = -b_{i}\cos(\theta_{i}-\theta_{\mathrm{r}}),
     \qquad \theta_{\mathrm{r}}\equiv 0.
-    \label{eq:sesgo-referencia}
 \end{equation}
 El sesgo es, pues, el peso de la arista que une $i$ con la referencia, y se actualiza
 con la misma regla que cualquier $K_{ij}$ (sección~\ref{subsec:regla-aprendizaje}).
@@ -569,7 +531,6 @@ $\btheta^{*}(\mathbf{1}\oplus x)=\btheta^{*}(x)+\pi\mathbf{1}$, con $x$ la entra
 La correspondencia se cumple en tres casos, todos con energía sin sesgos: (a) para cada patrón la energía tiene un único mínimo local y la relajación desde la condición inicial converge a él; (b) el equilibrio es el mínimo global y la regla de selección entre minimizadores es equivariante por el corrimiento de $\pi$; (c) la condición inicial es equivariante, $\btheta(0;\mathbf 1\oplus x)=\btheta(0;x)+\pi\mathbf 1$, y entonces la trayectoria del patrón complementario es la trasladada en todo instante $t$, sin que haga falta convergencia. Para que el mínimo de (a) sea no degenerado hace falta amplitud efectiva no nula en cada salida; esa condición no basta para la unicidad cuando hay ocultas. La correspondencia no está demostrada para la relajación desde una condición inicial fija, la misma para todos los patrones, cuando la energía tiene varios mínimos no emparejados por $\pi$. El enunciado preciso y su alcance están en el apéndice~\ref{ap:deducciones}, sección~\ref{sec:ap-inversion}.
 
 \subsubsection{Laplaciano del grafo}
-\label{subsec:laplaciano}
 
 Sea $(\mathcal{V},\mathcal{E})$ el grafo no dirigido de acoplamiento, con $|\mathcal{V}|=N$, y sea
 $\mathbf{K}=(K_{ij})$ su matriz de pesos, nula fuera de $\mathcal{E}$. Con la matriz
@@ -607,7 +568,6 @@ sección~\ref{subsec:simetria-global}.
 
 % ============================================================
 \subsection{Estabilidad de la red}
-\label{sec:estabilidad}
 % ============================================================
 
 La proposición~\ref{prop:estabilidad-espectral}, aplicada a la hessiana de

@@ -2,7 +2,6 @@ El sustrato debe sostener una oscilación con fase bien definida y realizar el a
 
 % ============================================================
 \subsection{Requisitos del sustrato}
-\label{sec:c8-seleccion}
 % ============================================================
 
 Cada nodo debe tener un ciclo límite estable con fase bien definida. El acoplamiento debe poder expresarse como gradiente de una energía, lo que exige $K_{ij}=K_{ji}$ según la proposición~\ref{prop:simetria-gradiente}, y debe admitir pesos de ambos signos. Hace falta también un acoplamiento programable a una referencia de fase fija, que realiza el sesgo. La fase debe ser continua en el círculo, como exige la codificación de Iris y MNIST. Por último, el sustrato debe ejecutar dos relajaciones con la misma ley dinámica, una de ellas con la perturbación sobre las salidas, y la regla de actualización debe depender solo de las fases de los dos nodos de cada enlace en ambos equilibrios.
@@ -34,7 +33,6 @@ La derivación usa la curva cúbica, pero el circuito simulado y construido satu
 El promediado de la envolvente compleja $A_i$ del tanque da la ecuación de Stuart--Landau para el estado $\psi_i=\mathcal{S}_iA_i$ de cada oscilador aislado, donde $\mathcal{S}_i$ es una escala de amplitud que normaliza el término cúbico y es igual en todos los tanques:
 \begin{equation}
   \dot\psi_i=(g_0+\mathrm{i}\,\delta\omega_i-|\psi_i|^2)\,\psi_i.
-  \label{eq:c8-rlc-sl}
 \end{equation}
 Con $\delta\omega_i=\omega_{0,i}-\omega_{\mathrm{ref}}$ y $g_0=g_1/(2C_0)$, y el radio del ciclo límite es $\sqrt{g_0}$. Todos los tanques tienen la misma capacitancia $C_0$ y los mismos coeficientes $g_1$ y $g_3$ (el mismo elemento activo), por eso $g_0$ es común. El acoplamiento entre tanques es una rama de impedancia $\mathcal{Z}_{ij}$. Con $\mathcal{Z}_{ij}=R_{ij}$ resistiva, la rama aporta $\mu_{ij}(\psi_j-\psi_i)$, con $\mu_{ij}=1/(2C_0R_{ij})$. Si la rama tiene también una componente reactiva, $\mathcal{Z}_{ij}=R_{ij}+\mathrm{i}X_{ij}$, el acoplamiento se vuelve complejo, $\mu_{ij}\,\mathrm{e}^{-\mathrm{i}\alpha_{ij}}(\psi_j-\psi_i)$, con $\alpha_{ij}=\arg\mathcal{Z}_{ij}=\arctan(X_{ij}/R_{ij})$ y $\mu_{ij}=1/(2C_0|\mathcal{Z}_{ij}|)$. La sección~\ref{sec:ap-rlc} del apéndice~\ref{ap:deducciones} obtiene esta forma bajo las hipótesis que allí se enuncian.
 
@@ -69,7 +67,6 @@ La reducción supone que la carga de amplitud de cada nodo, $\sum_j|\mu_{ij}|=\m
 Para $N=2$ y $\alpha=0$, con $\mu_{12}$ la tasa de acoplamiento, la ecuación~\eqref{eq:c8-rlc-kuramoto} da $\dot\theta_1=\tilde\omega_1+\mu_{12}\sin(\theta_2-\theta_1)$ y $\dot\theta_2=\tilde\omega_2+\mu_{12}\sin(\theta_1-\theta_2)$. Al restar y definir $\Delta\theta_{12}=\theta_1-\theta_2$ y $\Delta\omega_{12}=\tilde\omega_1-\tilde\omega_2$ resulta
 \begin{equation}
   \dot{\Delta\theta}_{12} = \Delta\omega_{12} - 2\mu_{12}\sin\Delta\theta_{12},
-  \label{eq:c8-rlc-fase-dos}
 \end{equation}
 porque $\sin(\theta_2-\theta_1)-\sin(\theta_1-\theta_2)=-2\sin\Delta\theta_{12}$. Un punto fijo, que describe un estado en que los dos osciladores quedan bloqueados con diferencia de fase constante, existe si y solo si $|\Delta\omega_{12}|\le2\mu_{12}$. El acoplamiento crítico es entonces
 \begin{equation}
@@ -164,7 +161,6 @@ Iris (red completa de $19$ aristas, con un oscilador oculto y pesos entrenados, 
 
 % ============================================================
 \subsection{Síntesis}
-\label{sec:c8-sintesis}
 % ============================================================
 
 El tanque RLC activo tipo van der Pol admite una reducción de fase cerrada hasta la ecuación de Kuramoto (sección~\ref{subsec:c8-rlc-reduccion}), y cada red entrenada se traslada a un circuito con resistencias $R_{ij}=R_U/|K_{ij}|$ (sección~\ref{subsec:c8-rlc-mapeo}). El acoplamiento débil ($c\approx0{,}13$) se cumple solo en la red entrenada de XOR; en Iris ($0{,}15$ a $0{,}36$) y en la red del montaje ($0{,}39$) se cumple de forma parcial, y en MNIST-5 ($1{,}7$) no. Las simulaciones y las mediciones están en las secciones~\ref{sec:rlc-resultados} y~\ref{sec:resultados-hardware}.

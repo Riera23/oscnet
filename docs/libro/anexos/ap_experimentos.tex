@@ -1,7 +1,6 @@
 Los experimentos adicionales del capítulo~\ref{cap:experimentos} se describen con su configuración y, cuando corresponde, sus cifras. El capítulo interpreta los resultados, y el apéndice~\ref{ap:parametros} da los parámetros de las corridas.
 
 \section{MNIST-10 en red plana}
-\label{sec:ap-mnist10}
 
 La clasificación de los diez dígitos con la arquitectura de MNIST-5 usó la red plana $30/20/10$ con conexión directa entre entradas y salidas, entrenada por EP con la tasa de aprendizaje de la ley $\eta=\eta_0\,(M/M_0)^2$ para $M=10$ y el resto de la configuración de la tabla~\ref{tab:c7-ap-ep}. Se usaron $2400$ muestras de entrenamiento y $600$ de prueba, con partición por semilla, y diez semillas ($0$ a $9$); la red es fija y no se buscó su topología.
 
@@ -23,12 +22,10 @@ La clasificación de los diez dígitos con la arquitectura de MNIST-5 usó la re
 En las diez semillas la exactitud de prueba fue de al menos $0{,}730$ (mínimo), frente a $0{,}10$ del azar con diez clases.
 
 \section{Arquitectura espacial local en MNIST-5}
-\label{sec:ap-espacial}
 
 La arquitectura espacial reemplaza la reducción por componentes principales por una codificación que conserva la disposición de los píxeles; su descripción está en la sección~\ref{subsec:c4-espacial}. Se entrenó con diez semillas ($0$ a $9$) y la configuración de MNIST-5 de la tabla~\ref{tab:c7-ap-ep}, con la tasa de aprendizaje de la ley de MNIST, $\eta=\eta_0\,(M/M_0)^2$, que para $M=5$ da $\eta=3{,}0$. Sus resultados están en la sección~\ref{sec:resultados-software}.
 
 \section{MNIST-10 con arquitectura espacial}
-\label{sec:ap-mnist10-espacial}
 
 La clasificación de los diez dígitos con la codificación espacial de la sección~\ref{subsec:c4-espacial} usó una grilla de entrada de $13\times13$ (ventanas de $4\times4$ píxeles con paso de dos píxeles), $36$ osciladores ocultos en una grilla de $6\times6$, diez salidas y ninguna conexión directa entre entradas y salidas. Se entrenó con diez semillas ($0$ a $9$) y la misma configuración que MNIST-5 espacial, con la tasa de aprendizaje de MNIST-10. Los valores fueron $200$ épocas, $\eta=12{,}0$, $\beta=0{,}1$, fase libre de $60$ unidades de tiempo y perturbada de $30$, paso adaptativo, inicialización por suma compleja, $2400$ muestras de entrenamiento y $600$ de prueba, con partición por semilla. La tabla~\ref{tab:ap-mnist10-espacial} reúne los resultados y los compara con los de la red plana.
 
@@ -54,7 +51,6 @@ El experimento no varía un solo factor: la red espacial cambia a la vez la entr
 En MNIST-5 la arquitectura espacial tuvo una exactitud de prueba media de $0{,}903$, frente a $0{,}912$ de la red plana con las mismas diez semillas (sección~\ref{sec:resultados-software}).
 
 \section{Simulaciones de circuito en ngspice}
-\label{sec:ap-circuito}
 
 Las cifras de las simulaciones de circuito del sustrato RLC figuran en la tabla~\ref{tab:ap-circuito}, con el paso temporal de cada una. La construcción de los circuitos está en la sección~\ref{sec:c8-implementacion-fisica}, la resistencia unitaria $R_U$ de cada red en el apéndice~\ref{ap:parametros} y los resultados de cada red en la sección~\ref{sec:resultados-hardware}. La predicción del umbral usa la diferencia de frecuencias medida en los tanques aislados (sección~\ref{subsec:c8-rlc-kc}).
 
@@ -129,7 +125,6 @@ La verificación de la solución explícita y el estudio de acoplamiento no nega
 La búsqueda al azar no distinguió ambos casos. Con una grilla de $90\times90$ puntos, se sortearon $4000$ conjuntos de pesos uniformes en $[-s,s]$, con $s\in\{2,4,8\}$, sin sesgo (cinco parámetros) y con sesgo (siete), y ninguno tuvo los cuatro márgenes positivos, en ninguno de los dos casos; el mejor margen mínimo fue $-0{,}0010$ sin sesgo y $-0{,}0076$ con sesgo. Con sesgo el conjunto factible no es vacío, como muestra la solución explícita, pero es una región estrecha que el muestreo uniforme en siete dimensiones no alcanzó. La necesidad del sesgo descansa entonces en el teorema~\ref{teo:imposibilidad}, que excluye las lecturas autoduales y cuyas hipótesis se discutieron en la sección~\ref{cap:metodologia}, y en la construcción explícita, no en este muestreo.
 
 \section{Acoplamiento simétrico y no negativo}
-\label{subsec:c4-positivo}
 
 En un sustrato pasivo, como una red de resistencias o de resortes, las constantes de acoplamiento no son negativas. La simetría $K_{ij}=K_{ji}$ ya está impuesta por construcción. La no negatividad se impuso proyectando $K_{ij}\geq0$ y $b_i\geq0$ tras cada actualización de EP, con los pesos iniciales también recortados a ese ortante. La proyección se aplicó a las redes de XOR e Iris; los resultados de XOR están en la sección~\ref{sec:resultados-software}. En Iris, con partición por semilla, $38$ muestras de prueba y $20$ semillas, la exactitud media de prueba fue de $0{,}613$, con intervalo $t$ de $95\,\%$ de $0{,}572$ a $0{,}654$ (mediana $0{,}658$, mínimo $0{,}447$, máximo $0{,}684$), frente a $0{,}862$ sin la restricción en las mismas semillas. La caída de $0{,}249$ (intervalo de $-0{,}311$ a $-0{,}186$) es compatible con que las soluciones de Iris dependan de acoplamientos repulsivos.
 
@@ -139,7 +134,6 @@ En un sustrato pasivo, como una red de resistencias o de resortes, las constante
 La normalización mínimo--máximo de Iris usa las $150$ muestras, incluidas las de prueba (sección~\ref{subsec:c4-entradas}). Con la red de referencia y $30$ semillas, la normalización calculada solo con las muestras de entrenamiento de cada partición dio una exactitud media de prueba de $0{,}838$ (desvío $0{,}081$), frente a $0{,}848$ ($0{,}092$) con la normalización sobre las $150$ muestras. La diferencia, de $-0{,}011$, tiene un intervalo de confianza t pareado de $95\,\%$ de $-0{,}030$ a $0{,}009$, que contiene al cero. La búsqueda de arquitectura no se rehizo con la normalización de entrenamiento.
 
 \section{Ablaciones y correspondencia con las preguntas}
-\label{sec:c4-ablaciones}
 
 Cada experimento responde a una pregunta metodológica. La tabla~\ref{tab:c4-correspondencia} las agrupa con el factor que se varía en cada una. Los resultados de cada fila están en el capítulo~\ref{cap:experimentos}.
 
@@ -166,8 +160,6 @@ Pregunta & Factor que se varía \\
 Las ablaciones de la oculta y del acoplamiento no negativo quitan o modifican un componente y dejan lo demás igual. La comparación con retropropagación cambia varios factores a la vez (método, codificación y costo) y solo sostiene conclusiones sobre la tarea completa.
 
 \section{Comparación de integradores}
-\label{sec:c5-comparativa}
-\label{ap:resultados}
 
 La comparación integra un modelo de Kuramoto en red completa de $N$ osciladores, con frecuencias normales, fases iniciales uniformes en $(-\pi,\pi]$, campo dividido por $N$ ($K_{ij}=1/N$), $t\in[0,10]$ y $50$ instantes de salida. Los tiempos de reloj están en la tabla~\ref{tab:c5-tiempos} y la figura~\ref{fig:c5-tiempos}; se midieron en el entorno de ejecución del apéndice~\ref{ap:parametros}, con una corrida por celda. No incluyen el integrador de entrenamiento, que es un Runge--Kutta de cuarto orden propio (sección~\ref{sec:c5-integradores}). Hasta $N=100$, CasADi, RK45 y LSODA tardaron del mismo orden, y Radau, un orden de magnitud más; a partir de $N=500$, CasADi tardó casi dos órdenes de magnitud más que diffrax.
 
@@ -214,7 +206,6 @@ El error máximo absoluto de la tabla~\ref{tab:c5-errores} es el mayor desvío d
 No se repitió con $K_{ij}=1$, así que la figura~\ref{fig:c5-tiempos} no se extrapola a acoplamientos de orden uno sin normalizar.
 
 \section{Paso de integración}
-\label{sec:c5-paso}
 
 El análisis del paso usa tres herramientas: el radio espectral exacto de la jacobiana $\partial f/\partial x$ en un estado dado, obtenido con la diferenciación de CasADi; la sucesión de pasos aceptados por el integrador adaptativo de SciPy; y una búsqueda por bisección del mayor paso fijo $\Delta t$ para el que un Runge--Kutta de orden cuatro mantiene el error global por debajo de una tolerancia $\mathrm{tol}$ frente a la referencia de Radau. Ese paso fijo es el que usa el entrenamiento de XOR (sección~\ref{sec:c5-integradores}); en Iris y MNIST el paso es adaptativo (apéndice~\ref{ap:parametros}), y este análisis muestra de qué dependen ambos. Salvo indicación, la red es completa con el campo dividido por $N$ ($K_{ij}=K/N$).
 
@@ -515,7 +506,6 @@ $1{,}0$ & $0{,}717$ & $0{,}109$ & $0{,}033$ \\
 \end{table}
 
 \subsubsection{Paisaje energético}
-\label{subsec:c8-rlc-landscape}
 
 Las subsecciones anteriores describen cada semilla por el mínimo local al que llega. La figura~\ref{fig:c8-rlc-landscape} muestra el paisaje de energía del que salen esos mínimos: para una red ya entrenada que resuelve XOR con exactitud perfecta, se graficó $E(\theta_h,\theta_o)$ barriendo las dos fases libres en $[-\pi,\pi]^2$ sobre una grilla de $220\times220$ puntos, por separado para cada uno de los cuatro patrones de entrada; la estrella marca el equilibrio de fase libre que la red alcanza para ese patrón. Con una sola oculta, el espacio de fases libres tiene solo dos dimensiones; esto podría impedir una cuenca compartida para los cuatro patrones y explicar que muchas semillas terminen en soluciones parciales; no se contrastó. La red de la figura es la semilla $10$, que resuelve los cuatro patrones. En cada panel la estrella está en una zona de energía baja y su ubicación decodifica bien el patrón; en los tres primeros paneles queda en el borde de la grilla, que es el mismo punto del toro por periodicidad. No se contó el número de mínimos locales de cada panel.
 

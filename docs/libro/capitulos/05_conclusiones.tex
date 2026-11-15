@@ -2,12 +2,10 @@
 %  CAPÍTULO 5 — CONCLUSIONES
 % ============================================================
 
-\label{sec:c10-intro}
 
 El trabajo preguntó si una red de osciladores de fase acoplados, entrenada con \emph{Equilibrium Propagation} (EP), puede resolver problemas de clasificación, y qué papel cumplen la topología, la parametrización y la fidelidad del sustrato físico. La respuesta es afirmativa con límites en simulación de fase, para Iris y para MNIST. Con la topología de referencia, XOR no se resolvió de forma consistente, y el montaje físico de XOR no está medido todavía.
 
 \section{Conclusiones}
-\label{sec:c10-conclusiones}
 
 La teoría muestra que el estimador de dos fases de EP da el gradiente del costo con un error de segundo orden en la perturbación, bajo hipótesis locales de regularidad. La misma regla se extiende a frecuencias naturales fijas. Si los equilibrios de patrones complementarios difieren en $\pi$, ninguna red sin sesgo cuya lectura no asigne la clase 1 a dos fases que difieren en $\pi$ resuelve XOR (teorema~\ref{teo:imposibilidad}). La hipótesis no se demostró para la relajación desde un estado inicial fijo, y no se entrenó ninguna red sin sesgo.
 
@@ -18,7 +16,6 @@ Las imperfecciones del sustrato (dispersión de frecuencias naturales, desajuste
 El tanque RLC activo tipo van der Pol se redujo a la ecuación de Kuramoto. En ngspice, el circuito reprodujo la clase del modelo en XOR, AND y OR, y en Iris la exactitud media bajó de $0{,}848$ a $0{,}828$. La causa de esa diferencia no se aisló. En XOR, con tolerancias comerciales, solo 5 de 60 sorteos decodifican con lectura a 3 s. En MNIST-5, con carga de amplitud $1{,}7$, el acuerdo de 29 de 30 muestras contradice la explicación única por la carga.
 
 \section{Aportes}
-\label{sec:c10-aportes}
 
 Los aportes del trabajo son los siguientes.
 
@@ -33,7 +30,6 @@ Los aportes del trabajo son los siguientes.
 \end{enumerate}
 
 \section{Trabajo futuro}
-\label{sec:c10-futuro}
 
 \textbf{EP en tiempo continuo, implementado en un sustrato físico.} La formulación en la que los parámetros se actualizan durante la relajación se desarrolló en el apéndice~\ref{ap:ep-continuo}, pero no se implementó. Sin implementar EP continuo no se sabe si funciona en un sustrato físico.
 
@@ -46,6 +42,5 @@ Los aportes del trabajo son los siguientes.
 \textbf{Aprendizaje directamente en el sustrato.} Hoy los pesos se entrenan en simulación y se trasladan al circuito. Ejecutar las dos relajaciones de EP y la actualización de los acoplamientos en el propio dispositivo evitaría ese traslado.
 
 \section{Cierre}
-\label{sec:c10-cierre}
 
 Falta medir el montaje de XOR, \textbf{[pendiente: mediciones del montaje de XOR]}; hasta entonces, todas las cifras de circuito son de simulación.

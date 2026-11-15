@@ -3,14 +3,12 @@
 La conectividad es una variable discreta, y por eso se busca con MOEA/D (\emph{Multiobjective Evolutionary Algorithm based on Decomposition}, algoritmo evolutivo multiobjetivo basado en descomposición) \cite{zhang2007moead}, que reduce el problema multiobjetivo a subproblemas escalares con vecindades propias y devuelve un conjunto de compromisos entre tres objetivos, el frente de Pareto de las arquitecturas evaluadas.
 
 \subsection{Búsqueda conjunta de arquitectura y conexiones}
-\label{sec:c6-topologia}
 
 EP ajusta el vector de parámetros entrenables $\boldsymbol\lambda$ para una arquitectura dada, pero no ajusta la arquitectura. Agregar o quitar una arista cambia el dominio de $\boldsymbol\lambda$, y la exactitud no es una función diferenciable de una variable discreta. Se plantea entonces un problema de dos niveles. El nivel externo elige una arquitectura $\mathfrak{a}$ en un conjunto finito. El nivel interno entrena $\boldsymbol\lambda$ con EP para cada $\mathfrak{a}$ y mide la exactitud de la red resultante.
 
 El nivel externo tiene varios objetivos en conflicto. El error de clasificación y el tamaño de la red se oponen, y el resultado es un conjunto de compromisos, no una única arquitectura. El tamaño tampoco se describe con una sola magnitud: el número de aristas no determina el de osciladores, porque una red puede tener muchas aristas y pocos osciladores, o al revés. Por eso el tamaño se mide con dos objetivos separados, las aristas presentes y los osciladores ocultos activos.
 
 \subsection{Representación y evaluación}
-\label{sec:c6-codificacion}
 
 Cada arquitectura se representa con un \emph{genotipo} $\mathbf{q}\in[0,1]^{d}$ de longitud fija $d$. Un umbral de $0{,}5$ aplicado a cada componente de $\mathbf{q}$ da el vector binario de decisión $\mathbf{z}$, que indica qué aristas y osciladores ocultos están presentes; los osciladores ocultos se agrupan en capas ordenadas desde la primera. Los genotipos que no corresponden a una red factible se reparan antes de evaluarse (sección~\ref{sec:c6-factibilidad}). El error usado en la búsqueda es el error medio de validación cruzada con cuatro pliegues estratificados sobre el conjunto de entrenamiento, y la exactitud de cada arquitectura seleccionada se mide aparte, con datos que no intervinieron en la búsqueda. Los valores concretos están en el apéndice~\ref{ap:parametros}, sección~\ref{ap:parametros-moead}.
 
@@ -30,7 +28,6 @@ Se minimizan tres objetivos sobre la arquitectura $\mathfrak{a}$: el error medio
 MOEA/D convierte el problema de tres objetivos en $n_{\mathrm{sub}}$ subproblemas escalares, uno por cada vector de pesos. Los vectores se toman de una rejilla de simplex con $D_{s}$ divisiones:
 \begin{equation}
     \mathbf{w}^{k}=\Bigl(\frac{s_{1}}{D_{s}},\,\frac{s_{2}}{D_{s}},\,\frac{D_{s}-s_{1}-s_{2}}{D_{s}}\Bigr),\qquad s_{1},s_{2}\in\mathbb{Z}_{\ge 0},\;\; s_{1}+s_{2}\le D_{s},
-    \label{eq:c6-simplex}
 \end{equation}
 que dan $n_{\mathrm{sub}}=(D_{s}+1)(D_{s}+2)/2$ vectores. Para que ningún subproblema ignore por completo un objetivo, cada componente se reemplaza por $\max(w^{k}_{m},\,10^{-6})$. El vector resultante no se renormaliza: como mucho dos componentes de la rejilla son nulas, así que su suma se aparta de $1$ en a lo sumo $2\cdot 10^{-6}$.
 
@@ -46,7 +43,6 @@ El mínimo observado solo aproxima esa cota, porque las arquitecturas no evaluad
 Cada subproblema $k$ tiene asociada una \emph{vecindad} $\mathcal{N}(k)$, formada por los $T_{v}$ vectores de pesos más cercanos a $\mathbf{w}^{k}$ en distancia euclídea, incluido el propio $k$. La vecindad determina con quién se cruza y a quién se reemplaza, y se apoya en que subproblemas cercanos tienen soluciones óptimas parecidas.
 
 \subsection{Operadores de variación}
-\label{sec:c6-variacion}
 
 Para generar un hijo $\mathbf{o}$ del subproblema $j$ se aplican cuatro pasos. Los valores de $p_{v}$, $F_{\mathrm{DE}}$, $\mathrm{CR}$ y $\eta_{m}$ se fijaron en este trabajo y figuran en el apéndice~\ref{ap:parametros}, sección~\ref{ap:parametros-moead}.
 
@@ -59,14 +55,12 @@ El vector resultante se recorta a $[0,1]$. A continuación se aplica una mutaci�
 Por último, el vector $\mathbf{o}$ se decodifica, se repara si hace falta y se evalúa con los objetivos de la sección~\ref{sec:c6-objetivos}.
 
 \subsection{Actualización de la población}
-\label{sec:c6-actualizacion}
 
 La población se actualiza por lotes parciales: en cada generación se generan $n_{\mathrm{hijos}}$ hijos, con $n_{\mathrm{hijos}}<n_{\mathrm{sub}}$, todos a partir de la población al inicio de la generación. Los subproblemas se recorren en orden aleatorio, y al agotarse el orden se concatena uno nuevo, y así cada subproblema recibe en promedio un hijo cada $n_{\mathrm{sub}}/n_{\mathrm{hijos}}$ generaciones. El valor de $n_{\mathrm{hijos}}$ está en el apéndice~\ref{ap:parametros}, sección~\ref{ap:parametros-moead}.
 
 Un hijo $\mathbf{o}$ generado para el subproblema $j$, decodificado como la arquitectura $\mathfrak{a}$, recorre los vecinos $k\in\mathcal{N}(j)$ en orden aleatorio y reemplaza al vecino si $g^{\mathrm{tch}}(\mathfrak{a}\mid\mathbf{w}^{k},\mathbf{p}^{*})$ no es mayor que el valor de la solución actual del subproblema $k$. Se reemplazan como máximo $n_{r}$ subproblemas por hijo, con $n_{r}=2$ fijado en este trabajo.
 
 \subsection{Conjunto no dominado y medida de calidad}
-\label{sec:c6-archivo}
 
 Una arquitectura $\mathfrak{a}$ \emph{domina} a $\mathfrak{b}$ si ninguno de sus objetivos $\mathcal{O}_{m}(\mathfrak{a})$ es mayor que el correspondiente de $\mathfrak{b}$ y al menos uno es menor. El \emph{conjunto no dominado} contiene las arquitecturas no dominadas entre todas las evaluadas, con sus objetivos, sin repetir objetivos ya presentes. Se actualiza con cada hijo evaluado, por lo que una arquitectura descartada de la población puede seguir en el conjunto, y el conjunto final es el frente de Pareto que devuelve la búsqueda.
 

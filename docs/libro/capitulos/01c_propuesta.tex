@@ -7,7 +7,6 @@
 La brecha identificada en los antecedentes se traduce en un objetivo general y seis objetivos específicos.
 
 \subsection{Objetivos}
-\label{sec:c1-objetivos}
 
 El objetivo general es modelar, entrenar y validar, mediante simulación numérica y de circuito, redes de osciladores acoplados para la resolución de tareas de clasificación binaria y multiclase, empleando EP como mecanismo de aprendizaje, y caracterizar la correspondencia entre el modelo matemático ideal y su realización sobre un sustrato físico concreto. Sobre ese sustrato se construyó un montaje de XOR; su caracterización experimental está \textbf{[pendiente: mediciones del montaje de XOR]}.
 
@@ -23,7 +22,6 @@ Para alcanzarlo se plantean seis objetivos específicos:
 \end{enumerate}
 
 \subsection{Alcance y límites}
-\label{sec:c1-alcance}
 
 Se estudian redes de osciladores de fase acoplados, entrenadas con EP, para clasificación binaria y multiclase, en cuatro problemas: XOR, Iris, MNIST con cinco clases (MNIST-5) y MNIST con diez clases (MNIST-10). Las cuatro tareas se evaluaron en simulación de fase; MNIST-10 se evaluó con una red plana de 30 entradas, 20 ocultas y 10 salidas, y con una arquitectura espacial de $13\times13$. La búsqueda de topología con MOEA/D se restringe a Iris, y la comparación con retropropagación, a XOR.
 
@@ -32,7 +30,6 @@ El sustrato modelado es un tanque RLC activo tipo van der Pol, reducido desde su
 Quedan fuera los problemas con salida continua y la medición de consumo energético y de tiempo de cálculo frente a una red convencional, porque el simulador no está instrumentado para ello. La ventaja de consumo que se espera de los dispositivos oscilatorios sigue siendo, como se señaló en la motivación, una hipótesis del área. El montaje físico de XOR se construyó, pero su caracterización experimental está \textbf{[pendiente: mediciones del montaje de XOR]}; las cifras de este trabajo son de simulación.
 
 \subsection{Contribución}
-\label{sec:c1-contribucion}
 
 El modelo y el algoritmo estudiados no son propios: provienen de la literatura \cite{kuramoto1984,scellier2017,wang2024}. La contribución es un estudio del comportamiento de EP sobre redes de osciladores de fase en problemas de clasificación de dificultad creciente, y de los factores que lo limitan: (1) la topología; (2) la restricción de los acoplamientos a valores no negativos; (3) la dispersión de frecuencias naturales; (4) el desajuste de la fase de entrada; (5) el ruido sobre esa fase.
 

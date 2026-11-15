@@ -2,7 +2,6 @@
 %  CAPÍTULO 4 — RESULTADOS Y DISCUSIONES — HARDWARE
 % ============================================================
 
-\label{sec:c8-hw-intro}
 
 Las simulaciones de circuito del sustrato RLC en ngspice se hicieron sobre el oscilador aislado, el par acoplado y las redes completas, con la construcción de la sección~\ref{sec:c8-implementacion-fisica}. Cada cifra declara el paso de integración con que se obtuvo.
 
@@ -11,12 +10,10 @@ Las corridas de $1\,\mathrm{\mu s}$ fijan la fuente a $1005{,}17\,\mathrm{Hz}$, 
 Las redes de XOR, AND y OR de las secciones~\ref{sec:c8-hw-xor} y \ref{sec:c8-hw-bool} son redes entrenadas, salvo la de la sección~\ref{sec:c8-hw-e24}, que es la solución explícita de XOR del montaje. La de XOR entrenada es la semilla $3$ de la configuración de referencia, la de menor costo final entre las $20$. Las de AND y OR son la semilla $26$ de la corrida de funciones booleanas, la de menor costo final entre las que alcanzaron exactitud de entrenamiento perfecta. La red de Iris usa, para cada semilla, los pesos entrenados con la configuración de referencia. Son una sola red por función, elegida entre las mejores en XOR, AND y OR; los resultados de circuito de esas tres redes no estiman la frecuencia con que EP produce una red que se sostiene en circuito.
 
 \subsection{Oscilador aislado: frecuencia libre}
-\label{sec:c8-hw-periodo}
 
 Un tanque aislado ($L_{i}=1\,\mathrm{mH}$, $C_0=25\,\mathrm{\mu F}$, convertidor de impedancia negativa (NIC) con $R_F=40\,\Omega$, $R_A=R_B=1\,\mathrm{k}\Omega$) osciló en ngspice, con paso de $1\,\mathrm{\mu s}$, a una frecuencia libre de $1005{,}51\,\mathrm{Hz}$, frente a $1006{,}58\,\mathrm{Hz}$ de la frecuencia nominal $\omega_{0,i}/2\pi=1/(2\pi\sqrt{L_{i}C_0})$: una diferencia de $-0{,}107\,\%$ (por debajo de la nominal). El desarrollo en $\zeta$ de la frecuencia del oscilador de van der Pol cúbico~\eqref{eq:c8-rlc-vdp} da $\omega=\omega_{0}(1-\zeta^{2}/16)$. Con $\zeta=g_{1}/(\omega_{0}C_{0})\approx0{,}158$ ($g_{1}=25\,\mathrm{mS}$, $\omega_{0}\approx6{,}32\times10^{3}\,\mathrm{rad/s}$, $C_{0}=25\,\mathrm{\mu F}$), la corrección es de $-0{,}156\,\%$. La diferencia medida, $-0{,}107\,\%$, tiene el mismo signo y el mismo orden. El resto, de $0{,}05$ puntos porcentuales, es del orden de la variación con el paso de integración ($-0{,}140\,\%$ con $5\,\mathrm{\mu s}$ y $-0{,}107\,\%$ con $1\,\mathrm{\mu s}$) y del apartamiento del circuito simulado respecto de la curva cúbica, porque su elemento activo satura de forma lineal a tramos (sección~\ref{subsec:c8-rlc-oscilador}); no se separó el aporte de cada causa.
 
 \subsection{Par acoplado: umbral de sincronización}
-\label{sec:c8-hw-kc}
 
 Se simularon, con paso de $1\,\mathrm{\mu s}$, dos tanques acoplados por una resistencia $R$ con dos desintonías de frecuencia natural, de $0{,}5\,\%$ y de $1\,\%$. La tabla~\ref{tab:c8-par} da, para cada desintonía, el umbral que predice la ecuación~\eqref{eq:c8-rlc-kc} y el último valor de $R$ con enganche y el primero sin enganche.
 
@@ -75,7 +72,6 @@ Cinco de los $60$ sorteos decodificaron bien los cuatro patrones. El patrón $00
 \begin{table}[t]
 \centering
 \caption{Sorteos de componentes sobre la red del montaje con valores comerciales ($60$ sorteos, paso de $5\,\mathrm{\mu s}$, horizonte de $3\,\mathrm{s}$): número de sorteos en que cada patrón se decodificó bien, y de todos los patrones a la vez.}
-\label{tab:c8-tolerancias}
 \begin{tabular}{lc}
 \toprule
 Patrón & Sorteos que lo decodifican bien (de $60$) \\

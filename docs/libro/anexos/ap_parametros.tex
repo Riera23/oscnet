@@ -13,7 +13,6 @@ donde $\rho_{\mathrm{tot}}$ es el mayor módulo de autovalor de la jacobiana del
 \paragraph{Entorno de ejecución.} Los entrenamientos y las simulaciones de este trabajo se corrieron con PyTorch 2.11.0, en CPU o en GPU según el experimento. El código requiere Python 3.10 o posterior y declara como versiones mínimas CasADi~3.6, NumPy~1.26, SciPy~1.11 y scikit-learn~1.3. Las simulaciones de circuito usaron ngspice, en su versión~42 en el entorno de ejecución.
 
 \section{Datos y particiones}
-\label{sec:c7-ap-datos}
 
 La tabla~\ref{tab:c7-ap-datos} fija, para cada experimento, el preprocesamiento de los datos y el tamaño y la semilla de la partición.
 
@@ -36,7 +35,6 @@ La tabla~\ref{tab:c7-ap-datos} fija, para cada experimento, el preprocesamiento 
 \end{table}
 
 \section{Hiperparámetros de EP de las redes}
-\label{sec:c7-ap-ep}
 
 \begin{table}[ht]
   \centering
@@ -62,7 +60,6 @@ La tabla~\ref{tab:c7-ap-datos} fija, para cada experimento, el preprocesamiento 
 Las redes planas de MNIST tienen conexión directa entre entradas y salidas; la arquitectura espacial no la tiene. En ellas, $N_H=20$ es una capacidad fijada de antemano, sin ajuste. En XOR se conservó la semilla de menor costo final de entrenamiento para la curva y la matriz de confusión, y la partición es común a las $20$ semillas. Las cifras de referencia de Iris con $30$ semillas ($0$ a $29$), del modelo de fase y del circuito, están en las secciones~\ref{sec:resultados-software} y~\ref{sec:resultados-hardware}; las de los candidatos reevaluados con $20$ semillas son otro experimento.
 
 \section{Parámetros de XOR con los cuatro patrones exactos}
-\label{sec:c7-ap-xor-exacto}
 
 La tabla~\ref{tab:c7-ap-xor} reúne los parámetros de los estudios de márgenes de energía, muestreo de pesos, alcanzabilidad, relajación monótona y red sin unidad oculta, hechos sobre los cuatro patrones exactos.
 
@@ -141,7 +138,6 @@ La descomposición de Tchebycheff (sección~\ref{sec:c6-descomposicion}) usó la
 La búsqueda de la semilla $0$ terminó con un frente de $11$ arquitecturas no dominadas, y cada una se reentrenó con $20$ semillas con la configuración de Iris. Las búsquedas con semillas $1$ y $2$ terminaron con frentes de $10$ y $9$ arquitecturas; de ellas se reentrenaron los candidatos de la tabla~\ref{tab:c7-candidatos} del capítulo~\ref{cap:experimentos}.
 
 \section{Desajustes, amortiguación y capacidad booleana}
-\label{sec:c7-ap-robustez}
 
 Las tablas~\ref{tab:c7-ap-robustez} y~\ref{tab:c7-ap-otros} dan los parámetros de los estudios de robustez de la solución explícita de XOR, de las funciones booleanas y del acoplamiento no negativo.
 
@@ -179,7 +175,6 @@ Las tablas~\ref{tab:c7-ap-robustez} y~\ref{tab:c7-ap-otros} dan los parámetros 
 \end{table}
 
 \section{Simulaciones de circuito}
-\label{sec:c7-ap-circuito}
 
 Las simulaciones de circuito usaron tanques con $C_0=25\,\mu\mathrm{F}$ y $L_i=1\,\mathrm{mH}$; el análisis y las cifras están en el apéndice~\ref{ap:experimentos} (tabla~\ref{tab:ap-circuito}). La resistencia unitaria $R_U$, el peso $K_{ij}$ y la tasa $\mu$ se definen en la sección~\ref{subsec:c8-rlc-mapeo}. La tabla~\ref{tab:c7-ap-ru} da el valor de $R_U$ de cada red y la tasa que resulta.
 

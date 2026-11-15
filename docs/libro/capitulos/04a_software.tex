@@ -2,7 +2,6 @@
 %  CAPÍTULO 4 — RESULTADOS Y DISCUSIONES — SIMULACIONES DE FASE
 % ============================================================
 
-\label{sec:c7-intro}
 
 Las redes de la sección~\ref{cap:metodologia} se entrenaron con EP (sección~\ref{cap:entrenamiento}) en XOR, Iris, MNIST de cinco clases (MNIST-5) y MNIST de diez clases, con la configuración de referencia de cada problema (apéndice~\ref{ap:parametros}) y el número de semillas que se indica en cada caso. Sobre esas redes se midieron la arquitectura espacial local, la búsqueda de arquitectura, las imperfecciones del sustrato, la amortiguación, las funciones booleanas, el acoplamiento simétrico no negativo y la identidad de EP con frecuencias naturales fijas. La validación del modelo de fase del sustrato RLC (sección~\ref{sec:rlc-resultados}) usa hiperparámetros propios, que están en el apéndice~\ref{ap:parametros}. La interpretación corresponde a la sección~\ref{cap:discusion}.
 
@@ -11,7 +10,6 @@ Los tamaños de las muestras de prueba son $20$ en XOR, $38$ en Iris, $300$ en M
 
 % ============================================================
 \subsection{XOR}
-\label{sec:c7-xor}
 % ============================================================
 
 \subsubsection{Equilibrios de la solución explícita}
@@ -59,7 +57,6 @@ Que el mínimo global sea correcto no garantiza que la dinámica llegue a él, p
 \end{figure}
 
 \subsubsection{Red sin oscilador oculto}
-\label{subsec:c7-xor-sin-oculta}
 
 Una red sin oscilador oculto no resuelve XOR, como corresponde a un discriminante lineal \cite{minsky1969}. La prueba, con sesgo $b_4$, es la siguiente. Con las entradas en $\{0,\pi\}$, $\cos\theta_j=s_j=\pm1$. Si la suma $K_{14}\mathrm{e}^{\mathrm{i}\theta_1}+K_{24}\mathrm{e}^{\mathrm{i}\theta_2}+b_4$ no se anula, el mínimo de la energía de la salida es $\theta_4^{*}=\arg(K_{14}\mathrm{e}^{\mathrm{i}\theta_1}+K_{24}\mathrm{e}^{\mathrm{i}\theta_2}+b_4)$, y el signo de $\cos\theta_4^{*}$ es el de $K_{14}s_1+K_{24}s_2+b_4$, un umbral lineal de $(s_1,s_2)$. Si ese umbral diera XOR en los cuatro patrones, la suma de las condiciones de $(s_1,s_2)=(1,1)$ y $(-1,-1)$, ambas de clase $0$, daría $2b_4\geq0$, y la de $(1,-1)$ y $(-1,1)$, ambas de clase $1$, daría $2b_4<0$, una contradicción.
 
@@ -79,13 +76,11 @@ Sobre las $20$ semillas, la exactitud de prueba tuvo media $0{,}773$ (intervalo 
 \centering
 \includegraphics[width=0.9\textwidth]{figuras/fig_07_xor_entrenamiento.png}
 \caption{Entrenamiento de XOR por EP, semilla $3$ (la de menor costo entre $20$). Izquierda: exactitud de entrenamiento (azul) y costo $C$ (rojo) por época. Derecha: norma de Frobenius de cada bloque de pesos. La exactitud permanece en $0{,}75$ entre las épocas $22$ y $169$ y alcanza $1$ en la época $171$, con oscilaciones posteriores.}
-\label{fig:c7-xor-entrenamiento}
 \end{figure}
 
 La curva tiene una meseta larga en exactitud $0{,}75$ y costo entre $0{,}58$ y $0{,}38$, con un único patrón mal decodificado, que termina abruptamente. Una causa posible es la degeneración de las esquinas descrita antes; el experimento no aísla esa causa.
 
 \subsubsection{Comparación con retropropagación}
-\label{subsec:c7-xor-bp}
 
 La comparación con retropropagación se hizo para XOR con la topología de XOR del libro, dos entradas, una oculta, una salida y conexión directa entrada--salida ($7$ parámetros), con veinte semillas (apéndice~\ref{ap:experimentos}). Un perceptrón entrenado por retropropagación alcanzó exactitud de entrenamiento y de prueba de $1{,}000$ en las veinte semillas. La red de osciladores de la misma topología, con la configuración de referencia de XOR y sin reentrenar, tuvo media $0{,}773$, desvío muestral $0{,}103$, mediana $0{,}750$, mínimo $0{,}500$ y máximo $1{,}000$; dos semillas llegaron a exactitud perfecta. Los presupuestos de épocas no son iguales y los costos finales no son comparables, porque EP reporta un término de fase y la retropropagación una entropía cruzada; tampoco se comparó el costo de cómputo.
 
@@ -140,7 +135,6 @@ Máximo & $0{,}948$ & $0{,}937$ \\
 La exactitud de prueba tuvo media $0{,}906$, mediana $0{,}908$ y desvío estándar $0{,}017$ entre semillas; el intervalo $t$ de $95\,\%$ de la media es de $0{,}900$ a $0{,}913$. Con $300$ muestras de prueba, el semiancho del intervalo de confianza de $95\,\%$ es de unos $0{,}03$ para una exactitud cercana a $0{,}9$, de modo que la dispersión entre semillas es del mismo orden que ese semiancho.
 
 \subsubsection{MNIST con diez clases}
-\label{subsec:c7-mnist10}
 
 La red de MNIST con diez clases tiene la arquitectura de la configuración de referencia de MNIST-5: $30$ componentes principales de entrada, $20$ ocultas, $10$ salidas y conexión directa entrada--salida. Se entrenó con $200$ épocas, $\beta=0{,}1$, relajaciones de $60$ y $30$ unidades de tiempo y inicialización de referencia. La tasa de aprendizaje es $\eta=12$, que sigue la ley $\eta=3\,(M/5)^2$ con $M$ clases y da $\eta=3$ para $M=5$. Se corrieron $10$ semillas, de $0$ a $9$, cada una con $300$ imágenes por clase y una partición $80/20$, es decir, $2400$ imágenes de entrenamiento y $600$ de prueba.
 
@@ -148,11 +142,9 @@ La exactitud de prueba tuvo media $0{,}759$ y desvío estándar muestral de $0{,
 
 % ============================================================
 \subsection{Arquitectura espacial local en MNIST-5 y en MNIST con diez clases}
-\label{subsec:c8-espacial-resultados}
 % ============================================================
 
 \subsubsection{Con cinco clases}
-\label{subsec:c8-espacial-mnist5}
 
 La arquitectura espacial local resuelve la misma tarea de cinco clases con una entrada distinta. Cada una de las $169$ entradas es la intensidad media de una ventana de $4\times4$ píxeles con paso $2$, y las $36$ ocultas forman una grilla de $6\times6$, cada una con una ventana de $3\times3$ de la grilla de entrada (sección~\ref{subsec:c4-entradas}). No tiene conexión directa entrada--salida (sección~\ref{subsec:c4-sin-io}). Se entrenó con la configuración de referencia de MNIST-5: $200$ épocas, $\eta=3{,}0$, $\beta=0{,}1$, relajación de $60$ y $30$ unidades de tiempo y inicialización de referencia. Se corrieron $10$ semillas, de $0$ a $9$, cada una con su partición de $1200$ imágenes de entrenamiento y $300$ de prueba.
 
@@ -212,7 +204,6 @@ La búsqueda no encontró redes profundas no dominadas: las del frente de las tr
 
 % ============================================================
 \subsection{Imperfecciones físicas: desajuste de frecuencias y de fase}
-\label{sec:c7-robustez}
 % ============================================================
 
 El desajuste de frecuencia natural se midió sobre la solución explícita con sesgo de la sección~\ref{subsec:c7-xor-equilibrios}, que es una única configuración de pesos construida a mano, con $\kappa$ como única escala, y sobre redes entrenadas con $\omega=0$: Iris con $30$ semillas, XOR con patrones exactos con $20$ y MNIST-5 con cinco. El desajuste de fase de entrada se midió sobre la solución explícita con $\kappa=1$, y el ruido de fase de entrada, sobre las $20$ redes de XOR de la configuración de referencia. Las cifras de la solución explícita valen para esa configuración y para XOR. Estos estudios modelan dos imperfecciones de un sustrato real: que los osciladores libres se aparten de frecuencia nula y que los de entrada no queden exactamente en $0$ o $\pi$.
@@ -271,7 +262,6 @@ $1{,}0$ & $0{,}627$ & $0{,}804$ ($-0{,}037\pm0{,}048$) & $0{,}818$ ($-0{,}023\pm
 \begin{table}[t]
 \centering
 \caption{Dispersión $\sigma_\omega$ de frecuencias naturales en redes entrenadas con $\omega=0$ y evaluadas sin reentrenar. Diferencia pareada con la base y su intervalo de confianza $t$ del $95\,\%$; un guion indica que ese valor no se midió. Entre paréntesis, el número de semillas y su rango.}
-\label{tab:c7-omega-otras}
 \resizebox{\textwidth}{!}{%
 \begin{tabular}{lcccccc}
 \toprule
@@ -289,7 +279,6 @@ Con $\sigma_\omega=0{,}5$, la pérdida de XOR y la de MNIST-5 fueron de $-0{,}07
 La pérdida sin reentrenar es coherente con un desplazamiento del equilibrio libre, y reentrenar con $\omega_{\mathrm{c}}=1{,}0$ recuperó la mayor parte de ella, sin que la red reentrenada se separe del control. El entrenamiento con $\omega$ fija es coherente con estimar el gradiente de la pérdida de esa red, porque el término de frecuencia no entra en el estimador (sección~\ref{sec:ap-omega} del apéndice~\ref{ap:deducciones}); la comparación directa con ese gradiente no se hizo sobre estas redes.
 
 \subsubsection{Desajuste de fase de entrada}
-\label{subsec:c7-desajuste-fase}
 
 Fijar un oscilador de entrada exactamente en $0$ o $\pi$ es una idealización. Se modeló el error como $\theta_i=\pi x_i+\delta_i$, con $\delta_i$ uniforme en $[-\delta_{\max},\delta_{\max}]$ e independiente por entrada y por presentación, y se midió la exactitud con $\kappa=1$ sobre cuatro patrones, con $60$ repeticiones de cada uno por valor de $\delta_{\max}$. La exactitud se mantuvo en al menos $0{,}99$ hasta $\delta_{\max}\approx0{,}26\,\mathrm{rad}$ ($15^{\circ}$) y por encima de ese valor cayó (figura~\ref{fig:c7-fase-entrada}). Solo se midió con $\kappa=1$; no se comprobó cómo varía con la escala de acoplamiento.
 
@@ -302,7 +291,6 @@ Fijar un oscilador de entrada exactamente en $0$ o $\pi$ es una idealización. S
 
 % ============================================================
 \subsection{Ruido en las fases de entrada, con la configuración de referencia}
-\label{subsec:c7-xor-ruido-final}
 % ============================================================
 
 Las $20$ redes de la configuración de referencia se evaluaron con ruido gaussiano de desvío $\sigma$ sumado a las fases de entrada, sobre los cuatro patrones, con $40$ repeticiones de cada patrón (tabla~\ref{tab:c7-xor-ruido-final} del apéndice~\ref{sec:ap-sensibilidad}). Las redes se entrenaron con ruido de desvío $0{,}12\,\mathrm{rad}$.
@@ -326,7 +314,6 @@ Con la receta de XOR, la exactitud media de entrenamiento sobre las $16$ funcion
 
 % ============================================================
 \subsection{Acoplamiento simétrico no negativo}
-\label{sec:c7-positivo}
 % ============================================================
 
 En un sustrato pasivo sin inversores, los acoplamientos y sesgos realizables son no negativos (sección~\ref{cap:fisica}). Para determinar si con esa restricción puede realizarse la red, se entrenó XOR con los pesos y sesgos proyectados a $K_{ij}\geq0$ y $b_i\geq0$, tras la inicialización y tras cada actualización de EP. Se usó la arquitectura mínima, con conexión directa entrada--salida, con $20$ semillas y la receta de XOR de cada variante (patrones exactos o réplicas ruidosas).
@@ -359,7 +346,6 @@ En Iris, con la misma proyección, $20$ semillas y $38$ muestras de prueba por s
 El modelo de fase del sustrato RLC se entrenó con EP en XOR y en las $16$ funciones booleanas para responder tres preguntas: si la tarea es resoluble con una sola oculta, cómo cambia el comportamiento típico con la dispersión de frecuencias naturales $\sigma_\omega$ y cómo cambia con el desfase de Sakaguchi $\alpha$. Salvo donde se indica, la arquitectura es $2$-$1$-$1$, con $\alpha=0$ y $\sigma_\omega=0$.
 
 \subsubsection{XOR y las $16$ funciones booleanas}
-\label{subsec:c8-rlc-xor}
 
 Con dos entradas, una oculta y una salida (la arquitectura mínima de la sección~\ref{cap:metodologia}), se entrenaron $40$ semillas de inicialización aleatoria, con $250$ épocas cada una, y la red resolvió XOR con exactitud perfecta en $2$ de $40$ (proporción $0{,}05$; intervalo de Wilson de $95\,\%$ de $0{,}014$ a $0{,}165$), las semillas $10$ y $31$. La exactitud media fue de $0{,}6625$, con desvío estándar muestral de $0{,}156$: una semilla quedó en $0{,}25$, $14$ en $0{,}50$, $23$ en $0{,}75$ y dos en $1{,}00$. Una posible causa es el paisaje de mínimos locales de la codificación antipodal con una sola oculta (figura~\ref{fig:c8-rlc-landscape} del apéndice~\ref{sec:ap-sensibilidad}); no se contrastó. Las $16$ funciones booleanas de dos variables se entrenaron con esa arquitectura y la misma receta; sus conteos por semilla están en la tabla~\ref{tab:c8-rlc-booleanas}.
 
