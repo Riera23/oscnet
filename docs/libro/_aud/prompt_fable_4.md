@@ -65,6 +65,9 @@ Para cada hallazgo: ubicación (capítulo o apéndice, sección y frase textual)
 ### 5. Redacción general
 Claridad, una idea por párrafo, progresión de lo general a lo particular, pretérito para lo hecho y presente para lo establecido, ortografía, gramática y puntuación (incluida la de las ecuaciones), anglicismos innecesarios, repeticiones entre capítulos, tablas repetidas en el texto, leyendas autocontenidas.
 
+### 5 bis. Reescribir la apertura de la introducción
+Reescribí los dos primeros párrafos de la introducción (capítulo 1, `01_introduccion.tex`): la pregunta general, la pregunta disparadora y el paso a osciladores acoplados y EP. Requisitos: frases directas, sin metáforas, sin repetir la pregunta del trabajo en dos párrafos, y de lo general a lo particular. Terminá con la pregunta específica del trabajo, sin cambiar su formulación. Entregá el texto nuevo completo, listo para pegar.
+
 ### 6. Veredicto de cierre
 Decí, con una razón por cada punto, si el libro puede entregarse, si necesita una ronda más de cambios, o si hay un problema que impide entregarlo. Listá lo que falta para cerrarlo, en orden de prioridad.
 
