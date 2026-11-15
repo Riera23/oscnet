@@ -1,4 +1,4 @@
-Los experimentos adicionales del capítulo~\ref{cap:experimentos} se describen con su configuración y, cuando corresponde, sus cifras. El capítulo interpreta los resultados, y el apéndice~\ref{ap:parametros} da los parámetros de las corridas.
+Los experimentos adicionales del capítulo~\ref{cap:experimentos} se describen con su configuración y, cuando corresponde, sus cifras. Su interpretación se discute en el capítulo, y el apéndice~\ref{ap:parametros} da los parámetros de las corridas.
 
 \section{MNIST-10 en red plana}
 
@@ -46,7 +46,7 @@ La clasificación de los diez dígitos con la codificación espacial de la secci
 
 Las exactitudes de prueba de la red espacial, de la semilla $0$ a la $9$, fueron $0{,}740$, $0{,}645$, $0{,}678$, $0{,}710$, $0{,}673$, $0{,}677$, $0{,}573$, $0{,}700$, $0{,}617$ y $0{,}700$. En la semilla $0$ la fracción de muestras con la relajación libre en equilibrio fue de $0{,}994$ en entrenamiento y de $0{,}997$ en prueba. La diferencia de medias entre la red espacial y la plana es de $-0{,}088$, con intervalo de confianza de $95\,\%$ de $-0{,}123$ a $-0{,}052$ (prueba de Welch, $11{,}3$ grados de libertad). Con estas diez semillas, la variante espacial quedó por debajo de la plana, y su dispersión entre semillas fue casi tres veces mayor.
 
-El experimento no varía un solo factor: la red espacial cambia a la vez la entrada (sin reducción por componentes principales), la conectividad, el número de osciladores ocultos y la ausencia de conexión directa, de modo que no se atribuye la diferencia a ninguno de ellos.
+El experimento no varía un solo factor: la red espacial cambia a la vez la entrada (sin reducción por componentes principales), la conectividad, el número de osciladores ocultos y la ausencia de conexión directa. No se atribuye la diferencia a ninguno de ellos.
 
 En MNIST-5 la arquitectura espacial tuvo una exactitud de prueba media de $0{,}903$, frente a $0{,}912$ de la red plana con las mismas diez semillas (sección~\ref{sec:resultados-software}).
 
@@ -81,7 +81,7 @@ Las cifras de las simulaciones de circuito del sustrato RLC figuran en la tabla~
   \end{tabular}
 \end{table}
 
-Con paso de $1\,\mu\mathrm{s}$ y con paso de $5\,\mu\mathrm{s}$ coinciden las decodificaciones de XOR, AND y OR. Sobre las $300$ muestras de prueba, el modelo de fase de MNIST-5 tiene una exactitud de $0{,}937$. Las simulaciones de MNIST-5 se hicieron sobre $30$ muestras y no sobre las $300$, y el circuito de MNIST-10 no se simuló en este trabajo. La red de MNIST-5 incumple la hipótesis de la reducción a fase (sección~\ref{subsec:c8-rlc-mapeo}), y su acuerdo con el modelo se lee con esa salvedad.
+Con paso de $1\,\mu\mathrm{s}$ y con paso de $5\,\mu\mathrm{s}$ coinciden las decodificaciones de XOR, AND y OR. Sobre las $300$ muestras de prueba, el modelo de fase de MNIST-5 tiene una exactitud de $0{,}937$. Las simulaciones de MNIST-5 se hicieron sobre $30$ muestras, sin usar las $300$, y el circuito de MNIST-10 no se simuló en este trabajo. La red de MNIST-5 incumple la hipótesis de la reducción a fase (sección~\ref{subsec:c8-rlc-mapeo}), y su acuerdo con el modelo se lee con esa salvedad.
 
 \section{Comparación con retropropagación}
 \label{sec:ap-bp}
@@ -90,7 +90,7 @@ Se comparó EP con un perceptrón multicapa de iguales dimensiones entrenado por
 
 El perceptrón usó tangente hiperbólica en la capa oculta, salida sigmoidea y entropía cruzada binaria, con entradas cero y uno. Los pesos iniciales se sortearon de una normal de desvío $0{,}5$ y los sesgos fueron nulos. El descenso por gradiente de lote completo tuvo tasa de aprendizaje $0{,}5$ y $2000$ épocas.
 
-Las corridas de EP son las de la configuración de referencia de XOR (tabla~\ref{tab:c7-ap-ep}), sin reentrenar para esta comparación: la red de osciladores $2/1/1$ con conexión directa tuvo entradas en fases cero y $\pi$ con ruido gaussiano de desvío $0{,}12\,\mathrm{rad}$, se entrenó con $60$ réplicas de entrenamiento y se evaluó con $20$ de prueba de los cuatro patrones. Además, $\sigma_0=0{,}9$, $250$ épocas, $\eta=0{,}6$ y $\beta=0{,}35$. La fase libre duró $12$ unidades de tiempo con $80$ pasos y la perturbada, $6$ con $40$ pasos, con perturbaciones $+\beta$ y $-\beta$. El costo de EP es $1-\cos$ de la fase de salida, y el de retropropagación es la entropía cruzada binaria media. Los costos finales de los dos métodos no son comparables, y tampoco lo es el costo de cómputo, porque los tiempos no se midieron en un mismo equipo.
+Las corridas de EP son las de la configuración de referencia de XOR (tabla~\ref{tab:c7-ap-ep}), sin reentrenar para esta comparación: la red de osciladores $2/1/1$ con conexión directa tuvo entradas en fases cero y $\pi$ con ruido gaussiano de desvío $0{,}12\,\mathrm{rad}$, se entrenó con $60$ réplicas de entrenamiento y se evaluó con $20$ de prueba de los cuatro patrones. Los demás valores son $\sigma_0=0{,}9$, $250$ épocas, $\eta=0{,}6$ y $\beta=0{,}35$. La fase libre duró $12$ unidades de tiempo con $80$ pasos y la perturbada, $6$ con $40$ pasos, con perturbaciones $+\beta$ y $-\beta$. El costo de EP es $1-\cos$ de la fase de salida, y el de retropropagación es la entropía cruzada binaria media. Los costos finales de los dos métodos no son comparables, y tampoco lo es el costo de cómputo, porque los tiempos no se midieron en un mismo equipo.
 
 \begin{table}[ht]
   \centering
@@ -107,14 +107,14 @@ Las corridas de EP son las de la configuración de referencia de XOR (tabla~\ref
   \end{tabular}
 \end{table}
 
-El perceptrón resolvió XOR con las veinte semillas. La red de osciladores llegó a exactitud $1$ en dos de ellas (semillas $3$ y $10$) y en las otras dieciocho quedó entre $0{,}500$ y $0{,}800$ (tabla~\ref{tab:ap-bp}). El perceptrón se entrenó y se evaluó sobre los mismos cuatro patrones, por lo que su cifra mide el ajuste y no la generalización. La comparación cambia a la vez el método, la codificación de las entradas y el costo, por lo que solo sostiene conclusiones sobre esta tarea y esta topología.
+El perceptrón resolvió XOR con las veinte semillas. La red de osciladores llegó a exactitud $1$ en dos de ellas (semillas $3$ y $10$) y en las otras dieciocho quedó entre $0{,}500$ y $0{,}800$ (tabla~\ref{tab:ap-bp}). El perceptrón se entrenó y se evaluó sobre los mismos cuatro patrones, por lo que su cifra mide el ajuste, no la generalización. La comparación cambia a la vez el método, la codificación de las entradas y el costo, por lo que solo sostiene conclusiones sobre esta tarea y esta topología.
 
 \section{Solución explícita de XOR}
 \label{sec:ap-xor-explicita}
 
 Con una unidad oculta y sesgo se halló una familia de soluciones explícitas de XOR, de pesos $K_{13}=K_{23}=3\kappa$, $K_{14}=K_{24}=\kappa$, $K_{34}=-2\kappa$, $b_3=2\kappa$ y $b_4=\kappa$. Los índices uno y dos corresponden a las entradas, tres a la oculta y cuatro a la salida. La energía tiene su mínimo global en la codificación correcta de los cuatro patrones, con márgenes de energía estrictamente positivos, y se verificó numéricamente para $\kappa\in\{0{,}3;0{,}5;1;2\}$ (apéndice~\ref{ap:parametros}).
 
-En los patrones mixtos, $(0,\pi)$ y $(\pi,0)$, la energía de las fases libres es $\kappa\,[\,2\cos(\theta_3-\theta_4)-2\cos\theta_3-\cos\theta_4\,]$. Su mínimo global es $(\theta_3,\theta_4)=(0,\pm\pi)$, con energía $-3\kappa$, y su hessiana, $\kappa\begin{psmallmatrix}4&-2\\-2&1\end{psmallmatrix}$, tiene autovalores $0$ y $5\kappa$: el mínimo es degenerado. La relajación libre hacia él es algebraica, y la distancia de $\theta_4$ a $\pi$ decrece como $\sqrt{5/(\kappa t)}$. Con $\kappa=1$ y condición inicial $(0{,}3;-0{,}2)\,\mathrm{rad}$, esa distancia fue de $0{,}453\,\mathrm{rad}$ en $t=25$ y de $0{,}291\,\mathrm{rad}$ en $t=60$, frente a $0{,}447$ y $0{,}289$ predichos. Por eso, el valor de $\theta_4$ a esos tiempos es un valor transitorio y no un equilibrio. En los patrones $(0,0)$ y $(\pi,\pi)$ los mínimos son no degenerados, con autovalores $0{,}298$ y $6{,}702$ para $\kappa=1$.
+En los patrones mixtos, $(0,\pi)$ y $(\pi,0)$, la energía de las fases libres es $\kappa\,[\,2\cos(\theta_3-\theta_4)-2\cos\theta_3-\cos\theta_4\,]$. Su mínimo global es $(\theta_3,\theta_4)=(0,\pm\pi)$, con energía $-3\kappa$, y su hessiana, $\kappa\begin{psmallmatrix}4&-2\\-2&1\end{psmallmatrix}$, tiene autovalores $0$ y $5\kappa$: el mínimo es degenerado. La relajación libre hacia él es algebraica, y la distancia de $\theta_4$ a $\pi$ decrece como $\sqrt{5/(\kappa t)}$. Con $\kappa=1$ y condición inicial $(0{,}3;-0{,}2)\,\mathrm{rad}$, esa distancia fue de $0{,}453\,\mathrm{rad}$ en $t=25$ y de $0{,}291\,\mathrm{rad}$ en $t=60$, frente a $0{,}447$ y $0{,}289$ predichos. El valor de $\theta_4$ a esos tiempos es, por tanto, transitorio, no un equilibrio. En los patrones $(0,0)$ y $(\pi,\pi)$ los mínimos son no degenerados, con autovalores $0{,}298$ y $6{,}702$ para $\kappa=1$.
 
 Esta solución no se usó para entrenar. Sirve como punto de referencia, como red fija en los estudios de desajuste y amortiguación y como red del montaje físico. Con valores comerciales de resistencia los pesos cambian y la hessiana en los patrones mixtos deja de ser singular (sección~\ref{sec:c8-implementacion-fisica}).
 
@@ -122,7 +122,7 @@ Esta solución no se usó para entrenar. Sirve como punto de referencia, como re
 
 La verificación de la solución explícita y el estudio de acoplamiento no negativo en XOR usaron los cuatro patrones exactos, sin réplicas con ruido. Con las entradas exactamente en $\{0,\pi\}$, cada esquina de $\{0,\pi\}^{2}$ es un estado estacionario de la relajación libre para cualquier valor de los pesos (apéndice~\ref{ap:deducciones}), y la relajación puede terminar en una de ellas. Por eso la configuración de referencia usa réplicas con ruido. Los resultados de este estudio están en la sección~\ref{sec:resultados-software}.
 
-La búsqueda al azar no distinguió ambos casos. Con una grilla de $90\times90$ puntos, se sortearon $4000$ conjuntos de pesos uniformes en $[-s,s]$, con $s\in\{2,4,8\}$, sin sesgo (cinco parámetros) y con sesgo (siete), y ninguno tuvo los cuatro márgenes positivos, en ninguno de los dos casos; el mejor margen mínimo fue $-0{,}0010$ sin sesgo y $-0{,}0076$ con sesgo. Con sesgo el conjunto factible no es vacío, como muestra la solución explícita, pero es una región estrecha que el muestreo uniforme en siete dimensiones no alcanzó. La necesidad del sesgo descansa entonces en el teorema~\ref{teo:imposibilidad}, que excluye las lecturas autoduales y cuyas hipótesis se discutieron en la sección~\ref{cap:metodologia}, y en la construcción explícita, no en este muestreo.
+La búsqueda al azar no separó los dos casos. Con una grilla de $90\times90$ puntos, se sortearon $4000$ conjuntos de pesos uniformes en $[-s,s]$, con $s\in\{2,4,8\}$, sin sesgo (cinco parámetros) y con sesgo (siete), y ninguno tuvo los cuatro márgenes positivos, en ninguno de los dos casos; el mejor margen mínimo fue $-0{,}0010$ sin sesgo y $-0{,}0076$ con sesgo. Con sesgo el conjunto factible no es vacío, como muestra la solución explícita, pero es una región estrecha que el muestreo uniforme en siete dimensiones no alcanzó. La necesidad del sesgo descansa entonces en el teorema~\ref{teo:imposibilidad}, que excluye las lecturas autoduales y cuyas hipótesis se discutieron en el capítulo~\ref{cap:metodologia}, y en la construcción explícita, no en este muestreo.
 
 \section{Acoplamiento simétrico y no negativo}
 
@@ -136,7 +136,7 @@ La normalización mínimo--máximo de Iris usa las $150$ muestras, incluidas las
 \section{Tablas complementarias y estudios de sensibilidad}
 \label{sec:ap-sensibilidad}
 
-Esta sección reúne las tablas y los estudios que el capítulo~\ref{cap:experimentos} cita desde su cuerpo, con la misma etiqueta y número que tenían allí.
+Aquí se reúnen las tablas y los estudios que el capítulo~\ref{cap:experimentos} cita desde su cuerpo, con la misma etiqueta y número que tenían allí.
 
 \subsection{Búsqueda de arquitectura: reevaluación de las redes del frente}
 
@@ -196,7 +196,7 @@ La tabla~\ref{tab:c7-xor-ruido-final} da la exactitud con ruido en las fases de 
 
 \begin{table}[t]
 \centering
-\caption{Exactitud sobre los cuatro patrones con ruido en las fases de entrada, media sobre $20$ redes entrenadas con la configuración de referencia. Estas cifras se evalúan sobre las repeticiones de los cuatro patrones y no sobre el conjunto de prueba de la sección~\ref{subsec:c7-xor-principal}, cuya media es $0{,}773$. Entre paréntesis, la fracción de redes con exactitud perfecta.}
+\caption{Exactitud sobre los cuatro patrones con ruido en las fases de entrada, media sobre $20$ redes entrenadas con la configuración de referencia. Estas cifras se evalúan sobre las repeticiones de los cuatro patrones, no sobre el conjunto de prueba de la sección~\ref{subsec:c7-xor-principal}, cuya media es $0{,}773$. Entre paréntesis, la fracción de redes con exactitud perfecta.}
 \label{tab:c7-xor-ruido-final}
 \begin{tabular}{lcc}
 \toprule
@@ -217,9 +217,9 @@ $0{,}5$ & $0{,}752$ ($0{,}05$) & $0{,}744$ \\
 
 % ============================================================
 
-El estudio de amortiguación es un análisis de sensibilidad del modelo de fase de segundo orden y de la solución explícita de XOR. No representa una no idealidad simulada del sustrato adoptado, cuya amortiguación se compensa con la retroalimentación del tanque (el elemento activo, sección~\ref{cap:fisica}). El modelo de fase pura es el límite sobreamortiguado de un oscilador con inercia, y no admite un término de fricción sin cambiar el orden del sistema. Para estudiar el efecto de ese término se integró el sistema de segundo orden $m\ddot\theta_i+\gamma\dot\theta_i=F_i(\btheta)$, con $m=1$, velocidad inicial nula y el mismo campo $F_i$ y la misma solución explícita que en los estudios anteriores. Los puntos de equilibrio son los mismos que en primer orden, porque en ellos $\dot\theta_i=0$ y $F_i=0$, de modo que los pesos que resuelven XOR no dependen de $\gamma$ ni de $m$; cambia el camino hacia ellos.
+El estudio de amortiguación es un análisis de sensibilidad del modelo de fase de segundo orden y de la solución explícita de XOR. No representa una no idealidad simulada del sustrato adoptado, cuya amortiguación se compensa con la retroalimentación del tanque (el elemento activo, capítulo~\ref{cap:fisica}). El modelo de fase pura es el límite sobreamortiguado de un oscilador con inercia; no admite un término de fricción sin cambiar el orden del sistema. Para estudiar el efecto de ese término se integró el sistema de segundo orden $m\ddot\theta_i+\gamma\dot\theta_i=F_i(\btheta)$, con $m=1$, velocidad inicial nula y el mismo campo $F_i$ y la misma solución explícita que en los estudios anteriores. Los puntos de equilibrio son los mismos que en primer orden, porque en ellos $\dot\theta_i=0$ y $F_i=0$. Así, los pesos que resuelven XOR no dependen de $\gamma$ ni de $m$; cambia el camino hacia ellos.
 
-En la figura~\ref{fig:c7-amortiguacion}, con $\gamma=0{,}3$ la salida osciló con amplitud apreciable durante las primeras $20$ unidades de tiempo, y con $\gamma=6$ el acercamiento fue monótono y lento: hacia $t=40$ todavía no había asentado. Los $25$ valores de $\gamma$ barridos, entre $0{,}2$ y $8$ con paso $0{,}325$, decodificaron bien los cuatro patrones. No se estimó un tiempo de asentamiento: con $\gamma=0{,}3$ la fase en $t=40$ todavía se desplaza y con $\gamma=6$ no había asentado, de modo que no se asocia ningún valor de $\gamma$ a un régimen de amortiguación. La falta de asentamiento tampoco se debe a la amortiguación: en los patrones mixtos de la solución explícita el mínimo es degenerado y la aproximación al equilibrio es algebraica ya en primer orden (sección~\ref{subsec:c7-xor-relajacion}).
+En la figura~\ref{fig:c7-amortiguacion}, con $\gamma=0{,}3$ la salida osciló con amplitud apreciable durante las primeras $20$ unidades de tiempo, y con $\gamma=6$ el acercamiento fue monótono y lento: hacia $t=40$ todavía no había asentado. Los $25$ valores de $\gamma$ barridos, entre $0{,}2$ y $8$ con paso $0{,}325$, decodificaron bien los cuatro patrones. No se estimó un tiempo de asentamiento: con $\gamma=0{,}3$ la fase en $t=40$ todavía se desplaza y con $\gamma=6$ no había asentado. Por tanto, no se asocia ningún valor de $\gamma$ a un régimen de amortiguación. La falta de asentamiento tampoco se debe a la amortiguación: en los patrones mixtos de la solución explícita el mínimo es degenerado y la aproximación al equilibrio es algebraica ya en primer orden (sección~\ref{subsec:c7-xor-relajacion}).
 
 \begin{figure}[t]
 \centering
@@ -237,7 +237,7 @@ La tabla~\ref{tab:c7-booleanas} resume las dieciséis funciones con treinta semi
 
 \begin{table}[t]
 \centering
-\caption{Las $16$ funciones booleanas de dos entradas con la receta de XOR y ruido de codificación de desvío $0{,}12\,\mathrm{rad}$, $30$ semillas por función. Se informan la exactitud media de entrenamiento y el número de semillas con exactitud de entrenamiento de al menos $0{,}99$.}
+\caption{Las $16$ funciones booleanas de dos entradas con la configuración de XOR y ruido de codificación de desvío $0{,}12\,\mathrm{rad}$, $30$ semillas por función. Se informan la exactitud media de entrenamiento y el número de semillas con exactitud de entrenamiento de al menos $0{,}99$.}
 \label{tab:c7-booleanas}
 \begin{tabular}{lcrr}
 \toprule
