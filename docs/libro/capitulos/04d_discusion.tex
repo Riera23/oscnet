@@ -7,7 +7,7 @@ Las secciones siguientes tratan la meseta de XOR, el sesgo, el circuito y las fr
 
 \subsection{Meseta de XOR}
 
-En XOR, $17$ de las $20$ semillas terminaron con exactitud de entrenamiento entre $0{,}733$ y $0{,}767$, con un patrón mal decodificado de cuatro; una quedó en $0{,}5$, y las semillas $3$ y $10$ llegaron a $1{,}000$ y $0{,}983$ (sección~\ref{subsec:c7-xor-principal}). Una causa plausible es la degeneración de las esquinas de $\{0,\pi\}^{2}$ (sección~\ref{sec:c6-integracion} del apéndice~\ref{ap:deducciones}), donde la regla no recibe señal. Un sesgo del estimador por $\beta$ finito queda descartado: en una esquina exacta el gradiente es nulo y EP lo estima bien. Queda como explicación posible un mínimo local genuino de la pérdida, y un control que conserve las esquinas y cambie lo demás la separaría; no se corrió.
+En XOR, $17$ de las $20$ semillas terminaron con exactitud de entrenamiento entre $0{,}733$ y $0{,}767$, con un patrón mal decodificado de cuatro; una quedó en $0{,}5$, y las semillas $3$ y $10$ llegaron a $1{,}000$ y $0{,}983$ (sección~\ref{subsec:c7-xor-principal}). Una causa plausible es la degeneración de las esquinas de $\{0,\pi\}^{2}$ (sección~\ref{sec:c6-integracion} del apéndice~\ref{ap:deducciones}), donde la regla no recibe señal. Un sesgo del estimador por $\beta$ finito queda descartado: en una esquina exacta el gradiente es nulo y EP lo estima bien. Queda como explicación posible un mínimo local de la pérdida, y un control que conserve las esquinas y cambie lo demás la separaría; no se corrió.
 
 \subsection{Sesgo y lectura diferencial}
 
@@ -15,7 +15,7 @@ La invariancia de la energía bajo el corrimiento global de fase (proposición~\
 
 El teorema~\ref{teo:imposibilidad} afirma que ninguna red sin sesgo con lectura autodual resuelve XOR, bajo la correspondencia $\btheta^{*}(\mathbf{1}\oplus x)=\btheta^{*}(x)+\pi\mathbf{1}$ entre los equilibrios de patrones complementarios. Esa correspondencia vale en tres casos: el mínimo local es único y la relajación converge a él; el equilibrio es el mínimo global y la regla de selección conmuta con el corrimiento; o la condición inicial es acoplada, y entonces la imposibilidad vale en cada instante. La construcción sin sesgo no cumple el primer caso, porque en los patrones mixtos sus equilibrios forman un continuo. Para la relajación de las simulaciones, que parte de la misma condición inicial en todos los patrones y puede tener mínimos locales no emparejados por $\pi$, el teorema no está demostrado. El muestreo al azar de pesos no encontró ninguna solución, ni con sesgo, donde se sabe que existe; por eso no sirve como evidencia a favor del teorema.
 
-De ahí sale la consecuencia de diseño: el oscilador de referencia forma parte de la arquitectura, y los sesgos son los acoplamientos de cada oscilador libre con él. La lectura diferencial entre dos salidas es invariante al corrimiento global y podría resolver XOR sin sesgo; no se ensayó.
+De ahí sale la consecuencia de diseño donde el oscilador de referencia forma parte de la arquitectura, y los sesgos son los acoplamientos de cada oscilador libre con él. La lectura diferencial entre dos salidas es invariante al corrimiento global y podría resolver XOR sin sesgo; no se ensayó.
 
 \subsection{Circuito}
 
@@ -28,14 +28,7 @@ En Iris, la exactitud media en circuito fue menor que la del modelo de fase en $
 Con tolerancias de $\pm1\,\%$ en los resistores y $\pm5\,\%$ en los capacitores, $5$ de $60$ sorteos de la solución explícita de XOR con valores comerciales decodificaron los cuatro patrones con lectura a $3\,\mathrm{s}$, después del asentamiento de la red nominal (sección~\ref{sec:c8-hw-tolerancias}). La red del montaje es, por tanto, frágil frente a tolerancias comerciales. La red XOR entrenada asentó hasta en $2{,}197\,\mathrm{s}$, unas $16{,}8$ unidades del modelo, por encima del horizonte de $12$ con que se entrenó (sección~\ref{sec:c8-hw-xor}).
 
 Con $\mu=20\,\mathrm{s^{-1}}$ y $|K|=1$, la ecuación~\eqref{eq:c8-rlc-kc} predice enganche si $|\Delta\omega|\le40\,\mathrm{rad/s}$, es decir, una desintonía de $0{,}63\,\%$ de la frecuencia, o $1{,}3\,\%$ en la capacitancia; con $|K|=3$, la desintonía admisible es de $1{,}9\,\%$. Una tolerancia de $\pm5\,\%$ en $C$ puede dar hasta $5\,\%$ de desintonía entre tanques. Esto era previsible con la ecuación~\eqref{eq:c8-rlc-kc} y debe tenerse en cuenta antes de medir: en el montaje, conviene medir $L$ y $C$ de cada tanque y emparejarlos o ajustarlos, o subir $\mu$.
-Estos resultados valen para el modelo y para el circuito simulado, no para un dispositivo medido. Las mediciones del montaje quedan \textbf{[pendiente: mediciones del montaje de XOR]}.
-
-\subsection{Frecuencias naturales}
-\label{sec:c9-omega}
-
-Con frecuencias naturales $\omega_i$ en un nodo libre anclado a una referencia $\vartheta_{\mathrm{r}}\in\{0,\pi\}$, es decir, con todas sus contribuciones alineadas con $\vartheta_{\mathrm{r}}$, el equilibrio es $\theta_i=\vartheta_{\mathrm{r}}+\arcsin(\omega_i/K_{\mathrm{tot},i})$, que existe solo si $|\omega_i|\le K_{\mathrm{tot},i}$, y su costo local es aproximadamente $\omega_i^{2}/(2K_{\mathrm{tot},i}^{2})$. Esa expresión es necesaria pero no suficiente: en general la rigidez efectiva es menor o igual que $K_{\mathrm{tot},i}$. Un desplazamiento pequeño frente a $K_{\mathrm{tot},i}$ casi no cuesta; el costo aparece cuando $\omega_i$ se acerca a $K_{\mathrm{tot},i}$. Reentrenar puede reducirlo subiendo $K_{\mathrm{tot},i}$. Esa lectura es compatible con la recuperación en $\omega_{\mathrm{c}}=1{,}0$ y con la ausencia de pérdida en $\omega_{\mathrm{c}}=0{,}2$. No se midió $K_{\mathrm{tot},i}$ antes y después de reentrenar, así que queda como hipótesis.
-
-En el modelo de fase del sustrato RLC, al subir la dispersión de frecuencias naturales $\sigma_\omega$ la exactitud media de XOR subió, sin que aumentara la fracción de semillas con exactitud perfecta (sección~\ref{subsec:c8-rlc-omega}). Una hipótesis es que romper la simetría exacta entre osciladores desestabiliza el mínimo local más degenerado de la codificación antipodal. Esa hipótesis queda sin contrastar.
+Estos resultados valen para el modelo y para el circuito simulado, no para un dispositivo medido. Las mediciones del montaje, que ya tiene su corrida nominal en circuito (sección~\ref{sec:c8-hw-montaje}), se incorporan al cierre: \textbf{[pendiente: mediciones del montaje de XOR]}.
 
 \subsection{Limitaciones}
 \label{sec:c9-limitaciones}

@@ -5,12 +5,11 @@ Este trabajo estudia si una red de osciladores de fase acoplados, entrenada con 
     \item Iris: $0{,}848$ en 30 semillas (azar $0{,}33$). La red elegida por validación en la búsqueda de topología quedó por debajo de la plana ($0{,}749$ frente a $0{,}862$, 20 semillas). Un candidato de 12 aristas no se distinguió de la plana ($0{,}872$ frente a $0{,}862$; diferencia de $0{,}011$, IC de $95\,\%$ de $-0{,}051$ a $0{,}072$), y se lo identificó con los datos de prueba. La normalización de Iris usó las muestras de prueba; con normalización solo de entrenamiento, la media baja $0{,}011$, sin distinguirse de cero.
     \item MNIST con cinco clases: $0{,}906$ en 30 semillas (azar $0{,}20$).
     \item MNIST con diez clases: $0{,}759$ con la red plana, en 10 semillas (azar $0{,}10$), y $0{,}671$ con la arquitectura espacial de $13\times13$.
-    \item Teorema: si los equilibrios de patrones complementarios difieren en $\pi$, ninguna red sin sesgo cuya lectura no asigne la clase 1 a dos fases que difieren en $\pi$ resuelve XOR. Se construyó una solución explícita de XOR con sesgo.
 \end{itemize}
 
 Como sustrato físico se eligió un circuito RLC activo tipo van der Pol, reducido a la ecuación de Kuramoto. En ngspice, el circuito clasificó los patrones de XOR, AND y OR con las mismas clases que el modelo de fase. En Iris, su exactitud media fue de $0{,}828$, frente a $0{,}848$ del modelo de fase (diferencia de $0{,}020$, con intervalo de $95\,\%$ que contiene al cero; acuerdo de clase de $0{,}925$ sobre 30 semillas). En MNIST con cinco clases, sobre 30 muestras de prueba, el circuito acertó 29 y el modelo de fase 28. Con tolerancias de $\pm1\,\%$ en resistores y $\pm5\,\%$ en capacitores, solo 5 de 60 sorteos de XOR decodifican con lectura a 3 s. En la red del montaje, la fase de salida del circuito difiere $0{,}6$ rad de la del modelo; la causa no se aisló.
 
-Se construyó un montaje físico de XOR en el Instituto de Física del Litoral; su caracterización experimental está \textbf{[pendiente: mediciones del montaje de XOR]}.
+Se construyó un montaje físico de XOR en el Instituto de Física del Litoral, con mediciones pendientes de incorporar: \textbf{[pendiente: mediciones del montaje de XOR]}.
 
 \medskip
 \textbf{Palabras clave:} osciladores acoplados, modelo de Kuramoto, \emph{Equilibrium Propagation}, clasificación, cómputo con sustratos físicos.
