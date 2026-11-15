@@ -133,147 +133,6 @@ En un sustrato pasivo, como una red de resistencias o de resortes, las constante
 
 La normalización mínimo--máximo de Iris usa las $150$ muestras, incluidas las de prueba (sección~\ref{subsec:c4-entradas}). Con la red de referencia y $30$ semillas, la normalización calculada solo con las muestras de entrenamiento de cada partición dio una exactitud media de prueba de $0{,}838$ (desvío $0{,}081$), frente a $0{,}848$ ($0{,}092$) con la normalización sobre las $150$ muestras. La diferencia, de $-0{,}011$, tiene un intervalo de confianza t pareado de $95\,\%$ de $-0{,}030$ a $0{,}009$, que contiene al cero. La búsqueda de arquitectura no se rehizo con la normalización de entrenamiento.
 
-\section{Ablaciones y correspondencia con las preguntas}
-
-Cada experimento responde a una pregunta metodológica. La tabla~\ref{tab:c4-correspondencia} las agrupa con el factor que se varía en cada una. Los resultados de cada fila están en el capítulo~\ref{cap:experimentos}.
-
-\begin{table}[t]
-\centering
-\caption{Pregunta metodológica de cada experimento y factor que se varía en él. La última fila se complementa con la elección del sustrato (sección~\ref{cap:fisica}).}
-\label{tab:c4-correspondencia}
-\small
-\begin{tabular}{p{5.0cm}p{9.0cm}}
-\toprule
-Pregunta & Factor que se varía \\
-\midrule
-¿Resuelve EP los problemas de complejidad creciente? & XOR, Iris, MNIST-5 y MNIST-10 \\
-¿Son necesarias la oculta y el sesgo en XOR? & Red sin oculta (prueba por discriminante lineal); red sin sesgo (construcción explícita y muestreo de pesos; ninguno de los dos aísla el efecto del sesgo) \\
-¿Cómo escala la dificultad con el número de clases? & MNIST-5 frente a MNIST-10, entrenados por separado \\
-¿Cómo se compara EP con la retropropagación? & Perceptrón $2/1/1$ por retropropagación y red de osciladores $2/1/1$ por EP en XOR, de iguales dimensiones, con conexión directa y $7$ parámetros \\
-¿Tolera la red imperfecciones físicas? & Desajuste de frecuencia natural, error de fase en la codificación, amortiguación y ruido de fase, sobre la solución explícita de XOR \\
-¿Qué funciones lógicas puede representar? & Las $16$ funciones booleanas de dos entradas con ruido de codificación \\
-¿Sirve un sustrato pasivo? & Acoplamiento y sesgo no negativos en XOR e Iris \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-Las ablaciones de la oculta y del acoplamiento no negativo quitan o modifican un componente y dejan lo demás igual. La comparación con retropropagación cambia varios factores a la vez (método, codificación y costo) y solo sostiene conclusiones sobre la tarea completa.
-
-\section{Comparación de integradores}
-
-La comparación integra un modelo de Kuramoto en red completa de $N$ osciladores, con frecuencias normales, fases iniciales uniformes en $(-\pi,\pi]$, campo dividido por $N$ ($K_{ij}=1/N$), $t\in[0,10]$ y $50$ instantes de salida. Los tiempos de reloj están en la tabla~\ref{tab:c5-tiempos} y la figura~\ref{fig:c5-tiempos}; se midieron en el entorno de ejecución del apéndice~\ref{ap:parametros}, con una corrida por celda. No incluyen el integrador de entrenamiento, que es un Runge--Kutta de cuarto orden propio (sección~\ref{sec:c5-integradores}). Hasta $N=100$, CasADi, RK45 y LSODA tardaron del mismo orden, y Radau, un orden de magnitud más; a partir de $N=500$, CasADi tardó casi dos órdenes de magnitud más que diffrax.
-
-\begin{table}[ht]
-  \centering
-  \caption{Tiempo de reloj (s) de cada integrador para el modelo de la tabla, $t\in[0,10]$, $50$ instantes de salida, $\mathrm{rtol}=10^{-8}$, $\mathrm{atol}=10^{-10}$. El tiempo de diffrax incluye la compilación JIT. El guion indica que no se corrió. $^{\dagger}$Campo escrito en NumPy puro, fuera de la biblioteca.}
-  \label{tab:c5-tiempos}
-  \begin{tabular}{@{}rrrrrr@{}}
-    \toprule
-    $N$ & CasADi & RK45 & Radau & LSODA & diffrax \\
-    \midrule
-    10   & 0,055 & 0,097 & 0,210 & 0,027 & 10,97 \\
-    50   & 0,523 & 0,633 & 5,186 & 0,619 & 2,96 \\
-    100  & 3,160 & 2,175 & 41,998 & 4,562 & 3,40 \\
-    500  & 405,09 & 68,89 & --- & --- & 4,70 \\
-    2000 & --- & 58,29$^{\dagger}$ & --- & --- & 8,75 \\
-    \bottomrule
-  \end{tabular}
-\end{table}
-
-\begin{figure}[t]
-  \centering
-  \includegraphics[width=0.8\textwidth]{figuras/fig_05_tiempo_vs_N.png}
-  \caption{Tiempo de reloj de cada integrador en función del número de osciladores $N$ (escalas logarítmicas) para el modelo de la tabla, con $t\in[0,10]$, $50$ instantes de salida, $\mathrm{rtol}=10^{-8}$, $\mathrm{atol}=10^{-10}$. Radau y LSODA no se corrieron para $N=500$. El punto de $N=2000$ con campo en NumPy puro no usa el integrador de la biblioteca. El tiempo de diffrax incluye la compilación JIT. Una corrida por punto.}
-  \label{fig:c5-tiempos}
-\end{figure}
-
-El error máximo absoluto de la tabla~\ref{tab:c5-errores} es el mayor desvío de fase, en radianes, sobre todos los osciladores y todos los instantes de salida, frente a una referencia de Radau con $\mathrm{rtol}=\mathrm{atol}=10^{-12}$, calculada solo hasta $N=100$ por su costo. Con $N\le100$, CasADi, RK45 y LSODA dieron errores del mismo orden, y Radau fue el más preciso, aunque comparte familia con la referencia.
-
-\begin{table}[ht]
-  \centering
-  \caption{Error máximo absoluto (rad) frente a una referencia de Radau con $\mathrm{rtol}=\mathrm{atol}=10^{-12}$. La referencia no se calculó para $N\ge500$.}
-  \label{tab:c5-errores}
-  \begin{tabular}{@{}rrrrrr@{}}
-    \toprule
-    $N$ & CasADi & RK45 & Radau & LSODA & diffrax \\
-    \midrule
-    10  & $1{,}35\times10^{-6}$ & $5{,}39\times10^{-7}$ & $8{,}9\times10^{-9}$ & $1{,}8\times10^{-7}$ & $2{,}71\times10^{-5}$ \\
-    50  & $3{,}23\times10^{-7}$ & $1{,}47\times10^{-6}$ & $1{,}6\times10^{-8}$ & $8{,}1\times10^{-8}$ & $4{,}91\times10^{-5}$ \\
-    100 & $3{,}13\times10^{-6}$ & $1{,}18\times10^{-6}$ & $3{,}0\times10^{-8}$ & $1{,}0\times10^{-7}$ & $4{,}04\times10^{-5}$ \\
-    \bottomrule
-  \end{tabular}
-\end{table}
-No se repitió con $K_{ij}=1$, así que la figura~\ref{fig:c5-tiempos} no se extrapola a acoplamientos de orden uno sin normalizar.
-
-\section{Paso de integración}
-
-El análisis del paso usa tres herramientas: el radio espectral exacto de la jacobiana $\partial f/\partial x$ en un estado dado, obtenido con la diferenciación de CasADi; la sucesión de pasos aceptados por el integrador adaptativo de SciPy; y una búsqueda por bisección del mayor paso fijo $\Delta t$ para el que un Runge--Kutta de orden cuatro mantiene el error global por debajo de una tolerancia $\mathrm{tol}$ frente a la referencia de Radau. Ese paso fijo es el que usa el entrenamiento de XOR (sección~\ref{sec:c5-integradores}); en Iris y MNIST el paso es adaptativo (apéndice~\ref{ap:parametros}), y este análisis muestra de qué dependen ambos. Salvo indicación, la red es completa con el campo dividido por $N$ ($K_{ij}=K/N$).
-
-Con $N=30$, $\boldsymbol{\omega}=\mathbf{0}$ y $K=3$ en una red completa con el campo dividido por $N$, el paso aceptado creció de manera sostenida a medida que la red se aproximó a la sincronización, desde alrededor de $0{,}05$ al comienzo hasta cerca de $1{,}4$ hacia $t=10$ (figura~\ref{fig:c5-paso}), para seis coherencias iniciales entre $0{,}21$ y $0{,}94$, y luego bajó al terminar el intervalo de integración en $t=15$. Cerca del atractor el campo es casi plano, lo que es coherente con pasos grandes. El promedio del paso sobre toda la trayectoria no fue monótono en la coherencia inicial (entre $0{,}13$ y $0{,}22$). El radio espectral en $t=0$ no disminuyó con la coherencia inicial: pasó de $1{,}68$ a $2{,}83$. Mide la rigidez local del punto de partida y no la cercanía al punto fijo al que converge la red (tabla~\ref{tab:c5-r0}).
-
-\begin{figure}[t]
-  \centering
-  \includegraphics[width=0.8\textwidth]{figuras/fig_05_paso_vs_tiempo.png}
-  \caption{Paso de integración aceptado por el controlador adaptativo de RK45 (eje vertical, en unidades de tiempo) en función del tiempo, para una red completa de $N=30$ osciladores con $\boldsymbol{\omega}=\mathbf{0}$ y $K=3$, y seis valores de la coherencia inicial $r(0)$ indicados en la leyenda. Intervalo $t\in[0,15]$. El paso crece a medida que la red se sincroniza.}
-  \label{fig:c5-paso}
-\end{figure}
-
-\begin{table}[ht]
-  \centering
-  \caption{Paso adaptativo medio sobre la trayectoria (unidades de tiempo) y radio espectral de la jacobiana en $t=0$ según la coherencia inicial $r(0)$, para $N=30$, $K=3$ y $\boldsymbol{\omega}=\mathbf{0}$. La coherencia lograda se aparta de la buscada por fluctuaciones de tamaño finito.}
-  \label{tab:c5-r0}
-  \begin{tabular}{@{}rrrr@{}}
-    \toprule
-    $r(0)$ buscada & $r(0)$ lograda & Paso medio & Radio espectral \\
-    \midrule
-    0,00 & 0,214 & 0,221 & 1,68 \\
-    0,20 & 0,315 & 0,129 & 1,65 \\
-    0,40 & 0,412 & 0,142 & 1,81 \\
-    0,60 & 0,703 & 0,195 & 2,09 \\
-    0,80 & 0,875 & 0,188 & 2,62 \\
-    0,95 & 0,943 & 0,169 & 2,83 \\
-    \bottomrule
-  \end{tabular}
-\end{table}
-
-El paso fijo óptimo con $\mathrm{tol}=10^{-4}$, en una grilla de $4\times4$ valores de coherencia inicial y de $K$ con $N=10$, disminuyó al crecer $K$: de $0{,}16$--$0{,}22$ para $K=2$ a $0{,}026$--$0{,}045$ para $K=10$ (tabla~\ref{tab:c5-mapa}). Para $K=0{,}5$ quedó en el extremo superior del intervalo de búsqueda ($0{,}3$) y no informa. 
-\begin{table}[ht]
-  \centering
-  \caption{Paso fijo óptimo $\Delta t$ (unidades de tiempo; $\mathrm{tol}=10^{-4}$) según la coherencia inicial $r(0)$ (filas) y $K$ (columnas), red completa con $N=10$ y $\boldsymbol{\omega}=\mathbf{0}$, una realización por celda. La columna $K=0{,}5$ satura el extremo superior del intervalo de búsqueda.}
-  \label{tab:c5-mapa}
-  \begin{tabular}{@{}rrrrr@{}}
-    \toprule
-    $r(0)$ & $K=0{,}5$ & $K=2$ & $K=5$ & $K=10$ \\
-    \midrule
-    0,0 & 0,300 & 0,190 & 0,073 & 0,038 \\
-    0,3 & 0,300 & 0,192 & 0,056 & 0,026 \\
-    0,6 & 0,300 & 0,158 & 0,093 & 0,041 \\
-    0,9 & 0,300 & 0,223 & 0,093 & 0,045 \\
-    \bottomrule
-  \end{tabular}
-\end{table}
-
-La dispersión de las frecuencias no cambió el radio espectral en $t=0$ ($1{,}96$ en todos los casos), porque $\omega_i$ es un sumando constante que desaparece al derivar. Sin embargo, el paso óptimo medio sobre tres semillas bajó de $0{,}132$ con dispersión nula a $0{,}063$ con desvío de $4$ unidades de tiempo inverso (tabla~\ref{tab:c5-dispersion}). Con tres semillas y una red, esto sugiere que la heterogeneidad de frecuencias afecta la rigidez acumulada a lo largo de la trayectoria y no la linealización inicial.
-
-\begin{table}[ht]
-  \centering
-  \caption{Paso fijo óptimo $\Delta t$ de Runge--Kutta de orden cuatro (unidades de tiempo; $\mathrm{tol}=10^{-4}$, intervalo de búsqueda $[10^{-3},0{,}3]$) y radio espectral de la jacobiana en $t=0$ según la dispersión (desvío) de las frecuencias $\omega_i$ (normales de media cero); red completa con $N=10$ y $K=3$, coherencia inicial $r(0)=0{,}3$. Media y desvío muestral ($n-1$) sobre tres semillas.}
-  \label{tab:c5-dispersion}
-  \begin{tabular}{@{}rrr@{}}
-    \toprule
-    Dispersión de $\omega$ & $\Delta t$ óptimo & Radio espectral \\
-    \midrule
-    0,0 & $0{,}132\pm0{,}010$ & 1,96 \\
-    0,5 & $0{,}136\pm0{,}019$ & 1,96 \\
-    1,0 & $0{,}093\pm0{,}043$ & 1,96 \\
-    2,0 & $0{,}092\pm0{,}006$ & 1,96 \\
-    4,0 & $0{,}063\pm0{,}009$ & 1,96 \\
-    \bottomrule
-  \end{tabular}
-\end{table}
-
-Con el tamaño de la red, y una sola realización por punto, el paso óptimo ($0{,}142$, $0{,}133$, $0{,}073$ y $0{,}118$ para $N=5$, $10$, $20$ y $40$) no mostró una ley clara, y no se afirma ninguna. En el entrenamiento de XOR se usó el paso fijo de $0{,}15$ (apéndice~\ref{ap:parametros}), mayor que los óptimos de la tabla~\ref{tab:c5-mapa} para $K\ge5$ y algo menor que los de $K=2$ ($0{,}16$ a $0{,}22$), hallados con otra red y otra tolerancia. No se verificó la convergencia en $\Delta t$ de las corridas de XOR.
-
 \section{Tablas complementarias y estudios de sensibilidad}
 \label{sec:ap-sensibilidad}
 
@@ -351,41 +210,6 @@ $0{,}5$ & $0{,}752$ ($0{,}05$) & $0{,}744$ \\
 \end{tabular}
 \end{table}
 
-\subsection{Identidad de EP con frecuencias naturales fijas}
-
-% ============================================================
-\subsubsection*{Verificación numérica}
-
-
-La identidad de la sección~\ref{sec:ap-omega} del apéndice~\ref{ap:deducciones} afirma que, con frecuencias naturales $\omega$ fijas, el cociente simétrico de EP estima el gradiente de la pérdida $\mathcal{L}$ respecto de los pesos y también respecto de las frecuencias. Se verificó numéricamente en una grilla de $252$ casos. La energía es $E=-\sum_{(i,j)}K_{ij}\cos(\theta_i-\theta_j)-\sum_i b_i\cos\theta_i$, con entradas fijas y nodos libres, y la función de Lyapunov es $E-\boldsymbol{\omega}\cdot\btheta$. Las redes son de XOR (dos entradas, una salida, cuatro patrones) y de Iris (cuatro entradas, tres salidas, tres muestras por red), con una o dos capas ocultas de uno, dos o tres osciladores, dos sorteos de pesos por arquitectura ($K_{ij}$ normal de desvío $1$ y $b_i$ normal de desvío $0{,}5$) y tres dispersiones de frecuencias naturales, $\omega_i=\sigma_\omega g_i$ con $g_i$ normal estándar y $\sigma_\omega\in\{0{,}05;0{,}2;0{,}5\}$. Son $144$ casos de XOR y $108$ de Iris. Cada caso es una combinación de arquitectura, sorteo de pesos, dispersión y patrón (XOR) o muestra (Iris).
-
-En cada caso el equilibrio libre se obtuvo por flujo de gradiente ($4000$ pasos de $0{,}05$) refinado con Newton hasta un residuo menor que $10^{-13}$. Se lo consideró estable si el menor autovalor de la hessiana, $\nu_{1}$, superaba $10^{-9}$. Sobre los equilibrios estables se calcularon los estimadores simétricos de pesos, $\frac{1}{2\beta}[\partial_K E(\theta_{\beta})-\partial_K E(\theta_{-\beta})]$, y de frecuencias, $\frac{1}{2\beta}[\theta_{-\beta}-\theta_{\beta}]$, con $\beta\in\{10^{-3};10^{-4}\}$. La referencia es la diferencia finita central de la pérdida en el equilibrio libre, con paso $h\in\{10^{-4};10^{-5};10^{-6}\}$. El error es relativo, en norma euclídea.
-
-De los $252$ casos, $197$ tuvieron equilibrio estable, con $\nu_{1}$ entre $0{,}015$ y $1{,}12$. Los otros $55$ no: en $22$ el flujo no convergió y en $33$ convergió a una silla, con algún autovalor negativo. Los $8$ casos en que algún $|\omega_i|$ supera la cota de existencia $\sum_j|K_{ij}|+|b_i|$, que es necesaria para que exista equilibrio, están entre esos $55$. La tabla~\ref{tab:c7-identidad-omega} da el error en los $197$ casos estables. Reducir $\beta$ en un factor $10$ redujo el error mediano unas cien veces, como corresponde a un error $O(\beta^{2})$. El estimador de frecuencias con el signo contrario dio un error relativo mediano de $2{,}0$ en todas las combinaciones, de modo que el signo del cociente es el de la identidad. Los máximos superan a las medianas en varios órdenes de magnitud. El estimador de EP se contrastó así con la diferencia finita de la pérdida en redes pequeñas, no en las redes entrenadas.
-
-\begin{table}[t]
-\centering
-\caption{Error relativo del estimador de EP frente a la diferencia finita de la pérdida, en los $197$ casos con equilibrio estable de la grilla de $252$.}
-\label{tab:c7-identidad-omega}
-\begin{tabular}{cccc}
-\toprule
-$\beta$ & $h$ & Pesos, mediana (máximo) & Frecuencias, mediana (máximo) \\
-\midrule
-$10^{-3}$ & $10^{-4}$ & $4{,}5\times10^{-6}$ ($1{,}8\times10^{-2}$) & $3{,}0\times10^{-6}$ ($1{,}8\times10^{-2}$) \\
-$10^{-3}$ & $10^{-5}$ & $4{,}4\times10^{-6}$ ($1{,}9\times10^{-2}$) & $3{,}0\times10^{-6}$ ($1{,}9\times10^{-2}$) \\
-$10^{-3}$ & $10^{-6}$ & $4{,}4\times10^{-6}$ ($1{,}9\times10^{-2}$) & $3{,}0\times10^{-6}$ ($1{,}9\times10^{-2}$) \\
-$10^{-4}$ & $10^{-4}$ & $4{,}2\times10^{-8}$ ($1{,}5\times10^{-5}$) & $3{,}6\times10^{-8}$ ($1{,}2\times10^{-5}$) \\
-$10^{-4}$ & $10^{-5}$ & $4{,}5\times10^{-8}$ ($1{,}7\times10^{-4}$) & $3{,}0\times10^{-8}$ ($1{,}7\times10^{-4}$) \\
-$10^{-4}$ & $10^{-6}$ & $5{,}0\times10^{-8}$ ($1{,}7\times10^{-4}$) & $3{,}0\times10^{-8}$ ($1{,}7\times10^{-4}$) \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-Se examinaron además tres situaciones fuera del caso estable, con $\beta=10^{-4}$. En las $33$ sillas convergidas de la grilla el error relativo en los pesos tuvo mediana $3{,}2\times10^{-8}$ y máximo $8{,}3\times10^{-6}$; en $130$ sillas distintas halladas por Newton desde condiciones iniciales aleatorias en una red de XOR con dos ocultos y $\sigma_\omega=0{,}5$, el máximo fue de $4{,}4\times10^{-8}$. Los resultados son compatibles con que la identidad requiera una hessiana no singular y no que el equilibrio sea un mínimo.
-
-En cambio, cerca del punto en que el equilibrio estable deja de existir el error crece. En una red de XOR con dos ocultos, el equilibrio estable deja de existir al escalar una dirección fija de $\omega$ hasta $s^{\ast}=0{,}298$; el error relativo en los pesos fue de $1{,}7\times10^{-8}$, $6{,}2\times10^{-7}$, $6{,}2\times10^{-5}$ y $6{,}2\times10^{-3}$ a una distancia relativa de $10^{-1}$, $10^{-2}$, $10^{-3}$ y $10^{-4}$ de $s^{\ast}$, con $\nu_{1}$ de $0{,}109$, $0{,}045$, $0{,}015$ y $0{,}0048$. Esas verificaciones valen para los casos de la grilla, que son redes pequeñas de una y dos capas, y no prueban la identidad. No se midieron en las corridas de referencia la menor frecuencia de relajación $\nu_1$ ni la condición de cuasiestacionariedad (QE) de la sección~\ref{sec:b-condiciones} del apéndice~\ref{ap:deducciones}.
-
-
 \subsection{Amortiguación}
 
 % ============================================================
@@ -439,7 +263,7 @@ constante 1       & $1111$ & $1{,}000$ & $30/30$ \\
 \end{tabular}
 \end{table}
 
-\subsection{Sustrato RLC: funciones booleanas, dispersión de frecuencias y paisaje energético}
+\subsection{Sustrato RLC: funciones booleanas y dispersión de frecuencias}
 
 \begin{table}[t]
 \centering
@@ -504,15 +328,4 @@ $1{,}0$ & $0{,}717$ & $0{,}109$ & $0{,}033$ \\
 \bottomrule
 \end{tabular}
 \end{table}
-
-\subsubsection{Paisaje energético}
-
-Las subsecciones anteriores describen cada semilla por el mínimo local al que llega. La figura~\ref{fig:c8-rlc-landscape} muestra el paisaje de energía del que salen esos mínimos: para una red ya entrenada que resuelve XOR con exactitud perfecta, se graficó $E(\theta_h,\theta_o)$ barriendo las dos fases libres en $[-\pi,\pi]^2$ sobre una grilla de $220\times220$ puntos, por separado para cada uno de los cuatro patrones de entrada; la estrella marca el equilibrio de fase libre que la red alcanza para ese patrón. Con una sola oculta, el espacio de fases libres tiene solo dos dimensiones; esto podría impedir una cuenca compartida para los cuatro patrones y explicar que muchas semillas terminen en soluciones parciales; no se contrastó. La red de la figura es la semilla $10$, que resuelve los cuatro patrones. En cada panel la estrella está en una zona de energía baja y su ubicación decodifica bien el patrón; en los tres primeros paneles queda en el borde de la grilla, que es el mismo punto del toro por periodicidad. No se contó el número de mínimos locales de cada panel.
-
-\begin{figure}[t]
-\centering
-\includegraphics[width=\textwidth]{figuras/fig_08_rlc_paisaje_energetico.png}
-\caption{Energía $E(\theta_h,\theta_o)$ de la red XOR entrenada ($N_{H}=1$, semilla $10$) en el sustrato RLC, sobre una grilla de $220\times220$ puntos, con $\theta_h$ en el eje horizontal y $\theta_o$ en el vertical, ambos en radianes. Cada panel corresponde a un patrón de entrada, $(0,0)$, $(0,1)$, $(1,0)$ y $(1,1)$, con su salida esperada, $0$, $1$, $1$ y $0$. La estrella marca el equilibrio de fase libre que alcanza la red. La barra de color da la energía $E$, en unidades del modelo.}
-\label{fig:c8-rlc-landscape}
-\end{figure}
 
