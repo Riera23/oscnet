@@ -48,6 +48,10 @@ bench = ["jax>=0.4,<0.6", "jaxlib>=0.4,<0.6", "diffrax>=0.6,<0.7", "matplotlib>=
 # Datasets/preprocessing used by notebooks/xor_iris_mnist_ep.ipynb
 # (train_test_split, PCA, fetch_openml, load_iris, classification_report).
 notebook = ["scikit-learn>=1.3,<2.0", "jupyter>=1.0", "matplotlib>=3.7,<4.0"]
+# Entrenamiento por lotes con PyTorch (benchmarks/ep_torch.py, experimentos/moead_capas.py).
+torch = ["torch>=2.0"]
+# Compilacion de los documentos LaTeX (docs/compilacion.py; ademas requiere pdflatex y bibtex).
+docs = ["pylatex>=1.4"]
 dev = ["pytest>=7.4,<9.0", "pytest-cov"]
 
 [tool.setuptools.packages.find]

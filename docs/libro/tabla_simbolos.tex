@@ -29,7 +29,7 @@ $\alpha$ & Desfase de Sakaguchi--Kuramoto uniforme ($\alpha=0$ en las redes entr
 $\alpha_{ij}$ & Desfase por arista; coincide con el de Sakaguchi--Kuramoto solo si es uniforme ($\alpha_{ij}=\varphi_{ij}$ en el sustrato RLC). \\
 $w_{ij}$ & Peso de interacción simétrico de la reducción de fase, $w_{ij}=w_{ji}\in\R$. \\
 $b_{i}$, $\theta_{\mathrm{r}}$ & Sesgo del nodo $i$ (arista con el oscilador de referencia) y fase de referencia fija, $\theta_{\mathrm{r}}\equiv 0$. \\
-$\vartheta_{\mathrm{r}}$ & Fase de referencia de un nodo libre anclado, $\vartheta_{\mathrm{r}}\in\{0,\pi\}$ (sección~\ref{sec:c9-limitaciones}); no es $\vartheta(x_{i})$. \\
+$\theta_{\mathrm{r}}$ & Fase del oscilador de referencia, fija en $\theta_{\mathrm{r}}\equiv0$; el sesgo $b_{i}$ es el peso de su acoplamiento con el oscilador $i$ (sección~\ref{sec:red-io}). \\
 $\vartheta(x_{i})$ & Fase ideal con que se codifica la entrada $x_{i}$. \\
 $\theta$ & Fase codificada de una entrada, $\theta=\pi\tilde{x}$. \\
 $\tilde{x}$ & Entrada normalizada en $[0,1]$. \\
@@ -51,11 +51,12 @@ $\tilde\theta_{i}$ & Fase lenta del oscilador $i$ en el marco rotante, $\tilde\t
 $Z(\theta)$, $\Gamma_{2}$, $\Gamma(\Delta\theta)$ & Función de respuesta de fase, función de acoplamiento de dos fases antes de promediar y función de acoplamiento promediada. \\
 $\hat a_{m}$, $\hat b_{m}$ & Coeficientes de Fourier de $\Gamma$ (no confundir con los sesgos $b_{i}$). \\
 $\Pi$, $\mathsf{p}$, $\mathbf{B}$ & Función de interacción de la red de osciladores (definida en la sección~\ref{sec:modelos-osciladores}), y su descomposición $\Pi(u_{i},u_{j})=\mathsf{p}(u_{i})+\mathbf{B}\,u_{j}$ en parte no lineal y matriz constante del primer armónico. \\
-$r$, $\Psi$ & Módulo y fase media del parámetro de orden, $r\,\mathrm{e}^{\mathrm{i}\Psi}$. En las demostraciones de los apéndices, $r$ es el radio de una bola (secciones~\ref{sec:ap-ep-toro} y~\ref{sec:b-condiciones}). \\
+$r$ & Radio de una bola en las demostraciones del apéndice~\ref{ap:deducciones} (secciones~\ref{sec:ap-ep-toro} y~\ref{sec:b-condiciones}). \\
 $r_{\lambda}$ & Radio de la región de parámetros en la proposición de (QE) (sección~\ref{sec:b-condiciones}). \\
+$\xi$ & Coseno de la fase de salida, $\xi=\cos\theta_{4}$, en el cálculo de los márgenes de la solución explícita (apéndice~\ref{ap:deducciones}). \\
 $\nu$ & Cota de convexidad fuerte en la demostración sobre el toro (sección~\ref{sec:ap-ep-toro}); no es un autovalor $\nu_{k}$. \\
 $\bs$, $s(t)$ & Estado genérico de un sistema y trayectoria de sincronización. \\
-$g(\omega)$, $K_{c}$, $\mu_{c}$, $\gamma_{\mathrm{L}}$ & Densidad de frecuencias naturales, acoplamiento crítico de campo medio de Kuramoto ($K_{c}=2/(\pi g(0))$), umbral de enganche de dos osciladores $\mu_{c}$ (en $\mathrm{s}^{-1}$), y semiancho $\gamma_{\mathrm{L}}$ de la densidad lorentziana. \\
+$\mu_{c}$ & Umbral de enganche de dos osciladores, en $\mathrm{s}^{-1}$ (sección~\ref{cap:fisica}). \\
 \multicolumn{2}{@{}l}{\emph{Osciladores de Stuart--Landau}} \\
 $\psi_{i}$ & Estado complejo del oscilador de Stuart--Landau $i$. \\
 $a$, $\rho_{i}$ & Parámetro de crecimiento de Stuart--Landau (el radio del ciclo es $\sqrt{a}$) y módulo de $\psi_{i}$, $\psi_{i}=\rho_{i}\mathrm{e}^{\mathrm{i}\theta_{i}}$. \\
@@ -64,7 +65,6 @@ $\upsilon$ & Variable normalizada del oscilador de van der Pol (escalar). \\
 \multicolumn{2}{@{}l}{\emph{Energía, equilibrio y EP}} \\
 $E$, $E_{\mathrm{XY}}$ & Energía de la red y energía del modelo XY. \\
 $E_{\mathrm{sb}}$ & Energía de la red sin sesgos (apéndice~\ref{ap:deducciones}). \\
-$J_{ij}$, $\sigma_{H}$ & Pesos de la energía de Hopfield y del modelo XY, y activación de Hopfield. \\
 $F_{\omega}$ & Energía con frecuencias naturales, $F_{\omega}=E-\sum_{i}\omega_{i}\theta_{i}$. \\
 $\Phi_{\beta}$, $F_{\beta}$ & Función auxiliar del apéndice~\ref{ap:deducciones}, $\Phi_{\beta}=F_{\omega}+\beta C$, y su valor con $\omega=0$, $F_{\beta}=\Phi_{\beta}|_{\omega=0}$. \\
 $\mathsf{k}$ & Cociente de EP, $\mathsf{k}(\beta,\lambda)=\partial_{\lambda}E_{\lambda}(\bs^{\beta}(\lambda))$. \\
@@ -76,7 +76,7 @@ $q$, $\Delta$, $D(t)$ & Cociente de la condición (QE), $q=2\varrho\,\mathcal{M}
 $\theta_{\mathrm{ini}}$ & Condición inicial de la relajación libre, fija o función continua de $\lambda$ (inicialización de referencia). \\
 $\tau_{0}$ & Corrimiento global de las fases, $\btheta+\tau_{0}\mathbf{1}$. \\
 $\mathrm{cod}$ & Codificación antipodal de un bit en una fase, $\mathrm{cod}(0)=0$ y $\mathrm{cod}(1)=\pi$. \\
-$\boldsymbol\vartheta^{\pm}$, $e^{\pm}$ & Trayectorias de referencia de $F_{\pm\beta}$ y error de seguimiento $e^{\pm}=\btheta_{F}^{\pm}-\boldsymbol\vartheta^{\pm}$ (sección~\ref{sec:b-condiciones}); no son $\vartheta_{\mathrm{r}}$ ni el número de época $e$. \\
+$\boldsymbol\vartheta^{\pm}$, $e^{\pm}$ & Trayectorias de referencia de $F_{\pm\beta}$ y error de seguimiento $e^{\pm}=\btheta_{F}^{\pm}-\boldsymbol\vartheta^{\pm}$ (sección~\ref{sec:b-condiciones}); no son $\theta_{\mathrm{r}}$ ni el número de época $e$. \\
 $a_{C}$, $b_{C}$ & Constantes de la cota $C\leq a_{C}E_{\lambda}+b_{C}$ de coercividad. \\
 $\mathcal{Q}(\lambda,\omega)$ & Criterio auxiliar del apéndice~\ref{ap:deducciones}, $\mathcal{Q}(\lambda,\omega)=C(\theta^{0}_{O}(\lambda,\omega);y)$. \\
 $\theta^{0}$ & Equilibrio libre de fases como función de los parámetros, $\theta^{0}(\lambda,\omega)$, con $\nabla_{\btheta}E_{\lambda}(\theta^{0})=\omega$. \\

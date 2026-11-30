@@ -1,0 +1,77 @@
+% ============================================================
+%  CAPÍTULO 2, SECCIÓN 2.2 — RED CON ENTRADAS, SALIDAS Y SESGO
+% ============================================================
+
+Para clasificar, los osciladores se dividen en tres grupos \cite{wang2024}. Los de entrada, $\mathcal{V}_{I}$, tienen la fase fijada por el dato $x$ y no se mueven durante la relajación. Los ocultos, $\mathcal{V}_{H}$, y los de salida, $\mathcal{V}_{O}$, evolucionan libremente, y el equilibrio de las salidas da la predicción. Los osciladores libres forman el conjunto $\mathcal{V}_{F}=\mathcal{V}_{H}\cup\mathcal{V}_{O}$, de $M_{F}=|\mathcal{V}_{F}|$ elementos. Con $\omega_{i}=0$ y $\alpha=0$, la energía de la red, en la que solo las fases libres $\btheta_{F}$ son variables, es
+\begin{equation}
+    E(\btheta_{F};\btheta_{I},\blambda) =
+    -\sum_{\{i,j\}\in\mathcal{E}}K_{ij}\cos(\theta_{i}-\theta_{j})
+    -\sum_{i\in \mathcal{V}_{F}}b_{i}\cos\theta_{i},
+    \label{eq:energia-red}
+\end{equation}
+donde $\btheta_{I}$ son las fases de entrada y $\mathcal{E}$ es el conjunto de aristas del grafo de acoplamiento, con $K_{ij}=K_{ji}$. El conjunto $\mathcal{E}$ contiene las aristas entre nodos libres y las que unen nodos libres con entradas; las aristas entre entradas dan una energía constante y se excluyen. El término $-b_{i}\cos\theta_{i}$ es el sesgo. Equivale a acoplar el oscilador $i$ con un oscilador de referencia fijo en $\theta_{\mathrm{r}}=0$, mediante el término $-b_{i}\cos(\theta_{i}-\theta_{\mathrm{r}})$; por eso $b_{i}$ es el peso de la arista que une $i$ con la referencia y se entrena con la misma regla que los $K_{ij}$ (sección~\ref{cap:ep}). Los parámetros entrenables son
+\begin{equation}
+    \blambda = \bigl((K_{ij})_{\{i,j\}\in\mathcal{E}},\,(b_{i})_{i\in \mathcal{V}_{F}}\bigr)
+    \in\R^{P},
+    \qquad P=|\mathcal{E}|+M_{F}.
+    \label{eq:parametros}
+\end{equation}
+
+La relajación libre es el flujo de gradiente $\dot\btheta_{F}=-\partial E/\partial\btheta_{F}$, y sus equilibrios son los puntos críticos de $E$. Un equilibrio es asintóticamente estable si las trayectorias que parten cerca de él permanecen cerca y convergen a él; cuando la jacobiana no tiene autovalores de parte real nula, la linealización decide la estabilidad \cite{khalil2002}. En un flujo de gradiente esa jacobiana es menos la hessiana de la energía. Se llama $H$ a la hessiana de \eqref{eq:energia-red} respecto de las fases libres en un equilibrio $\btheta_{F}^{*}$, una matriz simétrica de $M_{F}\times M_{F}$ con autovalores reales $\nu_{1}\le\dots\le\nu_{M_{F}}$.
+
+\begin{proposition}[Criterio espectral de estabilidad]
+\label{prop:estabilidad-espectral}
+Sea $E$ de clase $C^{2}$ sobre $\R^{n}$ o sobre un toro, $s^{*}$ un punto crítico de $E$ y $H$ su hessiana.
+\begin{enumerate}[label=(\alph*),noitemsep]
+  \item Si $H\succ 0$, $s^{*}$ es un mínimo local estricto de $E$ y un equilibrio exponencialmente estable de $\dot s=-\nabla E(s)$.
+  \item Si $H$ tiene algún autovalor negativo, $s^{*}$ es inestable.
+\end{enumerate}
+\end{proposition}
+
+La prueba está en la sección~\ref{sec:ap-gradiente}. En un equilibrio con $H\succ0$ la perturbación decae como $\mathrm{e}^{-\nu_{1}t}$, y el menor autovalor fija la tasa de convergencia local. En la red, $H$ tiene la forma de un laplaciano con conexión a tierra, $H=\mathbf{L}_{\mathrm{ef}}+\mathbf{D}_{\iota}$. La matriz $\mathbf{L}_{\mathrm{ef}}$ es el laplaciano del subgrafo de los nodos libres con pesos efectivos $K^{\mathrm{ef}}_{kl}=K_{kl}\cos(\theta_{k}^{*}-\theta_{l}^{*})$, y $\mathbf{D}_{\iota}=\mathrm{diag}(\iota_{k})$, con $\iota_{k}=\sum_{i\in\mathcal{V}_{I}}K_{ki}\cos(\theta_{k}^{*}-\theta_{i})+b_{k}\cos\theta_{k}^{*}$, reúne las conexiones con las entradas y con la referencia. De esa forma se sigue que $H\succ0$ si todos los $K^{\mathrm{ef}}_{kl}$ y todos los $\iota_{k}$ son no negativos y cada componente conexa del grafo de las aristas libres con $K^{\mathrm{ef}}_{kl}>0$ contiene algún nodo con $\iota_{k}>0$ (sección~\ref{sec:ap-energia}). Las conexiones a tierra son las que dan la definitud: sin entradas fijas ni sesgos, $\mathbf{D}_{\iota}=0$ y $H$ tiene el autovalor nulo con autovector $\mathbf{1}$. Que $H$ sea no singular es también la hiperbolicidad que pide la reducción de fase (sección~\ref{sec:modelos-osciladores}) para que el equilibrio represente un estado estacionario de la red completa.
+
+Todo lo anterior supone frecuencias naturales nulas en los nodos libres.
+
+\begin{remark}[Frecuencias naturales no nulas]
+\label{rem:omega-cero}
+Una frecuencia común a todos los osciladores se elimina con el marco rotante, pero con entradas fijas o sesgos, que fijan una referencia de fase, cualquier $\omega_{i}\neq0$ de un nodo libre hace que la relajación sea menos el gradiente de $F_{\omega}=E-\sum_{i}\omega_{i}\theta_{i}$, una función no periódica, en lugar del de $E$. Un equilibrio existe solo si $|\omega_{i}|\le K_{\mathrm{tot},i}$ en cada nodo libre, con la rigidez de acoplamiento $K_{\mathrm{tot},i}=\sum_{j}|K_{ij}|+|b_{i}|$, y cuando existe con hessiana no singular el estimador de EP sigue dando el gradiente de la pérdida, sin que $\boldsymbol\omega$ entre en él (sección~\ref{sec:ap-omega}). En el entrenamiento los osciladores libres tienen $\omega_{i}=0$, y el efecto de apartarse de esa condición se mide en las secciones~\ref{sec:resultados-xor} y~\ref{sec:resultados-software}.
+\end{remark}
+
+Sin sesgo, la energía depende solo de diferencias de fase, y esa simetría limita lo que la red puede clasificar.
+
+\begin{proposition}[Invariancia bajo corrimiento global]
+\label{teo:invarianza-pi}
+Sea $E_{\mathrm{sb}}(\btheta)=-\sum_{\{i,j\}\in\mathcal{E}}K_{ij}\cos(\theta_{i}-\theta_{j})$, con $K_{ij}=K_{ji}$, sobre un grafo cualquiera y sin sesgos, donde $\btheta$ reúne las fases libres y las de entrada. Para todo $\tau_{0}\in\R$ y todo $\btheta$, $E_{\mathrm{sb}}(\btheta+\tau_{0}\mathbf{1})=E_{\mathrm{sb}}(\btheta)$. Si $\btheta(t)$ es solución de $\dot\btheta=-\nabla E_{\mathrm{sb}}$, también lo es $\btheta(t)+\tau_{0}\mathbf{1}$, y en todo equilibrio la hessiana tiene el modo nulo $\mathbf{1}$.
+\end{proposition}
+
+La prueba está en la sección~\ref{sec:ap-inversion}. Con $\tau_{0}=\pi$ el corrimiento preserva la codificación de las entradas en $\{0,\pi\}$. Lleva cada patrón $x\in\{0,1\}^{2}$ a su complemento $\mathbf{1}\oplus x$, con $\oplus$ la suma módulo $2$, y cada equilibrio de $x$ a un equilibrio de $\mathbf{1}\oplus x$ con la misma energía. Que la relajación elija justamente ese equilibrio es la correspondencia de equilibrios
+\begin{equation}
+    \btheta^{*}(\mathbf{1}\oplus x)=\btheta^{*}(x)+\pi\mathbf{1}
+    \pmod{2\pi}\qquad\forall x\in\{0,1\}^{2},
+    \label{eq:ap-hpi}
+\end{equation}
+donde $\btheta^{*}(x)$ es el estado de las fases libres que se lee: el equilibrio al que converge la relajación libre o el estado en un instante fijo $t$.
+
+\begin{proposition}[Casos de la correspondencia de equilibrios]
+\label{prop:correspondencia}
+En una red sin sesgo con entradas en $\{0,\pi\}$, la correspondencia \eqref{eq:ap-hpi} se cumple en cada uno de estos casos:
+\begin{enumerate}[label=(\alph*),noitemsep]
+  \item para cada patrón la energía tiene un único mínimo local y la relajación converge a él;
+  \item el estado que se lee es el mínimo global de la energía y la regla de selección entre minimizadores conmuta con el corrimiento por $\pi$;
+  \item la condición inicial es equivariante, $\btheta(0;\mathbf{1}\oplus x)=\btheta(0;x)+\pi\mathbf{1}$, y entonces la correspondencia vale en todo instante $t$, sin que haga falta convergencia.
+\end{enumerate}
+\end{proposition}
+
+La prueba de cada caso está en la sección~\ref{sec:ap-inversion}. Bajo la correspondencia, ninguna lectura que evite asignar la clase $1$ a dos estados que difieren en $\pi$ resuelve XOR.
+
+\begin{theorem}[Imposibilidad de XOR con lectura complementaria bajo la correspondencia de equilibrios]
+\label{teo:imposibilidad}
+Sea $\btheta^{*}_{O}(x)$ la restricción a las salidas del estado $\btheta^{*}(x)$ que se lee, y supóngase que se cumple \eqref{eq:ap-hpi}. Si una decodificación $\mathrm{Dec}:(\Scircle)^{|\mathcal{V}_{O}|}\to\{0,1\}$ cumple
+\begin{equation}
+    \mathrm{Dec}(\boldsymbol\varphi)+\mathrm{Dec}(\boldsymbol\varphi+\pi\mathbf{1})\leq 1\qquad\text{para todo }\boldsymbol\varphi,
+    \label{eq:ap-dec}
+\end{equation}
+entonces $\mathrm{Dec}(\btheta^{*}_{O}(x))\neq x_{1}\oplus x_{2}$ para algún $x\in\{0,1\}^{2}$.
+\end{theorem}
+
+La prueba está en la sección~\ref{sec:ap-inversion}. La lectura de una salida por el signo de su coseno (ecuación~\eqref{eq:c4-lectura}) cumple \eqref{eq:ap-dec}; una lectura que no distinga $\theta$ de $\theta+\pi$, como la de una diferencia de fase entre dos salidas, queda fuera del teorema. La correspondencia no está demostrada para la relajación desde una condición inicial fija, la misma para todos los patrones, cuando la energía tiene varios mínimos no emparejados por $\pi$, que es el régimen de las simulaciones; el teorema vale dentro de ese alcance. Con sesgo la energía deja de ser invariante y la correspondencia no se sigue de la simetría. Por eso las redes de XOR de este trabajo llevan sesgo.

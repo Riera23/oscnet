@@ -3,7 +3,7 @@
 % ============================================================
 
 
-El trabajo preguntó si una red de osciladores de fase acoplados, entrenada con \emph{Equilibrium Propagation} (EP), puede resolver problemas de clasificación, y qué papel cumplen la topología, la parametrización y la fidelidad del sustrato físico. La respuesta es afirmativa con límites en simulación de fase, para Iris y para MNIST. Con la topología de referencia, XOR no se resolvió de forma consistente, y el montaje físico de XOR, construido con la red entrenada de la semilla $3$, clasificó bien \textbf{[dato: patrones bien clasificados, de 4]} de los cuatro patrones.
+El trabajo preguntó si una red de osciladores de fase acoplados, entrenada con \emph{Equilibrium Propagation} (EP), puede resolver problemas de clasificación, con qué topología y parametrización, y cuánto de lo aprendido se conserva al trasladar la red a un circuito. La respuesta es afirmativa, con límites, en simulación de fase para Iris y para MNIST. Con la topología de referencia, XOR no se resolvió de forma consistente. Se construyó además un montaje de XOR con la red entrenada de la semilla $3$, para comparar su desempeño con la simulación de circuito (sección~\ref{sec:resultados-hardware}).
 
 \section{Conclusiones}
 
@@ -11,13 +11,11 @@ La teoría muestra que el estimador de dos fases de EP da el gradiente del costo
 
 En simulación de fase, EP entrenó Iris ($0{,}848$; 30 semillas), MNIST con cinco clases ($0{,}906$; 30) y MNIST con diez clases ($0{,}759$; 10). En XOR, con la topología de referencia, la media fue $0{,}773$ en 20 semillas, indistinguible de $0{,}75$; una semilla alcanzó exactitud de entrenamiento completa, y 17 quedaron en el nivel de $0{,}75$. Un perceptrón de la misma topología, entrenado por retropropagación, alcanzó $1{,}000$ en las 20. La solución explícita con sesgo existe, pero EP no la recuperó en general, y el experimento no aísla la causa.
 
-Las imperfecciones del sustrato (dispersión de frecuencias naturales, desajuste de la fase de entrada y ruido sobre esas fases) se incorporaron a la simulación. En XOR no se obtuvo una medida de tolerancia: 18 de las 20 redes no superaron el nivel sin capa oculta, así que su media no informa cuánto se pierde con cada imperfección.
+Las tres imperfecciones del sustrato se simularon. En XOR no se obtuvo una medida de tolerancia: 18 de las 20 redes no superaron el nivel sin capa oculta, así que su media no informa cuánto se pierde con cada imperfección.
 
 El tanque RLC activo tipo van der Pol se redujo a la ecuación de Kuramoto. En ngspice, el circuito reprodujo la clase del modelo en XOR, AND y OR, y en Iris la exactitud media bajó de $0{,}848$ a $0{,}828$. La causa de esa diferencia no se aisló. En la red del montaje de XOR, con tolerancias comerciales, solo 12 de 60 sorteos decodifican con lectura a 3 s. En MNIST-5, con carga de amplitud $1{,}7$, el acuerdo de 29 de 30 muestras contradice la explicación única por la carga.
 
 \section{Aportes}
-
-Los aportes del trabajo son los siguientes.
 
 \begin{enumerate}
     \item Una solución explícita de XOR con una unidad oculta y sesgo, con márgenes en forma cerrada, y el análisis de su mínimo degenerado.
@@ -26,7 +24,7 @@ Los aportes del trabajo son los siguientes.
     \item La derivación del tanque RLC activo hasta la ecuación de Kuramoto, con rama inversora y carga de amplitud, y su simulación en ngspice.
     \item Un estudio de las imperfecciones del sustrato (dispersión de frecuencias naturales, desajuste de la fase de entrada y ruido sobre esas fases) y de la restricción de los acoplamientos a valores no negativos.
     \item Una arquitectura de red que incorpora la disposición espacial de la entrada mediante ventanas locales de la imagen, sin reducción por componentes principales.
-    \item La biblioteca \texttt{oscnet}, de simulación de redes de osciladores y de su entrenamiento con EP. 
+    \item La biblioteca \texttt{oscnet}, de simulación de redes de osciladores y de su entrenamiento con EP.
 \end{enumerate}
 
 \section{Trabajo futuro}
@@ -40,7 +38,3 @@ Los aportes del trabajo son los siguientes.
 \textbf{Aprendizaje no supervisado.} La energía de la red admite una lectura de memoria asociativa. Entrenar sus mínimos para que almacenen o agrupen patrones de entrada permitiría agrupamiento sin etiquetas y sin fase objetivo.
 
 \textbf{Aprendizaje directamente en el sustrato.} Hoy los pesos se entrenan en simulación y se trasladan al circuito. Ejecutar las dos relajaciones de EP y la actualización de los acoplamientos en el propio dispositivo evitaría ese traslado.
-
-\section{Cierre}
-
-El montaje de XOR mostró que la red trasladada desde el modelo de fase funciona sobre un circuito real: sus osciladores oscilaron a \textbf{[dato: frecuencia libre media medida, Hz]}, frente a $1005{,}51\,\mathrm{Hz}$ simulados, y clasificó bien \textbf{[dato: patrones bien clasificados, de 4]} de los cuatro patrones, con exactitud de \textbf{[dato: exactitud del montaje sobre los 4 patrones]}. Las demás cifras de circuito son de simulación.

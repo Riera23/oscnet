@@ -18,6 +18,10 @@ PROHIBIDAS = [
     r"en resumen", r"en conclusi[oó]n,", r"a lo largo y ancho", r"no solo .{0,60} sino (tambi[eé]n|que)",
     r"\bvaliosa?\b", r"crucial", r"fascinante", r"notable(mente)?", r"\bincre[ií]ble",
     r"en esta secci[oó]n se", r"a continuaci[oó]n se (presenta|describe|detalla)",
+    r"\bE24\b", r"software", r"hardware", r"\baqu[ií]\b", r"se incorpora", r"\[dato:", r"fidelidad del sustrato",
+    r"COTEJAR", r"Fable", r"en s[ií]ntesis", r"cabe se[ñn]alar", r"en gran medida", r"robust", r"s[oó]lid[oa]",
+    r"(?<!Palabras )\bclave\b", r"abre nuevas", r"subsecci[oó]n", r"secci[oó]n anterior", r"m[aá]s adelante",
+    r"como se vio", r"de modo que",
 ]
 ANGLICISMOS = [r"state[- ]of[- ]the[- ]art", r"\bframework\b", r"\bbenchmark", r"\bsolver", r"\bspeedup",
                r"\baccuracy\b", r"\bfeedback\b", r"\bsetup\b"]
@@ -74,8 +78,9 @@ def revisar(path, claves, labels):
             continue
         if "Abstract" in s:
             en_abstract = True
+        s_vis = re.sub(r"\\(?:label|ref|eqref|cite[a-z]*|includegraphics(?:\[[^\]]*\])?|input)\{[^}]*\}", "", s)
         for pat in PROHIBIDAS:
-            if re.search(pat, s, re.I):
+            if re.search(pat, s_vis, re.I):
                 problemas.append(f"L{i}: frase prohibida /{pat}/")
         for pat in ANGLICISMOS:
             if re.search(pat, s, re.I) and not en_abstract and "emph" not in s and "textit" not in s and "lstlisting" not in s:
