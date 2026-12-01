@@ -1,4 +1,4 @@
-Este apéndice reúne las demostraciones de los resultados enunciados en el capítulo~\ref{cap:fundamentos} y la deducción de la ecuación de fase del tanque RLC activo de la sección~\ref{cap:fisica}. Cada demostración remite al enunciado del texto principal sin repetirlo; los resultados que el texto principal solo menciona se enuncian en el apéndice junto con su prueba.
+Este apéndice reúne las demostraciones de los resultados enunciados en el capítulo~\ref{cap:fundamentos}, el análisis de los estados estacionarios degenerados que aparecen con entradas en $\{0,\pi\}$ y la deducción de la ecuación de fase del tanque RLC activo de la sección~\ref{cap:fisica}. Cada demostración remite al enunciado del capítulo~\ref{cap:fundamentos} sin repetirlo.
 
 % ============================================================
 \section{Sistemas gradiente y estabilidad}
@@ -159,6 +159,56 @@ El término constante sale de la parte imaginaria de $-\mathrm{e}^{-\mathrm{i}\a
 que es \eqref{eq:convencion-acoplamiento} con $K_{ij}=c/N$ para todo par, incluido $i=j$, y con las frecuencias naturales corridas a $\tilde\omega_{i}=\omega_{i}+c\sin\alpha$. En la red original el término $j=i$ es nulo ($\psi_{i}-\psi_{i}=0$), pero en \eqref{eq:fase-SL-reducida} vale $-(c/N)\sin\alpha$, y la constante $c\sin\alpha$ lo compensa; con la suma restringida a $j\neq i$, la constante es $c(1-1/N)\sin\alpha$. Con amplitudes iguales y fijas el acoplamiento de fase es exactamente sinusoidal, que es la hipótesis (T). Cuando $a$ se acerca a $c$, la amplitud deja de estar esclavizada y la reducción falla: en la forma normal basta $c\ll a$, y en una bifurcación de Hopf general hace falta $c\ll a\ll 1$.
 
 % ============================================================
+\section{Acoplamiento crítico de Kuramoto}
+\label{sec:ap-kc}
+% ============================================================
+
+La demostración sigue el argumento de autoconsistencia de Kuramoto \cite{kuramoto1984}: se supone un estado estacionario, se calcula el parámetro de orden que ese estado produce y se exige que coincida con el que lo genera.
+
+\begin{proof}[Demostración de la proposición~\ref{prop:kc}]
+\emph{Campo medio.} Multiplicando la definición del parámetro de orden \eqref{eq:parametro-orden} por $\mathrm{e}^{-\mathrm{i}\theta_{i}}$ y tomando la parte imaginaria se obtiene $r\sin(\Psi-\theta_{i})=\tfrac1N\sum_{j}\sin(\theta_{j}-\theta_{i})$. Con $K_{ij}=K/N$ y $\alpha=0$, el modelo \eqref{eq:convencion-acoplamiento} queda entonces
+\begin{equation}
+    \dot\theta_{i}=\omega_{i}+Kr\sin(\Psi-\theta_{i}),
+    \label{eq:ap-campo-medio}
+\end{equation}
+que es la ecuación de campo medio \eqref{eq:campo-medio}. En el estado estacionario $r$ y $\Psi$ son constantes, y se elige el origen de fases con $\Psi=0$.
+
+\emph{Osciladores enganchados.} Si $\lvert\omega\rvert\leq Kr$, la ecuación \eqref{eq:ap-campo-medio} tiene equilibrios con $\sin\theta=\omega/(Kr)$, y es estable el de $\cos\theta\geq0$, porque la derivada de $-Kr\sin\theta$ respecto de $\theta$ es $-Kr\cos\theta$. Cada oscilador enganchado contribuye a $r\mathrm{e}^{\mathrm{i}\Psi}$ con $\cos\theta=\sqrt{1-\omega^{2}/(Kr)^{2}}$ en la parte real y con $\omega/(Kr)$ en la imaginaria.
+
+\emph{Osciladores que derivan.} Si $\lvert\omega\rvert>Kr$, la fase gira sin detenerse, y su densidad estacionaria es inversamente proporcional a la velocidad, $p_{\omega}(\theta)\propto1/\lvert\omega-Kr\sin\theta\rvert$. Esa densidad depende de $\theta$ solo a través de $\sin\theta$, que no cambia con $\theta\mapsto\pi-\theta$, mientras que $\cos\theta$ cambia de signo; por eso $\int\cos\theta\,p_{\omega}(\theta)\,\dd\theta=0$. Además $p_{-\omega}(\theta)=p_{\omega}(-\theta)$, y por eso la contribución a $\langle\sin\theta\rangle$ es impar en $\omega$.
+
+\emph{Autoconsistencia.} Con $g$ par, las contribuciones impares en $\omega$ se cancelan al promediar, y la parte imaginaria de $r\mathrm{e}^{\mathrm{i}\Psi}$ es nula, como exige $\Psi=0$. La parte real da
+\begin{equation*}
+    r=\int_{-Kr}^{Kr}\sqrt{1-\frac{\omega^{2}}{(Kr)^{2}}}\;g(\omega)\,\dd\omega
+    =Kr\int_{-\pi/2}^{\pi/2}\cos^{2}\phi\;g(Kr\sin\phi)\,\dd\phi,
+\end{equation*}
+con el cambio de variable $\omega=Kr\sin\phi$. El valor $r=0$ es siempre solución: es el estado incoherente. Una solución con $r>0$ cumple
+\begin{equation}
+    1=K\,h(Kr),\qquad h(a)\coloneqq\int_{-\pi/2}^{\pi/2}\cos^{2}\phi\;g(a\sin\phi)\,\dd\phi.
+    \label{eq:ap-autoconsistencia}
+\end{equation}
+
+\emph{Umbral.} Como $g$ no crece con $\lvert\omega\rvert$, $g(a\sin\phi)\leq g(0)$ y $h(a)\leq h(0)=g(0)\int_{-\pi/2}^{\pi/2}\cos^{2}\phi\,\dd\phi=\pi g(0)/2$. Entonces \eqref{eq:ap-autoconsistencia} exige $K\geq1/h(0)=2/(\pi g(0))=K_{c}$, que es la afirmación general.
+
+\emph{Caso lorentziano.} Con $g(\omega)=\gamma_{\mathrm{L}}/[\pi(\gamma_{\mathrm{L}}^{2}+\omega^{2})]$ y $a=Kr$, el cambio $t=\tan\phi$ da
+\begin{equation*}
+    \int_{-\pi/2}^{\pi/2}\frac{\dd\phi}{\gamma_{\mathrm{L}}^{2}+a^{2}\sin^{2}\phi}
+    =\int_{-\infty}^{\infty}\frac{\dd t}{\gamma_{\mathrm{L}}^{2}+(\gamma_{\mathrm{L}}^{2}+a^{2})t^{2}}
+    =\frac{\pi}{\gamma_{\mathrm{L}}\sqrt{\gamma_{\mathrm{L}}^{2}+a^{2}}}.
+\end{equation*}
+Escribiendo $\cos^{2}\phi=1-\sin^{2}\phi$ y $a^{2}\sin^{2}\phi=(\gamma_{\mathrm{L}}^{2}+a^{2}\sin^{2}\phi)-\gamma_{\mathrm{L}}^{2}$, esa integral da también la de $\cos^{2}\phi$, y resulta
+\begin{equation*}
+    h(a)=\frac{\gamma_{\mathrm{L}}}{\pi}\int_{-\pi/2}^{\pi/2}\frac{\cos^{2}\phi\,\dd\phi}{\gamma_{\mathrm{L}}^{2}+a^{2}\sin^{2}\phi}
+    =\frac{\sqrt{\gamma_{\mathrm{L}}^{2}+a^{2}}-\gamma_{\mathrm{L}}}{a^{2}}.
+\end{equation*}
+La condición \eqref{eq:ap-autoconsistencia} con $a=Kr$ queda $Kr^{2}+\gamma_{\mathrm{L}}=\sqrt{\gamma_{\mathrm{L}}^{2}+K^{2}r^{2}}$; elevando al cuadrado, $K^{2}r^{4}+2K\gamma_{\mathrm{L}}r^{2}=K^{2}r^{2}$, y con $r>0$, $r^{2}=1-2\gamma_{\mathrm{L}}/K$. La solución existe si y solo si $K>2\gamma_{\mathrm{L}}$, y $2\gamma_{\mathrm{L}}=2/(\pi g(0))$ porque $g(0)=1/(\pi\gamma_{\mathrm{L}})$.
+
+\emph{Caso gaussiano.} Con $g(0)=1/(\sqrt{2\pi}\,\sigma_{\omega})$, la fórmula general da $K_{c}=2\sqrt{2\pi}\,\sigma_{\omega}/\pi=\sqrt{8/\pi}\,\sigma_{\omega}$.
+\end{proof}
+
+La prueba supone la forma del estado estacionario, con $r$ constante y los osciladores que derivan distribuidos según su densidad estacionaria; no demuestra que la dinámica de $N$ osciladores converja a ese estado ni decide su estabilidad, que se estudia en el límite continuo \cite{acebron2005}.
+
+% ============================================================
 \section{Energía de la red}
 \label{sec:ap-energia}
 % ============================================================
@@ -252,18 +302,9 @@ La segunda igualdad de \eqref{eq:ap-ds} en $\beta=0$ dice hacia dónde mueve el 
 \end{equation*}
 cuando $H\succ0$: el equilibrio se desplaza en el sentido que reduce el costo. En la red de fases $C$ depende solo de las salidas, y la fuerza actúa solo sobre ellas. Si la hessiana de $E_{\blambda_{0}}$ en $\bs^{0}(\blambda_{0})$ es invertible, la función implícita, aplicada a $\partial F_{\beta}/\partial\bs=0$, da en un entorno de $(\blambda_{0},0)$ una rama $\bs^{\beta}(\blambda)$ de clase $C^{1}$, única dentro de ese entorno \cite{scellier2017}, que cumple (H2) y (H3). Ese resultado es local: no garantiza que la relajación de $F_{\beta}$ desde $\bs^{0}$ llegue a esa rama, lo que para la red de fases se prueba en la sección~\ref{sec:ap-ep-toro}.
 
-Bajo (H1)--(H3) el cociente unilateral converge a $\partial\mathcal{L}/\partial\lambda_{a}$, pero sin más regularidad no hay tasa de convergencia. El corolario~\ref{cor:tasas-ep} la obtiene.
-
-\begin{corollary}[Tasas de error]
-\label{cor:tasas-ep}
-Sea $\mathsf{k}(\beta,\blambda)\coloneqq\partial_{\blambda}E_{\blambda}(\bs^{\beta}(\blambda))$ y sean $\mathcal K\subset\mathcal W$ un compacto y $\delta'\in(0,\delta)$. Bajo (H1)--(H3), si $E_{\blambda}$ es de clase $C^{3}$ en $(\bs,\blambda)$ y $C$ de clase $C^{3}$ en $\bs$, el cociente unilateral $[\mathsf{k}(\beta,\blambda)-\mathsf{k}(0,\blambda)]/\beta$ tiene error $O(\beta)$, uniforme para $\blambda\in\mathcal K$ y $\lvert\beta\rvert\leq\delta'$. Si $E_{\blambda}$ y $C$ son de clase $C^{4}$ en las mismas variables, el cociente simétrico $[\mathsf{k}(\beta,\blambda)-\mathsf{k}(-\beta,\blambda)]/(2\beta)$ tiene error $O(\beta^{2})$, con la misma uniformidad.
-\end{corollary}
-
-\begin{proof}
+\begin{proof}[Demostración del corolario~\ref{cor:tasas-ep}]
 Se trabaja con una componente $\lambda_{a}$. Con $E_{\blambda}$ y $C$ de clase $C^{3}$, la cadena de regularidades de la demostración del teorema~\ref{thm:gradiente-ep} da $\bs^{\beta}\in C^{2}$, y como $\partial_{\lambda_{a}}E_{\blambda}\in C^{2}$, $\mathsf{k}$ es de clase $C^{2}$ en $\beta$. Por la igualdad de las derivadas cruzadas, $\partial_{\beta}\mathsf{k}(0,\blambda)=\partial\mathcal L/\partial\lambda_{a}$. El teorema de Taylor con resto de Lagrange da $\lvert \mathsf{k}(\beta)-\mathsf{k}(0)-\beta\,\partial_{\beta}\mathsf{k}(0)\rvert\leq\tfrac12\beta^{2}\sup\lvert\partial_{\beta}^{2}\mathsf{k}\rvert$, donde el supremo es finito porque se toma sobre el compacto $\mathcal K\times[-\delta',\delta']$; dividiendo por $\beta$, el cociente unilateral tiene error $O(\beta)$, uniforme en $\mathcal K$. Con $E_{\blambda}$ y $C$ de clase $C^{4}$, $\bs^{\beta}\in C^{3}$, $\mathsf{k}$ es $C^{3}$ en $\beta$ y, de nuevo por Taylor sobre el mismo compacto, $\mathsf{k}(\beta)-\mathsf{k}(-\beta)=2\beta\,\partial_{\beta}\mathsf{k}(0)+O(\beta^{3})$, porque los términos de orden par se cancelan. El cociente simétrico tiene así error $O(\beta^{2})$.
 \end{proof}
-
-En $\R^{n}$ la existencia de $\bs^{0}$ y $\bs^{\beta}$ se apoya en la coercividad de $E_{\blambda}$ y de $F_{\beta}$: los conjuntos de subnivel son compactos, $F_{\beta}$ alcanza su mínimo y LaSalle \cite{lasalle1960} asegura que la relajación converge al conjunto de puntos críticos, sin afirmar la convergencia a un punto particular. Para $\beta\geq 0$ basta que $E_{\blambda}$ sea coercivo y que $C$ esté acotada inferiormente, porque entonces $F_{\beta}$ es coercivo. Para $\beta<0$ basta también que $C\leq a_{C}E_{\blambda}+b_{C}$ con $a_{C}\geq0$ y $\lvert\beta\rvert a_{C}<1$, pues entonces $F_{\beta}\geq(1-\lvert\beta\rvert a_{C})E_{\blambda}-\lvert\beta\rvert b_{C}$. Son condiciones suficientes. En el toro la compacidad las vuelve innecesarias.
 
 \subsection{En el toro}
 \label{sec:ap-ep-toro}
@@ -277,11 +318,11 @@ Sea $\btheta_{F}\in(\Scircle)^{M_{F}}$ el estado libre, $\btheta_{I}$ la entrada
 \begin{proof}[Demostración del corolario~\ref{thm:c6-gradiente}]
 (H1) se cumple porque $E$ y $C$ son sumas finitas de cosenos. Por (A2) y el teorema de la función implícita aplicado a $\partial F_{\beta}/\partial\btheta_{F}=0$ en $(\btheta_{F}^{0}(\blambda_{0}),\blambda_{0},0)$, existen un entorno abierto $\mathcal{W}$ de $\blambda_{0}$, $\delta>0$ y una rama $\btheta_{F}^{\beta}(\blambda)$ de clase $C^{\infty}$ en $\mathcal{W}\times(-\delta,\delta)$. La invertibilidad de la hessiana es una condición abierta y, reduciendo $\mathcal{W}$ y $\delta$, la hessiana de $F_{\beta}$ en la rama es definida positiva. Así se cumplen (H2) y (H3).
 
-Falta mostrar que la relajación sigue esa rama, lo que hace que el estimador sea el de los equilibrios que la relajación produce. Sea $\bar{\btheta}=\btheta_{F}^{0}(\blambda_{0})$. Por continuidad de la hessiana y de la rama en $(\blambda_{0},0)$, existen $r>0$, $\nu>0$, un entorno $\mathcal W'\subset\mathcal W$ de $\blambda_{0}$ y $\delta'\in(0,\delta)$ tales que, para $(\blambda,\beta)\in\mathcal W'\times(-\delta',\delta')$, la hessiana de $F_{\beta}$ cumple $\partial^{2}F_{\beta}/\partial\btheta_{F}^{2}\succeq\nu\,\mathrm{Id}$ en la bola $B(\bar{\btheta},2r)$ de una carta angular y $\lVert\btheta_{F}^{\beta}(\blambda)-\bar{\btheta}\rVert<r/2$. Entonces $B(\btheta_{F}^{\beta}(\blambda),r)\subset B(\bar{\btheta},2r)$ es convexa, $F_{\beta}$ es fuertemente convexa en ella, y por eso
+Falta mostrar que la relajación sigue esa rama, lo que hace que el estimador sea el de los equilibrios que la relajación produce. Sea $\bar{\btheta}=\btheta_{F}^{0}(\blambda_{0})$. Por continuidad de la hessiana y de la rama en $(\blambda_{0},0)$, existen $r_{B}>0$, $\nu>0$, un entorno $\mathcal W'\subset\mathcal W$ de $\blambda_{0}$ y $\delta'\in(0,\delta)$ tales que, para $(\blambda,\beta)\in\mathcal W'\times(-\delta',\delta')$, la hessiana de $F_{\beta}$ cumple $\partial^{2}F_{\beta}/\partial\btheta_{F}^{2}\succeq\nu\,\mathrm{Id}$ en la bola $B(\bar{\btheta},2r_{B})$ de una carta angular y $\lVert\btheta_{F}^{\beta}(\blambda)-\bar{\btheta}\rVert<r_{B}/2$. Entonces $B(\btheta_{F}^{\beta}(\blambda),r_{B})\subset B(\bar{\btheta},2r_{B})$ es convexa, $F_{\beta}$ es fuertemente convexa en ella, y por eso
 \[
 \frac{\dd}{\dd t}\tfrac12\lVert\btheta-\btheta_{F}^{\beta}\rVert^{2}=-\bigl\langle\nabla F_{\beta}(\btheta)-\nabla F_{\beta}(\btheta_{F}^{\beta}),\,\btheta-\btheta_{F}^{\beta}\bigr\rangle\leq-\nu\,\lVert\btheta-\btheta_{F}^{\beta}\rVert^{2}.
 \]
-La bola es invariante hacia adelante, y toda trayectoria que entra en ella converge exponencialmente a $\btheta_{F}^{\beta}(\blambda)$. Para $\beta=0$, la trayectoria de $E(\cdot;\blambda_{0})$ desde $\btheta_{\mathrm{ini}}(\blambda_{0})$ converge a $\bar{\btheta}$ por (A2), y existe $T_{0}$ con $\lVert\phi_{T_{0}}-\bar{\btheta}\rVert<r/4$. Por la dependencia continua del flujo respecto de $\blambda$ y de la condición inicial en $[0,T_{0}]$, y por la continuidad de $\btheta_{\mathrm{ini}}$ en $\blambda_{0}$, reduciendo $\mathcal W'$ resulta $\lVert\phi_{T_{0}}(\btheta_{\mathrm{ini}}(\blambda);\blambda)-\bar{\btheta}\rVert<r/2$: la trayectoria entra en $B(\btheta_{F}^{0}(\blambda),r)$ y converge a $\btheta_{F}^{0}(\blambda)$ para todo $\blambda\in\mathcal W'$. Para $\beta\neq0$, la relajación de $F_{\beta}$ parte de $\btheta_{F}^{0}(\blambda)$, que dista de $\btheta_{F}^{\beta}(\blambda)$ menos de $r$ si se reduce $\delta'$, por continuidad de la rama en $\beta$, y converge por la misma razón a $\btheta_{F}^{\beta}(\blambda)$. Con $\mathcal W'$ y $\delta'$ en lugar de $\mathcal W$ y $\delta$, la relajación sigue la rama.
+La bola es invariante hacia adelante, y toda trayectoria que entra en ella converge exponencialmente a $\btheta_{F}^{\beta}(\blambda)$. Para $\beta=0$, la trayectoria de $E(\cdot;\blambda_{0})$ desde $\btheta_{\mathrm{ini}}(\blambda_{0})$ converge a $\bar{\btheta}$ por (A2), y existe $T_{0}$ con $\lVert\phi_{T_{0}}-\bar{\btheta}\rVert<r_{B}/4$. Por la dependencia continua del flujo respecto de $\blambda$ y de la condición inicial en $[0,T_{0}]$, y por la continuidad de $\btheta_{\mathrm{ini}}$ en $\blambda_{0}$, reduciendo $\mathcal W'$ resulta $\lVert\phi_{T_{0}}(\btheta_{\mathrm{ini}}(\blambda);\blambda)-\bar{\btheta}\rVert<r_{B}/2$: la trayectoria entra en $B(\btheta_{F}^{0}(\blambda),r_{B})$ y converge a $\btheta_{F}^{0}(\blambda)$ para todo $\blambda\in\mathcal W'$. Para $\beta\neq0$, la relajación de $F_{\beta}$ parte de $\btheta_{F}^{0}(\blambda)$, que dista de $\btheta_{F}^{\beta}(\blambda)$ menos de $r_{B}$ si se reduce $\delta'$, por continuidad de la rama en $\beta$, y converge por la misma razón a $\btheta_{F}^{\beta}(\blambda)$. Con $\mathcal W'$ y $\delta'$ en lugar de $\mathcal W$ y $\delta$, la relajación sigue la rama.
 
 Por último se aplica el teorema~\ref{thm:gradiente-ep} con $\partial E/\partial K_{ij}=-\cos(\theta_{i}-\theta_{j})$ y $\partial E/\partial b_{i}=-\cos\theta_{i}$, y se obtiene \eqref{eq:c6-grad-K} y la fórmula de los sesgos.
 \end{proof}
@@ -295,28 +336,14 @@ La solución explícita de XOR con sesgo (sección~\ref{sec:resultados-xor}) es 
 \subsection{Con $\boldsymbol\omega$ fija}
 \label{sec:ap-omega}
 
-Las frecuencias naturales $\boldsymbol\omega=(\omega_{i})$ de los nodos libres se tratan como parámetros fijos, y la dinámica libre es $\dot\btheta=-\nabla_{\btheta}F_{\omega}$, con $F_{\omega}$ de \eqref{eq:ap-F-omega}. Se fija $\boldsymbol\omega$ y se escriben $\Phi_{\beta}=F_{\omega}+\beta C$, $\btheta^{\beta}(\blambda)$ para la rama de puntos críticos de $\Phi_{\beta}$ que parte de $\btheta^{0}(\blambda)$, $\mathcal Q(\blambda,\boldsymbol\omega)=C(\btheta^{0}(\blambda,\boldsymbol\omega);y)$ (el costo depende solo de las componentes de salida) y $\mathsf{k}(\beta)=\partial_{\blambda}E_{\blambda}(\btheta^{\beta}(\blambda))$. Con $\boldsymbol\omega$ fijo, $\mathcal Q(\blambda)$ abrevia $\mathcal Q(\blambda,\boldsymbol\omega)$, y para $\boldsymbol\omega=\mathbf 0$, $\mathcal Q$ es la pérdida $\mathcal L$ de \eqref{eq:perdida}. La función $\Phi_{\beta}$ contiene $\boldsymbol\omega$; $F_{\beta}=E_{\blambda}+\beta C$, en cambio, no la contiene. Se suponen las hipótesis de frecuencias fijas (F1)--(F3) en un punto $(\blambda_{0},\boldsymbol\omega_{\circ})$.
+Las frecuencias naturales $\boldsymbol\omega=(\omega_{i})$ de los nodos libres se tratan como parámetros fijos, y la dinámica libre es $\dot\btheta=-\nabla_{\btheta}F_{\omega}$, con $F_{\omega}$ de \eqref{eq:ap-F-omega}. Se fija $\boldsymbol\omega$ y se escriben $\Phi_{\beta}=F_{\omega}+\beta C$, $\btheta^{\beta}(\blambda)$ para la rama de puntos críticos de $\Phi_{\beta}$ que parte de $\btheta^{0}(\blambda)$, $\mathcal Q(\blambda,\boldsymbol\omega)=C(\btheta^{0}(\blambda,\boldsymbol\omega);y)$ (el costo depende solo de las componentes de salida) y $\mathsf{k}(\beta)=\partial_{\blambda}E_{\blambda}(\btheta^{\beta}(\blambda))$. Con $\boldsymbol\omega$ fijo, $\mathcal Q(\blambda)$ abrevia $\mathcal Q(\blambda,\boldsymbol\omega)$, y para $\boldsymbol\omega=\mathbf 0$, $\mathcal Q$ es la pérdida $\mathcal L$ de \eqref{eq:perdida}. La función $\Phi_{\beta}$ contiene $\boldsymbol\omega$; $F_{\beta}=E_{\blambda}+\beta C$, en cambio, no la contiene. Las hipótesis de la proposición~\ref{prop:ep-omega}, en el punto $(\blambda_{0},\boldsymbol\omega_{\circ})$, se usan en esta forma.
 \begin{description}[leftmargin=1.5em]
   \item[(F1)] $E_{\blambda}$ y $C$ son de clase $C^{4}$ en $(\btheta,\blambda)$; para términos trigonométricos vale automáticamente.
   \item[(F2)] Existe $\btheta^{0}_{\circ}$ con $\nabla_{\btheta}E_{\blambda_{0}}(\btheta^{0}_{\circ})=\boldsymbol\omega_{\circ}$. Las fases $\btheta$ son coordenadas reales, sin reducir módulo $2\pi$, como en $F_{\omega}$.
   \item[(F3)] La hessiana $H=\nabla^{2}_{\btheta}E_{\blambda_{0}}(\btheta^{0}_{\circ})$ es no singular.
 \end{description}
 
-\begin{proposition}[Existencia de la rama con frecuencias fijas]
-\label{prop:ep-omega}
-Bajo (F1)--(F3) existen entornos abiertos $\mathcal W$ de $\blambda_{0}$ y $\mathcal W_{\omega}$ de $\boldsymbol\omega_{\circ}$, $\delta>0$ y una rama $\btheta^{\beta}(\blambda,\boldsymbol\omega)$ de puntos críticos de $\Phi_{\beta}$, de clase $C^{3}$ en $(\beta,\blambda,\boldsymbol\omega)\in(-\delta,\delta)\times\mathcal W\times\mathcal W_{\omega}$, que coincide con $\btheta^{0}$ en $\beta=0$ y es la única con valores en un entorno de $\btheta^{0}_{\circ}$. Entonces $\mathcal Q$ es de clase $C^{3}$, en particular diferenciable, en $\mathcal W\times\mathcal W_{\omega}$ y, para todo $(\blambda,\boldsymbol\omega)\in\mathcal W\times\mathcal W_{\omega}$ y $\beta\in(-\delta,\delta)\setminus\{0\}$, con constante del $O(\beta^{2})$ uniforme en compactos de $\mathcal W\times\mathcal W_{\omega}$ y $\lvert\beta\rvert\leq\delta'<\delta$,
-\begin{align}
-    \frac{\mathsf{k}(\beta)-\mathsf{k}(-\beta)}{2\beta}&=\nabla_{\blambda}\mathcal Q(\blambda,\boldsymbol\omega)+O(\beta^{2}),
-    \label{eq:ap-omega-lambda}\\
-    \frac{\theta_{i}(-\beta)-\theta_{i}(\beta)}{2\beta}&=\frac{\partial \mathcal Q}{\partial\omega_{i}}(\blambda,\boldsymbol\omega)+O(\beta^{2}),
-    \label{eq:ap-omega-i}
-\end{align}
-con $\theta_{i}(\beta)$ la componente $i$ de $\btheta^{\beta}(\blambda,\boldsymbol\omega)$.
-\end{proposition}
-
-En el estimador de \eqref{eq:ap-omega-lambda} no aparece $\boldsymbol\omega$, aunque $\mathcal Q$ depende de $\boldsymbol\omega$.
-
-\begin{proof}
+\begin{proof}[Demostración de la proposición~\ref{prop:ep-omega}]
 Fijados $(\blambda,\boldsymbol\omega)$, se escribe $\mathsf{k}(\beta)=\mathsf{k}(\beta;\blambda,\boldsymbol\omega)$ y $\btheta^{\beta}=\btheta^{\beta}(\blambda,\boldsymbol\omega)$.
 
 \emph{Existencia y regularidad.} La función $\mathbf g_{\omega}(\btheta,\beta,\blambda,\boldsymbol\omega)=\nabla_{\btheta}E_{\blambda}(\btheta)-\boldsymbol\omega+\beta\nabla_{\btheta}C(\btheta)$ es de clase $C^{3}$ por (F1), cumple $\mathbf g_{\omega}(\btheta^{0}_{\circ},0,\blambda_{0},\boldsymbol\omega_{\circ})=0$ por (F2) y su derivada $\partial_{\btheta}\mathbf g_{\omega}=H$ es no singular por (F3). El teorema de la función implícita, aplicado en las variables $(\beta,\blambda,\boldsymbol\omega)$, da la rama $\btheta^{\beta}(\blambda,\boldsymbol\omega)$ de clase $C^{3}$ en un entorno de $(0,\blambda_{0},\boldsymbol\omega_{\circ})$; tomando $\mathcal W$, $\mathcal W_\omega$ y $\delta$ dentro de ese entorno, es de clase $C^{3}$ en $(-\delta,\delta)\times\mathcal W\times\mathcal W_\omega$. Esa rama coincide con $\btheta^{0}$ en $\beta=0$ por unicidad local. Por tanto $\Xi_{\omega}(\beta,\blambda,\boldsymbol\omega)=\Phi_{\beta}(\btheta^{\beta}(\blambda,\boldsymbol\omega);\blambda,\boldsymbol\omega)$ es de clase $C^{3}$.
@@ -359,14 +386,7 @@ Supóngase que $\mathrm{Dec}(\btheta^{*}_{O}(x))=x_{1}\oplus x_{2}$ para todo $x
 
 La lectura absoluta de una salida, $\mathbb 1[\cos\theta_{O}<0]$ (ecuación \eqref{eq:c4-lectura}), cumple \eqref{eq:ap-dec}: con $\varphi=\theta_{O}$, $\mathbb 1[\cos\varphi<0]+\mathbb 1[\cos\varphi>0]\leq 1$. No es autodual en sentido estricto, porque en $\cos\varphi=0$ ambos sumandos valen $0$, y por eso el teorema usa la desigualdad \eqref{eq:ap-dec} en lugar de la igualdad. La prueba no usa la ausencia de sesgo, que entra solo a través de la correspondencia \eqref{eq:ap-hpi}. La construcción explícita de XOR sin sesgo, con $K_{13}=K_{23}=K_{14}=K_{24}=\kappa$ y $K_{34}=-\kappa$ sobre los nodos $1$ y $2$ (entradas), $3$ (oculta) y $4$ (salida), no cumple la unicidad de (a): para $x=(0,\pi)$ la energía de las fases libres queda $\kappa\cos(\theta_{3}-\theta_{4})$ y los equilibrios forman un continuo.
 
-Con sesgo la correspondencia ya no está garantizada, pero una red sin oscilador oculto sigue sin resolver XOR, como corresponde a un discriminante lineal \cite{minsky1969}.
-
-\begin{proposition}[Red sin oscilador oculto]
-\label{prop:sin-oculta}
-Sea una red con dos entradas $\theta_{1},\theta_{2}\in\{0,\pi\}$ y una salida $\theta_{4}$ acoplada a ellas con pesos $K_{14}$ y $K_{24}$ y sesgo $b_{4}$, sin oscilador oculto, con la lectura $\mathbb 1[\cos\theta_{4}<0]$ de \eqref{eq:c4-lectura}. Si en cada patrón la salida está en el mínimo de su energía y la suma $K_{14}\mathrm{e}^{\mathrm{i}\theta_1}+K_{24}\mathrm{e}^{\mathrm{i}\theta_2}+b_4$ no se anula, la red no clasifica bien los cuatro patrones de XOR.
-\end{proposition}
-
-\begin{proof}
+\begin{proof}[Demostración de la proposición~\ref{prop:sin-oculta}]
 Con las entradas en $\{0,\pi\}$, $\mathrm{e}^{\mathrm{i}\theta_{j}}=\cos\theta_{j}=s_{j}=\pm1$, y la suma $z=K_{14}s_{1}+K_{24}s_{2}+b_{4}$ es real y no nula. La energía de la salida es $-K_{14}\cos(\theta_{4}-\theta_{1})-K_{24}\cos(\theta_{4}-\theta_{2})-b_{4}\cos\theta_{4}=-z\cos\theta_{4}$, cuyo mínimo es $\theta_{4}^{*}=\arg z$, y el signo de $\cos\theta_{4}^{*}$ es el de $z$, un umbral lineal de $(s_{1},s_{2})$. Si ese umbral diera XOR en los cuatro patrones, los patrones $(s_{1},s_{2})=(1,1)$ y $(-1,-1)$, ambos de clase $0$, darían $z>0$, y su suma, $2b_{4}>0$; los patrones $(1,-1)$ y $(-1,1)$, ambos de clase $1$, darían $z<0$, y su suma, $2b_{4}<0$, una contradicción.
 \end{proof}
 
@@ -390,124 +410,6 @@ La lectura $\mathbb 1[\cos\theta_4<0]$ asigna la clase $1$ a $\xi<0$ y la clase 
     \item $(\pi,\pi)$: el mínimo con $\xi\geq0$ es $-5\kappa$ en $\xi=1$, y el mínimo con $\xi<0$ es $-2\sqrt5\,\kappa$ en $\xi=0$. Margen $(5-2\sqrt5)\kappa\approx0{,}528\,\kappa$.
 \end{itemize}
 Como la energía es homogénea de grado uno en $\kappa$, los márgenes son $\kappa$ por un número positivo y tienen signo positivo para todo $\kappa>0$. Se verificó numéricamente por malla y minimización local para $\kappa\in\{0{,}3;1;2\}$, y los valores coinciden con las expresiones cerradas.
-
-% ============================================================
-\section{EP en tiempo continuo}
-\label{ap:ep-continuo}
-% ============================================================
-
-En la versión de EP con dos fases, la dinámica se detiene entre ellas, se lee $\btheta_{F}^{0}$ y se conserva como referencia antes de iniciar la fase perturbada. EP en tiempo continuo, según Ernoult y colaboradores \cite{ernoult2020}, elimina esa necesidad: acumula la actualización de los pesos mientras la dinámica evoluciona, con la derivada temporal de $\partial E/\partial\lambda_{a}$ a lo largo de la trayectoria perturbada. Se formula para redes de osciladores de fase, con $\btheta_{F}$ las fases libres, $\blambda$ los pesos y sesgos, $E$ la energía \eqref{eq:energia-red} y $C$ el costo \eqref{eq:costo-osciladores}. Los resultados de este trabajo no dependen de esta formulación, que interesa para una realización física, donde detener la dinámica y guardar un estado es costoso.
-
-Las fases libres obedecen, en tiempo continuo,
-\begin{equation}
-    \dot{\btheta}_{F}=-\frac{\partial F_{\beta(t)}}{\partial\btheta_{F}}
-    =-\frac{\partial E}{\partial\btheta_{F}}(\btheta_{F};\btheta_{I},\blambda)
-    -\beta(t)\,\frac{\partial C}{\partial\btheta_{F}}(\btheta_{F};y),
-    \label{eq:b-dinamica}
-\end{equation}
-con $F_{\beta}=E+\beta C$ y las entradas $\btheta_{I}$ fijas. En componentes, la perturbación actúa solo sobre las salidas, con el término $-\beta(t)\sin(\theta_{k}-y_{k})$ para $k\in \mathcal{V}_{O}$. En la formulación de dos fases los pesos $\blambda$ son constantes durante una relajación y se actualizan entre relajaciones con la regla \eqref{eq:actualizacion-simetrica}; en la formulación continua se mueven durante la relajación, a una escala de tiempo más lenta. En la fase libre, con $\beta(t)\equiv 0$ y $\blambda$ fijo, la trayectoria de \eqref{eq:b-dinamica} converge al conjunto de puntos críticos de $E$, por LaSalle \cite{lasalle1960} y (A1) (sección~\ref{sec:ap-ep-toro}), y se toma como punto límite el equilibrio libre $\btheta_{F}^{0}$, la rama de (H3). En la fase perturbada simétrica se activan dos trayectorias $\btheta_{F}^{\pm}(t)$ con perturbación $\pm\beta$, ambas con valor inicial $\btheta_{F}^{0}$. Con $\blambda$ fijo, cada una converge al conjunto de puntos críticos de $F_{\pm\beta}$ y, bajo (A2), $\btheta_{F}^{\pm}(t)\to\btheta_{F}^{\pm\beta}$.
-
-Si $\blambda$ se mantiene fijo, para cada signo la función $t\mapsto\partial E/\partial\lambda_{a}(\btheta_{F}^{\pm}(t);\blambda)$, con $t\in[0,T]$, es diferenciable y, por el teorema fundamental del cálculo,
-\begin{equation*}
-    \frac{\partial E}{\partial\lambda_{a}}(\btheta_{F}^{\pm}(T))-\frac{\partial E}{\partial\lambda_{a}}(\btheta_{F}^{0})
-    =\int_{0}^{T}\frac{\partial^{2}E}{\partial\lambda_{a}\,\partial\btheta_{F}}(\btheta_{F}^{\pm}(t))\cdot\dot{\btheta}_{F}^{\pm}(t)\,\dd t.
-\end{equation*}
-Restando los dos casos, el término en $\btheta_{F}^{0}$ se cancela:
-\begin{equation}
-    \frac{\partial E}{\partial\lambda_{a}}(\btheta_{F}^{+}(T))-\frac{\partial E}{\partial\lambda_{a}}(\btheta_{F}^{-}(T))
-    =\int_{0}^{T}\Bigl[\frac{\partial^{2}E}{\partial\lambda_{a}\,\partial\btheta_{F}}(\btheta_{F}^{+})\cdot\dot{\btheta}_{F}^{+}
-    -\frac{\partial^{2}E}{\partial\lambda_{a}\,\partial\btheta_{F}}(\btheta_{F}^{-})\cdot\dot{\btheta}_{F}^{-}\Bigr]\dd t.
-    \label{eq:b-telescopia-simetrica}
-\end{equation}
-La identidad no exige equilibrio en ningún instante intermedio. Si $T$ es suficientemente grande para que $\btheta_{F}^{\pm}(T)\approx\btheta_{F}^{\pm\beta}$, el primer miembro es el numerador de \eqref{eq:actualizacion-simetrica}. Por eso, con $\varrho=\eta/(2\beta)$, si se integra el flujo
-\begin{equation}
-    \dot\lambda_{a}(t)=-\varrho\Bigl[\frac{\partial^{2}E}{\partial\lambda_{a}\,\partial\btheta_{F}}(\btheta_{F}^{+}(t))\cdot\dot{\btheta}_{F}^{+}(t)
-    -\frac{\partial^{2}E}{\partial\lambda_{a}\,\partial\btheta_{F}}(\btheta_{F}^{-}(t))\cdot\dot{\btheta}_{F}^{-}(t)\Bigr]
-    \label{eq:b-regla}
-\end{equation}
-a la vez que las dos dinámicas perturbadas, resulta
-\begin{equation}
-    \lambda_{a}(T)-\lambda_{a}(0)\approx-\varrho\left[\frac{\partial E}{\partial\lambda_{a}}(\btheta_{F}^{+}(T))
-    -\frac{\partial E}{\partial\lambda_{a}}(\btheta_{F}^{-}(T))\right]\approx\Delta\lambda_{a},
-    \label{eq:b-equivalencia}
-\end{equation}
-la actualización \eqref{eq:actualizacion-simetrica}. Las dos aproximaciones valen bajo la condición (QE) de la proposición~\ref{prop:qe}, junto con $T\gg\nu_{1}^{-1}$. El integrando solo necesita las velocidades instantáneas $\dot{\btheta}_{F}^{\pm}$, disponibles en el propio sustrato, sin guardar el equilibrio libre como registro aparte; lo que sí hace falta es un par de trayectorias que evolucionan en paralelo. Para los parámetros de la red, como $\partial E/\partial K_{ij}=-\cos(\theta_{i}-\theta_{j})$ y $\partial E/\partial b_{i}=-\cos\theta_{i}$, la regla \eqref{eq:b-regla} se escribe
-\begin{align}
-    \dot K_{ij}&=-\varrho\Bigl[\sin(\theta_{i}^{+}-\theta_{j}^{+})(\dot\theta_{i}^{+}-\dot\theta_{j}^{+})
-    -\sin(\theta_{i}^{-}-\theta_{j}^{-})(\dot\theta_{i}^{-}-\dot\theta_{j}^{-})\Bigr],
-    \label{eq:b-regla-K}\\
-    \dot b_{i}&=-\varrho\bigl[\sin\theta_{i}^{+}\,\dot\theta_{i}^{+}-\sin\theta_{i}^{-}\,\dot\theta_{i}^{-}\bigr].
-\end{align}
-Cada peso depende solo de las fases y de las velocidades de los dos osciladores que une, y la localidad de \eqref{eq:regla-K} se conserva. Integrando \eqref{eq:b-regla-K} entre $0$ y $T$, con $\sin(\theta_{i}-\theta_{j})(\dot\theta_{i}-\dot\theta_{j})=\tfrac{\dd}{\dd t}\bigl[-\cos(\theta_{i}-\theta_{j})\bigr]$ y ambas trayectorias iguales en $t=0$, se obtiene $\varrho\bigl[\cos(\theta_{i}^{+}-\theta_{j}^{+})-\cos(\theta_{i}^{-}-\theta_{j}^{-})\bigr]_{T}$, que es la regla simétrica \eqref{eq:regla-simetrica-osc}.
-
-\label{sec:b-condiciones}%
-La validez de la equivalencia depende de dos escalas. Sea $\mathcal{M}_{E}$ una cota de la norma de operador de $\partial^{2}E/\partial\blambda\,\partial\btheta_{F}$ sobre el toro. Para la energía de la red \eqref{eq:energia-red}, las derivadas mixtas son senos con a lo sumo dos entradas por fila, y $\mathcal{M}_{E}\leq(2\lvert\mathcal E\rvert+M_{F})^{1/2}$; una arista entre dos nodos libres da una fila $(\sin,-\sin)$ de norma $\sqrt2$ en algún punto del toro, y en toda red con una arista entre nodos libres $\mathcal{M}_{E}^{2}\geq2$. La versión de dos fases exige $T\gg\nu_{1}^{-1}$ para que $\btheta_{F}^{\pm}(T)$ se acerque a $\btheta_{F}^{\pm\beta}$, con $\nu_{1}$ la cota de curvatura de la proposición~\ref{prop:qe}; es una escala de convergencia, que por sí sola no da la equivalencia. Si $\blambda$ varía durante la relajación, la derivada de $\partial E/\partial\lambda_{a}$ a lo largo de la trayectoria es
-\begin{equation}
-    \frac{\dd}{\dd t}\frac{\partial E}{\partial\lambda_{a}}(\btheta_{F}(t);\blambda(t))
-    =\frac{\partial^{2}E}{\partial\lambda_{a}\partial\btheta_{F}}\cdot\dot{\btheta}_{F}
-    +\frac{\partial^{2}E}{\partial\lambda_{a}\partial\blambda}\cdot\dot{\blambda}.
-    \label{eq:b-termino-extra}
-\end{equation}
-La energía de la red es afín en $\blambda=(K,b)$, y por eso $\partial^{2}E/\partial\lambda_{a}\partial\blambda\equiv0$: el segundo término es idénticamente nulo y $\partial E/\partial\lambda_{a}$ depende solo de $\btheta_{F}$. La suma telescópica \eqref{eq:b-telescopia-simetrica} es entonces exacta aunque $\blambda(t)$ varíe, y con el flujo \eqref{eq:b-regla}, para todo $t\in[0,T]$,
-\begin{equation}
-    \lambda_{a}(t)-\lambda_{a}(0)=-\varrho\left[\frac{\partial E}{\partial\lambda_{a}}(\btheta_{F}^{+}(t))
-    -\frac{\partial E}{\partial\lambda_{a}}(\btheta_{F}^{-}(t))\right]
-    \label{eq:b-identidad-exacta}
-\end{equation}
-se cumple como igualdad. La aproximación de \eqref{eq:b-equivalencia} está solo en que $\btheta_{F}^{\pm}(T)$ difiere de la fase perturbada de la regla discreta, que mantiene $\blambda(0)$ fijo y cuyo límite es el equilibrio de $F_{\pm\beta}(\cdot;\blambda(0))$. La proposición~\ref{prop:qe} acota esa diferencia sin suponer que sea pequeña.
-
-\begin{proposition}[Cota de la deriva de $\blambda$ y condición (QE)]
-\label{prop:qe}
-Sea $E$ afín en $\blambda$, $\bs^{0}=\btheta_{F}^{0}$ el equilibrio libre de $E(\cdot;\blambda(0))$, $\btheta_{F}^{\pm}(t)$ las trayectorias perturbadas del flujo acoplado con \eqref{eq:b-regla} y $\boldsymbol\vartheta^{\pm}(t)$ las de $F_{\pm\beta}(\cdot;\blambda(0))$, todas desde $\bs^{0}$. Sean $r,r_{\lambda}>0$, $\nu_{1}>0$ y $\mathcal M_{E}$ tales que $\nabla^{2}_{\btheta_{F}}F_{\pm\beta}(\cdot;\blambda)\succeq\nu_{1}\mathrm{Id}$ en la bola $B(\bs^{0},r)$ de una carta convexa para todo $\blambda$ con $\lVert\blambda-\blambda(0)\rVert\leq r_{\lambda}$, y sean $\bs^{\pm}\in B(\bs^{0},r)$ los equilibrios de $F_{\pm\beta}(\cdot;\blambda(0))$, $\Delta\coloneqq\max_{\pm}\lVert\bs^{\pm}-\bs^{0}\rVert$ y $q\coloneqq2\varrho\,\mathcal M_{E}^{2}/\nu_{1}$. Si
-\[
-q<1,\qquad \frac{2\Delta}{1-q}<r,\qquad \frac{4\varrho\,\mathcal M_{E}\Delta}{1-q}<r_{\lambda},
-\]
-entonces, para $t\in[0,T]$, con $D(t)\coloneqq\sup_{s\leq t}\max_{\pm}\lVert\btheta_{F}^{\pm}(s)-\bs^{0}\rVert$ y $e^{\pm}\coloneqq\btheta_{F}^{\pm}-\boldsymbol\vartheta^{\pm}$,
-\begin{align*}
-&D(t)\leq\frac{2\Delta}{1-q},\qquad \lVert e^{\pm}(t)\rVert\leq\frac{2q\Delta}{1-q},\qquad \lVert\blambda(t)-\blambda(0)\rVert\leq\frac{4\varrho\,\mathcal M_{E}\Delta}{1-q},\\
-&\bigl\lVert\blambda(T)-\blambda(0)-\Delta\blambda_{\mathrm{disc}}\bigr\rVert\leq2\varrho\,\mathcal M_{E}\Delta\Bigl[\frac{2q}{1-q}+\mathrm{e}^{-\nu_{1}T}\Bigr],
-\end{align*}
-con $\Delta\blambda_{\mathrm{disc}}=-\varrho\,[\partial_{\blambda}E(\bs^{+})-\partial_{\blambda}E(\bs^{-})]$ la actualización de la regla discreta. También vale $\Delta\leq\lvert\beta\rvert\sqrt{N_{O}}/\nu_{1}$, con $N_{O}$ el número de salidas.
-\end{proposition}
-
-\begin{proof}
-\emph{Deriva de $\blambda$.} Por la identidad exacta \eqref{eq:b-identidad-exacta}, sumando y restando $\partial_{\blambda}E(\bs^{0})$ y usando que $\partial_{\blambda}E$ es $\mathcal M_{E}$-lipschitziana en $\btheta_{F}$,
-\begin{equation}
-    \lVert\blambda(t)-\blambda(0)\rVert\leq2\varrho\,\mathcal{M}_{E}\,D(t).
-    \label{eq:b-deriva-lambda}
-\end{equation}
-\emph{Error de seguimiento.} Como $\nabla_{\btheta}E$ es lineal en $\blambda$ y $C$ no depende de $\blambda$,
-\[
-\dot e=-\bigl[\nabla F_{\pm\beta}(\btheta_{F}^{\pm};\blambda(t))-\nabla F_{\pm\beta}(\boldsymbol\vartheta^{\pm};\blambda(t))\bigr]-\bigl[\nabla F_{\pm\beta}(\boldsymbol\vartheta^{\pm};\blambda(t))-\nabla F_{\pm\beta}(\boldsymbol\vartheta^{\pm};\blambda(0))\bigr].
-\]
-Mientras las trayectorias y $\blambda(t)$ estén en la región de la hipótesis, el primer corchete contrae con tasa $\nu_{1}$ por convexidad fuerte, y el segundo tiene norma a lo sumo $\mathcal{M}_{E}\lVert\blambda(t)-\blambda(0)\rVert$. Con \eqref{eq:b-deriva-lambda}, $e(0)=0$ y $D$ no decreciente (se deriva $\tfrac12\lVert e\rVert^{2}$),
-\[
-\frac{\dd}{\dd t}\lVert e\rVert\leq-\nu_{1}\lVert e\rVert+2\varrho\,\mathcal{M}_{E}^{2}D(t),
-\qquad\text{de donde}\qquad
-\lVert e(t)\rVert\leq\frac{2\varrho\,\mathcal{M}_{E}^{2}}{\nu_{1}}\,D(t)=q\,D(t).
-\]
-\emph{Trayectorias de referencia.} $\boldsymbol\vartheta^{\pm}$ es un flujo de gradiente de una función fuertemente convexa en $B(\bs^{0},r)$ con mínimo $\bs^{\pm}$, y por eso $\tfrac{\dd}{\dd t}\tfrac12\lVert\boldsymbol\vartheta^{\pm}-\bs^{\pm}\rVert^{2}\leq-\nu_{1}\lVert\boldsymbol\vartheta^{\pm}-\bs^{\pm}\rVert^{2}$. Así $\lVert\boldsymbol\vartheta^{\pm}(t)-\bs^{\pm}\rVert\leq\mathrm{e}^{-\nu_{1}t}\lVert\bs^{0}-\bs^{\pm}\rVert\leq\Delta$, y $\lVert\boldsymbol\vartheta^{\pm}(t)-\bs^{0}\rVert\leq2\Delta$. Entonces $\lVert\btheta_{F}^{\pm}(s)-\bs^{0}\rVert\leq\lVert e^{\pm}(s)\rVert+2\Delta\leq qD(s)+2\Delta$, y tomando el supremo, $D(t)\leq2\Delta+qD(t)$, de donde $D(t)\leq2\Delta/(1-q)$.
-
-\emph{Cierre por continuidad.} Las cotas anteriores valen mientras $D<r$ y $\lVert\blambda-\blambda(0)\rVert<r_{\lambda}$. Sea $t^{*}$ el supremo de los $t\leq T$ hasta los que valen ambas desigualdades; $t^{*}>0$ porque $D(0)=0$ y $\blambda(0)$ es el valor inicial. En $[0,t^{*})$, $D\leq2\Delta/(1-q)<r$ y, por \eqref{eq:b-deriva-lambda}, $\lVert\blambda-\blambda(0)\rVert\leq4\varrho\mathcal M_{E}\Delta/(1-q)<r_{\lambda}$ con holgura; por continuidad de $D$ y de $\blambda$, $t^{*}=T$. Esto da las tres primeras cotas.
-
-\emph{Diferencia con la regla discreta.} Por \eqref{eq:b-identidad-exacta} en $t=T$ y la definición de $\Delta\blambda_{\mathrm{disc}}$, $\lVert\blambda(T)-\blambda(0)-\Delta\blambda_{\mathrm{disc}}\rVert\leq\varrho\,\mathcal M_{E}\sum_{\pm}\lVert\btheta_{F}^{\pm}(T)-\bs^{\pm}\rVert$, y $\lVert\btheta_{F}^{\pm}(T)-\bs^{\pm}\rVert\leq\lVert e^{\pm}(T)\rVert+\lVert\boldsymbol\vartheta^{\pm}(T)-\bs^{\pm}\rVert\leq2q\Delta/(1-q)+\mathrm{e}^{-\nu_{1}T}\Delta$.
-
-\emph{Cota de $\Delta$.} Como $\nabla F_{\pm\beta}(\bs^{0})=\pm\beta\nabla C(\bs^{0})$, con $\lVert\nabla C\rVert\leq\sqrt{N_{O}}$, y $\bs^{\pm}$ es crítico, la convexidad fuerte da $\nu_{1}\lVert\bs^{\pm}-\bs^{0}\rVert^{2}\leq\langle\nabla F_{\pm\beta}(\bs^{\pm})-\nabla F_{\pm\beta}(\bs^{0}),\bs^{\pm}-\bs^{0}\rangle\leq\lvert\beta\rvert\sqrt{N_{O}}\,\lVert\bs^{\pm}-\bs^{0}\rVert$.
-\end{proof}
-
-La cota no crece con $T$: la deriva total de $\blambda$ es proporcional a $\varrho$ e independiente del número de pasos. La hipótesis central de la proposición~\ref{prop:qe} es
-\begin{equation*}
-    q=\frac{2\varrho\,\mathcal{M}_{E}^{2}}{\nu_{1}}<1,
-\end{equation*}
-la condición de cuasiestacionariedad (QE); las otras dos fijan el tamaño de la región donde vale la convexidad fuerte. La condición compara dos tasas, $\varrho$ y $\nu_{1}$, expresadas en las unidades del modelo, en las que $K_{ij}$ y $E$ son tasas medidas con el tiempo del modelo; el cociente $q$ no depende de la unidad de tiempo. Para energías no afines en $\blambda$, el segundo término de \eqref{eq:b-termino-extra} no es nulo y habría que acotarlo aparte. La condición no se deduce de (H1)--(H3) y debe imponerse al elegir $\eta$ y $\beta$.
-
-La condición (QE) tiene una consecuencia necesaria que se puede comprobar con los pesos. La hessiana de $F_{\pm\beta}$ tiene en la diagonal $H_{ii}=\sum_{j}K_{ij}\cos(\theta_{i}-\theta_{j})+b_{i}\cos\theta_{i}\pm\beta\,\partial^{2}C/\partial\theta_{i}^{2}$, con $\lvert\partial^{2}C/\partial\theta_{i}^{2}\rvert\leq1$, y por eso $\lvert H_{ii}\rvert\leq K_{\mathrm{tot},i}+\lvert\beta\rvert$. Su menor autovalor no supera ninguna entrada diagonal, y así $\nu_{1}\leq\min_{i}K_{\mathrm{tot},i}+\lvert\beta\rvert$. Con $\mathcal M_{E}^{2}\geq2$, $q\geq2(\eta/\beta)/(\min_{i}K_{\mathrm{tot},i}+\lvert\beta\rvert)$, y $q<1$ exige
-\begin{equation*}
-    \min_{i}K_{\mathrm{tot},i}+\lvert\beta\rvert>\frac{2\eta}{\beta},
-\end{equation*}
-con $2\varrho=\eta/\beta$. En las configuraciones de entrenamiento de la sección~\ref{cap:entrenamiento}, $2\eta/\beta$ vale $3{,}4$ en XOR, $7{,}5$ en Iris, $60$ en MNIST-5 y $240$ en MNIST con diez clases (con $\varrho=\eta/(2\beta)$ igual a $0{,}86$, $1{,}9$, $15$ y $60$). Con los pesos entrenados, la condición no se cumple en MNIST-5 ni en MNIST-10: la mediana de $\min_{i}K_{\mathrm{tot},i}$ es $13{,}3$ en el primero, donde ninguna de las $30$ redes llega a $60$, y $20{,}7$ en el segundo, donde ninguna de las $10$ llega a $240$. En XOR, la red de la semilla $3$ la cumple por poco ($3{,}12+0{,}35>3{,}4$); en Iris, la cumplen $13$ de las $30$ redes. La proposición~\ref{prop:qe} vale para la variante continua, que no se implementó; el entrenamiento de dos fases fija los pesos durante cada relajación y por eso no la requiere. No se midieron $\nu_{1}$ ni $\mathcal{M}_{E}$ durante el entrenamiento, así que (QE) no se verificó en esas configuraciones.
-
-El entrenamiento de las simulaciones fue la versión discreta de dos fases con perturbación simétrica. Las relajaciones con $+\beta$ y $-\beta$ partieron del equilibrio libre, y la actualización fue la regla \eqref{eq:regla-simetrica-osc} con $\varrho=\eta/(2\beta)$, igual para los sesgos y promediada sobre las muestras del lote. En XOR la relajación partió del estado inicial desplazado fijo, porque con entradas exactamente en $0$ o $\pi$ el punto $\btheta=\mathbf 0$ es estacionario para cualquier peso (sección~\ref{sec:c6-integracion}); en los demás problemas partió de la inicialización por suma compleja (sección~\ref{cap:entrenamiento}), que es la fase de la suma compleja de las entradas fijas y del sesgo y depende de $\blambda$. Los horizontes, los pasos y la topología por defecto están en el capítulo~\ref{cap:implementacion} y en el apéndice~\ref{ap:parametros}. La versión discreta con relajaciones completas equivale, de forma aproximada, a integrar el flujo \eqref{eq:b-regla} hasta $T$ y aplicar el resultado una sola vez, que es la igualdad \eqref{eq:b-equivalencia}. Difiere en que guarda el equilibrio libre y detiene la dinámica entre fases; las dos versiones truncan cada fase a un tiempo finito. Ningún resultado de este trabajo depende de la variante continua, y su adecuación a un sustrato físico queda por evaluar.
 
 % ============================================================
 \section{Reducción del tanque RLC activo a Kuramoto}

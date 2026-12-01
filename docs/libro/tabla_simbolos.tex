@@ -51,12 +51,13 @@ $\tilde\theta_{i}$ & Fase lenta del oscilador $i$ en el marco rotante, $\tilde\t
 $Z(\theta)$, $\Gamma_{2}$, $\Gamma(\Delta\theta)$ & Función de respuesta de fase, función de acoplamiento de dos fases antes de promediar y función de acoplamiento promediada. \\
 $\hat a_{m}$, $\hat b_{m}$ & Coeficientes de Fourier de $\Gamma$ (no confundir con los sesgos $b_{i}$). \\
 $\Pi$, $\mathsf{p}$, $\mathbf{B}$ & Función de interacción de la red de osciladores (definida en la sección~\ref{sec:modelos-osciladores}), y su descomposición $\Pi(u_{i},u_{j})=\mathsf{p}(u_{i})+\mathbf{B}\,u_{j}$ en parte no lineal y matriz constante del primer armónico. \\
-$r$ & Radio de una bola en las demostraciones del apéndice~\ref{ap:deducciones} (secciones~\ref{sec:ap-ep-toro} y~\ref{sec:b-condiciones}). \\
-$r_{\lambda}$ & Radio de la región de parámetros en la proposición de (QE) (sección~\ref{sec:b-condiciones}). \\
+$r$, $\Psi$ & Módulo y fase media del parámetro de orden de Kuramoto, $r\,\mathrm{e}^{\mathrm{i}\Psi}=\frac{1}{N}\sum_{j}\mathrm{e}^{\mathrm{i}\theta_{j}}$. \\
+$r_{B}$ & Radio de una bola en la demostración sobre el toro (sección~\ref{sec:ap-ep-toro}). \\
 $\xi$ & Coseno de la fase de salida, $\xi=\cos\theta_{4}$, en el cálculo de los márgenes de la solución explícita (apéndice~\ref{ap:deducciones}). \\
 $\nu$ & Cota de convexidad fuerte en la demostración sobre el toro (sección~\ref{sec:ap-ep-toro}); no es un autovalor $\nu_{k}$. \\
 $\bs$, $s(t)$ & Estado genérico de un sistema y trayectoria de sincronización. \\
 $\mu_{c}$ & Umbral de enganche de dos osciladores, en $\mathrm{s}^{-1}$ (sección~\ref{cap:fisica}). \\
+$g(\omega)$, $K_{c}$, $\gamma_{\mathrm{L}}$ & Densidad de frecuencias naturales en el límite $N\to\infty$, acoplamiento crítico de Kuramoto, $K_{c}=2/(\pi g(0))$, y semiancho de una densidad lorentziana. \\
 \multicolumn{2}{@{}l}{\emph{Osciladores de Stuart--Landau}} \\
 $\psi_{i}$ & Estado complejo del oscilador de Stuart--Landau $i$. \\
 $a$, $\rho_{i}$ & Parámetro de crecimiento de Stuart--Landau (el radio del ciclo es $\sqrt{a}$) y módulo de $\psi_{i}$, $\psi_{i}=\rho_{i}\mathrm{e}^{\mathrm{i}\theta_{i}}$. \\
@@ -71,13 +72,9 @@ $\mathsf{k}$ & Cociente de EP, $\mathsf{k}(\beta,\lambda)=\partial_{\lambda}E_{\
 $\mathcal{K}$ & Compacto del espacio de parámetros en el que se acota el error del cociente (apéndice~\ref{ap:deducciones}). \\
 $\Xi$, $\Xi_{\omega}$ & Funciones auxiliares de EP sin y con frecuencias fijas, $\Xi(\lambda,\beta)=F_{\beta}(\bs^{\beta}(\lambda),\lambda)$. \\
 $\mathbf{g}$, $\mathbf{g}_{\omega}$ & Campo $\partial F_{\beta}/\partial\bs$ en la demostración del teorema del gradiente, y función cuyo cero define la rama de puntos críticos en la proposición de frecuencias fijas (apéndice~\ref{ap:deducciones}). \\
-$\mathcal{M}_{E}$ & Cota de la norma de $\partial^{2}E/\partial\lambda\,\partial\theta_{F}$ (apéndice~\ref{ap:deducciones}). \\
-$q$, $\Delta$, $D(t)$ & Cociente de la condición (QE), $q=2\varrho\,\mathcal{M}_{E}^{2}/\nu_{1}$ (no confundir con el genotipo $\mathbf{q}$ en negrita); distancia máxima $\Delta=\max_{\pm}\|\bs^{\pm}-\bs^{0}\|$ de los equilibrios perturbados al libre, y desviación máxima $D(t)$ de las trayectorias perturbadas respecto del libre (apéndice~\ref{ap:deducciones}). \\
 $\theta_{\mathrm{ini}}$ & Condición inicial de la relajación libre, fija o función continua de $\lambda$ (inicialización de referencia). \\
 $\tau_{0}$ & Corrimiento global de las fases, $\btheta+\tau_{0}\mathbf{1}$. \\
 $\mathrm{cod}$ & Codificación antipodal de un bit en una fase, $\mathrm{cod}(0)=0$ y $\mathrm{cod}(1)=\pi$. \\
-$\boldsymbol\vartheta^{\pm}$, $e^{\pm}$ & Trayectorias de referencia de $F_{\pm\beta}$ y error de seguimiento $e^{\pm}=\btheta_{F}^{\pm}-\boldsymbol\vartheta^{\pm}$ (sección~\ref{sec:b-condiciones}); no son $\theta_{\mathrm{r}}$ ni el número de época $e$. \\
-$a_{C}$, $b_{C}$ & Constantes de la cota $C\leq a_{C}E_{\lambda}+b_{C}$ de coercividad. \\
 $\mathcal{Q}(\lambda,\omega)$ & Criterio auxiliar del apéndice~\ref{ap:deducciones}, $\mathcal{Q}(\lambda,\omega)=C(\theta^{0}_{O}(\lambda,\omega);y)$. \\
 $\theta^{0}$ & Equilibrio libre de fases como función de los parámetros, $\theta^{0}(\lambda,\omega)$, con $\nabla_{\btheta}E_{\lambda}(\theta^{0})=\omega$. \\
 $\delta$ & Cota positiva que define el entorno $\mathcal{W}\times(-\delta,\delta)$ en las demostraciones de EP (apéndice~\ref{ap:deducciones}); no es el desajuste de fase de entrada $\delta_{i}$. \\
@@ -85,7 +82,7 @@ $\mathcal{W}$, $\mathcal{W}_{\omega}$ & Entornos de los parámetros y de las fre
 $H$, $H_{\beta}$ & Hessiana de la energía en un equilibrio y hessiana de $F_{\beta}$. \\
 $\bs^{0}$, $\bs^{\beta}$ & Equilibrios libre y perturbado (nudged). \\
 $\delta s$, $\chi_{k}$ & Desviación del estado respecto del equilibrio en la linealización y coeficiente modal de esa desviación en la dirección propia $k$, $\chi_{k}=v_{k}^{\top}\delta s(0)$ (sección~\ref{sec:modelos-osciladores}). \\
-$\nu_{k}$ & Autovalores de la hessiana, con $\nu_{1}$ el menor, que fija la frecuencia de relajación más lenta. En (QE), $\nu_{1}$ es la cota inferior de la curvatura de $F_{\pm\beta}$ (sección~\ref{sec:b-condiciones}). \\
+$\nu_{k}$ & Autovalores de la hessiana, con $\nu_{1}$ el menor, que fija la frecuencia de relajación más lenta. \\
 $\iota_{k}$, $\mathbf{D}_{\iota}$ & Aporte del nodo libre $k$ a la diagonal de la hessiana por sus conexiones a nodos fijos y al sesgo, y su matriz diagonal. \\
 $K_{\mathrm{tot},i}$ & Rigidez de acoplamiento del nodo libre $i$, $K_{\mathrm{tot},i}=\sum_{j}|K_{ij}|+|b_{i}|$ (cota del módulo de la fuerza que actúa sobre $i$). \\
 $C$, $\mathcal{L}$ & Función de costo de EP de una muestra y pérdida evaluada en el equilibrio libre. \\
@@ -101,7 +98,7 @@ $x$, $y$ & Entrada de muestra y objetivo de una muestra. \\
 $\mathrm{tol}$ & Tolerancia de la bisección. \\
 \multicolumn{2}{@{}l}{\emph{Hipótesis}} \\
 $(\mathrm{H}1)$--$(\mathrm{H}3)$ & Hipótesis de la regla de gradiente; (H2) pide hessiana invertible y (H3), la continuidad de la rama de equilibrios. \\
-$(\mathrm{T})$, $(\mathrm{QE})$ & Hipótesis de primer armónico de la reducción de fase y de cuasiestacionariedad, $q=2\varrho\,\mathcal{M}_{E}^{2}/\nu_{1}<1$, que compara tasas en las unidades del modelo (apéndice~\ref{ap:deducciones}); no confundir (T) con el horizonte $T$. \\
+$(\mathrm{T})$ & Hipótesis de primer armónico de la reducción de fase; no confundir con el horizonte $T$. \\
 $(\mathrm{A}1)$--$(\mathrm{A}2)$ & Hipótesis sobre el toro de fases. \\
 $(\mathrm{F}1)$--$(\mathrm{F}3)$ & Hipótesis de frecuencias naturales fijas. \\
 \multicolumn{2}{@{}l}{\emph{Redes, entrenamiento y tiempos}} \\
@@ -121,7 +118,7 @@ $\Delta t$ & Paso de integración (fijo, o cota superior $20/150$ del paso adapt
 $t$, $\mathrm{rtol}$, $\mathrm{atol}$ & Tiempo de integración y tolerancias relativa y absoluta del integrador. \\
 $T$ & Horizonte de tiempo de la fase libre o de la perturbada. \\
 $T_{p}$ & Período. \\
-$N_{\mathrm{tr}}$, $e$ & Número de muestras de entrenamiento y número de época (no el error $e^{\pm}$). \\
+$N_{\mathrm{tr}}$, $e$ & Número de muestras de entrenamiento y número de época. \\
 $c_{i}$ & Carga de amplitud relativa del nodo $i$, $c_{i}=\sum_{j}|\mu_{ij}|/g_{0}$ (sustrato RLC, sección~\ref{sec:ap-rlc-hip}); no es el acoplamiento $c$ de Stuart--Landau. \\
 $\rho_{\mathrm{tot}}$ & Radio espectral (mayor módulo de autovalor) de la jacobiana del estado libre (en entrenamiento, sobre la submuestra; en MOEA/D, sobre el lote completo). \\
 $\bar{A}$ & Exactitud de validación media sobre los pliegues. \\

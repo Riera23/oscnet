@@ -75,3 +75,12 @@ entonces $\mathrm{Dec}(\btheta^{*}_{O}(x))\neq x_{1}\oplus x_{2}$ para algún $x
 \end{theorem}
 
 La prueba está en la sección~\ref{sec:ap-inversion}. La lectura de una salida por el signo de su coseno (ecuación~\eqref{eq:c4-lectura}) cumple \eqref{eq:ap-dec}; una lectura que no distinga $\theta$ de $\theta+\pi$, como la de una diferencia de fase entre dos salidas, queda fuera del teorema. La correspondencia no está demostrada para la relajación desde una condición inicial fija, la misma para todos los patrones, cuando la energía tiene varios mínimos no emparejados por $\pi$, que es el régimen de las simulaciones; el teorema vale dentro de ese alcance. Con sesgo la energía deja de ser invariante y la correspondencia no se sigue de la simetría. Por eso las redes de XOR de este trabajo llevan sesgo.
+
+El sesgo no basta sin un oscilador oculto. Con una sola salida acoplada a las entradas, la red decide la clase con un umbral lineal, y un discriminante lineal no separa XOR \cite{minsky1969}.
+
+\begin{proposition}[Red sin oscilador oculto]
+\label{prop:sin-oculta}
+Sea una red con dos entradas $\theta_{1},\theta_{2}\in\{0,\pi\}$ y una salida $\theta_{4}$ acoplada a ellas con pesos $K_{14}$ y $K_{24}$ y sesgo $b_{4}$, sin oscilador oculto, leída con $\mathbb 1[\cos\theta_{4}<0]$. Si en cada patrón la salida está en el mínimo de su energía y $K_{14}\mathrm{e}^{\mathrm{i}\theta_1}+K_{24}\mathrm{e}^{\mathrm{i}\theta_2}+b_4\neq0$, la red no clasifica bien los cuatro patrones de XOR.
+\end{proposition}
+
+La lectura de la proposición es la de la ecuación~\eqref{eq:c4-lectura}, el signo del coseno de la salida. La prueba, en la sección~\ref{sec:ap-inversion}, muestra que, con entradas en $\{0,\pi\}$, la suma compleja de la hipótesis es real, que el coseno de la salida en su mínimo tiene el signo de esa suma y que ese signo es un umbral lineal de las entradas. Por eso la red de referencia de XOR, $2/1/1$ con conexión directa, lleva un oscilador oculto además del sesgo.
