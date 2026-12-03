@@ -1,0 +1,15 @@
+{
+ "problema": "iris",
+ "metodo": "ba",
+ "config": 3,
+ "hp": {
+  "n_estimators": 500,
+  "max_depth": 3,
+  "max_features": 0.5
+ },
+ "semilla": 0,
+ "acc_validacion": 1.0,
+ "n_entrenamiento": 89,
+ "n_validacion": 23,
+ "segundos": 0.46
+}

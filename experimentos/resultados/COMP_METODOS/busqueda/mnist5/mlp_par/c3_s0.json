@@ -1,0 +1,15 @@
+{
+ "problema": "mnist5",
+ "metodo": "mlp_par",
+ "config": 3,
+ "hp": {
+  "tasa": 0.0018823799459021713,
+  "l2": 1.4476230155153885e-05,
+  "escala": 0.23188341308336613
+ },
+ "semilla": 0,
+ "acc_validacion": 0.9541666666666667,
+ "n_entrenamiento": 960,
+ "n_validacion": 240,
+ "segundos": 0.43
+}

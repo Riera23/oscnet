@@ -1,0 +1,16 @@
+{
+ "problema": "iris",
+ "metodo": "svm",
+ "semilla": 5,
+ "fraccion": 0.1,
+ "config": 5,
+ "hp": {
+  "C": 1.7060921419337494,
+  "gamma": 0.03841809913204147
+ },
+ "n_entrenamiento": 11,
+ "n_prueba": 38,
+ "acc_prueba": 0.7368421052631579,
+ "n_parametros": 69,
+ "segundos": 0.0
+}

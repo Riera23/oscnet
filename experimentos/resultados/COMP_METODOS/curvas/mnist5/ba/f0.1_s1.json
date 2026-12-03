@@ -1,0 +1,17 @@
+{
+ "problema": "mnist5",
+ "metodo": "ba",
+ "semilla": 1,
+ "fraccion": 0.1,
+ "config": 7,
+ "hp": {
+  "n_estimators": 500,
+  "max_depth": 20,
+  "max_features": "sqrt"
+ },
+ "n_entrenamiento": 120,
+ "n_prueba": 300,
+ "acc_prueba": 0.9333333333333333,
+ "n_parametros": 22136,
+ "segundos": 0.53
+}

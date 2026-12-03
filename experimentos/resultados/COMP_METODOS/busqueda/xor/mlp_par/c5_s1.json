@@ -1,0 +1,15 @@
+{
+ "problema": "xor",
+ "metodo": "mlp_par",
+ "config": 5,
+ "hp": {
+  "tasa": 0.017870236279491747,
+  "l2": 0.00042058789626578825,
+  "escala": 0.6526305098613316
+ },
+ "semilla": 1,
+ "acc_validacion": 0.75,
+ "n_entrenamiento": 48,
+ "n_validacion": 12,
+ "segundos": 0.04
+}

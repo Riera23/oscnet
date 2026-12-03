@@ -1,0 +1,13 @@
+{
+ "problema": "mnist5",
+ "metodo": "rl",
+ "config": 4,
+ "hp": {
+  "C": 1.457767082866265
+ },
+ "semilla": 0,
+ "acc_validacion": 0.9541666666666667,
+ "n_entrenamiento": 960,
+ "n_validacion": 240,
+ "segundos": 0.11
+}

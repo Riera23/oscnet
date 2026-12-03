@@ -1,0 +1,15 @@
+{
+ "problema": "iris",
+ "metodo": "ep",
+ "config": 3,
+ "hp": {
+  "eta": 1.7190124670138032,
+  "beta": 0.2590927006108478,
+  "escala_init": 0.7709292308102349
+ },
+ "semilla": 0,
+ "acc_validacion": 0.6521739130434783,
+ "n_entrenamiento": 89,
+ "n_validacion": 23,
+ "segundos": 68.63
+}

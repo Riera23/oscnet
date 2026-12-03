@@ -1,0 +1,15 @@
+{
+ "problema": "iris",
+ "metodo": "rl",
+ "semilla": 8,
+ "fraccion": 0.25,
+ "config": 0,
+ "hp": {
+  "C": 1.0
+ },
+ "n_entrenamiento": 28,
+ "n_prueba": 38,
+ "acc_prueba": 0.8947368421052632,
+ "n_parametros": 15,
+ "segundos": 0.01
+}

@@ -103,6 +103,192 @@ Las corridas de EP son las de la configuración de referencia de XOR (tabla~\ref
 
 El perceptrón resolvió XOR con las veinte semillas. La red de osciladores llegó a exactitud de prueba $1$ en dos de ellas (semillas $3$ y $10$) y en las otras dieciocho quedó entre $0{,}500$ y $0{,}800$ (tabla~\ref{tab:ap-bp}). El perceptrón se entrenó y se evaluó sobre los mismos cuatro patrones, por lo que su cifra mide el ajuste a esos cuatro patrones. La comparación cambia a la vez el método, la codificación de las entradas y el costo, por lo que solo sostiene conclusiones sobre esta tarea y esta topología.
 
+\section{Comparación con otros métodos: tablas completas}
+\label{sec:ap-comp-resultados}
+
+Las tablas de esta sección completan la comparación de la sección~\ref{sec:comparacion-otros}, con los parámetros de la sección~\ref{sec:ap-comp-parametros} del apéndice~\ref{ap:parametros}. La configuración de EP elegida por la búsqueda y la del libro no se distinguieron en prueba (tabla~\ref{tab:ap-comp-ref}); en XOR coinciden, y la corrida reentrenada reprodujo las cifras publicadas semilla por semilla.
+
+\begin{table}[ht]
+  \centering
+  \caption{EP con la configuración del libro (corridas de referencia, sin reentrenar) y con la elegida por la búsqueda de hiperparámetros, con las mismas semillas y particiones. Diferencia: elegida menos libro, pareada por semilla, con intervalo $t$ de $95\,\%$; $p$: prueba de Wilcoxon sin corregir.}
+  \label{tab:ap-comp-ref}
+  \small
+  \begin{tabular}{@{}lcccccc@{}}
+    \toprule
+     & \multicolumn{2}{c}{Libro} & \multicolumn{2}{c}{Elegida} & & \\
+    Problema & Media & Desvío & Media & Desvío & Diferencia (IC) & $p$ \\
+    \midrule
+    XOR & $0{,}773$ & $0{,}103$ & $0{,}773$ & $0{,}103$ & $0{,}000$ $[0{,}000;\,0{,}000]$ & $1{,}00$ \\
+    Iris & $0{,}848$ & $0{,}092$ & $0{,}843$ & $0{,}065$ & $-0{,}005$ $[-0{,}038;\,0{,}028]$ & $0{,}20$ \\
+    MNIST-5 & $0{,}906$ & $0{,}017$ & $0{,}905$ & $0{,}015$ & $-0{,}001$ $[-0{,}007;\,0{,}005]$ & $0{,}85$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+La dispersión entre semillas se resume en la tabla~\ref{tab:ap-comp-disp}; las medias y los desvíos están en la tabla~\ref{tab:c4-comp-exactitud}.
+
+\begin{table}[ht]
+  \centering
+  \caption{Mediana, mínimo, máximo y rango intercuartílico (RIQ) de la exactitud de prueba entre semillas, con las semillas de la tabla~\ref{tab:c4-comp-exactitud}.}
+  \label{tab:ap-comp-disp}
+  \small
+  \begin{tabular}{@{}llcccc@{}}
+    \toprule
+    Problema & Método & Mediana & Mínimo & Máximo & RIQ \\
+    \midrule
+    XOR & EP & $0{,}750$ & $0{,}500$ & $1{,}000$ & $0{,}050$ \\
+     & MLP-top & $1{,}000$ & $1{,}000$ & $1{,}000$ & $0{,}000$ \\
+     & MLP-par & $0{,}750$ & $0{,}700$ & $1{,}000$ & $0{,}300$ \\
+    \midrule
+    Iris & EP & $0{,}842$ & $0{,}684$ & $0{,}947$ & $0{,}053$ \\
+     & MLP-top & $0{,}947$ & $0{,}895$ & $1{,}000$ & $0{,}046$ \\
+     & MLP-par & $0{,}947$ & $0{,}895$ & $1{,}000$ & $0{,}026$ \\
+     & RL & $0{,}947$ & $0{,}921$ & $1{,}000$ & $0{,}053$ \\
+     & SVM & $0{,}947$ & $0{,}895$ & $1{,}000$ & $0{,}053$ \\
+     & BA & $0{,}947$ & $0{,}895$ & $1{,}000$ & $0{,}053$ \\
+    \midrule
+    MNIST-5 & EP & $0{,}905$ & $0{,}877$ & $0{,}930$ & $0{,}023$ \\
+     & MLP-top & $0{,}950$ & $0{,}910$ & $0{,}977$ & $0{,}016$ \\
+     & MLP-par & $0{,}960$ & $0{,}933$ & $0{,}970$ & $0{,}013$ \\
+     & RL & $0{,}950$ & $0{,}923$ & $0{,}970$ & $0{,}018$ \\
+     & SVM & $0{,}973$ & $0{,}957$ & $0{,}987$ & $0{,}010$ \\
+     & BA & $0{,}953$ & $0{,}927$ & $0{,}977$ & $0{,}013$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{table}[ht]
+  \centering
+  \caption{Convergencia del entrenamiento. Fracción: semillas cuya exactitud de entrenamiento alcanzó el umbral ($1{,}00$ en XOR, $0{,}90$ en Iris y MNIST-5); épocas: mediana de la primera época en que lo alcanzó, entre las semillas que lo lograron; final: exactitud de entrenamiento media en la última época.}
+  \label{tab:ap-comp-conv}
+  \small
+  \begin{tabular}{@{}llccc@{}}
+    \toprule
+    Problema & Método & Fracción & Épocas & Final \\
+    \midrule
+    XOR & EP & $0{,}10$ & $204$ & $0{,}758$ \\
+     & MLP-top & $1{,}00$ & $49$ & $1{,}000$ \\
+     & MLP-par & $0{,}30$ & $55$ & $0{,}833$ \\
+    \midrule
+    Iris & EP & $0{,}90$ & $29$ & $0{,}876$ \\
+     & MLP-top & $1{,}00$ & $34{,}5$ & $0{,}972$ \\
+     & MLP-par & $1{,}00$ & $23{,}5$ & $0{,}974$ \\
+    \midrule
+    MNIST-5 & EP & $1{,}00$ & $19{,}5$ & $0{,}933$ \\
+     & MLP-top & $1{,}00$ & $2$ & $0{,}997$ \\
+     & MLP-par & $1{,}00$ & $3$ & $1{,}000$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{table}[ht]
+  \centering
+  \caption{Caída media de la exactitud de prueba con ruido gaussiano aditivo de desvío $\sigma_x$ (en radianes) en las fases de entrada, respecto de la evaluación sin ruido, con diez repeticiones por semilla. Las dos últimas filas de cada problema dan la diferencia pareada de caídas, MLP-top menos EP, y su intervalo $t$ de $95\,\%$; un valor negativo indica que MLP-top perdió más que EP.}
+  \label{tab:ap-comp-ruido-x}
+  \small
+  \resizebox{\textwidth}{!}{%
+  \begin{tabular}{@{}llcccc@{}}
+    \toprule
+    Problema & Método & $\sigma_x=0{,}1$ & $\sigma_x=0{,}2$ & $\sigma_x=0{,}4$ & $\sigma_x=0{,}8$ \\
+    \midrule
+    XOR & EP & $-0{,}001$ & $-0{,}001$ & $-0{,}005$ & $-0{,}070$ \\
+     & MLP-top & $0{,}000$ & $0{,}000$ & $-0{,}016$ & $-0{,}140$ \\
+     & MLP-par & $0{,}000$ & $-0{,}000$ & $-0{,}009$ & $-0{,}080$ \\
+     & MLP-top $-$ EP & $0{,}001$ & $0{,}001$ & $-0{,}012$ & $-0{,}071$ \\
+     & \quad IC & $[-0{,}000;\,0{,}002]$ & $[-0{,}000;\,0{,}002]$ & $[-0{,}020;\,-0{,}003]$ & $[-0{,}094;\,-0{,}047]$ \\
+    \midrule
+    Iris & EP & $-0{,}009$ & $-0{,}032$ & $-0{,}100$ & $-0{,}224$ \\
+     & MLP-top & $-0{,}003$ & $-0{,}020$ & $-0{,}084$ & $-0{,}214$ \\
+     & MLP-par & $-0{,}005$ & $-0{,}022$ & $-0{,}083$ & $-0{,}212$ \\
+     & RL & $-0{,}004$ & $-0{,}014$ & $-0{,}068$ & $-0{,}187$ \\
+     & SVM & $-0{,}002$ & $-0{,}016$ & $-0{,}065$ & $-0{,}180$ \\
+     & BA & $-0{,}001$ & $-0{,}023$ & $-0{,}100$ & $-0{,}244$ \\
+     & MLP-top $-$ EP & $0{,}006$ & $0{,}012$ & $0{,}016$ & $0{,}009$ \\
+     & \quad IC & $[-0{,}002;\,0{,}013]$ & $[-0{,}001;\,0{,}024]$ & $[0{,}000;\,0{,}033]$ & $[-0{,}015;\,0{,}034]$ \\
+    \midrule
+    MNIST-5 & EP & $-0{,}007$ & $-0{,}026$ & $-0{,}114$ & $-0{,}346$ \\
+     & MLP-top & $-0{,}005$ & $-0{,}023$ & $-0{,}108$ & $-0{,}326$ \\
+     & MLP-par & $-0{,}005$ & $-0{,}018$ & $-0{,}093$ & $-0{,}309$ \\
+     & RL & $-0{,}004$ & $-0{,}020$ & $-0{,}094$ & $-0{,}296$ \\
+     & SVM & $-0{,}002$ & $-0{,}007$ & $-0{,}049$ & $-0{,}328$ \\
+     & BA & $-0{,}002$ & $-0{,}013$ & $-0{,}081$ & $-0{,}297$ \\
+     & MLP-top $-$ EP & $0{,}002$ & $0{,}004$ & $0{,}006$ & $0{,}019$ \\
+     & \quad IC & $[-0{,}001;\,0{,}005]$ & $[-0{,}000;\,0{,}008]$ & $[-0{,}001;\,0{,}013]$ & $[0{,}011;\,0{,}028]$ \\
+    \bottomrule
+  \end{tabular}}
+\end{table}
+
+\begin{table}[ht]
+  \centering
+  \caption{Caída media de la exactitud de prueba con ruido multiplicativo $w\,(1+\sigma_w\xi)$ en todos los parámetros entrenables, con diez repeticiones por semilla. Las dos últimas filas de cada problema son como en la tabla~\ref{tab:ap-comp-ruido-x}.}
+  \label{tab:ap-comp-ruido-w}
+  \small
+  \resizebox{\textwidth}{!}{%
+  \begin{tabular}{@{}llcccc@{}}
+    \toprule
+    Problema & Método & $\sigma_w=0{,}05$ & $\sigma_w=0{,}1$ & $\sigma_w=0{,}2$ & $\sigma_w=0{,}4$ \\
+    \midrule
+    XOR & EP & $-0{,}002$ & $-0{,}005$ & $-0{,}009$ & $-0{,}056$ \\
+     & MLP-top & $0{,}000$ & $0{,}000$ & $-0{,}068$ & $-0{,}259$ \\
+     & MLP-par & $0{,}009$ & $0{,}014$ & $0{,}004$ & $-0{,}078$ \\
+     & MLP-top $-$ EP & $0{,}002$ & $0{,}005$ & $-0{,}060$ & $-0{,}203$ \\
+     & \quad IC & $[-0{,}001;\,0{,}005]$ & $[-0{,}003;\,0{,}014]$ & $[-0{,}080;\,-0{,}039]$ & $[-0{,}242;\,-0{,}165]$ \\
+    \midrule
+    Iris & EP & $0{,}000$ & $-0{,}011$ & $-0{,}038$ & $-0{,}114$ \\
+     & MLP-top & $-0{,}006$ & $-0{,}022$ & $-0{,}084$ & $-0{,}175$ \\
+     & MLP-par & $-0{,}008$ & $-0{,}039$ & $-0{,}101$ & $-0{,}205$ \\
+     & MLP-top $-$ EP & $-0{,}006$ & $-0{,}011$ & $-0{,}046$ & $-0{,}061$ \\
+     & \quad IC & $[-0{,}014;\,0{,}002]$ & $[-0{,}023;\,0{,}001]$ & $[-0{,}063;\,-0{,}029]$ & $[-0{,}088;\,-0{,}034]$ \\
+    \midrule
+    MNIST-5 & EP & $-0{,}002$ & $-0{,}008$ & $-0{,}030$ & $-0{,}107$ \\
+     & MLP-top & $-0{,}001$ & $-0{,}010$ & $-0{,}054$ & $-0{,}217$ \\
+     & MLP-par & $-0{,}001$ & $-0{,}007$ & $-0{,}030$ & $-0{,}164$ \\
+     & MLP-top $-$ EP & $0{,}001$ & $-0{,}002$ & $-0{,}024$ & $-0{,}110$ \\
+     & \quad IC & $[-0{,}002;\,0{,}003]$ & $[-0{,}005;\,0{,}002]$ & $[-0{,}032;\,-0{,}016]$ & $[-0{,}126;\,-0{,}094]$ \\
+    \bottomrule
+  \end{tabular}}
+\end{table}
+
+\begin{table}[ht]
+  \centering
+  \caption{Exactitud media de prueba en función del tamaño del conjunto de entrenamiento ($10$, $25$, $50$ y $100\,\%$, submuestra estratificada), con las semillas $0$ a $9$ y la prueba completa de cada semilla. La fila $N_{\mathrm{tr}}$ da el número de muestras de entrenamiento. Las dos últimas filas de cada problema dan la diferencia pareada MLP-top menos EP y su intervalo $t$ de $95\,\%$.}
+  \label{tab:ap-comp-curvas}
+  \small
+  \resizebox{\textwidth}{!}{%
+  \begin{tabular}{@{}llcccc@{}}
+    \toprule
+    Problema & Método & $10\,\%$ & $25\,\%$ & $50\,\%$ & $100\,\%$ \\
+    \midrule
+    XOR & $N_{\mathrm{tr}}$ & $6$ & $15$ & $30$ & $60$ \\
+     & EP & $0{,}695$ & $0{,}720$ & $0{,}770$ & $0{,}775$ \\
+     & MLP-top & $0{,}875$ & $0{,}950$ & $1{,}000$ & $1{,}000$ \\
+     & MLP-par & $0{,}735$ & $0{,}790$ & $0{,}780$ & $0{,}780$ \\
+     & MLP-top $-$ EP & $0{,}180$ & $0{,}230$ & $0{,}230$ & $0{,}225$ \\
+     & \quad IC & $[0{,}097;\,0{,}263]$ & $[0{,}166;\,0{,}294]$ & $[0{,}166;\,0{,}294]$ & $[0{,}161;\,0{,}289]$ \\
+    \midrule
+    Iris & $N_{\mathrm{tr}}$ & $11$ & $28$ & $56$ & $112$ \\
+     & EP & $0{,}816$ & $0{,}847$ & $0{,}855$ & $0{,}863$ \\
+     & MLP-top & $0{,}895$ & $0{,}911$ & $0{,}947$ & $0{,}950$ \\
+     & MLP-par & $0{,}853$ & $0{,}921$ & $0{,}945$ & $0{,}955$ \\
+     & RL & $0{,}868$ & $0{,}905$ & $0{,}947$ & $0{,}950$ \\
+     & SVM & $0{,}771$ & $0{,}929$ & $0{,}947$ & $0{,}947$ \\
+     & BA & $0{,}921$ & $0{,}934$ & $0{,}939$ & $0{,}942$ \\
+     & MLP-top $-$ EP & $0{,}079$ & $0{,}063$ & $0{,}092$ & $0{,}087$ \\
+     & \quad IC & $[0{,}024;\,0{,}134]$ & $[0{,}018;\,0{,}109]$ & $[0{,}061;\,0{,}123]$ & $[0{,}069;\,0{,}105]$ \\
+    \midrule
+    MNIST-5 & $N_{\mathrm{tr}}$ & $120$ & $300$ & $600$ & $1200$ \\
+     & EP & $0{,}793$ & $0{,}870$ & $0{,}894$ & $0{,}910$ \\
+     & MLP-top & $0{,}884$ & $0{,}926$ & $0{,}946$ & $0{,}952$ \\
+     & MLP-par & $0{,}880$ & $0{,}924$ & $0{,}949$ & $0{,}964$ \\
+     & RL & $0{,}892$ & $0{,}926$ & $0{,}943$ & $0{,}953$ \\
+     & SVM & $0{,}919$ & $0{,}960$ & $0{,}971$ & $0{,}973$ \\
+     & BA & $0{,}911$ & $0{,}937$ & $0{,}944$ & $0{,}955$ \\
+     & MLP-top $-$ EP & $0{,}091$ & $0{,}056$ & $0{,}052$ & $0{,}042$ \\
+     & \quad IC & $[0{,}065;\,0{,}117]$ & $[0{,}041;\,0{,}071]$ & $[0{,}032;\,0{,}072]$ & $[0{,}028;\,0{,}056]$ \\
+    \bottomrule
+  \end{tabular}}
+\end{table}
+
 \section{Solución explícita de XOR}
 \label{sec:ap-xor-explicita}
 

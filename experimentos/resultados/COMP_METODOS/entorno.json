@@ -1,0 +1,16 @@
+{
+ "python": "3.14.4",
+ "numpy": "2.5.5",
+ "scipy": "1.18.1",
+ "scikit_learn": "1.9.1",
+ "torch": "2.15.0+cu132",
+ "procesador": "AMD Ryzen 9 7900X 12-Core Processor",
+ "nucleos": 24,
+ "sistema": "Linux-7.0.0-44-generic-x86_64-with-glibc2.43",
+ "dispositivo_ep": "cpu",
+ "segundos_por_bloque": {
+  "busqueda": 884.1,
+  "final": 0.3,
+  "curvas": 0.1
+ }
+}

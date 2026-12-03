@@ -1,0 +1,15 @@
+{
+ "problema": "xor",
+ "metodo": "ep",
+ "config": 7,
+ "hp": {
+  "eta": 0.8298317330291942,
+  "beta": 0.23745017725327813,
+  "escala_init": 0.3571161986795457
+ },
+ "semilla": 0,
+ "acc_validacion": 0.75,
+ "n_entrenamiento": 48,
+ "n_validacion": 12,
+ "segundos": 8.02
+}

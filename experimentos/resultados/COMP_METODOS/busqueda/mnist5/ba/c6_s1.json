@@ -1,0 +1,15 @@
+{
+ "problema": "mnist5",
+ "metodo": "ba",
+ "config": 6,
+ "hp": {
+  "n_estimators": 500,
+  "max_depth": 5,
+  "max_features": "sqrt"
+ },
+ "semilla": 1,
+ "acc_validacion": 0.9291666666666667,
+ "n_entrenamiento": 960,
+ "n_validacion": 240,
+ "segundos": 1.67
+}

@@ -1,0 +1,13 @@
+{
+ "problema": "iris",
+ "metodo": "rl",
+ "config": 0,
+ "hp": {
+  "C": 1.0
+ },
+ "semilla": 0,
+ "acc_validacion": 1.0,
+ "n_entrenamiento": 89,
+ "n_validacion": 23,
+ "segundos": 0.01
+}

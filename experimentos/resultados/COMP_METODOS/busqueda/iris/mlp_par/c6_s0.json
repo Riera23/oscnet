@@ -1,0 +1,15 @@
+{
+ "problema": "iris",
+ "metodo": "mlp_par",
+ "config": 6,
+ "hp": {
+  "tasa": 0.00419501917159349,
+  "l2": 0.00043183780602241214,
+  "escala": 0.6513892323387245
+ },
+ "semilla": 0,
+ "acc_validacion": 1.0,
+ "n_entrenamiento": 89,
+ "n_validacion": 23,
+ "segundos": 0.06
+}

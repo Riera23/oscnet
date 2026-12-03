@@ -1,0 +1,14 @@
+{
+ "problema": "mnist5",
+ "metodo": "svm",
+ "config": 3,
+ "hp": {
+  "C": 0.09818679837674744,
+  "gamma": 0.6545674841403949
+ },
+ "semilla": 1,
+ "acc_validacion": 0.3625,
+ "n_entrenamiento": 960,
+ "n_validacion": 240,
+ "segundos": 0.07
+}

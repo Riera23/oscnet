@@ -1,0 +1,28 @@
+{
+  "acc": 0.8,
+  "frac_conv": 0.85,
+  "cos_media": 0.3969375702011779,
+  "b_o": 0.5808736935729457,
+  "W_ih_abs": 0.6549480343301429,
+  "W_ho_abs": 0.2954841394077838,
+  "acc_train_final": 0.8333333333333334,
+  "costo_final": 0.3390417955956468,
+  "eta": 0.6,
+  "beta": 0.35,
+  "arranque": "software",
+  "seed": 1,
+  "K": 1,
+  "n_h": 1,
+  "epocas": 250,
+  "paso_final": 0.15,
+  "convergencia": {
+    "train": {
+      "conv_libre": 0.8333333333333334,
+      "conv_perturbada": 1.0
+    },
+    "test": {
+      "conv_libre": 0.85,
+      "conv_perturbada": 0.8
+    }
+  }
+}

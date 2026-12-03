@@ -1,0 +1,17 @@
+{
+ "problema": "iris",
+ "metodo": "ba",
+ "semilla": 7,
+ "fraccion": 0.25,
+ "config": 0,
+ "hp": {
+  "n_estimators": 200,
+  "max_depth": null,
+  "max_features": "sqrt"
+ },
+ "n_entrenamiento": 28,
+ "n_prueba": 38,
+ "acc_prueba": 0.9736842105263158,
+ "n_parametros": 1816,
+ "segundos": 0.17
+}

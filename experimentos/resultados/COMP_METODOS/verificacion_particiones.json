@@ -1,0 +1,725 @@
+{
+ "fallas": [],
+ "hashes": {
+  "xor_s0": {
+   "datos": "63b3505a409694ef",
+   "validacion": "d75ed030d9df9676",
+   "submuestras": {
+    "0.1": "d931c9c5d61061e6",
+    "0.25": "7cdf192613bfb12a",
+    "0.5": "8f4f19dcc19dd9f7"
+   }
+  },
+  "xor_s1": {
+   "datos": "63b3505a409694ef",
+   "validacion": "fd8a5cefcbec2cea",
+   "submuestras": {
+    "0.1": "a6ddae5fc12a1952",
+    "0.25": "a494946ffdf87520",
+    "0.5": "fc30b0330939b81c"
+   }
+  },
+  "xor_s2": {
+   "datos": "63b3505a409694ef",
+   "validacion": "94374e8bf1e58a98",
+   "submuestras": {
+    "0.1": "6a0cd427ee9051e8",
+    "0.25": "232664d0c94990ea",
+    "0.5": "6e1074b67121115e"
+   }
+  },
+  "xor_s3": {
+   "datos": "63b3505a409694ef",
+   "validacion": "12be26d6f05c7acc",
+   "submuestras": {
+    "0.1": "1019709880f18187",
+    "0.25": "fb15f1b818f54733",
+    "0.5": "dd3b0a9451eeaa75"
+   }
+  },
+  "xor_s4": {
+   "datos": "63b3505a409694ef",
+   "validacion": "65f8f7d6d10c2e5c",
+   "submuestras": {
+    "0.1": "68c666576f267999",
+    "0.25": "3ca165268251ec0e",
+    "0.5": "24b150661bbbaf26"
+   }
+  },
+  "xor_s5": {
+   "datos": "63b3505a409694ef",
+   "validacion": "08ce7201c5918d3e",
+   "submuestras": {
+    "0.1": "b31f12f0216d8024",
+    "0.25": "9e19bc8fccd49994",
+    "0.5": "a770c07e68070514"
+   }
+  },
+  "xor_s6": {
+   "datos": "63b3505a409694ef",
+   "validacion": "0dbaed27cf8d2ada",
+   "submuestras": {
+    "0.1": "e4400d7459e1b0d6",
+    "0.25": "9fe3fba834b53ab5",
+    "0.5": "53c9a60d2052c077"
+   }
+  },
+  "xor_s7": {
+   "datos": "63b3505a409694ef",
+   "validacion": "6533a552cbc70597",
+   "submuestras": {
+    "0.1": "5c0060988653123b",
+    "0.25": "f91e8a121d08cc35",
+    "0.5": "81a65508d8aa499c"
+   }
+  },
+  "xor_s8": {
+   "datos": "63b3505a409694ef",
+   "validacion": "b448c6f24562dd6e",
+   "submuestras": {
+    "0.1": "b469c8e39a5bc218",
+    "0.25": "3b68b3da0d15f598",
+    "0.5": "47bb9f3d4d031bbb"
+   }
+  },
+  "xor_s9": {
+   "datos": "63b3505a409694ef",
+   "validacion": "fb0559adc81992c2",
+   "submuestras": {
+    "0.1": "cf3ac0290b6b4b4c",
+    "0.25": "f095a31fe732b8e4",
+    "0.5": "2af625cf31f13212"
+   }
+  },
+  "xor_s10": {
+   "datos": "63b3505a409694ef",
+   "validacion": "bc5bc0c6038457be",
+   "submuestras": {
+    "0.1": "308462cd6d72fd9b",
+    "0.25": "feae50c83c650472",
+    "0.5": "40d36d240c9b65ba"
+   }
+  },
+  "xor_s11": {
+   "datos": "63b3505a409694ef",
+   "validacion": "9b7eaae3045ef4ec",
+   "submuestras": {
+    "0.1": "a80f9c56515d9ed2",
+    "0.25": "01f243fddaccb60b",
+    "0.5": "bff04be3ab0e1319"
+   }
+  },
+  "xor_s12": {
+   "datos": "63b3505a409694ef",
+   "validacion": "05131d09b932cf3b",
+   "submuestras": {
+    "0.1": "39101fb05b06a1b4",
+    "0.25": "bd0eacc7afdde1fd",
+    "0.5": "90afe43fd1ebbabe"
+   }
+  },
+  "xor_s13": {
+   "datos": "63b3505a409694ef",
+   "validacion": "cabb85f8ce8ef621",
+   "submuestras": {
+    "0.1": "6b14b9b4f96707e6",
+    "0.25": "3258f1cc65728a65",
+    "0.5": "7289b43c94e1cbb8"
+   }
+  },
+  "xor_s14": {
+   "datos": "63b3505a409694ef",
+   "validacion": "10f1d0a192266e7b",
+   "submuestras": {
+    "0.1": "f1569218289f7fab",
+    "0.25": "de3d55fa19b52f54",
+    "0.5": "c1b7ebddc723a666"
+   }
+  },
+  "xor_s15": {
+   "datos": "63b3505a409694ef",
+   "validacion": "0446c58847594296",
+   "submuestras": {
+    "0.1": "0c6b31d61294280c",
+    "0.25": "1f4ed315363ae2ae",
+    "0.5": "7ca11b05ee3095de"
+   }
+  },
+  "xor_s16": {
+   "datos": "63b3505a409694ef",
+   "validacion": "47dd920544933906",
+   "submuestras": {
+    "0.1": "b71077a4313aa5e3",
+    "0.25": "1577509f25623970",
+    "0.5": "a0f272db6d7f14c1"
+   }
+  },
+  "xor_s17": {
+   "datos": "63b3505a409694ef",
+   "validacion": "ebac8ec700a706fa",
+   "submuestras": {
+    "0.1": "ec11823ecfddb478",
+    "0.25": "d1f864e80fe4c3bf",
+    "0.5": "2652af8dbf93275b"
+   }
+  },
+  "xor_s18": {
+   "datos": "63b3505a409694ef",
+   "validacion": "e44c9afefb392312",
+   "submuestras": {
+    "0.1": "d94110b92b002fd3",
+    "0.25": "687c7d935f8c3ddf",
+    "0.5": "308b52d19f6a4334"
+   }
+  },
+  "xor_s19": {
+   "datos": "63b3505a409694ef",
+   "validacion": "927a3d3801eb4e2a",
+   "submuestras": {
+    "0.1": "cd7b578b94e257ef",
+    "0.25": "94a90faa9690f975",
+    "0.5": "6383ecb60e952025"
+   }
+  },
+  "iris_s0": {
+   "datos": "29ad22c67639fc99",
+   "validacion": "6233928fbe03a862",
+   "submuestras": {
+    "0.1": "ecc24600e777fa95",
+    "0.25": "2d5b223eaea878f1",
+    "0.5": "2df7e734a7e91487"
+   }
+  },
+  "iris_s1": {
+   "datos": "87e054f4306be6fa",
+   "validacion": "0b9dc51c7e0189e7",
+   "submuestras": {
+    "0.1": "61a75ea95167b4b5",
+    "0.25": "4f5cddd2711eaa54",
+    "0.5": "f83d804ac70d39ae"
+   }
+  },
+  "iris_s2": {
+   "datos": "58804edd2278503f",
+   "validacion": "d9721eb03dea8462",
+   "submuestras": {
+    "0.1": "4af3409b80bd72a9",
+    "0.25": "154c59f6ef5ce6dd",
+    "0.5": "6cdf4fbb6255e226"
+   }
+  },
+  "iris_s3": {
+   "datos": "34f1c101770727f9",
+   "validacion": "498f05e63d46ceab",
+   "submuestras": {
+    "0.1": "1e4355b66343a717",
+    "0.25": "6c7e3e0829716fce",
+    "0.5": "5bafb123878ec702"
+   }
+  },
+  "iris_s4": {
+   "datos": "36a61319dce9a81e",
+   "validacion": "50215a3ab4224ff0",
+   "submuestras": {
+    "0.1": "7a57db45b6ca87fa",
+    "0.25": "6a0ff07aa345125d",
+    "0.5": "47f6f22f13607947"
+   }
+  },
+  "iris_s5": {
+   "datos": "460735ef6c8b6994",
+   "validacion": "b02ffcbf876fa222",
+   "submuestras": {
+    "0.1": "66559362887f0e36",
+    "0.25": "cc9e191c823e84cd",
+    "0.5": "aa1042dfddf3d7ad"
+   }
+  },
+  "iris_s6": {
+   "datos": "fa9dc856536bd57a",
+   "validacion": "61a9771e1080f0a3",
+   "submuestras": {
+    "0.1": "b85012b1812ed7c8",
+    "0.25": "98e36996d4be44d6",
+    "0.5": "9527f7ea8ca71813"
+   }
+  },
+  "iris_s7": {
+   "datos": "fd475da88073541e",
+   "validacion": "7a95ffb91edae1f8",
+   "submuestras": {
+    "0.1": "79f13252343ffa38",
+    "0.25": "d1c25146f766ee98",
+    "0.5": "0bf36d4da352b910"
+   }
+  },
+  "iris_s8": {
+   "datos": "44a06e728ffbc83e",
+   "validacion": "6eb3e89163abfa85",
+   "submuestras": {
+    "0.1": "c8f8db22b340d3f9",
+    "0.25": "1728907fe9c956b4",
+    "0.5": "41b095b6fa3e3f8b"
+   }
+  },
+  "iris_s9": {
+   "datos": "6f2927595b279f69",
+   "validacion": "13844c6e28d185ea",
+   "submuestras": {
+    "0.1": "f2c99c65ee1ee3d7",
+    "0.25": "bf6317520a4db3a5",
+    "0.5": "4341622fee750b79"
+   }
+  },
+  "iris_s10": {
+   "datos": "48fa7b8edc82496a",
+   "validacion": "279da450998eceb0",
+   "submuestras": {
+    "0.1": "01f009a69cb50f6d",
+    "0.25": "365eac1d2263fe81",
+    "0.5": "6ed7041d9de69c11"
+   }
+  },
+  "iris_s11": {
+   "datos": "64e7f3d09043df02",
+   "validacion": "0817d91b23513089",
+   "submuestras": {
+    "0.1": "870a5229f0adacc3",
+    "0.25": "78bbb8fd47f766fb",
+    "0.5": "ccd8c9334042c454"
+   }
+  },
+  "iris_s12": {
+   "datos": "a1e271d7477186cb",
+   "validacion": "439f2a361864e64d",
+   "submuestras": {
+    "0.1": "910ef840ace571c8",
+    "0.25": "bcfb8e48e36c4083",
+    "0.5": "7ce6c6b2703db077"
+   }
+  },
+  "iris_s13": {
+   "datos": "940599729213eb0d",
+   "validacion": "00b3338a5fe87f5f",
+   "submuestras": {
+    "0.1": "6d319187db1ce8b8",
+    "0.25": "1e3787117f6f9013",
+    "0.5": "7fb722e66fce1ce9"
+   }
+  },
+  "iris_s14": {
+   "datos": "1372553280cda7de",
+   "validacion": "51e0edac3ca1a516",
+   "submuestras": {
+    "0.1": "dbab26f74f93bbfb",
+    "0.25": "df16bcff6373331a",
+    "0.5": "2c700c8a7cf90328"
+   }
+  },
+  "iris_s15": {
+   "datos": "20c1a23aab72975e",
+   "validacion": "65e09a7811520faf",
+   "submuestras": {
+    "0.1": "6ce2b708fd5a66f5",
+    "0.25": "3a83ee42e4473cf9",
+    "0.5": "248c5843912b7199"
+   }
+  },
+  "iris_s16": {
+   "datos": "0dda85ea3ac658d0",
+   "validacion": "ca1507955b13a479",
+   "submuestras": {
+    "0.1": "6259d9673010be39",
+    "0.25": "c766ef7621c4ea1f",
+    "0.5": "4803309608684e8f"
+   }
+  },
+  "iris_s17": {
+   "datos": "97b1b2cb70717d6e",
+   "validacion": "0bf28dcbb2bf9bce",
+   "submuestras": {
+    "0.1": "89802a24389a35e9",
+    "0.25": "b0189f498fb3713e",
+    "0.5": "03d722859696df86"
+   }
+  },
+  "iris_s18": {
+   "datos": "c2575a9a57725ce3",
+   "validacion": "29b227bd77805308",
+   "submuestras": {
+    "0.1": "b8c944476105a17a",
+    "0.25": "0fb218c02e069829",
+    "0.5": "87594f9615a245a1"
+   }
+  },
+  "iris_s19": {
+   "datos": "d615d3ea1d5a2a0c",
+   "validacion": "19611533d91cabc4",
+   "submuestras": {
+    "0.1": "b7d0b6ba5c8464bb",
+    "0.25": "096c1c4ca4b857b4",
+    "0.5": "5aa57d0795523444"
+   }
+  },
+  "iris_s20": {
+   "datos": "80574fcf5ee50336",
+   "validacion": "3cd3cc78f22d99f9",
+   "submuestras": {
+    "0.1": "9ec790bef373e02f",
+    "0.25": "66ea30b60164fef0",
+    "0.5": "88199d35704f4368"
+   }
+  },
+  "iris_s21": {
+   "datos": "c96057cc20cea40f",
+   "validacion": "c060b0d2d112d7d9",
+   "submuestras": {
+    "0.1": "42694e21a95f8424",
+    "0.25": "0d5ed0d9a36d991c",
+    "0.5": "e58440445fcece5a"
+   }
+  },
+  "iris_s22": {
+   "datos": "0759f3e9c45d775d",
+   "validacion": "cb6507382fd2f9d8",
+   "submuestras": {
+    "0.1": "83a5b6ba5722f87c",
+    "0.25": "8a28445075274887",
+    "0.5": "392398f5e0d93c0d"
+   }
+  },
+  "iris_s23": {
+   "datos": "50de1e1f2f6a4b0a",
+   "validacion": "6f823e45d2be7945",
+   "submuestras": {
+    "0.1": "2ecef8903c4266aa",
+    "0.25": "abce2ba1b55535a2",
+    "0.5": "e48d71da51b0dd39"
+   }
+  },
+  "iris_s24": {
+   "datos": "b99a7deaf040c769",
+   "validacion": "787d3f65a4632764",
+   "submuestras": {
+    "0.1": "093dc729f6b0661d",
+    "0.25": "5879996f547e7553",
+    "0.5": "57f9c315d1bd491b"
+   }
+  },
+  "iris_s25": {
+   "datos": "48311e8c066e9363",
+   "validacion": "34a1861fa511d3fd",
+   "submuestras": {
+    "0.1": "a0dded7175c81c7b",
+    "0.25": "ae1e4d7caf319a8d",
+    "0.5": "033dd49e07d68f5f"
+   }
+  },
+  "iris_s26": {
+   "datos": "a4d45222b717bd63",
+   "validacion": "4b39b46ca809e925",
+   "submuestras": {
+    "0.1": "0b19408a096130fb",
+    "0.25": "656a7ee319b775be",
+    "0.5": "8b3d975a2f2ccfa4"
+   }
+  },
+  "iris_s27": {
+   "datos": "a416fbab06601200",
+   "validacion": "7aaf9bb12d3d101f",
+   "submuestras": {
+    "0.1": "732c1ab2da4227f4",
+    "0.25": "645f9363d97d8dd4",
+    "0.5": "3990f02b08be6a0e"
+   }
+  },
+  "iris_s28": {
+   "datos": "d7545847c056d074",
+   "validacion": "46356c354ab5a09f",
+   "submuestras": {
+    "0.1": "df19f1cbfeadfdc3",
+    "0.25": "0f7bc63315a246bc",
+    "0.5": "c196d9470b8229ad"
+   }
+  },
+  "iris_s29": {
+   "datos": "fe1599c4b2ff466f",
+   "validacion": "e33968173f75d029",
+   "submuestras": {
+    "0.1": "d1adca749d2dba86",
+    "0.25": "6259d3fb951872e8",
+    "0.5": "a3b9f43f48c05159"
+   }
+  },
+  "mnist5_s0": {
+   "datos": "23850d578bdbe256",
+   "validacion": "bb810b5e0117e78c",
+   "submuestras": {
+    "0.1": "52f147fbb8bdb765",
+    "0.25": "8c1f42e4228266c1",
+    "0.5": "fd44ba0dd2586a27"
+   }
+  },
+  "mnist5_s1": {
+   "datos": "6f69da9485691457",
+   "validacion": "f60c4e286ee9a644",
+   "submuestras": {
+    "0.1": "85aa639f84789b97",
+    "0.25": "50d859e627dfc476",
+    "0.5": "51afbf7a6288b34a"
+   }
+  },
+  "mnist5_s2": {
+   "datos": "487419947fc4581f",
+   "validacion": "17b01572104c777e",
+   "submuestras": {
+    "0.1": "9749cfbadaf4f948",
+    "0.25": "a27b9970dcf99116",
+    "0.5": "7266b25cfc5a446b"
+   }
+  },
+  "mnist5_s3": {
+   "datos": "3a65c2bd9389e6c3",
+   "validacion": "6274abfecf181370",
+   "submuestras": {
+    "0.1": "bd24d313dda91cf9",
+    "0.25": "c7e50c1d0675dd46",
+    "0.5": "994bf449bd90b451"
+   }
+  },
+  "mnist5_s4": {
+   "datos": "0a00f3e8a4bcd885",
+   "validacion": "2654d0f946638576",
+   "submuestras": {
+    "0.1": "3a8f3b34d07f3e32",
+    "0.25": "984a9e4ff8f2f3ff",
+    "0.5": "46a4db89180b8302"
+   }
+  },
+  "mnist5_s5": {
+   "datos": "09ff4b00000a2862",
+   "validacion": "eb24395e5416aa8f",
+   "submuestras": {
+    "0.1": "16732e102ec1aa4a",
+    "0.25": "aa01a33d742b3354",
+    "0.5": "c38ef32d7edce746"
+   }
+  },
+  "mnist5_s6": {
+   "datos": "30b07489819f252a",
+   "validacion": "0857303259cdbbe2",
+   "submuestras": {
+    "0.1": "80031e9ccea2139c",
+    "0.25": "28d908e9c7717c08",
+    "0.5": "e4267ec0788062b9"
+   }
+  },
+  "mnist5_s7": {
+   "datos": "e0b70374625a3290",
+   "validacion": "1835202779260a0b",
+   "submuestras": {
+    "0.1": "1550deeb6b3a210b",
+    "0.25": "1434c2299dffa2e9",
+    "0.5": "97af38ee94282bcf"
+   }
+  },
+  "mnist5_s8": {
+   "datos": "c8f509a7b146555d",
+   "validacion": "59785b19a0034ece",
+   "submuestras": {
+    "0.1": "f083231a6f29e1aa",
+    "0.25": "d1b4884cc23bc6e2",
+    "0.5": "4c290eeac66cefed"
+   }
+  },
+  "mnist5_s9": {
+   "datos": "64855b530211554a",
+   "validacion": "c6307840e27dfbc4",
+   "submuestras": {
+    "0.1": "238c9ad912a58c1e",
+    "0.25": "c6a3fbe8e79de7b0",
+    "0.5": "1d3e81cd02366a57"
+   }
+  },
+  "mnist5_s10": {
+   "datos": "b2b647cd31aa70ef",
+   "validacion": "a319ae707064b454",
+   "submuestras": {
+    "0.1": "794b1f11d0da6a32",
+    "0.25": "ad79c323549cd94d",
+    "0.5": "b3cfb958398c6ee6"
+   }
+  },
+  "mnist5_s11": {
+   "datos": "e6b50b385643492c",
+   "validacion": "142aededea44c6fe",
+   "submuestras": {
+    "0.1": "fd9e21e5973f16cd",
+    "0.25": "c0e893e43f9b5ca0",
+    "0.5": "c5a98bc9a392bed9"
+   }
+  },
+  "mnist5_s12": {
+   "datos": "f34a45300e8488c5",
+   "validacion": "ca91ebf7b9cf98ed",
+   "submuestras": {
+    "0.1": "2e2db31d314785bf",
+    "0.25": "64985095ce82a906",
+    "0.5": "8545edbca25ebd78"
+   }
+  },
+  "mnist5_s13": {
+   "datos": "2b808b92ef01bd0c",
+   "validacion": "9f07c3e92b480f34",
+   "submuestras": {
+    "0.1": "febd200c9f5750c4",
+    "0.25": "ce16fac69bdce63b",
+    "0.5": "586873ee4b472fd3"
+   }
+  },
+  "mnist5_s14": {
+   "datos": "62db88d7cb1a0604",
+   "validacion": "91ff36a68829ce7b",
+   "submuestras": {
+    "0.1": "1cc0ae045b312ccc",
+    "0.25": "cbe44620ce8c90c8",
+    "0.5": "65bfad170c60e124"
+   }
+  },
+  "mnist5_s15": {
+   "datos": "2317080ae63f1158",
+   "validacion": "07aeccf9e74b0a56",
+   "submuestras": {
+    "0.1": "99c75acfa0b7bb4c",
+    "0.25": "f889f68f3b78d0c3",
+    "0.5": "298ce5622d0b80d8"
+   }
+  },
+  "mnist5_s16": {
+   "datos": "108f799663db0e59",
+   "validacion": "ac936d69a6ca4be1",
+   "submuestras": {
+    "0.1": "397afadbe12d4be3",
+    "0.25": "89b5e47ba5194309",
+    "0.5": "ba13a630c61cc724"
+   }
+  },
+  "mnist5_s17": {
+   "datos": "bee879d15686cbdd",
+   "validacion": "6bb0a66483c08f41",
+   "submuestras": {
+    "0.1": "68993092427786fd",
+    "0.25": "93d99344a6211415",
+    "0.5": "2f4e52164687d4b8"
+   }
+  },
+  "mnist5_s18": {
+   "datos": "4c544211d24038af",
+   "validacion": "3f5d53093292440d",
+   "submuestras": {
+    "0.1": "939af8517fea16d9",
+    "0.25": "29121209cfb664e1",
+    "0.5": "0d8e73df04ab3934"
+   }
+  },
+  "mnist5_s19": {
+   "datos": "460b3f31a05eca5c",
+   "validacion": "914a6dcb4fcbc0d1",
+   "submuestras": {
+    "0.1": "a9db2daa98520b06",
+    "0.25": "f813b7e0208c1b4e",
+    "0.5": "edd7fc32c7843857"
+   }
+  },
+  "mnist5_s20": {
+   "datos": "fee6e01a5970105e",
+   "validacion": "93f78e5726731b75",
+   "submuestras": {
+    "0.1": "de3e462305d9f7df",
+    "0.25": "b61cea00762383d9",
+    "0.5": "169c617fa9683eb0"
+   }
+  },
+  "mnist5_s21": {
+   "datos": "008a798bded696a1",
+   "validacion": "d1d19f5bb4473ad9",
+   "submuestras": {
+    "0.1": "2646a06fc550f58a",
+    "0.25": "0d64d4b675b8e451",
+    "0.5": "50887640fb7bb0ec"
+   }
+  },
+  "mnist5_s22": {
+   "datos": "f2b7e5657aa78dc6",
+   "validacion": "720d638e04b1813d",
+   "submuestras": {
+    "0.1": "6da99aacc402d381",
+    "0.25": "135e83ef7d893383",
+    "0.5": "89189dd412d61cd0"
+   }
+  },
+  "mnist5_s23": {
+   "datos": "fc1d135e3afa3ea3",
+   "validacion": "ac5481698ca723a8",
+   "submuestras": {
+    "0.1": "e5280ae25ff83927",
+    "0.25": "1d5f090a40e09e3b",
+    "0.5": "7b9a329721f78b60"
+   }
+  },
+  "mnist5_s24": {
+   "datos": "eea7cf743dccb1bf",
+   "validacion": "fd7a19378bc01e24",
+   "submuestras": {
+    "0.1": "672f9ab96a8db5a8",
+    "0.25": "6ce4548aefd91208",
+    "0.5": "4898eba7f0a48de8"
+   }
+  },
+  "mnist5_s25": {
+   "datos": "4fbafe5cb8c9e0ca",
+   "validacion": "2d9a3a1a1151c932",
+   "submuestras": {
+    "0.1": "2991f6f02cc6f70c",
+    "0.25": "411e5635c5a7f5aa",
+    "0.5": "0988bb27e3b62dfa"
+   }
+  },
+  "mnist5_s26": {
+   "datos": "e4b65e1b30ba42a6",
+   "validacion": "48148a0e1624b9c7",
+   "submuestras": {
+    "0.1": "5e8b3724da512cfc",
+    "0.25": "3665905f9c0a61ff",
+    "0.5": "f7d6b9ff6d0c2854"
+   }
+  },
+  "mnist5_s27": {
+   "datos": "24819cc71e48f250",
+   "validacion": "e409439603b369ff",
+   "submuestras": {
+    "0.1": "c8a7bcc2837a1b80",
+    "0.25": "9b139c8df6a55a6d",
+    "0.5": "92f0e5c697905365"
+   }
+  },
+  "mnist5_s28": {
+   "datos": "ab0e4f9144138741",
+   "validacion": "870b1261c670deee",
+   "submuestras": {
+    "0.1": "8f754da3a3af7304",
+    "0.25": "3b4f19c762e9a88b",
+    "0.5": "a16f29e52621e4e9"
+   }
+  },
+  "mnist5_s29": {
+   "datos": "f06c7cd4435a49ee",
+   "validacion": "86f0b4c47cce5015",
+   "submuestras": {
+    "0.1": "d76bf6aa832400b7",
+    "0.25": "5a402745a3d243d7",
+    "0.5": "d5210d547d418029"
+   }
+  }
+ }
+}

@@ -1,0 +1,14 @@
+{
+ "problema": "iris",
+ "metodo": "svm",
+ "config": 4,
+ "hp": {
+  "C": 0.25219131699708025,
+  "gamma": 0.38369293028127965
+ },
+ "semilla": 0,
+ "acc_validacion": 1.0,
+ "n_entrenamiento": 89,
+ "n_validacion": 23,
+ "segundos": 0.0
+}

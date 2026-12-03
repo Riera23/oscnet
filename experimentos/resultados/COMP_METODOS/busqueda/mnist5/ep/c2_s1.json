@@ -1,0 +1,15 @@
+{
+ "problema": "mnist5",
+ "metodo": "ep",
+ "config": 2,
+ "hp": {
+  "eta": 3.830338363498298,
+  "beta": 0.08598870668443175,
+  "escala_init": 0.5329697495064691
+ },
+ "semilla": 1,
+ "acc_validacion": 0.9083333333333333,
+ "n_entrenamiento": 960,
+ "n_validacion": 240,
+ "segundos": 244.08
+}

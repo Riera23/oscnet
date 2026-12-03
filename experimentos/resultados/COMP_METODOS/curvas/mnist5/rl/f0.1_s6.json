@@ -1,0 +1,15 @@
+{
+ "problema": "mnist5",
+ "metodo": "rl",
+ "semilla": 6,
+ "fraccion": 0.1,
+ "config": 0,
+ "hp": {
+  "C": 1.0
+ },
+ "n_entrenamiento": 120,
+ "n_prueba": 300,
+ "acc_prueba": 0.92,
+ "n_parametros": 155,
+ "segundos": 3.63
+}
