@@ -106,16 +106,16 @@ El perceptrón resolvió XOR con las veinte semillas. La red de osciladores lleg
 \section{Comparación con otros métodos: tablas completas}
 \label{sec:ap-comp-resultados}
 
-Las tablas de esta sección completan la comparación de la sección~\ref{sec:comparacion-otros}, con los parámetros de la sección~\ref{sec:ap-comp-parametros} del apéndice~\ref{ap:parametros}. La configuración de EP elegida por la búsqueda y la del libro no se distinguieron en prueba (tabla~\ref{tab:ap-comp-ref}); en XOR coinciden, y la corrida reentrenada reprodujo las cifras publicadas semilla por semilla.
+Las tablas de esta sección completan la comparación de la sección~\ref{sec:comparacion-otros}, con los parámetros de la sección~\ref{sec:ap-comp-parametros} del apéndice~\ref{ap:parametros}. En todas las tablas, EP usa la configuración de referencia, la de las corridas del resto del libro. La configuración elegida por la búsqueda se informa como sensibilidad en la tabla~\ref{tab:ap-comp-ref}: no se distinguió de la de referencia en prueba; en XOR ambas coinciden, y la corrida reentrenada reprodujo las cifras de referencia semilla por semilla.
 
 \begin{table}[ht]
   \centering
-  \caption{EP con la configuración del libro (corridas de referencia, sin reentrenar) y con la elegida por la búsqueda de hiperparámetros, con las mismas semillas y particiones. Diferencia: elegida menos libro, pareada por semilla, con intervalo $t$ de $95\,\%$; $p$: prueba de Wilcoxon sin corregir.}
+  \caption{Sensibilidad de EP a la configuración: configuración de referencia (corridas del resto del libro, sin reentrenar), usada en la comparación, y la elegida por la búsqueda de hiperparámetros, con las mismas semillas y particiones. Diferencia: elegida menos referencia, pareada por semilla, con intervalo $t$ de $95\,\%$; $p$: prueba de Wilcoxon sin corregir.}
   \label{tab:ap-comp-ref}
   \small
   \begin{tabular}{@{}lcccccc@{}}
     \toprule
-     & \multicolumn{2}{c}{Libro} & \multicolumn{2}{c}{Elegida} & & \\
+     & \multicolumn{2}{c}{Referencia} & \multicolumn{2}{c}{Elegida} & & \\
     Problema & Media & Desvío & Media & Desvío & Diferencia (IC) & $p$ \\
     \midrule
     XOR & $0{,}773$ & $0{,}103$ & $0{,}773$ & $0{,}103$ & $0{,}000$ $[0{,}000;\,0{,}000]$ & $1{,}00$ \\
@@ -140,14 +140,14 @@ La dispersión entre semillas se resume en la tabla~\ref{tab:ap-comp-disp}; las 
      & MLP-top & $1{,}000$ & $1{,}000$ & $1{,}000$ & $0{,}000$ \\
      & MLP-par & $0{,}750$ & $0{,}700$ & $1{,}000$ & $0{,}300$ \\
     \midrule
-    Iris & EP & $0{,}842$ & $0{,}684$ & $0{,}947$ & $0{,}053$ \\
+    Iris & EP & $0{,}868$ & $0{,}553$ & $0{,}947$ & $0{,}053$ \\
      & MLP-top & $0{,}947$ & $0{,}895$ & $1{,}000$ & $0{,}046$ \\
      & MLP-par & $0{,}947$ & $0{,}895$ & $1{,}000$ & $0{,}026$ \\
      & RL & $0{,}947$ & $0{,}921$ & $1{,}000$ & $0{,}053$ \\
      & SVM & $0{,}947$ & $0{,}895$ & $1{,}000$ & $0{,}053$ \\
      & BA & $0{,}947$ & $0{,}895$ & $1{,}000$ & $0{,}053$ \\
     \midrule
-    MNIST-5 & EP & $0{,}905$ & $0{,}877$ & $0{,}930$ & $0{,}023$ \\
+    MNIST-5 & EP & $0{,}908$ & $0{,}857$ & $0{,}937$ & $0{,}019$ \\
      & MLP-top & $0{,}950$ & $0{,}910$ & $0{,}977$ & $0{,}016$ \\
      & MLP-par & $0{,}960$ & $0{,}933$ & $0{,}970$ & $0{,}013$ \\
      & RL & $0{,}950$ & $0{,}923$ & $0{,}970$ & $0{,}018$ \\
@@ -170,11 +170,11 @@ La dispersión entre semillas se resume en la tabla~\ref{tab:ap-comp-disp}; las 
      & MLP-top & $1{,}00$ & $49$ & $1{,}000$ \\
      & MLP-par & $0{,}30$ & $55$ & $0{,}833$ \\
     \midrule
-    Iris & EP & $0{,}90$ & $29$ & $0{,}876$ \\
+    Iris & EP & $0{,}90$ & $56$ & $0{,}879$ \\
      & MLP-top & $1{,}00$ & $34{,}5$ & $0{,}972$ \\
      & MLP-par & $1{,}00$ & $23{,}5$ & $0{,}974$ \\
     \midrule
-    MNIST-5 & EP & $1{,}00$ & $19{,}5$ & $0{,}933$ \\
+    MNIST-5 & EP & $1{,}00$ & $33$ & $0{,}932$ \\
      & MLP-top & $1{,}00$ & $2$ & $0{,}997$ \\
      & MLP-par & $1{,}00$ & $3$ & $1{,}000$ \\
     \bottomrule
@@ -197,23 +197,23 @@ La dispersión entre semillas se resume en la tabla~\ref{tab:ap-comp-disp}; las 
      & MLP-top $-$ EP & $0{,}001$ & $0{,}001$ & $-0{,}012$ & $-0{,}071$ \\
      & \quad IC & $[-0{,}000;\,0{,}002]$ & $[-0{,}000;\,0{,}002]$ & $[-0{,}020;\,-0{,}003]$ & $[-0{,}094;\,-0{,}047]$ \\
     \midrule
-    Iris & EP & $-0{,}009$ & $-0{,}032$ & $-0{,}100$ & $-0{,}224$ \\
+    Iris & EP & $-0{,}012$ & $-0{,}044$ & $-0{,}115$ & $-0{,}239$ \\
      & MLP-top & $-0{,}003$ & $-0{,}020$ & $-0{,}084$ & $-0{,}214$ \\
      & MLP-par & $-0{,}005$ & $-0{,}022$ & $-0{,}083$ & $-0{,}212$ \\
      & RL & $-0{,}004$ & $-0{,}014$ & $-0{,}068$ & $-0{,}187$ \\
      & SVM & $-0{,}002$ & $-0{,}016$ & $-0{,}065$ & $-0{,}180$ \\
      & BA & $-0{,}001$ & $-0{,}023$ & $-0{,}100$ & $-0{,}244$ \\
-     & MLP-top $-$ EP & $0{,}006$ & $0{,}012$ & $0{,}016$ & $0{,}009$ \\
-     & \quad IC & $[-0{,}002;\,0{,}013]$ & $[-0{,}001;\,0{,}024]$ & $[0{,}000;\,0{,}033]$ & $[-0{,}015;\,0{,}034]$ \\
+     & MLP-top $-$ EP & $0{,}009$ & $0{,}024$ & $0{,}031$ & $0{,}025$ \\
+     & \quad IC & $[-0{,}003;\,0{,}020]$ & $[0{,}007;\,0{,}040]$ & $[0{,}010;\,0{,}052]$ & $[-0{,}004;\,0{,}054]$ \\
     \midrule
-    MNIST-5 & EP & $-0{,}007$ & $-0{,}026$ & $-0{,}114$ & $-0{,}346$ \\
+    MNIST-5 & EP & $-0{,}007$ & $-0{,}027$ & $-0{,}114$ & $-0{,}348$ \\
      & MLP-top & $-0{,}005$ & $-0{,}023$ & $-0{,}108$ & $-0{,}326$ \\
      & MLP-par & $-0{,}005$ & $-0{,}018$ & $-0{,}093$ & $-0{,}309$ \\
      & RL & $-0{,}004$ & $-0{,}020$ & $-0{,}094$ & $-0{,}296$ \\
      & SVM & $-0{,}002$ & $-0{,}007$ & $-0{,}049$ & $-0{,}328$ \\
      & BA & $-0{,}002$ & $-0{,}013$ & $-0{,}081$ & $-0{,}297$ \\
-     & MLP-top $-$ EP & $0{,}002$ & $0{,}004$ & $0{,}006$ & $0{,}019$ \\
-     & \quad IC & $[-0{,}001;\,0{,}005]$ & $[-0{,}000;\,0{,}008]$ & $[-0{,}001;\,0{,}013]$ & $[0{,}011;\,0{,}028]$ \\
+     & MLP-top $-$ EP & $0{,}002$ & $0{,}004$ & $0{,}006$ & $0{,}022$ \\
+     & \quad IC & $[-0{,}001;\,0{,}005]$ & $[0{,}000;\,0{,}008]$ & $[-0{,}000;\,0{,}013]$ & $[0{,}013;\,0{,}030]$ \\
     \bottomrule
   \end{tabular}}
 \end{table}
@@ -234,17 +234,17 @@ La dispersión entre semillas se resume en la tabla~\ref{tab:ap-comp-disp}; las 
      & MLP-top $-$ EP & $0{,}002$ & $0{,}005$ & $-0{,}060$ & $-0{,}203$ \\
      & \quad IC & $[-0{,}001;\,0{,}005]$ & $[-0{,}003;\,0{,}014]$ & $[-0{,}080;\,-0{,}039]$ & $[-0{,}242;\,-0{,}165]$ \\
     \midrule
-    Iris & EP & $0{,}000$ & $-0{,}011$ & $-0{,}038$ & $-0{,}114$ \\
+    Iris & EP & $-0{,}001$ & $-0{,}016$ & $-0{,}041$ & $-0{,}127$ \\
      & MLP-top & $-0{,}006$ & $-0{,}022$ & $-0{,}084$ & $-0{,}175$ \\
      & MLP-par & $-0{,}008$ & $-0{,}039$ & $-0{,}101$ & $-0{,}205$ \\
-     & MLP-top $-$ EP & $-0{,}006$ & $-0{,}011$ & $-0{,}046$ & $-0{,}061$ \\
-     & \quad IC & $[-0{,}014;\,0{,}002]$ & $[-0{,}023;\,0{,}001]$ & $[-0{,}063;\,-0{,}029]$ & $[-0{,}088;\,-0{,}034]$ \\
+     & MLP-top $-$ EP & $-0{,}004$ & $-0{,}006$ & $-0{,}043$ & $-0{,}048$ \\
+     & \quad IC & $[-0{,}012;\,0{,}004]$ & $[-0{,}021;\,0{,}009]$ & $[-0{,}067;\,-0{,}019]$ & $[-0{,}078;\,-0{,}019]$ \\
     \midrule
-    MNIST-5 & EP & $-0{,}002$ & $-0{,}008$ & $-0{,}030$ & $-0{,}107$ \\
+    MNIST-5 & EP & $-0{,}002$ & $-0{,}008$ & $-0{,}030$ & $-0{,}116$ \\
      & MLP-top & $-0{,}001$ & $-0{,}010$ & $-0{,}054$ & $-0{,}217$ \\
      & MLP-par & $-0{,}001$ & $-0{,}007$ & $-0{,}030$ & $-0{,}164$ \\
-     & MLP-top $-$ EP & $0{,}001$ & $-0{,}002$ & $-0{,}024$ & $-0{,}110$ \\
-     & \quad IC & $[-0{,}002;\,0{,}003]$ & $[-0{,}005;\,0{,}002]$ & $[-0{,}032;\,-0{,}016]$ & $[-0{,}126;\,-0{,}094]$ \\
+     & MLP-top $-$ EP & $0{,}001$ & $-0{,}002$ & $-0{,}023$ & $-0{,}101$ \\
+     & \quad IC & $[-0{,}002;\,0{,}003]$ & $[-0{,}007;\,0{,}002]$ & $[-0{,}031;\,-0{,}015]$ & $[-0{,}119;\,-0{,}083]$ \\
     \bottomrule
   \end{tabular}}
 \end{table}
@@ -267,24 +267,24 @@ La dispersión entre semillas se resume en la tabla~\ref{tab:ap-comp-disp}; las 
      & \quad IC & $[0{,}097;\,0{,}263]$ & $[0{,}166;\,0{,}294]$ & $[0{,}166;\,0{,}294]$ & $[0{,}161;\,0{,}289]$ \\
     \midrule
     Iris & $N_{\mathrm{tr}}$ & $11$ & $28$ & $56$ & $112$ \\
-     & EP & $0{,}816$ & $0{,}847$ & $0{,}855$ & $0{,}863$ \\
+     & EP & $0{,}784$ & $0{,}771$ & $0{,}887$ & $0{,}855$ \\
      & MLP-top & $0{,}895$ & $0{,}911$ & $0{,}947$ & $0{,}950$ \\
      & MLP-par & $0{,}853$ & $0{,}921$ & $0{,}945$ & $0{,}955$ \\
      & RL & $0{,}868$ & $0{,}905$ & $0{,}947$ & $0{,}950$ \\
      & SVM & $0{,}771$ & $0{,}929$ & $0{,}947$ & $0{,}947$ \\
      & BA & $0{,}921$ & $0{,}934$ & $0{,}939$ & $0{,}942$ \\
-     & MLP-top $-$ EP & $0{,}079$ & $0{,}063$ & $0{,}092$ & $0{,}087$ \\
-     & \quad IC & $[0{,}024;\,0{,}134]$ & $[0{,}018;\,0{,}109]$ & $[0{,}061;\,0{,}123]$ & $[0{,}069;\,0{,}105]$ \\
+     & MLP-top $-$ EP & $0{,}111$ & $0{,}139$ & $0{,}061$ & $0{,}095$ \\
+     & \quad IC & $[0{,}050;\,0{,}171]$ & $[0{,}031;\,0{,}248]$ & $[0{,}037;\,0{,}084]$ & $[0{,}029;\,0{,}161]$ \\
     \midrule
     MNIST-5 & $N_{\mathrm{tr}}$ & $120$ & $300$ & $600$ & $1200$ \\
-     & EP & $0{,}793$ & $0{,}870$ & $0{,}894$ & $0{,}910$ \\
+     & EP & $0{,}825$ & $0{,}875$ & $0{,}898$ & $0{,}912$ \\
      & MLP-top & $0{,}884$ & $0{,}926$ & $0{,}946$ & $0{,}952$ \\
      & MLP-par & $0{,}880$ & $0{,}924$ & $0{,}949$ & $0{,}964$ \\
      & RL & $0{,}892$ & $0{,}926$ & $0{,}943$ & $0{,}953$ \\
      & SVM & $0{,}919$ & $0{,}960$ & $0{,}971$ & $0{,}973$ \\
      & BA & $0{,}911$ & $0{,}937$ & $0{,}944$ & $0{,}955$ \\
-     & MLP-top $-$ EP & $0{,}091$ & $0{,}056$ & $0{,}052$ & $0{,}042$ \\
-     & \quad IC & $[0{,}065;\,0{,}117]$ & $[0{,}041;\,0{,}071]$ & $[0{,}032;\,0{,}072]$ & $[0{,}028;\,0{,}056]$ \\
+     & MLP-top $-$ EP & $0{,}060$ & $0{,}052$ & $0{,}048$ & $0{,}040$ \\
+     & \quad IC & $[0{,}040;\,0{,}080]$ & $[0{,}035;\,0{,}068]$ & $[0{,}037;\,0{,}059]$ & $[0{,}020;\,0{,}060]$ \\
     \bottomrule
   \end{tabular}}
 \end{table}

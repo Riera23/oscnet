@@ -369,6 +369,12 @@ def seleccion():
                 medias.append(float(np.mean(v)))
             mejor = int(np.argmax(medias))  # argmax devuelve el menor indice en empates
             out[prob][met] = {"config": mejor, "hp": configuraciones(prob, met)[mejor], "validacion": medias}
+            if met == "ep" and mejor != 0:
+                # Enmienda 2 del protocolo: EP se compara con la configuracion de referencia del libro (config 0),
+                # para que sus cifras sean las mismas en todo el libro; la elegida por validacion se informa como
+                # analisis de sensibilidad (final_ep_elegida).
+                out[prob][met]["elegida_por_validacion"] = {"config": mejor, "hp": configuraciones(prob, met)[mejor]}
+                out[prob][met].update({"config": 0, "hp": configuraciones(prob, met)[0]})
     _escribir(SALIDA / "seleccion.json", out)
     return out
 

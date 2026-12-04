@@ -6,7 +6,7 @@ La comparación con el protocolo de la sección~\ref{sec:comparacion-protocolo} 
 
 \begin{table}[ht]
   \centering
-  \caption{Exactitud de prueba de cada método con la configuración elegida por validación. XOR: $20$ semillas ($0$ a $19$) y $20$ muestras de prueba; Iris: $30$ semillas ($0$ a $29$) y $38$ muestras; MNIST-5: $30$ semillas ($0$ a $29$) y $300$ muestras. IC: intervalo $t$ de $95\,\%$ de la media. El desvío es el muestral. Éxito: fracción de semillas con exactitud de prueba de al menos $1{,}00$ en XOR y $0{,}90$ en Iris y MNIST-5. La columna $N_{\mathrm{par}}$ da los parámetros entrenables (RL: coeficientes; SVM: vectores de soporte y coeficientes duales; BA: nodos de los árboles; mediana entre semillas).}
+  \caption{Exactitud de prueba de cada método: EP con la configuración de referencia, la de las corridas del resto del libro, y los demás métodos con la configuración elegida por validación. XOR: $20$ semillas ($0$ a $19$) y $20$ muestras de prueba; Iris: $30$ semillas ($0$ a $29$) y $38$ muestras; MNIST-5: $30$ semillas ($0$ a $29$) y $300$ muestras. IC: intervalo $t$ de $95\,\%$ de la media. El desvío es el muestral. Éxito: fracción de semillas con exactitud de prueba de al menos $1{,}00$ en XOR y $0{,}90$ en Iris y MNIST-5. La columna $N_{\mathrm{par}}$ da los parámetros entrenables (RL: coeficientes; SVM: vectores de soporte y coeficientes duales; BA: nodos de los árboles; mediana entre semillas).}
   \label{tab:c4-comp-exactitud}
   \small
   \begin{tabular}{@{}llrcccc@{}}
@@ -17,14 +17,14 @@ La comparación con el protocolo de la sección~\ref{sec:comparacion-protocolo} 
             & MLP-top & $7$      & $1{,}000$ & $[1{,}000;\,1{,}000]$ & $0{,}000$ & $1{,}00$ \\
             & MLP-par & $9$      & $0{,}802$ & $[0{,}740;\,0{,}865]$ & $0{,}134$ & $0{,}30$ \\
     \midrule
-    Iris    & EP      & $23$     & $0{,}843$ & $[0{,}819;\,0{,}867]$ & $0{,}065$ & $0{,}17$ \\
+    Iris    & EP      & $23$     & $0{,}848$ & $[0{,}814;\,0{,}882]$ & $0{,}092$ & $0{,}23$ \\
             & MLP-top & $23$     & $0{,}953$ & $[0{,}942;\,0{,}963]$ & $0{,}028$ & $0{,}97$ \\
             & MLP-par & $27$     & $0{,}960$ & $[0{,}950;\,0{,}970]$ & $0{,}027$ & $0{,}97$ \\
             & RL      & $15$     & $0{,}954$ & $[0{,}944;\,0{,}963]$ & $0{,}026$ & $1{,}00$ \\
             & SVM     & $327$    & $0{,}953$ & $[0{,}942;\,0{,}964]$ & $0{,}030$ & $0{,}97$ \\
             & BA      & $2781$   & $0{,}944$ & $[0{,}932;\,0{,}956]$ & $0{,}031$ & $0{,}87$ \\
     \midrule
-    MNIST-5 & EP      & $875$    & $0{,}905$ & $[0{,}899;\,0{,}911]$ & $0{,}015$ & $0{,}63$ \\
+    MNIST-5 & EP      & $875$    & $0{,}906$ & $[0{,}900;\,0{,}913]$ & $0{,}017$ & $0{,}73$ \\
             & MLP-top & $875$    & $0{,}947$ & $[0{,}941;\,0{,}953]$ & $0{,}016$ & $1{,}00$ \\
             & MLP-par & $869$    & $0{,}958$ & $[0{,}955;\,0{,}962]$ & $0{,}009$ & $1{,}00$ \\
             & RL      & $155$    & $0{,}948$ & $[0{,}943;\,0{,}952]$ & $0{,}012$ & $1{,}00$ \\
@@ -34,9 +34,9 @@ La comparación con el protocolo de la sección~\ref{sec:comparacion-protocolo} 
   \end{tabular}
 \end{table}
 
-La búsqueda de hiperparámetros con el mismo presupuesto que los demás métodos eligió para EP la configuración del libro en XOR y otra configuración en Iris y en MNIST-5. En Iris y en MNIST-5, la configuración elegida y la del libro no se distinguieron en prueba (sección~\ref{sec:ap-comp-resultados}), y las cifras del libro siguen siendo las de la configuración de referencia. La falta de una búsqueda sistemática previa no explica, entonces, la distancia con los demás métodos.
+La búsqueda de hiperparámetros, con el mismo presupuesto que los demás métodos, eligió para EP la configuración de referencia en XOR y otra configuración en Iris y en MNIST-5. Con la configuración elegida, la exactitud media de EP fue de $0{,}843$ en Iris y de $0{,}905$ en MNIST-5, sin diferencia apreciable con la de referencia (tabla~\ref{tab:ap-comp-ref} del apéndice~\ref{ap:experimentos}). La falta de una búsqueda sistemática previa no explica, entonces, la distancia con los demás métodos.
 
-Las diferencias pareadas confirmaron lo que muestran las medias. Las diez comparaciones de Iris y MNIST-5 y la de XOR con MLP-top fueron significativas tras la corrección de Holm, y en casi todas las semillas el otro método superó a EP (tabla~\ref{tab:c4-comp-dif}). La única comparación sin diferencia fue con MLP-par en XOR, donde el perceptrón sin conexión directa quedó atrapado, como EP, en soluciones que clasifican bien tres de los cuatro patrones. La distancia fue mayor en Iris que en MNIST-5, y en MNIST-5 la SVM, con unas veinte veces más parámetros que la red de osciladores, fue el método más exacto. La regresión logística, con menos parámetros que la red de osciladores en los dos problemas, también la superó.
+Las diferencias pareadas confirmaron lo que muestran las medias. Las diez comparaciones de Iris y MNIST-5 y la de XOR con MLP-top fueron significativas tras la corrección de Holm, y en casi todas las semillas el otro método superó a EP; EP ganó en a lo sumo dos semillas por comparación (tabla~\ref{tab:c4-comp-dif}). La única comparación sin diferencia fue con MLP-par en XOR, donde el perceptrón sin conexión directa quedó atrapado, como EP, en soluciones que clasifican bien tres de los cuatro patrones. La distancia fue mayor en Iris que en MNIST-5, y en MNIST-5 la SVM, con unas veinte veces más parámetros que la red de osciladores, fue el método más exacto. La regresión logística, con menos parámetros que la red de osciladores en los dos problemas, también la superó.
 
 \begin{table}[ht]
   \centering
@@ -50,48 +50,48 @@ Las diferencias pareadas confirmaron lo que muestran las medias. Las diez compar
     XOR     & MLP-top & $0{,}228$ $[0{,}179;\,0{,}276]$ & $3\times10^{-4}$ & $18/2/0$ \\
             & MLP-par & $0{,}030$ $[-0{,}065;\,0{,}125]$ & $0{,}88$ & $7/2/11$ \\
     \midrule
-    Iris    & MLP-top & $0{,}110$ $[0{,}086;\,0{,}133]$ & $2\times10^{-5}$ & $30/0/0$ \\
-            & MLP-par & $0{,}117$ $[0{,}094;\,0{,}140]$ & $2\times10^{-5}$ & $30/0/0$ \\
-            & RL      & $0{,}111$ $[0{,}086;\,0{,}135]$ & $2\times10^{-5}$ & $29/1/0$ \\
-            & SVM     & $0{,}110$ $[0{,}085;\,0{,}134]$ & $2\times10^{-5}$ & $30/0/0$ \\
-            & BA      & $0{,}101$ $[0{,}075;\,0{,}126]$ & $2\times10^{-5}$ & $29/1/0$ \\
+    Iris    & MLP-top & $0{,}104$ $[0{,}069;\,0{,}140]$ & $2\times10^{-5}$ & $29/0/1$ \\
+            & MLP-par & $0{,}111$ $[0{,}078;\,0{,}145]$ & $2\times10^{-5}$ & $29/1/0$ \\
+            & RL      & $0{,}105$ $[0{,}069;\,0{,}141]$ & $2\times10^{-5}$ & $28/1/1$ \\
+            & SVM     & $0{,}104$ $[0{,}066;\,0{,}143]$ & $2\times10^{-5}$ & $28/0/2$ \\
+            & BA      & $0{,}096$ $[0{,}059;\,0{,}133]$ & $2\times10^{-5}$ & $27/2/1$ \\
     \midrule
-    MNIST-5 & MLP-top & $0{,}042$ $[0{,}034;\,0{,}049]$ & $2\times10^{-5}$ & $29/0/1$ \\
-            & MLP-par & $0{,}053$ $[0{,}048;\,0{,}058]$ & $2\times10^{-5}$ & $30/0/0$ \\
-            & RL      & $0{,}042$ $[0{,}037;\,0{,}048]$ & $2\times10^{-5}$ & $30/0/0$ \\
-            & SVM     & $0{,}069$ $[0{,}064;\,0{,}074]$ & $2\times10^{-5}$ & $30/0/0$ \\
-            & BA      & $0{,}045$ $[0{,}039;\,0{,}051]$ & $2\times10^{-5}$ & $30/0/0$ \\
+    MNIST-5 & MLP-top & $0{,}040$ $[0{,}032;\,0{,}049]$ & $2\times10^{-5}$ & $28/1/1$ \\
+            & MLP-par & $0{,}052$ $[0{,}046;\,0{,}058]$ & $2\times10^{-5}$ & $30/0/0$ \\
+            & RL      & $0{,}041$ $[0{,}036;\,0{,}047]$ & $2\times10^{-5}$ & $30/0/0$ \\
+            & SVM     & $0{,}068$ $[0{,}061;\,0{,}074]$ & $2\times10^{-5}$ & $30/0/0$ \\
+            & BA      & $0{,}044$ $[0{,}039;\,0{,}049]$ & $2\times10^{-5}$ & $30/0/0$ \\
     \bottomrule
   \end{tabular}
 \end{table}
 
-EP llegó a una meseta de exactitud de entrenamiento más baja que la de los perceptrones y tardó más en alcanzar el umbral (figura~\ref{fig:c4-comp-convergencia}). En XOR solo dos de las veinte semillas de EP clasificaron bien todo el conjunto de entrenamiento, y lo lograron después de unas doscientas épocas; MLP-top lo logró en todas. En Iris y MNIST-5 casi todas las semillas de EP alcanzaron el umbral, aunque en MNIST-5 necesitaron unas diez veces más épocas que MLP-top (sección~\ref{sec:ap-comp-resultados}).
+EP llegó a una meseta de exactitud de entrenamiento más baja que la de los perceptrones y tardó más en alcanzar el umbral (figura~\ref{fig:c4-comp-convergencia}). En XOR solo dos de las veinte semillas de EP clasificaron bien todo el conjunto de entrenamiento, y lo lograron después de unas doscientas épocas; MLP-top lo logró en todas. En Iris, $27$ de las $30$ semillas de EP alcanzaron el umbral, con una mediana de $56$ épocas frente a $34{,}5$ de MLP-top; en MNIST-5 lo alcanzaron todas, pero con una mediana de $33$ épocas frente a $2$ (tabla~\ref{tab:ap-comp-conv} del apéndice~\ref{ap:experimentos}).
 
 \begin{figure}[ht]
   \centering
   \includegraphics[width=\textwidth]{figuras/fig_comp_convergencia.png}
-  \caption{Exactitud de entrenamiento media por época de EP y de los dos perceptrones, con las semillas de la tabla~\ref{tab:c4-comp-exactitud}. La línea de puntos marca el umbral de exactitud de entrenamiento de cada problema.}
+  \caption{Exactitud de entrenamiento media por época de EP (configuración de referencia) y de los dos perceptrones, con las semillas de la tabla~\ref{tab:c4-comp-exactitud}. La línea de puntos marca el umbral de exactitud de entrenamiento de cada problema.}
   \label{fig:c4-comp-convergencia}
 \end{figure}
 
-Con ruido en las entradas, la exactitud de todos los métodos cayó de manera parecida en Iris y MNIST-5, y EP conservó su distancia con los demás (figura~\ref{fig:c4-comp-ruido}). Con ruido en los pesos, en cambio, la caída de EP fue menor que la de MLP-top desde $\sigma_w=0{,}2$ y menor que la de los dos perceptrones con $\sigma_w=0{,}4$, en los tres problemas; en MNIST-5, con $\sigma_w=0{,}4$, EP terminó con una exactitud del mismo orden que la de MLP-par y mayor que la de MLP-top. En XOR la ventaja de EP con ruido es en parte aparente, porque la mayoría de sus semillas ya estaba en soluciones de tres patrones de cuatro. Las caídas con sus intervalos están en la sección~\ref{sec:ap-comp-resultados}.
+Con ruido en las entradas, EP perdió más exactitud que MLP-top en Iris y en MNIST-5, y su distancia con los demás métodos creció (figura~\ref{fig:c4-comp-ruido}). En Iris, la caída de EP superó a la de MLP-top en $0{,}024$ con $\sigma_x=0{,}2\,\mathrm{rad}$ y en $0{,}031$ con $0{,}4\,\mathrm{rad}$, con intervalos por encima de cero; en MNIST-5 la diferencia fue de a lo sumo $0{,}006$ hasta $0{,}4\,\mathrm{rad}$ y de $0{,}022$ con $0{,}8\,\mathrm{rad}$. Con ruido en los pesos, en cambio, la caída de EP fue menor que la de MLP-top desde $\sigma_w=0{,}2$ y menor que la de los dos perceptrones con $\sigma_w=0{,}4$, en los tres problemas. En MNIST-5, con $\sigma_w=0{,}4$, EP terminó con una exactitud media de $0{,}790$, casi igual a la de MLP-par ($0{,}794$) y mayor que la de MLP-top ($0{,}730$). En Iris, con el mismo nivel, la menor caída no alcanzó para cerrar la distancia: EP quedó en $0{,}721$, por debajo de MLP-top ($0{,}777$) y de MLP-par ($0{,}754$). En XOR la ventaja de EP con ruido es en parte aparente, porque la mayoría de sus semillas ya estaba en soluciones de tres patrones de cuatro. Las caídas con sus intervalos están en las tablas~\ref{tab:ap-comp-ruido-x} y~\ref{tab:ap-comp-ruido-w} del apéndice~\ref{ap:experimentos}.
 
 \begin{figure}[ht]
   \centering
   \includegraphics[width=\textwidth]{figuras/fig_comp_ruido.png}
-  \caption{Exactitud media de prueba, sin reentrenar, con ruido gaussiano aditivo de desvío $\sigma_x$ en las fases de entrada (fila superior, todos los métodos) y con ruido multiplicativo $w\,(1+\sigma_w\xi)$ en los parámetros entrenables (fila inferior, EP y perceptrones). Diez repeticiones por semilla y nivel; semillas de la tabla~\ref{tab:c4-comp-exactitud}. El valor en cero es la exactitud sin ruido.}
+  \caption{Exactitud media de prueba, sin reentrenar, con ruido gaussiano aditivo de desvío $\sigma_x$ en las fases de entrada (fila superior, todos los métodos) y con ruido multiplicativo $w\,(1+\sigma_w\xi)$ en los parámetros entrenables (fila inferior, EP y perceptrones). Diez repeticiones por semilla y nivel; semillas de la tabla~\ref{tab:c4-comp-exactitud}; EP con la configuración de referencia. El valor en cero es la exactitud sin ruido.}
   \label{fig:c4-comp-ruido}
 \end{figure}
 
-Con menos datos de entrenamiento, EP no se acercó a los demás métodos (figura~\ref{fig:c4-comp-aprendizaje}). En Iris la diferencia con MLP-top fue del mismo orden con el $10\,\%$ que con todo el conjunto, y en MNIST-5 fue mayor con el $10\,\%$: con $120$ imágenes, EP quedó más lejos de los perceptrones que con $1200$. La SVM fue la excepción en Iris con once muestras, donde su exactitud media cayó por debajo de la de EP con mucha dispersión entre semillas.
+Con menos datos de entrenamiento, EP no se acercó a los demás métodos (figura~\ref{fig:c4-comp-aprendizaje}). En MNIST-5 la diferencia con MLP-top creció de $0{,}040$ con las $1200$ imágenes a $0{,}060$ con $120$. En Iris fue de $0{,}111$ con el $10\,\%$ y de $0{,}095$ con todo el conjunto, pero no siguió una tendencia con el tamaño ($0{,}139$ con el $25\,\%$ y $0{,}061$ con el $50\,\%$) y sus intervalos, con diez semillas, se superponen (tabla~\ref{tab:ap-comp-curvas} del apéndice~\ref{ap:experimentos}). La SVM fue la excepción en Iris con once muestras: su exactitud media ($0{,}771$) quedó apenas por debajo de la de EP ($0{,}784$), con mucha dispersión entre semillas.
 
 \begin{figure}[ht]
   \centering
   \includegraphics[width=\textwidth]{figuras/fig_comp_curvas_aprendizaje.png}
-  \caption{Exactitud de prueba en función del número de muestras de entrenamiento ($10$, $25$, $50$ y $100\,\%$ del conjunto, submuestra estratificada), con las semillas $0$ a $9$ y los hiperparámetros elegidos con el conjunto completo. Barras: intervalo $t$ de $95\,\%$ de la media. Eje horizontal logarítmico.}
+  \caption{Exactitud de prueba en función del número de muestras de entrenamiento ($10$, $25$, $50$ y $100\,\%$ del conjunto, submuestra estratificada), con las semillas $0$ a $9$ con la configuración de referencia en EP y los hiperparámetros elegidos con el conjunto completo en los demás métodos. Barras: intervalo $t$ de $95\,\%$ de la media. Eje horizontal logarítmico.}
   \label{fig:c4-comp-aprendizaje}
 \end{figure}
 
-De las ocho hipótesis de la sección~\ref{sec:comparacion-protocolo}, se confirmaron las cinco primeras: EP tuvo menor tasa de éxito que MLP-top en XOR, menor exactitud que MLP-top en Iris y que la SVM y MLP-par en MNIST-5, y con ruido de $\sigma_w=0{,}1$ o de $\sigma_x=0{,}2\,\mathrm{rad}$ su caída no superó a la de MLP-top. Se rechazaron las otras tres. La diferencia con MLP-top con el $10\,\%$ de los datos fue mayor que con todos en MNIST-5 (H6). El desvío entre semillas de EP fue mayor que el de MLP-top en XOR y en Iris, pero no en MNIST-5, donde fueron casi iguales (H7). Todas las semillas de EP y de MLP-top alcanzaron el umbral de entrenamiento en MNIST-5 (H8), aunque EP necesitó más épocas.
+De las ocho hipótesis de la sección~\ref{sec:comparacion-protocolo}, se confirmaron seis y se rechazaron dos. EP tuvo menor tasa de éxito que MLP-top en XOR (H1), menor exactitud que MLP-top en Iris (H2) y que la SVM y MLP-par en MNIST-5 (H3). Con ruido de $\sigma_w=0{,}1$, su caída no se distinguió de la de MLP-top en Iris ni en MNIST-5 (H4). Con ruido de $\sigma_x=0{,}2\,\mathrm{rad}$, H5 se confirmó con el criterio fijado, que solo exige que el límite superior del intervalo no quede por debajo de cero; sin embargo, el intervalo entero quedó por encima de cero en Iris ($[0{,}007;\,0{,}040]$) y apenas por encima en MNIST-5 ($[0{,}000;\,0{,}008]$), es decir, EP perdió más que MLP-top. El desvío entre semillas de EP fue mayor que el de MLP-top en los tres problemas (H7), en MNIST-5 por un margen mínimo ($0{,}017$ frente a $0{,}016$). Se rechazó H6: la diferencia con MLP-top fue mayor con el $10\,\%$ de los datos que con todos, en Iris y en MNIST-5. Se rechazó H8: en MNIST-5 todas las semillas de EP y de MLP-top alcanzaron el umbral de entrenamiento, aunque EP necesitó más épocas.
 
-En estas tareas y con este presupuesto de ajuste, la red de osciladores entrenada con EP no alcanzó la exactitud de un perceptrón de igual topología ni la de clasificadores de uso corriente, y la distancia no se redujo con pocos datos. La medida en que EP se mostró al menos a la par fue la tolerancia a perturbaciones multiplicativas de sus parámetros, que en MNIST-5 llegó a compensar la diferencia de exactitud con ruido grande. La comparación usó la codificación en fase de las entradas para todos los métodos y la red pequeña de cada problema; no dice cómo se ordenarían los métodos con redes de osciladores más grandes o con otra codificación.
+En estas tareas y con este presupuesto de ajuste, la red de osciladores entrenada con EP no alcanzó la exactitud de un perceptrón de igual topología ni la de clasificadores de uso corriente, y la distancia no se redujo con pocos datos. La única medida en que EP se mostró al menos a la par fue la tolerancia a perturbaciones multiplicativas de sus parámetros, que en MNIST-5 llegó a compensar, con ruido grande, la diferencia de exactitud con MLP-top, y en Iris no. Con ruido en las entradas, en cambio, EP perdió más que MLP-top. La comparación usó la codificación en fase de las entradas para todos los métodos y la red pequeña de cada problema; no dice cómo se ordenarían los métodos con redes de osciladores más grandes o con otra codificación.

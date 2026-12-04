@@ -229,29 +229,29 @@ La comparación de la sección~\ref{sec:comparacion-protocolo} usó los datos y 
 
 Cada método tuvo ocho configuraciones. La configuración $0$ fue la de referencia: en EP, la de la tabla~\ref{tab:c7-ap-ep}; en los perceptrones, tasa de aprendizaje $0{,}01$, sin regularización L2 y escala inicial $0{,}5$; en RL, $C=1$; en la SVM, $C=1$ y $\gamma$ igual a la inversa del número de entradas por la varianza de los datos (opción \texttt{scale} de scikit-learn); en BA, $200$ árboles de profundidad libre con \texttt{max\_features} igual a la raíz del número de entradas. Las otras siete configuraciones se sortearon con un generador de semilla $12345+k$, con $k$ el índice del método (EP $0$, MLP-top $1$, MLP-par $2$, RL $3$, SVM $4$, BA $5$), de los espacios siguientes. EP: $\eta=\eta_{\mathrm{ref}}\,2^{u}$ y $\beta=\beta_{\mathrm{ref}}\,2^{u'}$, con $u,u'\sim\mathcal{U}(-1,1)$, y $\sigma_0\sim\mathcal{U}(0{,}3;\,1{,}0)$. Perceptrones: tasa log-uniforme entre $10^{-3}$ y $0{,}3$; regularización L2 nula con probabilidad $1/2$ y, si no, log-uniforme entre $10^{-5}$ y $10^{-2}$; escala inicial uniforme entre $0{,}2$ y $1{,}0$. Los pesos iniciales de los perceptrones se sortearon de una normal de desvío igual a la escala por $\sqrt{2/n_{\mathrm{ent}}}$, con $n_{\mathrm{ent}}$ el número de entradas de la capa, y los sesgos fueron nulos. RL: $C$ log-uniforme entre $10^{-3}$ y $10^{3}$. SVM: $C$ log-uniforme entre $10^{-2}$ y $10^{3}$ y $\gamma$ log-uniforme entre $10^{-4}$ y $10$. BA: $100$, $200$ o $500$ árboles, profundidad libre o de $3$, $5$, $10$ o $20$, y \texttt{max\_features} igual a la raíz del número de entradas o a la mitad de ellas.
 
-Los perceptrones usaron Adam con $\beta_1=0{,}9$, $\beta_2=0{,}999$ y $\epsilon=10^{-8}$, minilotes de $32$ muestras barajadas en cada época con semilla $s+7$, y $250$ épocas en XOR y $200$ en Iris y MNIST-5, las mismas que EP. MLP-par tuvo dos ocultas en XOR ($9$ parámetros), tres en Iris ($27$) y $24$ en MNIST-5 ($869$). RL usó hasta $5000$ iteraciones; la SVM y BA, semilla $s$. La tabla~\ref{tab:ap-comp-hp} da la configuración elegida de cada método.
+Los perceptrones usaron Adam con $\beta_1=0{,}9$, $\beta_2=0{,}999$ y $\epsilon=10^{-8}$, minilotes de $32$ muestras barajadas en cada época con semilla $s+7$, y $250$ épocas en XOR y $200$ en Iris y MNIST-5, las mismas que EP. MLP-par tuvo dos ocultas en XOR ($9$ parámetros), tres en Iris ($27$) y $24$ en MNIST-5 ($869$). RL usó hasta $5000$ iteraciones; la SVM y BA, semilla $s$. La tabla~\ref{tab:ap-comp-hp} da la configuración usada en la comparación. En EP fue la de referencia en los tres problemas; la búsqueda eligió otra en Iris (configuración $2$) y en MNIST-5 (configuración $7$), que se informa como análisis de sensibilidad: su exactitud media de prueba menos la de referencia fue de $-0{,}005$ $[-0{,}038;\,0{,}028]$ en Iris ($p=0{,}20$, Wilcoxon) y de $-0{,}001$ $[-0{,}007;\,0{,}005]$ en MNIST-5 ($p=0{,}85$), sin diferencia apreciable (tabla~\ref{tab:ap-comp-ref} del apéndice~\ref{ap:experimentos}).
 
 \begin{table}[ht]
   \centering
-  \caption{Configuración elegida en la búsqueda de hiperparámetros (ocho configuraciones por método, semillas $0$ y $1$). Validación: exactitud media de validación de la configuración elegida. La notación $\sigma_0$ es el desvío de los pesos iniciales de EP; escala: factor de los pesos iniciales de los perceptrones.}
+  \caption{Configuración usada en la comparación: en EP, la de referencia; en los demás métodos, la elegida en la búsqueda de hiperparámetros (ocho configuraciones por método, semillas $0$ y $1$). Entre paréntesis, la configuración que eligió la búsqueda para EP cuando difirió de la de referencia, informada como sensibilidad. Validación: exactitud media de validación de la configuración usada. La notación $\sigma_0$ es el desvío de los pesos iniciales de EP; escala: factor de los pesos iniciales de los perceptrones.}
   \label{tab:ap-comp-hp}
   \small
   \begin{tabular}{@{}llccp{6.4cm}@{}}
     \toprule
     Problema & Método & Configuración & Validación & Hiperparámetros \\
     \midrule
-    XOR & EP & $0$ & $0{,}750$ & configuración del libro \\
+    XOR & EP & $0$ & $0{,}750$ & configuración de referencia \\
      & MLP-top & $0$ & $1{,}000$ & tasa $0{,}0100$, sin L2, escala $0{,}50$ \\
      & MLP-par & $0$ & $0{,}875$ & tasa $0{,}0100$, sin L2, escala $0{,}50$ \\
     \midrule
-    Iris & EP & $2$ & $0{,}957$ & $\eta=1{,}92$, $\beta=0{,}344$, $\sigma_0=0{,}53$ \\
+    Iris & EP & $0$ & $0{,}935$ & configuración de referencia (elegida: $2$, validación $0{,}957$; $\eta=1{,}92$, $\beta=0{,}344$, $\sigma_0=0{,}53$) \\
      & MLP-top & $0$ & $0{,}978$ & tasa $0{,}0100$, sin L2, escala $0{,}50$ \\
      & MLP-par & $0$ & $0{,}978$ & tasa $0{,}0100$, sin L2, escala $0{,}50$ \\
      & RL & $0$ & $0{,}978$ & $C=1$ \\
      & SVM & $5$ & $1{,}000$ & $C=1{,}71$, $\gamma=0{,}0384$ \\
      & BA & $0$ & $0{,}978$ & 200 árboles, profundidad libre, \texttt{max\_features} sqrt \\
     \midrule
-    MNIST-5 & EP & $7$ & $0{,}917$ & $\eta=4{,}15$, $\beta=0{,}068$, $\sigma_0=0{,}36$ \\
+    MNIST-5 & EP & $0$ & $0{,}904$ & configuración de referencia (elegida: $7$, validación $0{,}917$; $\eta=4{,}15$, $\beta=0{,}068$, $\sigma_0=0{,}36$) \\
      & MLP-top & $3$ & $0{,}958$ & tasa $0{,}0144$, sin L2, escala $0{,}89$ \\
      & MLP-par & $6$ & $0{,}960$ & tasa $0{,}0042$, L2 $4{,}3\times10^{-4}$, escala $0{,}65$ \\
      & RL & $0$ & $0{,}946$ & $C=1$ \\

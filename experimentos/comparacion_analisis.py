@@ -83,9 +83,10 @@ def main():
             d["n_parametros_mediana"] = float(np.median([filas[s]["n_parametros"] for s in semillas]))
             res["exactitud"][prob][m] = d
             if m == "ep":
-                ref = [filas[s].get("acc_referencia_libro") for s in semillas]
-                if all(r is not None for r in ref):
-                    d["coincide_con_libro"] = bool(np.allclose(ref, acc))
+                dir_ref = cm.REF / info["exp"]
+                ref = [json.loads(next(dir_ref.glob(f"*_s{s}")).joinpath("final.json").read_text())["acc"]
+                       for s in semillas]
+                d["coincide_con_libro"] = bool(np.allclose(ref, acc))
         ep = np.array([finales[prob]["ep"][s]["acc_prueba"] for s in semillas])
         for m in cm.metodos_de(prob):
             if m == "ep":
@@ -96,18 +97,22 @@ def main():
                                          "ic95": ic_t(dif), "p": wilcoxon(dif),
                                          "victorias_otro": int((dif > 0).sum()), "empates": int((dif == 0).sum()),
                                          "victorias_ep": int((dif < 0).sum())})
-    # EP con la configuracion del libro (corridas de referencia, sin reentrenar), frente a la elegida por la busqueda
-    res["ep_referencia"] = {}
+    # Sensibilidad: EP con la configuracion elegida por la busqueda (enmienda 2 del protocolo) frente a la de
+    # referencia del libro, que es la que se compara con los demas metodos.
+    res["ep_elegida_busqueda"] = {}
     for prob, info in cm.PROBLEMAS.items():
-        dir_ref = cm.REF / info["exp"]
-        acc_ref = [json.loads(next(dir_ref.glob(f"*_s{s}")).joinpath("final.json").read_text())["acc"]
-                   for s in info["semillas"]]
+        if "elegida_por_validacion" not in sel[prob]["ep"]:
+            continue
+        filas = leer("final_ep_elegida", prob, "ep", "s*.json")
+        assert sorted(filas) == info["semillas"], (prob, sorted(filas))
+        acc_el = np.array([filas[s]["acc_prueba"] for s in info["semillas"]])
         ep = np.array([finales[prob]["ep"][s]["acc_prueba"] for s in info["semillas"]])
-        d = descr(acc_ref)
-        d["tasa_exito"] = float(np.mean([a >= info["umbral"] - 1e-12 for a in acc_ref]))
-        dif = ep - np.array(acc_ref)
+        d = descr(acc_el)
+        d["tasa_exito"] = float(np.mean([a >= info["umbral"] - 1e-12 for a in acc_el]))
+        d["config_elegida"] = sel[prob]["ep"]["elegida_por_validacion"]["config"]
+        dif = acc_el - ep
         d["elegida_menos_referencia"] = {"dif_media": float(dif.mean()), "ic95": ic_t(dif), "p": wilcoxon(dif)}
-        res["ep_referencia"][prob] = d
+        res["ep_elegida_busqueda"][prob] = d
     aj = holm(np.array([c["p"] for c in res["comparaciones"]]))
     for c, a in zip(res["comparaciones"], aj):
         c["p_holm"] = float(a)

@@ -1,15 +1,15 @@
 {
-  "acc": 0.8033333333333333,
-  "acc_train_final": 0.875,
-  "costo_final": 0.8517083166302776,
-  "eta": 4.149158665145971,
-  "beta": 0.0678429077866509,
+  "acc": 0.8466666666666667,
+  "acc_train_final": 0.9833333333333333,
+  "costo_final": 0.15593141630924018,
+  "eta": 3.0,
+  "beta": 0.1,
   "arranque": "hardware",
   "seed": 7,
   "K": 5,
   "n_h": 20,
   "epocas": 200,
-  "paso_final": 0.10114628451671262,
+  "paso_final": 0.13333333333333333,
   "convergencia": {
     "train": {
       "conv_libre": 1.0,
@@ -17,7 +17,7 @@
     },
     "test": {
       "conv_libre": 1.0,
-      "conv_perturbada": 1.0
+      "conv_perturbada": 0.9966666666666667
     }
   }
 }
