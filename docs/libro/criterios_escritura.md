@@ -9,7 +9,7 @@ Fuente: `docs/escritura_tesina/guia-estudio-trabajo-final.md` (G§ = sección de
 ### 0.1. Título y resumen
 
 **G1. Título descriptivo de 10 a 15 palabras.** Sintetiza el contenido con el menor número de palabras, entre 10 y 15, y contiene los descriptores con los que se indizaría (osciladores acoplados, clasificación). [G§3.1.1]
-Mal: «Redes de osciladores» (3 palabras, sin descriptores). Bien: «Modelado e implementación de redes de osciladores acoplados para la resolución de problemas de clasificación» (15).
+Mal: «Redes de osciladores» (3 palabras, sin descriptores). Bien: «Modelado y simulación de redes de osciladores acoplados para la resolución de problemas de clasificación» (15).
 
 **G2. Título sin muletillas.** Sin «Estudios sobre», «Contribución al conocimiento de», «Observaciones acerca de», abreviaturas no estándar ni marcas. [G§3.1.1]
 Mal: «Estudios sobre redes de osciladores y EP». Bien: «Redes de osciladores acoplados entrenadas con Equilibrium Propagation».

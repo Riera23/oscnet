@@ -159,24 +159,24 @@ La dispersión entre semillas se resume en la tabla~\ref{tab:ap-comp-disp}; las 
 
 \begin{table}[ht]
   \centering
-  \caption{Convergencia del entrenamiento. Fracción: semillas cuya exactitud de entrenamiento alcanzó el umbral ($1{,}00$ en XOR, $0{,}90$ en Iris y MNIST-5); épocas: mediana de la primera época en que lo alcanzó, entre las semillas que lo lograron; final: exactitud de entrenamiento media en la última época.}
+  \caption{Convergencia del entrenamiento. Fracción: semillas cuya exactitud de entrenamiento alcanzó el umbral de entrenamiento en alguna época ($1{,}00$ en XOR, $0{,}90$ en Iris y MNIST-5); épocas: mediana de la primera época en que lo alcanzó, entre las semillas que lo alcanzaron; act./época: actualizaciones de parámetros por época (EP, una con el lote completo; los perceptrones, una por minilote de $32$ muestras); actualizaciones: mediana, entre esas mismas semillas, del número de actualizaciones hasta la primera época que alcanzó el umbral; final: exactitud de entrenamiento media en la última época. No se compara el costo de cada actualización.}
   \label{tab:ap-comp-conv}
   \small
-  \begin{tabular}{@{}llccc@{}}
+  \begin{tabular}{@{}llccccc@{}}
     \toprule
-    Problema & Método & Fracción & Épocas & Final \\
+    Problema & Método & Fracción & Épocas & Act./época & Actualizaciones & Final \\
     \midrule
-    XOR & EP & $0{,}10$ & $204$ & $0{,}758$ \\
-     & MLP-top & $1{,}00$ & $49$ & $1{,}000$ \\
-     & MLP-par & $0{,}30$ & $55$ & $0{,}833$ \\
+    XOR & EP & $0{,}10$ & $204$ & $1$ & $204$ & $0{,}758$ \\
+     & MLP-top & $1{,}00$ & $49$ & $2$ & $98$ & $1{,}000$ \\
+     & MLP-par & $0{,}30$ & $55$ & $2$ & $110$ & $0{,}833$ \\
     \midrule
-    Iris & EP & $0{,}90$ & $56$ & $0{,}879$ \\
-     & MLP-top & $1{,}00$ & $34{,}5$ & $0{,}972$ \\
-     & MLP-par & $1{,}00$ & $23{,}5$ & $0{,}974$ \\
+    Iris & EP & $0{,}90$ & $56$ & $1$ & $56$ & $0{,}879$ \\
+     & MLP-top & $1{,}00$ & $34{,}5$ & $4$ & $138$ & $0{,}972$ \\
+     & MLP-par & $1{,}00$ & $23{,}5$ & $4$ & $94$ & $0{,}974$ \\
     \midrule
-    MNIST-5 & EP & $1{,}00$ & $33$ & $0{,}932$ \\
-     & MLP-top & $1{,}00$ & $2$ & $0{,}997$ \\
-     & MLP-par & $1{,}00$ & $3$ & $1{,}000$ \\
+    MNIST-5 & EP & $1{,}00$ & $33$ & $1$ & $33$ & $0{,}932$ \\
+     & MLP-top & $1{,}00$ & $2$ & $38$ & $76$ & $0{,}997$ \\
+     & MLP-par & $1{,}00$ & $3$ & $38$ & $114$ & $1{,}000$ \\
     \bottomrule
   \end{tabular}
 \end{table}
@@ -343,7 +343,7 @@ La normalización mínimo--máximo de Iris usa las $150$ muestras, incluidas las
 
 El apéndice reúne las tablas y figuras complementarias que el capítulo~\ref{cap:experimentos} cita desde su cuerpo.
 
-La tabla~\ref{tab:c7-reeval} reevalúa con veinte semillas las redes del frente de la búsqueda $3\times3$ de la semilla $0$ (sección~\ref{sec:resultados-software}). La red elegida es la de catorce aristas y dos osciladores ocultos.
+La tabla~\ref{tab:c7-reeval} reevalúa con veinte semillas las redes del frente de la búsqueda $3\times3$ de la semilla $0$ (sección~\ref{sec:resultados-software}). La red elegida es la de catorce aristas y dos osciladores ocultos. Durante la búsqueda, cada pliegue de validación entrenó cada arquitectura con una sola inicialización, y el frente se reconstruyó con una tolerancia de $10^{-9}$ en la dominancia; en la semilla $0$ conserva sus $11$ arquitecturas. Como todas las filas se entrenaron con las mismas semillas y particiones, sus comparaciones con la red plana son pareadas (sección~\ref{sec:c4-moead}).
 
 \begin{table}[t]
 \centering

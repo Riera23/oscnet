@@ -127,9 +127,17 @@ def main():
             alc = [e for e in eps if e is not None]
             curvas = np.array([[r["acc_train"] for r in filas[s]["curva"]] for s in info["semillas"]])
             costos = np.array([[r["costo"] for r in filas[s]["curva"]] for s in info["semillas"]])
+            # actualizaciones de parametros por epoca: EP usa el lote completo (1); el MLP, minilotes de cm.LOTE
+            if m == "ep":
+                act_ep = [1] * len(info["semillas"])
+            else:
+                act_ep = [int(np.ceil(filas[s]["n_entrenamiento"] / cm.LOTE)) for s in info["semillas"]]
+            act = [e * a_ for e, a_ in zip(eps, act_ep) if e is not None]
             res["convergencia"][prob][m] = {
                 "fraccion_alcanza": float(len(alc) / len(eps)),
                 "mediana_epocas": float(np.median(alc)) if alc else None,
+                "actualizaciones_por_epoca": float(np.median(act_ep)),
+                "mediana_actualizaciones": float(np.median(act)) if act else None,
                 "acc_train_media_por_epoca": curvas.mean(0).tolist(),
                 "costo_medio_por_epoca": costos.mean(0).tolist(),
                 "acc_train_final": descr(curvas[:, -1])}
@@ -182,7 +190,7 @@ def main():
             dif[str(f)] = {"dif_media": float(d.mean()), "ic95": ic_t(d)}
         res["curvas"][prob]["dif_mlp_top_menos_ep"] = dif
 
-    res["hipotesis"] = hipotesis(res)
+    res["hipotesis"] = hipotesis(res, finales)
     (cm.SALIDA / "resumen.json").write_text(json.dumps(res, indent=1))
     figuras(res)
     for h, v in res["hipotesis"].items():
@@ -193,9 +201,27 @@ def _comp(res, prob, met):
     return next(c for c in res["comparaciones"] if c["problema"] == prob and c["metodo"] == met)
 
 
-def hipotesis(res):
+BOOT = 10000
+
+
+def _boot(valores, estad, semilla):
+    """Intervalo percentil de 95 % del estadistico, remuestreando semillas con reposicion (pareado si valores es 2D)."""
+    rng = np.random.default_rng(semilla)
+    v = np.asarray(valores, float)
+    n = len(v)
+    est = np.array([estad(v[rng.integers(0, n, n)]) for _ in range(BOOT)])
+    return [float(np.percentile(est, 2.5)), float(np.percentile(est, 97.5))]
+
+
+def _veredicto_mayor(ic):
+    """Para 'mayor que 0': 'mayor' si el limite inferior > 0, 'menor' si el superior < 0, si no 'no concluyente'."""
+    return "mayor" if ic[0] > 0 else ("menor" if ic[1] < 0 else "no concluyente")
+
+
+def hipotesis(res, finales=None):
     ex = res["exactitud"]
     h = {}
+    det = {}
     h["H1"] = ex["xor"]["ep"]["tasa_exito"] < ex["xor"]["mlp_top"]["tasa_exito"]
     c = _comp(res, "iris", "mlp_top")
     h["H2"] = c["dif_media"] > 0 and c["significativa"]
@@ -204,14 +230,53 @@ def hipotesis(res):
         c = _comp(res, "mnist5", m)
         ok &= c["dif_media"] > 0 and c["significativa"]
     h["H3"] = bool(ok)
-    h["H4"] = all(res["ruido"][p]["pesos"]["dif_mlp_top_menos_ep"]["0.1"]["ic95"][1] >= 0 for p in ("iris", "mnist5"))
-    h["H5"] = all(res["ruido"][p]["entradas"]["dif_mlp_top_menos_ep"]["0.2"]["ic95"][1] >= 0 for p in ("iris", "mnist5"))
-    h["H6"] = all(res["curvas"][p]["dif_mlp_top_menos_ep"]["0.1"]["dif_media"]
-                  <= res["curvas"][p]["dif_mlp_top_menos_ep"]["1.0"]["dif_media"] for p in ("iris", "mnist5"))
-    h["H7"] = all(ex[p]["ep"]["desvio"] > ex[p]["mlp_top"]["desvio"] for p in cm.PROBLEMAS)
+    # H4 y H5 (Enmienda 3): d = caida(MLP-top) - caida(EP), con caida = exactitud con ruido menos exactitud limpia.
+    # d > 0 significa que EP pierde mas. La hipotesis 'EP no pierde mas' se rechaza si el limite INFERIOR de d es > 0.
+    # El criterio anterior ('limite superior >= 0') solo detectaba que EP perdiera significativamente menos.
+    for hid, tipo, sg in (("H4", "pesos", "0.1"), ("H5", "entradas", "0.2")):
+        por = {}
+        for p in ("iris", "mnist5"):
+            ic = res["ruido"][p][tipo]["dif_mlp_top_menos_ep"][sg]["ic95"]
+            dm = res["ruido"][p][tipo]["dif_mlp_top_menos_ep"][sg]["dif_media"]
+            por[p] = {"dif_media": dm, "ic95": ic, "ep_pierde_significativamente_mas": bool(ic[0] > 0),
+                      "criterio_anterior_cumple": bool(ic[1] >= 0)}
+        det[hid] = por
+        h[hid] = not any(v["ep_pierde_significativamente_mas"] for v in por.values())
+    # H6 (Enmienda 3): diferencia de brechas (10 % menos 100 %), pareada por semilla, bootstrap de semillas
+    por = {}
+    for p in ("iris", "mnist5"):
+        c = res["curvas"][p]
+        g1 = np.array(c["mlp_top"]["0.1"]["valores"]) - np.array(c["ep"]["0.1"]["valores"])
+        g2 = np.array(c["mlp_top"]["1.0"]["valores"]) - np.array(c["ep"]["1.0"]["valores"])
+        dlt = g1 - g2
+        ic = _boot(dlt, np.mean, 6000 + len(p))
+        por[p] = {"brecha_10": float(g1.mean()), "brecha_100": float(g2.mean()), "dif_media": float(dlt.mean()),
+                  "ic95_bootstrap": ic, "lectura": _veredicto_mayor(ic)}
+    det["H6"] = por
+    lect = [v["lectura"] for v in por.values()]
+    h["H6"] = "se rechaza" if "mayor" in lect else ("se confirma" if all(l == "menor" or
+              v["ic95_bootstrap"][1] <= 0 for l, v in zip(lect, por.values())) else "no concluyente")
+    # H7: desvio de EP menos desvio del MLP-top por problema, bootstrap de semillas pareado
+    if finales is not None:
+        por = {}
+        for p, info in cm.PROBLEMAS.items():
+            ep = np.array([finales[p]["ep"][s]["acc_prueba"] for s in info["semillas"]])
+            ml = np.array([finales[p]["mlp_top"][s]["acc_prueba"] for s in info["semillas"]])
+            par = np.stack([ep, ml], 1)
+            ic = _boot(par, lambda v: v[:, 0].std(ddof=1) - v[:, 1].std(ddof=1), 7000 + len(p))
+            por[p] = {"desvio_ep": float(ep.std(ddof=1)), "desvio_mlp_top": float(ml.std(ddof=1)),
+                      "dif": float(ep.std(ddof=1) - ml.std(ddof=1)), "ic95_bootstrap": ic, "lectura": _veredicto_mayor(ic)}
+        det["H7"] = por
+        lect = [v["lectura"] for v in por.values()]
+        h["H7"] = "se confirma" if all(l == "mayor" for l in lect) else ("se rechaza" if "menor" in lect else "no concluyente")
     h["H8"] = all(res["convergencia"][p]["ep"]["fraccion_alcanza"] < res["convergencia"][p]["mlp_top"]["fraccion_alcanza"]
                   for p in cm.PROBLEMAS)
-    return {k: ("se confirma" if bool(v) else "se rechaza") for k, v in h.items()}
+    out = {}
+    for k, v in h.items():
+        out[k] = v if isinstance(v, str) else ("se confirma" if bool(v) else "se rechaza")
+    res["hipotesis_detalle"] = det
+    return out
+
 
 
 def figuras(res):

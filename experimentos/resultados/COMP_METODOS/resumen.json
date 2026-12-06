@@ -422,6 +422,8 @@
    "ep": {
     "fraccion_alcanza": 0.1,
     "mediana_epocas": 204.0,
+    "actualizaciones_por_epoca": 1.0,
+    "mediana_actualizaciones": 204.0,
     "acc_train_media_por_epoca": [
      0.5549999999999999,
      0.5816666666666667,
@@ -943,6 +945,8 @@
    "mlp_top": {
     "fraccion_alcanza": 1.0,
     "mediana_epocas": 49.0,
+    "actualizaciones_por_epoca": 2.0,
+    "mediana_actualizaciones": 98.0,
     "acc_train_media_por_epoca": [
      0.5316666666666668,
      0.5425,
@@ -1464,6 +1468,8 @@
    "mlp_par": {
     "fraccion_alcanza": 0.3,
     "mediana_epocas": 55.0,
+    "actualizaciones_por_epoca": 2.0,
+    "mediana_actualizaciones": 110.0,
     "acc_train_media_por_epoca": [
      0.4766666666666667,
      0.49833333333333335,
@@ -1987,6 +1993,8 @@
    "ep": {
     "fraccion_alcanza": 0.9,
     "mediana_epocas": 56.0,
+    "actualizaciones_por_epoca": 1.0,
+    "mediana_actualizaciones": 56.0,
     "acc_train_media_por_epoca": [
      0.3482142857142857,
      0.5273809523809524,
@@ -2408,6 +2416,8 @@
    "mlp_top": {
     "fraccion_alcanza": 1.0,
     "mediana_epocas": 34.5,
+    "actualizaciones_por_epoca": 4.0,
+    "mediana_actualizaciones": 138.0,
     "acc_train_media_por_epoca": [
      0.38958333333333334,
      0.4351190476190477,
@@ -2829,6 +2839,8 @@
    "mlp_par": {
     "fraccion_alcanza": 1.0,
     "mediana_epocas": 23.5,
+    "actualizaciones_por_epoca": 4.0,
+    "mediana_actualizaciones": 94.0,
     "acc_train_media_por_epoca": [
      0.4449404761904762,
      0.48214285714285715,
@@ -3252,6 +3264,8 @@
    "ep": {
     "fraccion_alcanza": 1.0,
     "mediana_epocas": 33.0,
+    "actualizaciones_por_epoca": 1.0,
+    "mediana_actualizaciones": 33.0,
     "acc_train_media_por_epoca": [
      0.20838888888888893,
      0.2838888888888889,
@@ -3673,6 +3687,8 @@
    "mlp_top": {
     "fraccion_alcanza": 1.0,
     "mediana_epocas": 2.0,
+    "actualizaciones_por_epoca": 38.0,
+    "mediana_actualizaciones": 76.0,
     "acc_train_media_por_epoca": [
      0.7715277777777778,
      0.9210555555555552,
@@ -4094,6 +4110,8 @@
    "mlp_par": {
     "fraccion_alcanza": 1.0,
     "mediana_epocas": 3.0,
+    "actualizaciones_por_epoca": 38.0,
+    "mediana_actualizaciones": 114.0,
     "acc_train_media_por_epoca": [
      0.6517222222222222,
      0.8535277777777779,
@@ -7542,14 +7560,110 @@
    }
   }
  },
+ "hipotesis_detalle": {
+  "H4": {
+   "iris": {
+    "dif_media": -0.006140350877193005,
+    "ic95": [
+     -0.021372939068151568,
+     0.00909223731376556
+    ],
+    "ep_pierde_significativamente_mas": false,
+    "criterio_anterior_cumple": true
+   },
+   "mnist5": {
+    "dif_media": -0.002455555555555518,
+    "ic95": [
+     -0.00693326668661837,
+     0.002022155575507334
+    ],
+    "ep_pierde_significativamente_mas": false,
+    "criterio_anterior_cumple": true
+   }
+  },
+  "H5": {
+   "iris": {
+    "dif_media": 0.023508771929824528,
+    "ic95": [
+     0.006577208242765375,
+     0.04044033561688368
+    ],
+    "ep_pierde_significativamente_mas": true,
+    "criterio_anterior_cumple": true
+   },
+   "mnist5": {
+    "dif_media": 0.004222222222222201,
+    "ic95": [
+     0.00010970710358682283,
+     0.00833473734085758
+    ],
+    "ep_pierde_significativamente_mas": true,
+    "criterio_anterior_cumple": true
+   }
+  },
+  "H6": {
+   "iris": {
+    "brecha_10": 0.11052631578947367,
+    "brecha_100": 0.09473684210526315,
+    "dif_media": 0.01578947368421051,
+    "ic95_bootstrap": [
+     -0.013157894736842146,
+     0.044736842105263165
+    ],
+    "lectura": "no concluyente"
+   },
+   "mnist5": {
+    "brecha_10": 0.05966666666666666,
+    "brecha_100": 0.04,
+    "dif_media": 0.019666666666666655,
+    "ic95_bootstrap": [
+     -0.006999999999999995,
+     0.04900000000000001
+    ],
+    "lectura": "no concluyente"
+   }
+  },
+  "H7": {
+   "xor": {
+    "desvio_ep": 0.1032052120266883,
+    "desvio_mlp_top": 0.0,
+    "dif": 0.1032052120266883,
+    "ic95_bootstrap": [
+     0.037257991018529765,
+     0.1438200630173544
+    ],
+    "lectura": "mayor"
+   },
+   "iris": {
+    "desvio_ep": 0.09160046614249756,
+    "desvio_mlp_top": 0.02798686972951179,
+    "dif": 0.06361359641298578,
+    "ic95_bootstrap": [
+     0.0215177357970884,
+     0.09608235029455812
+    ],
+    "lectura": "mayor"
+   },
+   "mnist5": {
+    "desvio_ep": 0.016594094873608783,
+    "desvio_mlp_top": 0.015622052723311063,
+    "dif": 0.0009720421502977198,
+    "ic95_bootstrap": [
+     -0.005403975279676568,
+     0.0065594353364492935
+    ],
+    "lectura": "no concluyente"
+   }
+  }
+ },
  "hipotesis": {
   "H1": "se confirma",
   "H2": "se confirma",
   "H3": "se confirma",
   "H4": "se confirma",
-  "H5": "se confirma",
-  "H6": "se rechaza",
-  "H7": "se confirma",
+  "H5": "se rechaza",
+  "H6": "no concluyente",
+  "H7": "no concluyente",
   "H8": "se rechaza"
  }
 }
