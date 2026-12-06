@@ -77,18 +77,18 @@ Para separar el efecto de Sakaguchi de la baja tasa de éxito de la arquitectura
 
 \begin{table}[t]
 \centering
-\caption{Exactitud de XOR frente a $\alpha$ (modelo de fase del sustrato RLC, $N_{H}=3$, $30$ semillas por valor, $200$ épocas). La fracción es la de semillas con exactitud perfecta; $p$ es el valor de la prueba exacta de Fisher frente a $\alpha=0$ y $p_{\mathrm{Holm}}$ el corregido por cinco comparaciones.}
+\caption{Exactitud de XOR frente a $\alpha$ (modelo de fase del sustrato RLC, $N_{H}=3$, $30$ semillas por valor, $200$ épocas). El desvío es el desvío estándar muestral, con $n-1$. La fracción es la de semillas con exactitud perfecta; $p$ es el valor de la prueba exacta de Fisher frente a $\alpha=0$ y $p_{\mathrm{Holm}}$ el corregido por cinco comparaciones.}
 \label{tab:c8-rlc-sakaguchi-nh3}
-\begin{tabular}{ccccc}
+\begin{tabular}{cccccc}
 \toprule
-$\alpha$ & Exactitud media & Fracción con exactitud perfecta & $p$ & $p_{\mathrm{Holm}}$ \\
+$\alpha$ & Exactitud media & Desvío & Fracción con exactitud perfecta & $p$ & $p_{\mathrm{Holm}}$ \\
 \midrule
-$0{,}0$ & $0{,}767$ & $0{,}267$ & --- & --- \\
-$0{,}2$ & $0{,}783$ & $0{,}133$ & $0{,}33$ & $0{,}33$ \\
-$0{,}4$ & $0{,}750$ & $0$ & $0{,}005$ & $0{,}023$ \\
-$0{,}6$ & $0{,}733$ & $0$ & $0{,}005$ & $0{,}023$ \\
-$0{,}8$ & $0{,}675$ & $0{,}033$ & $0{,}026$ & $0{,}077$ \\
-$1{,}0$ & $0{,}683$ & $0{,}067$ & $0{,}080$ & $0{,}159$ \\
+$0{,}0$ & $0{,}767$ & $0{,}173$ & $0{,}267$ & --- & --- \\
+$0{,}2$ & $0{,}783$ & $0{,}086$ & $0{,}133$ & $0{,}33$ & $0{,}33$ \\
+$0{,}4$ & $0{,}750$ & $0$ & $0$ & $0{,}005$ & $0{,}023$ \\
+$0{,}6$ & $0{,}733$ & $0{,}063$ & $0$ & $0{,}005$ & $0{,}023$ \\
+$0{,}8$ & $0{,}675$ & $0{,}163$ & $0{,}033$ & $0{,}026$ & $0{,}077$ \\
+$1{,}0$ & $0{,}683$ & $0{,}146$ & $0{,}067$ & $0{,}080$ & $0{,}159$ \\
 \bottomrule
 \end{tabular}
 \end{table}

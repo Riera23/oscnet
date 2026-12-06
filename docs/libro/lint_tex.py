@@ -130,6 +130,40 @@ def revisar_ecuaciones(cuerpo):
     return problemas
 
 
+def _prosa(cuerpo):
+    """Texto corrido: sin comentarios, matematica, entornos de tablas y ecuaciones ni argumentos de \\ref, \\label o \\cite."""
+    t = re.sub(r"(?<!\\)%.*", "", cuerpo)
+    t = re.sub(r"\\begin\{(equation|align|gather|multline|tabular|longtable|subequations)\*?\}.*?\\end\{\1\*?\}", " ", t, flags=re.S)
+    t = re.sub(r"\\\[.*?\\\]", " ", t, flags=re.S)
+    t = re.sub(r"\$[^$]*\$", " ", t)
+    t = re.sub(r"\\(label|ref|eqref|cite[a-z]*|input|includegraphics|url|href)(\[[^\]]*\])?\{[^}]*\}", " ", t)
+    t = t.replace("\\textbf{Palabras clave:}", " ")
+    return t
+
+
+def revisar_estilo(cuerpo):
+    """Estilo pedido por el autor: dos puntos solo antes de una lista o ecuacion, y aperturas variadas."""
+    problemas = []
+    prosa = _prosa(cuerpo)
+    for par in re.split(r"\n\s*\n", prosa):
+        cuerpo_par = par.strip()
+        if not cuerpo_par or cuerpo_par.startswith("\\begin") or cuerpo_par.startswith("\\item"):
+            continue
+        for m in re.finditer(r":", cuerpo_par):
+            resto = cuerpo_par[m.end():].strip()
+            if resto == "" or resto.startswith("\\begin"):
+                continue  # dos puntos antes de una lista o de una ecuacion
+            ini = max(0, m.start() - 35)
+            problemas.append("dos puntos en texto corrido: «..." + cuerpo_par[ini:m.end() + 25].replace("\n", " ") + "...»")
+        oraciones = [o.strip() for o in re.split(r"(?<=[.;!?])\s+", cuerpo_par) if o.strip()]
+        primeras = [re.sub(r"[^\wáéíóúñÁÉÍÓÚÑ]", "", o.split()[0]).lower() for o in oraciones if o.split()]
+        for i in range(len(primeras) - 2):
+            if primeras[i] and primeras[i] == primeras[i + 1] == primeras[i + 2] and primeras[i] not in ("el", "la", "los", "las"):
+                problemas.append(f"tres oraciones seguidas abren con «{primeras[i]}»")
+                break
+    return problemas
+
+
 def revisar_remisiones(i, s):
     problemas = []
     for m in re.finditer(r"\\(eqref\{[^}]+\}|ref\{eq[^}]*\})", s):
@@ -182,6 +216,7 @@ def revisar(path, claves, labels):
     if pila:
         problemas.append(f"entornos sin cerrar: {pila}")
     problemas += revisar_ecuaciones(cuerpo)
+    problemas += revisar_estilo(cuerpo)
     marcadores = set(re.findall(r"\\IfFileExists\{([^}]+)\}", cuerpo))
     en_abstract = False
     entornos = []

@@ -1,0 +1,449 @@
+{
+ "nominal": {
+  "lecturas": 4,
+  "correctas": 4,
+  "fasor_lt_1V": 0,
+  "salida": {
+   "eng_0.1%": 4,
+   "eng_0.5%": 4,
+   "eng_5e-5": 4,
+   "df_Hz_percentiles_0_10_50_90_100": [
+    -0.0237,
+    -0.0199,
+    -0.0107,
+    -0.0031,
+    0.0001
+   ],
+   "abs_df_Hz_mediana": 0.010684472505033682,
+   "max_dif_cz_fft_Hz": 0.0004263711304020035,
+   "vpp_percentiles": [
+    4.74,
+    4.741,
+    4.743,
+    4.743,
+    4.743
+   ],
+   "vpp_lt_2V": 0,
+   "mod_env_mediana": 0.0004510643197952283,
+   "mod_env_gt_0.1": 0,
+   "cruce_ok_vs_eng_5e-5": {
+    "ok_eng": 4,
+    "ok_noeng": 0,
+    "mal_eng": 0,
+    "mal_noeng": 0
+   },
+   "cruce_ok_vs_eng_0.1%": {
+    "ok_eng": 4,
+    "ok_noeng": 0,
+    "mal_eng": 0,
+    "mal_noeng": 0
+   },
+   "fasor<1V": {
+    "eng_5e-5": 0,
+    "noeng": 0,
+    "vpp_mediana": null,
+    "vpp_lt_2V": 0
+   },
+   "fasor>=1V": {
+    "eng_5e-5": 4,
+    "noeng": 0
+   },
+   "vpp_mediana_ok_mal": [
+    4.743116754099924,
+    null
+   ],
+   "ratio_fasor05_vpp/2_mediana_eng_noeng": [
+    0.9995064074493039,
+    null
+   ],
+   "mal_eng_fases": []
+  },
+  "oculto": {
+   "eng_0.1%": 4,
+   "eng_0.5%": 4,
+   "eng_5e-5": 4,
+   "df_Hz_percentiles_0_10_50_90_100": [
+    -0.0092,
+    -0.0076,
+    -0.0039,
+    -0.0012,
+    0.0
+   ],
+   "abs_df_Hz_mediana": 0.003938115724110958,
+   "max_dif_cz_fft_Hz": 0.00024737282444675657,
+   "vpp_percentiles": [
+    4.564,
+    4.574,
+    4.598,
+    4.71,
+    4.758
+   ],
+   "vpp_lt_2V": 0,
+   "mod_env_mediana": 0.0005119652569764811,
+   "mod_env_gt_0.1": 0
+  }
+ },
+ "conjunto": {
+  "lecturas": 240,
+  "correctas": 110,
+  "fasor_lt_1V": 163,
+  "salida": {
+   "eng_0.1%": 24,
+   "eng_0.5%": 62,
+   "eng_5e-5": 13,
+   "df_Hz_percentiles_0_10_50_90_100": [
+    -23.7502,
+    -16.4094,
+    -2.5534,
+    18.0254,
+    25.8446
+   ],
+   "abs_df_Hz_mediana": 11.594612003144789,
+   "max_dif_cz_fft_Hz": 1.1533030072610018,
+   "vpp_percentiles": [
+    4.724,
+    4.775,
+    4.819,
+    4.897,
+    4.909
+   ],
+   "vpp_lt_2V": 0,
+   "mod_env_mediana": 0.06157444286469438,
+   "mod_env_gt_0.1": 16,
+   "cruce_ok_vs_eng_5e-5": {
+    "ok_eng": 6,
+    "ok_noeng": 104,
+    "mal_eng": 7,
+    "mal_noeng": 123
+   },
+   "cruce_ok_vs_eng_0.1%": {
+    "ok_eng": 10,
+    "ok_noeng": 100,
+    "mal_eng": 14,
+    "mal_noeng": 116
+   },
+   "fasor<1V": {
+    "eng_5e-5": 0,
+    "noeng": 163,
+    "vpp_mediana": 4.818507230440014,
+    "vpp_lt_2V": 0
+   },
+   "fasor>=1V": {
+    "eng_5e-5": 13,
+    "noeng": 64
+   },
+   "vpp_mediana_ok_mal": [
+    4.819965150300015,
+    4.818063576659997
+   ],
+   "ratio_fasor05_vpp/2_mediana_eng_noeng": [
+    0.9832947482799406,
+    0.05807852323686623
+   ],
+   "mal_eng_fases": [
+    -2.936,
+    1.869,
+    -1.243,
+    1.915,
+    -1.884,
+    1.241,
+    -1.904
+   ]
+  },
+  "oculto": {
+   "eng_0.1%": 34,
+   "eng_0.5%": 47,
+   "eng_5e-5": 25,
+   "df_Hz_percentiles_0_10_50_90_100": [
+    -22.8226,
+    -16.0969,
+    5.1899,
+    22.0711,
+    25.7273
+   ],
+   "abs_df_Hz_mediana": 12.828839735174483,
+   "max_dif_cz_fft_Hz": 3.183625255671245,
+   "vpp_percentiles": [
+    4.402,
+    4.536,
+    4.585,
+    4.895,
+    4.928
+   ],
+   "vpp_lt_2V": 0,
+   "mod_env_mediana": 0.12574701195527754,
+   "mod_env_gt_0.1": 179
+  }
+ },
+ "soloC1": {
+  "lecturas": 240,
+  "correctas": 119,
+  "fasor_lt_1V": 0,
+  "salida": {
+   "eng_0.1%": 76,
+   "eng_0.5%": 240,
+   "eng_5e-5": 45,
+   "df_Hz_percentiles_0_10_50_90_100": [
+    -4.8156,
+    -3.1469,
+    -0.0043,
+    3.32,
+    4.7535
+   ],
+   "abs_df_Hz_mediana": 2.144529237248264,
+   "max_dif_cz_fft_Hz": 0.8079547631726882,
+   "vpp_percentiles": [
+    4.695,
+    4.742,
+    4.772,
+    4.824,
+    4.827
+   ],
+   "vpp_lt_2V": 0,
+   "mod_env_mediana": 0.02574682346756936,
+   "mod_env_gt_0.1": 0,
+   "cruce_ok_vs_eng_5e-5": {
+    "ok_eng": 35,
+    "ok_noeng": 84,
+    "mal_eng": 10,
+    "mal_noeng": 111
+   },
+   "cruce_ok_vs_eng_0.1%": {
+    "ok_eng": 43,
+    "ok_noeng": 76,
+    "mal_eng": 33,
+    "mal_noeng": 88
+   },
+   "fasor<1V": {
+    "eng_5e-5": 0,
+    "noeng": 0,
+    "vpp_mediana": null,
+    "vpp_lt_2V": 0
+   },
+   "fasor>=1V": {
+    "eng_5e-5": 45,
+    "noeng": 195
+   },
+   "vpp_mediana_ok_mal": [
+    4.767366680859896,
+    4.781556577720035
+   ],
+   "ratio_fasor05_vpp/2_mediana_eng_noeng": [
+    0.999614487395448,
+    0.24115827341197438
+   ],
+   "mal_eng_fases": [
+    1.341,
+    -0.748,
+    2.396,
+    1.749,
+    -1.759,
+    -0.648,
+    2.493,
+    1.407,
+    2.741,
+    -2.661
+   ]
+  },
+  "oculto": {
+   "eng_0.1%": 160,
+   "eng_0.5%": 240,
+   "eng_5e-5": 85,
+   "df_Hz_percentiles_0_10_50_90_100": [
+    -3.8686,
+    -1.9816,
+    -0.0,
+    2.1269,
+    4.3819
+   ],
+   "abs_df_Hz_mediana": 0.11196257553854139,
+   "max_dif_cz_fft_Hz": 1.8347635164088842,
+   "vpp_percentiles": [
+    4.39,
+    4.474,
+    4.563,
+    4.9,
+    4.927
+   ],
+   "vpp_lt_2V": 0,
+   "mod_env_mediana": 0.037274922622416135,
+   "mod_env_gt_0.1": 7
+  }
+ },
+ "soloC5": {
+  "lecturas": 240,
+  "correctas": 112,
+  "fasor_lt_1V": 162,
+  "salida": {
+   "eng_0.1%": 24,
+   "eng_0.5%": 62,
+   "eng_5e-5": 14,
+   "df_Hz_percentiles_0_10_50_90_100": [
+    -23.7549,
+    -16.4343,
+    -2.5892,
+    17.8842,
+    25.8496
+   ],
+   "abs_df_Hz_mediana": 11.59452504738249,
+   "max_dif_cz_fft_Hz": 1.1242276498363708,
+   "vpp_percentiles": [
+    4.72,
+    4.771,
+    4.819,
+    4.898,
+    4.91
+   ],
+   "vpp_lt_2V": 0,
+   "mod_env_mediana": 0.06297267367759238,
+   "mod_env_gt_0.1": 19,
+   "cruce_ok_vs_eng_5e-5": {
+    "ok_eng": 7,
+    "ok_noeng": 105,
+    "mal_eng": 7,
+    "mal_noeng": 121
+   },
+   "cruce_ok_vs_eng_0.1%": {
+    "ok_eng": 10,
+    "ok_noeng": 102,
+    "mal_eng": 14,
+    "mal_noeng": 114
+   },
+   "fasor<1V": {
+    "eng_5e-5": 0,
+    "noeng": 162,
+    "vpp_mediana": 4.818212585990078,
+    "vpp_lt_2V": 0
+   },
+   "fasor>=1V": {
+    "eng_5e-5": 14,
+    "noeng": 64
+   },
+   "vpp_mediana_ok_mal": [
+    4.820237732770064,
+    4.817798042860122
+   ],
+   "ratio_fasor05_vpp/2_mediana_eng_noeng": [
+    0.9832965929950066,
+    0.05941801398624376
+   ],
+   "mal_eng_fases": [
+    -2.902,
+    1.896,
+    -1.232,
+    1.908,
+    -1.909,
+    1.141,
+    -2.001
+   ]
+  },
+  "oculto": {
+   "eng_0.1%": 34,
+   "eng_0.5%": 48,
+   "eng_5e-5": 26,
+   "df_Hz_percentiles_0_10_50_90_100": [
+    -22.8343,
+    -16.1725,
+    5.2667,
+    22.0604,
+    25.6898
+   ],
+   "abs_df_Hz_mediana": 12.820352078022495,
+   "max_dif_cz_fft_Hz": 4.049307609382481,
+   "vpp_percentiles": [
+    4.355,
+    4.514,
+    4.585,
+    4.894,
+    4.925
+   ],
+   "vpp_lt_2V": 0,
+   "mod_env_mediana": 0.12531827514739713,
+   "mod_env_gt_0.1": 178
+  }
+ },
+ "soloR1": {
+  "lecturas": 240,
+  "correctas": 240,
+  "fasor_lt_1V": 0,
+  "salida": {
+   "eng_0.1%": 240,
+   "eng_0.5%": 240,
+   "eng_5e-5": 240,
+   "df_Hz_percentiles_0_10_50_90_100": [
+    -0.0302,
+    -0.0242,
+    -0.0113,
+    0.0,
+    0.0005
+   ],
+   "abs_df_Hz_mediana": 0.011309736936141235,
+   "max_dif_cz_fft_Hz": 0.0016874896849685683,
+   "vpp_percentiles": [
+    4.736,
+    4.739,
+    4.743,
+    4.745,
+    4.748
+   ],
+   "vpp_lt_2V": 0,
+   "mod_env_mediana": 0.000444545779529682,
+   "mod_env_gt_0.1": 0,
+   "cruce_ok_vs_eng_5e-5": {
+    "ok_eng": 240,
+    "ok_noeng": 0,
+    "mal_eng": 0,
+    "mal_noeng": 0
+   },
+   "cruce_ok_vs_eng_0.1%": {
+    "ok_eng": 240,
+    "ok_noeng": 0,
+    "mal_eng": 0,
+    "mal_noeng": 0
+   },
+   "fasor<1V": {
+    "eng_5e-5": 0,
+    "noeng": 0,
+    "vpp_mediana": null,
+    "vpp_lt_2V": 0
+   },
+   "fasor>=1V": {
+    "eng_5e-5": 240,
+    "noeng": 0
+   },
+   "vpp_mediana_ok_mal": [
+    4.742653773939882,
+    null
+   ],
+   "ratio_fasor05_vpp/2_mediana_eng_noeng": [
+    0.999484610843572,
+    null
+   ],
+   "mal_eng_fases": []
+  },
+  "oculto": {
+   "eng_0.1%": 240,
+   "eng_0.5%": 240,
+   "eng_5e-5": 240,
+   "df_Hz_percentiles_0_10_50_90_100": [
+    -0.0118,
+    -0.0092,
+    -0.0039,
+    0.0,
+    0.0001
+   ],
+   "abs_df_Hz_mediana": 0.003855647264572326,
+   "max_dif_cz_fft_Hz": 0.0008487799142358199,
+   "vpp_percentiles": [
+    4.558,
+    4.564,
+    4.598,
+    4.758,
+    4.762
+   ],
+   "vpp_lt_2V": 0,
+   "mod_env_mediana": 0.000527879087270103,
+   "mod_env_gt_0.1": 0
+  }
+ }
+}
