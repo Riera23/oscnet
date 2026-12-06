@@ -29,7 +29,7 @@ $\alpha_{ij}$ & Desfase por arista; coincide con el de Sakaguchi--Kuramoto solo 
 $w_{ij}$ & Peso de interacción simétrico de la reducción de fase, $w_{ij}=w_{ji}\in\R$. \\
 $b_{i}$, $\theta_{\mathrm{r}}$ & Sesgo del nodo $i$ (arista con el oscilador de referencia) y fase de referencia fija, $\theta_{\mathrm{r}}\equiv 0$. \\
 $\vartheta(x_{i})$ & Fase ideal con que se codifica la entrada $x_{i}$. \\
-$\pi\tilde{x}$ & Fase con que se codifica la entrada normalizada $\tilde{x}$; el apéndice~\ref{ap:parametros} la escribe $\theta=\pi\tilde{x}$. \\
+$\pi\tilde{x}$ & Fase con que se codifica la entrada normalizada $\tilde{x}$; ecuación~\eqref{eq:c4-codificacion}. \\
 $\tilde{x}$ & Entrada normalizada en $[0,1]$. \\
 $\mathcal{E}$, $\mathcal{E}_{\max}$ & Conjunto de aristas presentes y conjunto admisible de aristas de la capacidad máxima. \\
 $\mathbf{D}_{\mathrm{g}}$, $\mathbf{L}$ & Matriz de grados y laplaciano del grafo, $\mathbf{L}=\mathbf{D}_{\mathrm{g}}-\mathbf{K}$. \\
@@ -105,7 +105,8 @@ $A_{1},\dots,A_{n}$, $S_{A}$ & Exactitudes de prueba por semilla y su desvío mu
 $\mathrm{t}_{n-1}$ & Cuantil $0{,}975$ de la distribución $t$ de Student con $n-1$ grados de libertad. \\
 $n_{\mathrm{c}}$, $p_{(j)}$ & Número de comparaciones de la familia y valor $p$ de orden $j$ en el procedimiento de Holm. \\
 \multicolumn{2}{@{}l}{\emph{Hipótesis}} \\
-$(\mathrm{H}1)$--$(\mathrm{H}3)$ & Hipótesis de la regla de gradiente; (H2) pide hessiana invertible y (H3), la continuidad de la rama de equilibrios. \\
+$(\mathrm{EP}1)$--$(\mathrm{EP}3)$ & Hipótesis de la regla de gradiente; (EP2) pide hessiana invertible y (EP3), la continuidad de la rama de equilibrios. \\
+H1--H8 & Hipótesis de la comparación (sección~\ref{sec:comparacion-protocolo}). \\
 $(\mathrm{T})$ & Hipótesis de primer armónico de la reducción de fase; no confundir con el horizonte $T$. \\
 $(\mathrm{A}1)$--$(\mathrm{A}2)$ & Hipótesis sobre el toro de fases. \\
 $(\mathrm{F}1)$--$(\mathrm{F}3)$ & Hipótesis de frecuencias naturales fijas. \\
@@ -119,6 +120,7 @@ $\kappa$ & Escala de acoplamiento de la solución explícita de XOR. \\
 $\gamma$, $m$ & Amortiguación e inercia del oscilador de segundo orden. \\
 $\sigma_{0}$ & Desvío de la normal de media cero de la inicialización. \\
 $\sigma$ & Desvío del ruido de fase. \\
+$\sigma_{x}$, $\sigma_{w}$ & Desvío del ruido aditivo en las fases de entrada (rad) y desvío relativo del ruido multiplicativo en los pesos (sección~\ref{sec:comparacion-protocolo}). \\
 $\sigma_{\omega}$ & Dispersión de las frecuencias naturales (desvío de $\omega_i$). \\
 $\mathcal{N}(0,1)$, $\xi$, $\xi_{i}$ & Distribución normal estándar y muestras de ella (ruido de los pesos, sección~\ref{sec:comparacion-protocolo}; dispersión de frecuencias, $\xi_{i}$); no es el $\xi=\cos\theta_{4}$ de los márgenes. \\
 $\delta_{\max}$, $\delta_{i}$ & Cota del desajuste de fase de entrada y desajuste de la entrada $i$, $\theta_{i}=\pi x_{i}+\delta_{i}$. \\
@@ -152,7 +154,7 @@ $\omega_{0,i}$ & Frecuencia natural del tanque $i$, $\omega_{0,i}=1/\sqrt{L_{i}C
 $C_{0}$, $L_{i}$ & Capacitancia común del tanque e inductancia del tanque $i$. \\
 $V$ & Tensión del nodo del tanque. \\
 $g_{1}$, $g_{3}$ & Coeficientes lineal y cúbico de la corriente no lineal del tanque, $i_{NL}=-g_{1}V+g_{3}V^{3}$. \\
-$g_{0}$, $g_{0,i}$ & Tasa de crecimiento de los tanques con capacitancia común, $g_{0}=g_{1}/(2C_{0})$, y del tanque $i$, $g_{0,i}=g_{1}/(2C_{0})$. \\
+$g_{0}$, $g_{0,i}$ & Tasa de crecimiento de los tanques, $g_{0,i}=g_{0}=g_{1}/(2C_{0})$, común a todos los tanques. \\
 $\zeta_{i}$ & Parámetro de la resistencia negativa del tanque $i$, $\zeta_{i}=g_{1}/(\omega_{0,i}C_{0})$; no es la amortiguación $\gamma$ del oscilador de segundo orden. \\
 $A_{i}$ & Envolvente compleja del tanque $i$. \\
 $\mathcal{R}_{i}$, $\tilde t$ & Segundo miembro de la ecuación del tanque $i$ en el promediado y tiempo escalado del tanque, $\tilde t=\omega_{0,i}t$. \\

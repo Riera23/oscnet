@@ -6,7 +6,7 @@ Los parámetros con que se corrió cada experimento del capítulo~\ref{cap:exper
 
 \paragraph{Actualización de EP.} La actualización es la de las ecuaciones~\eqref{eq:c6-regla-K} y~\eqref{eq:c6-regla-b}, con $\varrho=\eta/(2\beta)$.
 
-\paragraph{Entorno de ejecución.} Los entrenamientos y las simulaciones de este trabajo se corrieron con PyTorch 2.15.0, en CPU o en GPU según el experimento. El código requiere Python 3.10 o posterior y declara como versiones mínimas CasADi~3.6, NumPy~1.26, SciPy~1.11 y scikit-learn~1.3. Las simulaciones de circuito usaron ngspice~45.2. El código está disponible en \url{https://github.com/Riera23/oscnet}.
+\paragraph{Entorno de ejecución.} Los entrenamientos y las simulaciones de este trabajo se corrieron con PyTorch 2.15.0, en CPU o en GPU según el experimento. El código requiere Python 3.10 o posterior y declara como versiones mínimas CasADi~3.6, NumPy~1.26, SciPy~1.11 y scikit-learn~1.3. Las simulaciones de circuito usaron ngspice~45.2. La comparación con otros métodos registró Python~3.14.4 y NumPy~2.5.5, con EP en CPU; las demás corridas no registraron las versiones ni el dispositivo. El código está disponible en \url{https://github.com/Riera23/oscnet}.
 
 \section{Datos y particiones}
 
@@ -14,12 +14,12 @@ La tabla~\ref{tab:c7-ap-datos} fija, para cada experimento, el preprocesamiento 
 
 \begin{table}[ht]
   \centering
-  \caption{Datos, preprocesamiento y particiones de cada experimento. \emph{Semilla de partición}: semilla del sorteo de la partición estratificada, salvo que se indique otra cosa; en Iris y MNIST es la de la corrida. Todos los demás generadores aleatorios de datos usaron la semilla $0$. Las columnas de entrenamiento y prueba dan el número de muestras.}
+  \caption[{Datos, preprocesamiento y particiones de cada experimento.}]{Datos, preprocesamiento y particiones de cada experimento. \emph{Semilla de partición}: semilla del sorteo de la partición estratificada, salvo que se indique otra cosa; en Iris y MNIST es la de la corrida. Todos los demás generadores aleatorios de datos usaron la semilla $0$. Las columnas de entrenamiento y prueba dan el número de muestras.}
   \label{tab:c7-ap-datos}
   \small
   \begin{tabular}{@{}p{2.6cm}p{2.0cm}p{6.6cm}p{1.6cm}@{}}
     \toprule
-    Experimento & Entr./prueba & Preprocesamiento & Semilla de partición \\
+    Experimento & Entr./ prueba & Preprocesamiento & Semilla de partición \\
     \midrule
     XOR, configuración de referencia & $60/20$ & $20$ réplicas de cada patrón, con ruido gaussiano de desvío $0{,}12\,\mathrm{rad}$ sumado a cada fase de entrada ($80$ muestras); fases cero y $\pi$ & $0$; prueba $25\,\%$ \\
     Iris \citep{fisher1936} & $112/38$ & normalización mínimo--máximo por variable sobre las $150$ muestras (la alternativa con normalización solo de entrenamiento está en la sección~\ref{sec:ap-iris-norm} del apéndice~\ref{ap:experimentos}); $\theta=\pi\tilde{x}$ & semilla de la corrida; prueba de $38$ muestras \\
@@ -34,7 +34,7 @@ La tabla~\ref{tab:c7-ap-datos} fija, para cada experimento, el preprocesamiento 
 
 \begin{table}[ht]
   \centering
-  \caption{Hiperparámetros de las redes entrenadas por EP en las configuraciones de referencia. El desvío $\sigma_0$ es el de la normal de media cero con que se sortearon los pesos y sesgos iniciales. El horizonte $T$ es el de la fase libre y de la perturbada. El paso es fijo en XOR y adaptativo en Iris y MNIST, con cota $20/150$; la cota rige en el $100\,\%$ de las épocas de MNIST-5 y en el $96\,\%$ de las de Iris. El número de parámetros $N_{\mathrm{par}}$ se obtiene de la ecuación~\eqref{eq:c4-parametros}.}
+  \caption[{Hiperparámetros de las redes entrenadas por EP en las configuraciones de referencia.}]{Hiperparámetros de las redes entrenadas por EP en las configuraciones de referencia. El desvío $\sigma_0$ es el de la normal de media cero con que se sortearon los pesos y sesgos iniciales. El horizonte $T$ es el de la fase libre y de la perturbada. El paso es fijo en XOR y adaptativo en Iris y MNIST, con cota $20/150$; la cota rige en el $100\,\%$ de las épocas de MNIST-5 y en el $96\,\%$ de las de Iris; en las demás redes no se registró. En MNIST, $\eta=\eta_0(M/M_0)^2$ con $\eta_0=3{,}0$ y $M_0=5$; con $M=10$, $\eta=12$. XOR e Iris usan $\eta$ fijo. El número de parámetros $N_{\mathrm{par}}$ se obtiene de la ecuación~\eqref{eq:c4-parametros}.}
   \label{tab:c7-ap-ep}
   \small
   \resizebox{\textwidth}{!}{%
@@ -48,12 +48,11 @@ La tabla~\ref{tab:c7-ap-datos} fija, para cada experimento, el preprocesamiento 
     MNIST-10, $30$ comp. & $30/20/10$ & $0{,}5$ & $0$--$9$  & $200$ & $12{,}0$ & $0{,}1$  & $60$ / $30$ & adaptativo \\
     MNIST-5 espacial, $169/36$ & $169/36/5$ & $0{,}5$ & $0$--$9$ & $200$ & $3{,}0$ & $0{,}1$ & $60$ / $30$ & adaptativo \\
     MNIST-10 espacial, $169/36$ & $169/36/10$ & $0{,}5$ & $0$--$9$ & $200$ & $12{,}0$ & $0{,}1$ & $60$ / $30$ & adaptativo \\
-    \multicolumn{9}{@{}l}{\emph{MNIST}: $\eta=\eta_0\,(M/M_0)^2$, con $\eta_0=3{,}0$ y $M_0=5$, donde $M$ es el número de clases de salida. Con $M=10$, $\eta=3\,(10/5)^2=12$. La ley no se aplica a XOR ni a Iris, que usan $\eta$ fijo.} \\
     \bottomrule
   \end{tabular}}
 \end{table}
 
-Las redes planas de MNIST tienen conexión directa entre entradas y salidas; la arquitectura espacial no la tiene. En ellas, $N_H=20$ es una capacidad fijada de antemano, sin ajuste. La submuestra de $300$ imágenes por clase se sorteó una sola vez, estratificada y con semilla $0$, y es común a todas las corridas; la semilla de cada corrida fija solo la partición y la inicialización. En MNIST-10, dos corridas adicionales con las semillas $10$ y $11$ se abortaron antes de terminar, en las épocas $51$ y $41$, y no entran en ninguna cifra. En XOR se conservó la semilla de menor costo final de entrenamiento para la curva y la matriz de confusión, y la partición es común a las $20$ semillas. Las cifras de referencia de Iris con $30$ semillas ($0$ a $29$), del modelo de fase y del circuito, están en las secciones~\ref{sec:resultados-software} y~\ref{sec:resultados-hardware}; las de los candidatos reevaluados con $20$ semillas son otro experimento.
+Las redes planas de MNIST tienen conexión directa entre entradas y salidas; la arquitectura espacial no la tiene. En ellas, $N_H=20$ es una capacidad fijada de antemano, sin ajuste. La submuestra de $300$ imágenes por clase se sorteó una sola vez, estratificada y con semilla $0$, y es común a todas las corridas; la semilla de cada corrida fija solo la partición y la inicialización. En MNIST-10, dos corridas adicionales con las semillas $10$ y $11$ se abortaron antes de terminar, en las épocas $51$ y $41$, y no entran en ninguna cifra. En XOR, la curva y la matriz de confusión son las de la semilla $3$, la de menor costo final de entrenamiento y la misma de la red llevada a circuito. La partición es común a las $20$ semillas. Las cifras de referencia de Iris con $30$ semillas ($0$ a $29$), del modelo de fase y del circuito, están en las secciones~\ref{sec:resultados-software} y~\ref{sec:resultados-hardware}; las de los candidatos reevaluados con $20$ semillas son otro experimento.
 
 \section{Parámetros de XOR con los cuatro patrones exactos}
 
@@ -61,7 +60,7 @@ La tabla~\ref{tab:c7-ap-xor} reúne los parámetros de los estudios de márgenes
 
 \begin{table}[ht]
   \centering
-  \caption{Parámetros de los estudios de XOR con los cuatro patrones exactos $\{0,\pi\}^2$ y siete parámetros (cinco pesos y dos sesgos). Las relajaciones se integraron con Runge--Kutta de paso adaptativo (RK45), con las tolerancias indicadas en cada fila.}
+  \caption[{Parámetros de los estudios de XOR con los cuatro patrones exactos $\{0,\pi\}^2$ y siete parámetros (cinco pesos y dos sesgos).}]{Parámetros de los estudios de XOR con los cuatro patrones exactos $\{0,\pi\}^2$ y siete parámetros (cinco pesos y dos sesgos). Las relajaciones se integraron con Runge--Kutta de paso adaptativo (RK45), con las tolerancias indicadas en las filas que integran relajaciones.}
   \label{tab:c7-ap-xor}
   \small
   \begin{tabular}{@{}p{4.2cm}p{9.2cm}@{}}
@@ -84,7 +83,7 @@ La búsqueda de arquitectura se hizo con MOEA/D sobre el problema de Iris, con c
 
 \begin{table}[ht]
   \centering
-  \caption{Valores usados en la búsqueda MOEA/D sobre Iris, con $L_{\max}=3$ y $N_{\mathrm{cap}}=3$, y en la reevaluación de su frente. Los valores de los operadores se fijaron en este trabajo. El conjunto $\mathcal{E}_{\max}$ es el de las aristas posibles de la capacidad máxima.}
+  \caption[{Valores usados en la búsqueda MOEA/D sobre Iris, con $L_{\max}=3$ y $N_{\mathrm{cap}}=3$, y en la reevaluación de su frente.}]{Valores usados en la búsqueda MOEA/D sobre Iris, con $L_{\max}=3$ y $N_{\mathrm{cap}}=3$, y en la reevaluación de su frente. Los valores de los operadores se fijaron en este trabajo. El conjunto $\mathcal{E}_{\max}$ es el de las aristas posibles de la capacidad máxima.}
   \label{tab:ap-moead-parametros}
   \small
   \begin{tabular}{@{}p{5.6cm}p{7.6cm}@{}}
@@ -152,7 +151,7 @@ Las tablas~\ref{tab:c7-ap-robustez} y~\ref{tab:c7-ap-otros} dan los parámetros 
 
 \begin{table}[ht]
   \centering
-  \caption{Parámetros de los estudios de desajuste de frecuencia y de fase, de amortiguación y de ruido de fase sobre la solución explícita de XOR con sesgo. Las relajaciones usaron Runge--Kutta de orden cuatro de paso fijo y condición inicial $(\theta_3,\theta_4)=(0{,}05;-0{,}05)$.}
+  \caption[{Parámetros de los estudios de desajuste de frecuencia y de fase, de amortiguación y de ruido de fase sobre la solución explícita de XOR con sesgo.}]{Parámetros de los estudios de desajuste de frecuencia y de fase, de amortiguación y de ruido de fase sobre la solución explícita de XOR con sesgo. Las relajaciones usaron Runge--Kutta de orden cuatro de paso fijo y condición inicial $(\theta_3,\theta_4)=(0{,}05;-0{,}05)\,\mathrm{rad}$.}
   \label{tab:c7-ap-robustez}
   \small
   \begin{tabular}{@{}p{3.6cm}p{9.8cm}@{}}
@@ -189,7 +188,7 @@ Las simulaciones de circuito usaron tanques con $C_0=25\,\mu\mathrm{F}$ y $L_i=1
 
 \begin{table}[ht]
   \centering
-  \caption{Resistencia unitaria $R_U$ y tasa $\mu=1/(2C_0R_U)$, con $C_0=25\,\mu\mathrm{F}$, de cada red simulada en circuito. «XOR, red entrenada» es la de la semilla $3$ de la configuración de referencia. Esa red se simuló también con valores comerciales de resistencia y con tolerancias.}
+  \caption[{Resistencia unitaria $R_U$ y tasa $\mu=1/(2C_0R_U)$, con $C_0=25\,\mu\mathrm{F}$, de cada red simulada en circuito.}]{Resistencia unitaria $R_U$ y tasa $\mu=1/(2C_0R_U)$, con $C_0=25\,\mu\mathrm{F}$, de cada red simulada en circuito. «XOR, red entrenada» es la de la semilla $3$ de la configuración de referencia. Esa red se simuló también con valores comerciales de resistencia y con tolerancias.}
   \label{tab:c7-ap-ru}
   \small
   \begin{tabular}{@{}p{7.2cm}rr@{}}
@@ -209,7 +208,7 @@ Los pesos entrenados de las tres redes simuladas en circuito se dan en la tabla~
 
 \begin{table}[ht]
   \centering
-  \caption{Pesos entrenados de las redes simuladas en circuito, en la escala del modelo de fase. Columnas: $W_{ih}$, entradas a la oculta; $W_{io}$, entradas a la salida (conexión directa); $W_{ho}$, oculta a la salida; $b_h$ y $b_o$, sesgos. Las dos primeras columnas de $W_{ih}$ y de $W_{io}$ corresponden a $x_1$ y $x_2$.}
+  \caption[{Pesos entrenados de las redes simuladas en circuito, en la escala del modelo de fase.}]{Pesos entrenados de las redes simuladas en circuito, en la escala del modelo de fase. Columnas: $W_{ih}$, entradas a la oculta; $W_{io}$, entradas a la salida (conexión directa); $W_{ho}$, oculta a la salida; $b_h$ y $b_o$, sesgos. Las dos primeras columnas de $W_{ih}$ y de $W_{io}$ corresponden a $x_1$ y $x_2$.}
   \label{tab:c7-ap-pesos}
   \small
   \begin{tabular}{@{}lrrrrrrr@{}}
@@ -223,22 +222,22 @@ Los pesos entrenados de las tres redes simuladas en circuito se dan en la tabla~
   \end{tabular}
 \end{table}
 
-Con estos valores, $\mu$ queda entre $7$ y $28\,\mathrm{s}^{-1}$ (sección~\ref{subsec:c8-rlc-mapeo}). En la red de XOR con valores comerciales, la XOR entrenada de la semilla $3$ con valores comerciales de resistencia y $R_F=39\,\Omega$ ($g_0=513\,\mathrm{s^{-1}}$), el cociente $\sum_j\mu_{ij}/g_0$ vale $0{,}13$ en el nodo oculto y $0{,}05$ en el de salida. Los demás cocientes están en la sección~\ref{sec:resultados-hardware}.
+Con estos valores, $\mu$ queda entre $7$ y $28\,\mathrm{s}^{-1}$ (sección~\ref{subsec:c8-rlc-mapeo}). En la red de XOR con valores comerciales, la XOR entrenada de la semilla $3$ con valores comerciales de resistencia y $R_F=39\,\Omega$ ($g_0=513\,\mathrm{s^{-1}}$), el cociente $\sum_j\mu_{ij}/g_0$ vale $0{,}13$ en el oscilador oculto y $0{,}05$ en el de salida. Los demás cocientes están en la sección~\ref{sec:resultados-hardware}.
 
 \section{Comparación con otros métodos}
 \label{sec:ap-comp-parametros}
 
 La comparación de la sección~\ref{sec:comparacion-protocolo} usó los datos y las particiones de la tabla~\ref{tab:c7-ap-datos} y las semillas finales de las configuraciones de referencia, de $0$ a $19$ en XOR y $0$ a $29$ en Iris y MNIST-5. La partición interna de validación de la búsqueda fue estratificada, con $20\,\%$ del conjunto de entrenamiento y semilla $1000+s$, donde $s$ es la semilla de la corrida; las submuestras de las curvas de aprendizaje fueron estratificadas, con semilla $2000+s$. El ruido de entrada de la repetición $r$ y el nivel $j$ se sorteó con semilla $100\,000+1000\,s+10\,r+j$, y el de pesos con $200\,000+1000\,s+10\,r+j$.
 
-Cada método tuvo ocho configuraciones. La configuración $0$ fue la de referencia, que en EP es la de la tabla~\ref{tab:c7-ap-ep}; los perceptrones partieron de una tasa de aprendizaje de $0{,}01$, sin regularización L2 y con escala inicial $0{,}5$; la RL, de $C=1$; la SVM, de $C=1$ y $\gamma$ igual a la inversa del número de entradas por la varianza de los datos (opción \texttt{scale} de scikit-learn), y el BA, de $200$ árboles de profundidad libre con \texttt{max\_features} igual a la raíz del número de entradas. Las otras siete configuraciones se sortearon con un generador de semilla $12345+k$, con $k$ el índice del método (EP $0$, MLP-top $1$, MLP-par $2$, RL $3$, SVM $4$, BA $5$), de los espacios siguientes. Para EP se tomó $\eta=\eta_{\mathrm{ref}}\,2^{u}$ y $\beta=\beta_{\mathrm{ref}}\,2^{u'}$, con $u,u'\sim\mathcal{U}(-1,1)$, y $\sigma_0\sim\mathcal{U}(0{,}3;\,1{,}0)$. Los perceptrones sortearon la tasa log-uniforme entre $10^{-3}$ y $0{,}3$; regularización L2 nula con probabilidad $1/2$ y, si no, log-uniforme entre $10^{-5}$ y $10^{-2}$; escala inicial uniforme entre $0{,}2$ y $1{,}0$. Los pesos iniciales de los perceptrones se sortearon de una normal de desvío igual a la escala por $\sqrt{2/n_{\mathrm{ent}}}$, con $n_{\mathrm{ent}}$ el número de entradas de la capa, y los sesgos fueron nulos. La RL tomó $C$ log-uniforme entre $10^{-3}$ y $10^{3}$; la SVM, $C$ log-uniforme entre $10^{-2}$ y $10^{3}$ y $\gamma$ log-uniforme entre $10^{-4}$ y $10$; el BA, $100$, $200$ o $500$ árboles, profundidad libre o de $3$, $5$, $10$ o $20$, y \texttt{max\_features} igual a la raíz del número de entradas o a la mitad de ellas.
+Cada método tuvo ocho configuraciones. La configuración $0$ fue la de referencia, que en EP es la de la tabla~\ref{tab:c7-ap-ep}; los MLP partieron de una tasa de aprendizaje de $0{,}01$, sin regularización L2 y con escala inicial $0{,}5$; la RL, de $C=1$; la SVM, de $C=1$ y $\gamma$ igual a la inversa del número de entradas por la varianza de los datos (opción \texttt{scale} de scikit-learn), y el BA, de $200$ árboles de profundidad libre con \texttt{max\_features} igual a la raíz del número de entradas. Las otras siete configuraciones se sortearon con un generador de semilla $12345+k$, con $k$ el índice del método (EP $0$, MLP-top $1$, MLP-par $2$, RL $3$, SVM $4$, BA $5$), de los espacios siguientes. Para EP se tomó $\eta=\eta_{\mathrm{ref}}\,2^{u}$ y $\beta=\beta_{\mathrm{ref}}\,2^{u'}$, con $u,u'\sim\mathcal{U}(-1,1)$, y $\sigma_0\sim\mathcal{U}(0{,}3;\,1{,}0)$. Los MLP sortearon la tasa log-uniforme entre $10^{-3}$ y $0{,}3$; regularización L2 nula con probabilidad $1/2$ y, si no, log-uniforme entre $10^{-5}$ y $10^{-2}$; escala inicial uniforme entre $0{,}2$ y $1{,}0$. Los pesos iniciales de los MLP se sortearon de una normal de desvío igual a la escala por $\sqrt{2/n_{\mathrm{ent}}}$, con $n_{\mathrm{ent}}$ el número de entradas de la capa, y los sesgos fueron nulos. La RL tomó $C$ log-uniforme entre $10^{-3}$ y $10^{3}$; la SVM, $C$ log-uniforme entre $10^{-2}$ y $10^{3}$ y $\gamma$ log-uniforme entre $10^{-4}$ y $10$; el BA, $100$, $200$ o $500$ árboles, profundidad libre o de $3$, $5$, $10$ o $20$, y \texttt{max\_features} igual a la raíz del número de entradas o a la mitad de ellas.
 
-Los perceptrones usaron Adam con $\beta_1=0{,}9$, $\beta_2=0{,}999$ y $\epsilon=10^{-8}$, minilotes de $32$ muestras barajadas en cada época con semilla $s+7$ (dos actualizaciones por época en XOR, cuatro en Iris y $38$ en MNIST-5), mientras que EP actualiza una vez por época con el lote completo, y $250$ épocas en XOR y $200$ en Iris y MNIST-5, las mismas que EP. MLP-par tuvo dos ocultas en XOR ($9$ parámetros), tres en Iris ($27$) y $24$ en MNIST-5 ($869$). RL usó hasta $5000$ iteraciones; la SVM y BA, semilla $s$. La tabla~\ref{tab:ap-comp-hp} da la configuración usada en la comparación. En EP fue la de referencia en los tres problemas; la búsqueda eligió otra en Iris (configuración $2$) y en MNIST-5 (configuración $7$), que se informa como análisis de sensibilidad. Su exactitud media de prueba menos la de referencia fue de $-0{,}005$ $[-0{,}038;\,0{,}028]$ en Iris ($p=0{,}20$, Wilcoxon) y de $-0{,}001$ $[-0{,}007;\,0{,}005]$ en MNIST-5 ($p=0{,}85$), sin diferencia apreciable (tabla~\ref{tab:ap-comp-ref} del apéndice~\ref{ap:experimentos}).
+Los MLP usaron Adam con $\beta_1=0{,}9$, $\beta_2=0{,}999$ y $\epsilon=10^{-8}$, minilotes de $32$ muestras barajadas en cada época con semilla $s+7$ (dos actualizaciones por época en XOR, cuatro en Iris y $38$ en MNIST-5), mientras que EP actualiza una vez por época con el lote completo, y $250$ épocas en XOR y $200$ en Iris y MNIST-5, las mismas que EP. MLP-par tuvo dos ocultas en XOR ($9$ parámetros), tres en Iris ($27$) y $24$ en MNIST-5 ($869$). RL usó hasta $5000$ iteraciones; la SVM y BA, semilla $s$. La tabla~\ref{tab:ap-comp-hp} da la configuración usada en la comparación. En EP fue la de referencia en los tres problemas; la búsqueda eligió otra en Iris (configuración $2$) y en MNIST-5 (configuración $7$), que se informa como análisis de sensibilidad en la tabla~\ref{tab:ap-comp-ref} del apéndice~\ref{ap:experimentos}.
 
 Los intervalos de las hipótesis H6 y H7 se obtuvieron por bootstrap, con $10\,000$ remuestreos de semillas con reposición, pareados entre métodos, e intervalo percentil de $95\,\%$. El generador usó las semillas $6004$ (Iris) y $6006$ (MNIST-5) en H6, y $7003$ (XOR), $7004$ (Iris) y $7006$ (MNIST-5) en H7.
 
 \begin{table}[ht]
   \centering
-  \caption{Configuración usada en la comparación: en EP, la de referencia; en los demás métodos, la elegida en la búsqueda de hiperparámetros (ocho configuraciones por método, semillas $0$ y $1$). Entre paréntesis, la configuración que eligió la búsqueda para EP cuando difirió de la de referencia, informada como sensibilidad. Validación: exactitud media de validación de la configuración usada. La notación $\sigma_0$ es el desvío de los pesos iniciales de EP; escala: factor de los pesos iniciales de los perceptrones.}
+  \caption[{Configuración usada en la comparación: en EP, la de referencia; en los demás métodos, la elegida en la búsqueda de hiperparámetros (ocho configuraciones por método, semillas $0$ y $1$).}]{Configuración usada en la comparación: en EP, la de referencia; en los demás métodos, la elegida en la búsqueda de hiperparámetros (ocho configuraciones por método, semillas $0$ y $1$). Entre paréntesis, la configuración que eligió la búsqueda para EP cuando difirió de la de referencia, informada como sensibilidad. Validación: exactitud media de validación de la configuración usada. La notación $\sigma_0$ es el desvío de los pesos iniciales de EP; escala: factor de los pesos iniciales de los MLP.}
   \label{tab:ap-comp-hp}
   \small
   \begin{tabular}{@{}llccp{6.4cm}@{}}
@@ -273,4 +272,4 @@ Las corridas de la comparación se hicieron en un procesador AMD Ryzen 9 7900X d
 
 Los controles de la sección~\ref{sec:comparacion-protocolo} usaron los parámetros siguientes. El control de lote completo entrenó MLP-top con descenso de gradiente simple durante $200$ actualizaciones, en Iris y MNIST-5. Sus ocho configuraciones se sortearon con el generador del protocolo para MLP-top (semilla $12345+1$) y con los mismos espacios de regularización L2 y de escala inicial, salvo el de la tasa de aprendizaje, que fue log-uniforme entre $10^{-2}$ y $3$, con la configuración $0$ en $0{,}1$. Esta es una desviación respecto del protocolo, ya que el rango pensado para Adam, de $10^{-3}$ a $0{,}3$, da pasos demasiado chicos con descenso de gradiente sin momento. La búsqueda usó las semillas $0$ y $1$ sobre la partición interna de validación, y la corrida final, las $30$ semillas finales; un empate en la validación se resolvió con la configuración de menor índice.
 
-Los controles de circuito usaron la red de XOR de la semilla $3$, la fuente a $1005{,}17\,\mathrm{Hz}$, un horizonte de $3\,\mathrm{s}$ y el método de Gear. El de tolerancias separadas hizo $60$ sorteos por caso, con el generador \texttt{np.random.default\_rng(1000 + k)} para el sorteo $k$, de $0$ a $59$, los mismos del análisis original, con variaciones uniformes e independientes de $\pm1\,\%$ en los resistores y de $\pm1$, $\pm2$ o $\pm5\,\%$ en los capacitores, y paso de $5\,\mu\mathrm{s}$ salvo en el caso conjunto con $1\,\mu\mathrm{s}$; las bobinas quedaron en su valor nominal. El control del paso usó pasos de $5$, $1$ y $0{,}5\,\mu\mathrm{s}$. El del horizonte equivalente usó $R_U$ de $2619{,}8$, $2784{,}4$, $2431{,}5$ y $2500\,\Omega$ en XOR, AND, OR e Iris, con $\mu$ de $7{,}634$, $7{,}183$, $8{,}225$ y $8{,}0\,\mathrm{s^{-1}}$. El de la deriva normalizada midió el límite de XOR con $T=60$, condición inicial $(0{,}05;-0{,}05)\,\mathrm{rad}$, paso $\Delta t=0{,}02$ y bisección con tolerancia $10^{-3}$, como en la tabla~\ref{tab:c7-ap-robustez}, y evaluó Iris con $\omega_{\mathrm{c}}\in\{0{,}2;0{,}5;1{,}0\}$ sobre sus $30$ semillas.
+Los controles de circuito usaron la red de XOR de la semilla $3$, la fuente a $1005{,}17\,\mathrm{Hz}$, un horizonte de $3\,\mathrm{s}$ y el método de Gear. El de tolerancias separadas hizo $60$ sorteos por caso, con el generador \texttt{np.random.default\_rng(1000 + k)} para el sorteo $k$, de $0$ a $59$, los mismos del análisis original, con variaciones uniformes e independientes de $\pm1\,\%$ en los resistores y de $\pm1$, $\pm2$ o $\pm5\,\%$ en los capacitores, y paso de $5\,\mu\mathrm{s}$; el caso conjunto se repitió además con $1\,\mu\mathrm{s}$. Las bobinas quedaron en su valor nominal. El control del paso usó pasos de $5$, $1$ y $0{,}5\,\mu\mathrm{s}$. El del horizonte equivalente usó $R_U$ de $2619{,}8$, $2784{,}4$, $2431{,}5$ y $2500\,\Omega$ en XOR, AND, OR e Iris, con $\mu$ de $7{,}634$, $7{,}183$, $8{,}225$ y $8{,}0\,\mathrm{s^{-1}}$. El de la deriva normalizada midió el límite de XOR con $T=60$, condición inicial $(0{,}05;-0{,}05)\,\mathrm{rad}$, paso $\Delta t=0{,}02$ y bisección con tolerancia $10^{-3}$, como en la tabla~\ref{tab:c7-ap-robustez}, y evaluó Iris con $\omega_{\mathrm{c}}\in\{0{,}2;0{,}5;1{,}0\}$ sobre sus $30$ semillas.

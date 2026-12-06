@@ -41,23 +41,27 @@ Todo lo anterior supone frecuencias naturales nulas en los nodos libres.
 
 \begin{remark}[Frecuencias naturales no nulas]
 \label{rem:omega-cero}
-Una frecuencia común a todos los osciladores se elimina con el marco rotante, pero con entradas fijas o sesgos, que fijan una referencia de fase, cualquier $\omega_{i}\neq0$ de un nodo libre hace que la relajación sea menos el gradiente de $F_{\omega}=E-\sum_{i}\omega_{i}\theta_{i}$, una función no periódica, en lugar del de $E$. Un equilibrio existe solo si $|\omega_{i}|\le K_{\mathrm{tot},i}$ en cada nodo libre, con la rigidez de acoplamiento $K_{\mathrm{tot},i}=\sum_{j}|K_{ij}|+|b_{i}|$, y cuando existe con hessiana no singular el estimador de EP sigue dando el gradiente de la pérdida, sin que $\boldsymbol\omega$ entre en él (sección~\ref{sec:ap-omega}). En el entrenamiento los osciladores libres tienen $\omega_{i}=0$, y el efecto de apartarse de esa condición se mide en las secciones~\ref{sec:resultados-xor} y~\ref{sec:resultados-software}.
+Una frecuencia común a todos los osciladores se elimina con el marco rotante, pero con entradas fijas o sesgos, que fijan una referencia de fase, cualquier $\omega_{i}\neq0$ de un nodo libre hace que la relajación sea menos el gradiente de $F_{\omega}=E-\sum_{i}\omega_{i}\theta_{i}$, una función no periódica, en lugar del de $E$. Un equilibrio existe solo si $|\omega_{i}|\le K_{\mathrm{tot},i}$ en cada nodo libre, con la rigidez de acoplamiento $K_{\mathrm{tot},i}=\sum_{j}|K_{ij}|+|b_{i}|$, y cuando existe con hessiana no singular el estimador de EP sigue dando el gradiente de la pérdida, sin que $\boldsymbol\omega$ entre en él (secciones~\ref{sec:ap-energia} y~\ref{sec:ap-omega}). En el entrenamiento los osciladores libres tienen $\omega_{i}=0$, y el efecto de apartarse de esa condición se mide en las secciones~\ref{sec:resultados-xor} y~\ref{sec:resultados-software}.
 \end{remark}
 
 Sin sesgo, la energía depende solo de diferencias de fase, y esa simetría limita lo que la red puede clasificar.
 
 \begin{proposition}[Invariancia bajo corrimiento global]
 \label{teo:invarianza-pi}
-Sea $E_{\mathrm{sb}}(\btheta_{F};\btheta_{I})=-\sum_{\{i,j\}\in\mathcal{E}}K_{ij}\cos(\theta_{i}-\theta_{j})$ la energía de la red \eqref{eq:energia-red} sin sesgos, con $K_{ij}=K_{ji}$ sobre un grafo cualquiera. Para todo $\tau_{0}\in\R$, con $\mathbf{1}$ el vector de unos de la dimensión que corresponda,
+Sea $E_{\mathrm{sb}}$ la energía de la red \eqref{eq:energia-red} sin sesgos,
+\begin{equation*}
+    E_{\mathrm{sb}}(\btheta_{F};\btheta_{I})=-\sum_{\{i,j\}\in\mathcal{E}}K_{ij}\cos(\theta_{i}-\theta_{j}),
+\end{equation*}
+con $K_{ij}=K_{ji}$ sobre un grafo cualquiera. Para todo $\tau_{0}\in\R$, con $\mathbf{1}$ el vector de unos de la dimensión que corresponda,
 \begin{equation*}
     E_{\mathrm{sb}}(\btheta_{F}+\tau_{0}\mathbf{1};\btheta_{I}+\tau_{0}\mathbf{1})=E_{\mathrm{sb}}(\btheta_{F};\btheta_{I}).
 \end{equation*}
 Si $\btheta_{F}(t)$ resuelve la relajación libre $\dot\btheta_{F}=-\partial E_{\mathrm{sb}}/\partial\btheta_{F}$ con entradas $\btheta_{I}$, entonces $\btheta_{F}(t)+\tau_{0}\mathbf{1}$ la resuelve con entradas $\btheta_{I}+\tau_{0}\mathbf{1}$.
 \end{proposition}
 
-La invariancia mueve a la vez las fases libres y las de entrada. Así, el vector $\mathbf{1}$ es un modo nulo de la hessiana respecto de todas las fases, o de la hessiana respecto de las fases libres cuando no hay entradas ni sesgo, pero no de la hessiana $H$ respecto de las fases libres con entradas fijas, que puede ser definida positiva (lema~\ref{lem:tierra}).
+La prueba está en la sección~\ref{sec:ap-inversion}. La invariancia mueve a la vez las fases libres y las de entrada. Así, el vector $\mathbf{1}$ es un modo nulo de la hessiana respecto de todas las fases, o de la hessiana respecto de las fases libres cuando no hay entradas ni sesgo, pero no de la hessiana $H$ respecto de las fases libres con entradas fijas, que puede ser definida positiva (lema~\ref{lem:tierra}).
 
-La prueba está en la sección~\ref{sec:ap-inversion}. Con $\tau_{0}=\pi$ el corrimiento preserva la codificación de las entradas en $\{0,\pi\}$. Lleva cada patrón $x\in\{0,1\}^{2}$ a su complemento $\mathbf{1}\oplus x$, con $\oplus$ la suma módulo $2$, y cada equilibrio de $x$ a un equilibrio de $\mathbf{1}\oplus x$ con la misma energía. Que la relajación elija justamente ese equilibrio es la correspondencia de equilibrios
+Con $\tau_{0}=\pi$ el corrimiento preserva la codificación de las entradas en $\{0,\pi\}$. Lleva cada patrón $x\in\{0,1\}^{2}$ a su complemento $\mathbf{1}\oplus x$, con $\oplus$ la suma módulo $2$, y cada equilibrio de $x$ a un equilibrio de $\mathbf{1}\oplus x$ con la misma energía. Que la relajación elija justamente ese equilibrio es la correspondencia de equilibrios
 \begin{equation}
     \btheta^{*}(\mathbf{1}\oplus x)=\btheta^{*}(x)+\pi\mathbf{1}
     \pmod{2\pi}\qquad\forall x\in\{0,1\}^{2},

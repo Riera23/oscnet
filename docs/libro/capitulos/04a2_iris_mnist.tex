@@ -11,7 +11,7 @@ XOR tiene cuatro patrones binarios y dos clases; Iris pone a prueba la red con e
 
 \begin{table}[t]
 \centering
-\caption{Exactitud de la red plana de Iris con la configuración de referencia, $30$ semillas (0 a 29), con partición por semilla. Entrenamiento: $112$ muestras; prueba: $38$. El desvío estándar de la exactitud de prueba es $0{,}092$.}
+\caption[{Exactitud de la red plana de Iris con la configuración de referencia, $30$ semillas (0 a 29), con partición por semilla.}]{Exactitud de la red plana de Iris con la configuración de referencia, $30$ semillas (0 a 29), con partición por semilla. Entrenamiento: $112$ muestras; prueba: $38$. El desvío estándar de la exactitud de prueba es $0{,}092$.}
 \label{tab:c7-iris}
 \begin{tabular}{lcc}
 \toprule
@@ -29,7 +29,7 @@ Con imágenes, la red de MNIST-5 tiene $30$ componentes principales de entrada, 
 
 \begin{table}[t]
 \centering
-\caption{Exactitud de la red de MNIST-5 ($30$ componentes, $20$ ocultas) con la configuración de referencia, sobre $30$ semillas con partición propia por semilla. Entrenamiento: $1200$ imágenes; prueba: $300$. El azar es $0{,}20$.}
+\caption[{Exactitud de la red de MNIST-5 ($30$ componentes, $20$ ocultas) con la configuración de referencia, sobre $30$ semillas con partición propia por semilla.}]{Exactitud de la red de MNIST-5 ($30$ componentes, $20$ ocultas) con la configuración de referencia, sobre $30$ semillas con partición propia por semilla. Entrenamiento: $1200$ imágenes; prueba: $300$. El azar es $0{,}20$.}
 \label{tab:c7-mnist5}
 \begin{tabular}{lcc}
 \toprule
@@ -49,11 +49,11 @@ Al reducir la imagen por PCA, la red plana pierde la disposición de los píxele
 
 En MNIST-10, la arquitectura espacial se entrenó con $10$ semillas (de $0$ a $9$) y los mismos $\eta=12$, $\beta=0{,}1$ y $200$ épocas que la plana (sección~\ref{sec:ap-espacial}). Su exactitud de prueba tuvo media $0{,}671$, mediana $0{,}678$, desvío estándar muestral $0{,}049$ y rango de $0{,}573$ a $0{,}740$, y la convergencia de las relajaciones fue de al menos $0{,}990$. Respecto de la red plana con las mismas semillas y particiones (media $0{,}759$, desvío $0{,}017$), la diferencia pareada (espacial menos plana) fue de $-0{,}088$, con intervalo $t$ de $95\,\%$ de $-0{,}126$ a $-0{,}049$ (prueba de Wilcoxon, $p=0{,}002$); la red espacial quedó por debajo de la plana en las diez semillas. La comparación cambia a la vez la entrada, las ocultas ($36$ frente a $20$) y la conexión directa.
 
-Las redes de la configuración de referencia se entrenaron con $\boldsymbol{\omega}=\mathbf{0}$. Para medir qué ocurre al evaluarlas con frecuencias naturales distintas de cero se aplicaron, sin reentrenar, dos perturbaciones, a saber, un desplazamiento común $\omega_{\mathrm{c}}$ en todos los nodos libres, y una dispersión $\sigma_\omega$ alrededor de ese valor, $\omega_{i}=\omega_{\mathrm{c}}+\sigma_\omega\xi_{i}$, con $\xi_{i}\sim\mathcal N(0,1)$ sorteado en cada evaluación ($10$ repeticiones por semilla). Las entradas no reciben frecuencia, y las unidades son las del modelo de fase, sin dimensión física. En Iris la caída es mayor con el desplazamiento común que con la dispersión (tabla~\ref{tab:c7-omega-iris}). Con $\omega_{\mathrm{c}}=0{,}2$ la pérdida fue pequeña, y su intervalo incluyó el cero; con $0{,}5$ y $1{,}0$ creció, y con $1{,}0$ la relajación libre convergió solo en la mitad de los casos. Un $\omega_{\mathrm{c}}$ constante desplaza el equilibrio libre, porque actúa como un término constante sobre los nodos libres. Con $0{,}2$, ni el desplazamiento ni la dispersión produjeron una pérdida que se separe de cero.
+Las redes de la configuración de referencia se entrenaron con $\boldsymbol{\omega}=\mathbf{0}$. Para medir qué ocurre al evaluarlas con frecuencias naturales distintas de cero se aplicaron, sin reentrenar, dos perturbaciones. La primera es un desplazamiento común $\omega_{\mathrm{c}}$ en todos los nodos libres. La segunda es una dispersión $\sigma_\omega$ alrededor de ese valor, $\omega_{i}=\omega_{\mathrm{c}}+\sigma_\omega\xi_{i}$, con $\xi_{i}\sim\mathcal N(0,1)$ sorteado en cada evaluación ($10$ repeticiones por semilla). Las entradas no reciben frecuencia, y las unidades son las del modelo de fase, sin dimensión física. En Iris la caída es mayor con el desplazamiento común que con la dispersión (tabla~\ref{tab:c7-omega-iris}). Con $\omega_{\mathrm{c}}=0{,}2$ la pérdida fue pequeña, y su intervalo incluyó el cero; con $0{,}5$ y $1{,}0$ creció, y con $1{,}0$ la relajación libre convergió solo en la mitad de los casos. Un $\omega_{\mathrm{c}}$ constante desplaza el equilibrio libre, porque actúa como un término constante sobre los nodos libres. Con $0{,}2$, ni el desplazamiento ni la dispersión produjeron una pérdida que se separe de cero.
 
 \begin{table}[t]
 \centering
-\caption{Iris (red 4-1-3 de la configuración de referencia, $30$ semillas, 0 a 29), evaluada sin reentrenar. Diferencia pareada con la base $\omega=0$ y su intervalo de confianza $t$ del $95\,\%$. La convergencia libre es la fracción de muestras cuya relajación libre convergió.}
+\caption[{Iris (red 4-1-3 de la configuración de referencia, $30$ semillas, 0 a 29), evaluada sin reentrenar.}]{Iris (red 4-1-3 de la configuración de referencia, $30$ semillas, 0 a 29), evaluada sin reentrenar. Diferencia pareada con la base $\omega=0$ y su intervalo de confianza $t$ del $95\,\%$. La convergencia libre es la fracción de muestras cuya relajación libre convergió.}
 \label{tab:c7-omega-iris}
 \begin{tabular}{lccc}
 \toprule
@@ -69,8 +69,8 @@ $\omega_{\mathrm{c}}=0{,}5$, $\sigma_\omega=0{,}2$ & $0{,}776$ & $-0{,}072\pm0{,
 \end{tabular}
 \end{table}
 
-Reentrenar con la misma $\omega_{\mathrm{c}}$ fija durante todo el entrenamiento recuperó exactitud, y la recuperación creció con $\omega_{\mathrm{c}}$ (tabla~\ref{tab:c7-omega-reentreno}). Para $\omega_{\mathrm{c}}=1{,}0$ la exactitud pasó de $0{,}627$ a $0{,}804$, y así se recuperó la mayor parte de la pérdida de $0{,}221$. La red reentrenada quedó $0{,}037$ por debajo del control reentrenado con $\omega=0$, diferencia que no se separa de cero (intervalo de Welch de $-0{,}085$ a $0{,}011$); los datos son compatibles con una recuperación completa y con una pérdida residual de hasta $0{,}085$. Las comparaciones usan ese control como referencia.
+Reentrenar con la misma $\omega_{\mathrm{c}}$ fija durante todo el entrenamiento recuperó exactitud, y la recuperación creció con $\omega_{\mathrm{c}}$ (tabla~\ref{tab:c7-omega-reentreno} del apéndice~\ref{ap:experimentos}). Para $\omega_{\mathrm{c}}=1{,}0$ la exactitud pasó de $0{,}627$ a $0{,}804$, y así se recuperó la mayor parte de la pérdida de $0{,}221$. La red reentrenada quedó $0{,}037$ por debajo del control reentrenado con $\omega=0$, diferencia que no se separa de cero (intervalo de Welch de $-0{,}085$ a $0{,}011$); los datos son compatibles con una recuperación completa y con una pérdida residual de hasta $0{,}085$. Las comparaciones usan ese control como referencia.
 
-Con dispersión y sin reentrenar, la pérdida con $\sigma_\omega=0{,}5$ fue de $-0{,}076$ en XOR con patrones exactos y de $-0{,}023$ en MNIST-5, con el mismo signo, y con $\sigma_\omega=0{,}2$ ninguna pérdida se separó de cero (tabla~\ref{tab:c7-omega-dispersion}). En XOR con patrones exactos, reentrenar con dispersión no produjo diferencias medibles respecto del entrenamiento sin dispersión, ya que los intervalos de Welch de las diferencias incluyeron el cero, con $20$ semillas.
+Con dispersión y sin reentrenar, la pérdida con $\sigma_\omega=0{,}5$ fue de $-0{,}076$ en XOR con patrones exactos y de $-0{,}023$ en MNIST-5, con el mismo signo, y con $\sigma_\omega=0{,}2$ ninguna pérdida se separó de cero (tabla~\ref{tab:c7-omega-dispersion} del apéndice~\ref{ap:experimentos}). En XOR con patrones exactos, reentrenar con dispersión no produjo diferencias medibles respecto del entrenamiento sin dispersión, ya que los intervalos de Welch de las diferencias incluyeron el cero, con $20$ semillas.
 
 Las restricciones de un circuito pasivo también alcanzan a Iris. Con los pesos y sesgos proyectados a $K_{ij}\geq0$ y $b_i\geq0$, como en XOR, $20$ semillas y $38$ muestras de prueba por semilla, la exactitud media de prueba fue $0{,}613$, con intervalo $t$ de $95\,\%$ de $0{,}572$ a $0{,}654$, por debajo del $0{,}862$ de la red plana sin restricción con las mismas $20$ semillas (diferencia pareada de $-0{,}249$, intervalo de $-0{,}311$ a $-0{,}186$; sección~\ref{sec:ap-nonneg}).
