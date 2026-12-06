@@ -138,6 +138,7 @@ def _prosa(cuerpo):
     t = re.sub(r"\$[^$]*\$", " ", t)
     t = re.sub(r"\\(label|ref|eqref|cite[a-z]*|input|includegraphics|url|href)(\[[^\]]*\])?\{[^}]*\}", " ", t)
     t = t.replace("\\textbf{Palabras clave:}", " ")
+    t = re.sub(r"\\item(\[[^\]]*\])?", " ", t)
     return t
 
 

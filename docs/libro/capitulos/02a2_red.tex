@@ -35,7 +35,7 @@ La prueba está en la sección~\ref{sec:ap-gradiente}. En un equilibrio con $H\s
 Sea $H=\mathbf{L}_{\mathrm{ef}}+\mathbf{D}_{\iota}$ la hessiana en un equilibrio $\btheta_{F}^{*}$. Si todos los $K^{\mathrm{ef}}_{kl}$ y todos los $\iota_{k}$ son no negativos y cada componente conexa del grafo de las aristas libres con $K^{\mathrm{ef}}_{kl}>0$ contiene algún nodo con $\iota_{k}>0$, entonces $H\succ0$.
 \end{lemma}
 
-La prueba está en la sección~\ref{sec:ap-energia}. Las conexiones a tierra son las que dan la definitud: sin entradas fijas ni sesgos, $\mathbf{D}_{\iota}=0$ y $H$ tiene el autovalor nulo con autovector $\mathbf{1}$. Que $H$ sea no singular es también la hiperbolicidad que pide la reducción de fase (sección~\ref{sec:modelos-osciladores}) para que el equilibrio represente un estado estacionario de la red completa.
+La prueba está en la sección~\ref{sec:ap-energia}. Las conexiones a tierra son las que dan la definitud, porque sin entradas fijas ni sesgos, $\mathbf{D}_{\iota}=0$ y $H$ tiene el autovalor nulo con autovector $\mathbf{1}$. Que $H$ sea no singular es también la hiperbolicidad que pide la reducción de fase (sección~\ref{sec:modelos-osciladores}) para que el equilibrio represente un estado estacionario de la red completa.
 
 Todo lo anterior supone frecuencias naturales nulas en los nodos libres.
 
@@ -55,7 +55,7 @@ Sea $E_{\mathrm{sb}}(\btheta_{F};\btheta_{I})=-\sum_{\{i,j\}\in\mathcal{E}}K_{ij
 Si $\btheta_{F}(t)$ resuelve la relajación libre $\dot\btheta_{F}=-\partial E_{\mathrm{sb}}/\partial\btheta_{F}$ con entradas $\btheta_{I}$, entonces $\btheta_{F}(t)+\tau_{0}\mathbf{1}$ la resuelve con entradas $\btheta_{I}+\tau_{0}\mathbf{1}$.
 \end{proposition}
 
-La invariancia mueve a la vez las fases libres y las de entrada. Por eso el vector $\mathbf{1}$ es un modo nulo de la hessiana respecto de todas las fases, o de la hessiana respecto de las fases libres cuando no hay entradas ni sesgo, pero no de la hessiana $H$ respecto de las fases libres con entradas fijas, que puede ser definida positiva (lema~\ref{lem:tierra}).
+La invariancia mueve a la vez las fases libres y las de entrada. Así, el vector $\mathbf{1}$ es un modo nulo de la hessiana respecto de todas las fases, o de la hessiana respecto de las fases libres cuando no hay entradas ni sesgo, pero no de la hessiana $H$ respecto de las fases libres con entradas fijas, que puede ser definida positiva (lema~\ref{lem:tierra}).
 
 La prueba está en la sección~\ref{sec:ap-inversion}. Con $\tau_{0}=\pi$ el corrimiento preserva la codificación de las entradas en $\{0,\pi\}$. Lleva cada patrón $x\in\{0,1\}^{2}$ a su complemento $\mathbf{1}\oplus x$, con $\oplus$ la suma módulo $2$, y cada equilibrio de $x$ a un equilibrio de $\mathbf{1}\oplus x$ con la misma energía. Que la relajación elija justamente ese equilibrio es la correspondencia de equilibrios
 \begin{equation}
@@ -63,7 +63,7 @@ La prueba está en la sección~\ref{sec:ap-inversion}. Con $\tau_{0}=\pi$ el cor
     \pmod{2\pi}\qquad\forall x\in\{0,1\}^{2},
     \label{eq:correspondencia}
 \end{equation}
-donde $\btheta^{*}(x)$ es el estado de las fases libres que se lee: el equilibrio al que converge la relajación libre o el estado en un instante fijo $t$.
+donde $\btheta^{*}(x)$ es el estado de las fases libres que se lee, sea el equilibrio al que converge la relajación libre o el estado en un instante fijo $t$.
 
 \begin{proposition}[Casos de la correspondencia de equilibrios]
 \label{prop:correspondencia}
@@ -96,4 +96,4 @@ El sesgo no basta sin un oscilador oculto. Con una sola salida acoplada a las en
 Sea una red con dos entradas $\theta_{1},\theta_{2}\in\{0,\pi\}$ y una salida $\theta_{4}$ acoplada a ellas con pesos $K_{14}$ y $K_{24}$ y sesgo $b_{4}$, sin oscilador oculto, leída con $\mathbb 1[\cos\theta_{4}<0]$. Si en cada patrón la salida está en el mínimo de su energía y $K_{14}\mathrm{e}^{\mathrm{i}\theta_1}+K_{24}\mathrm{e}^{\mathrm{i}\theta_2}+b_4\neq0$, la red no clasifica bien los cuatro patrones de XOR.
 \end{proposition}
 
-La lectura de la proposición es la de la ecuación~\eqref{eq:c4-lectura}, el signo del coseno de la salida. La prueba, en la sección~\ref{sec:ap-inversion}, muestra que, con entradas en $\{0,\pi\}$, la suma compleja de la hipótesis es real, que el coseno de la salida en su mínimo tiene el signo de esa suma y que ese signo es un umbral lineal de las entradas. Por eso la red de referencia de XOR, $2/1/1$ con conexión directa, lleva un oscilador oculto además del sesgo.
+La lectura de la proposición es la de la ecuación~\eqref{eq:c4-lectura}, el signo del coseno de la salida. La prueba, en la sección~\ref{sec:ap-inversion}, muestra que, con entradas en $\{0,\pi\}$, la suma compleja de la hipótesis es real, que el coseno de la salida en su mínimo tiene el signo de esa suma y que ese signo es un umbral lineal de las entradas. Por esa razón la red de referencia de XOR, $2/1/1$ con conexión directa, lleva un oscilador oculto además del sesgo.
