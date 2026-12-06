@@ -2,6 +2,159 @@
 
 Cada criterio es una regla verificable, con un ejemplo breve (Mal / Bien) y su fuente. Las fuentes son los libros de `docs/escritura_tesina/` (Higham, Halmos, Audin, Day, Eco, Wolfe, Hernández, Pérez Ortiz), las guías propias (`pautas_escritura.md` = PE, `guia_estilo.md` = GE, `auditoria_redaccion.md` §7 = AR7) y las decisiones vigentes del autor (DA). «Norma» marca reglas del español que los libros no tratan y que se agregan por uso general. Las secciones están ordenadas por área; dentro de cada una, los criterios son independientes.
 
+## 0. Reglas de la guía de estudio (mandan sobre todas las demás)
+
+Fuente: `docs/escritura_tesina/guia-estudio-trabajo-final.md` (G§ = sección de la guía). Por decisión del autor, estas reglas prevalecen sobre cualquier criterio de las secciones 1 a 9 que las contradiga; las reglas viejas en conflicto se corrigieron abajo y se marcan «(ajustada a G…)». La marca «Lint» indica que `lint_tex.py` la revisa.
+
+### 0.1. Título y resumen
+
+**G1. Título descriptivo de 10 a 15 palabras.** Sintetiza el contenido con el menor número de palabras, entre 10 y 15, y contiene los descriptores con los que se indizaría (osciladores acoplados, clasificación). [G§3.1.1]
+Mal: «Redes de osciladores» (3 palabras, sin descriptores). Bien: «Modelado e implementación de redes de osciladores acoplados para la resolución de problemas de clasificación» (15).
+
+**G2. Título sin muletillas.** Sin «Estudios sobre», «Contribución al conocimiento de», «Observaciones acerca de», abreviaturas no estándar ni marcas. [G§3.1.1]
+Mal: «Estudios sobre redes de osciladores y EP». Bien: «Redes de osciladores acoplados entrenadas con Equilibrium Propagation».
+
+**G3. Título no afirmativo.** No es una oración con verbo conjugado que afirme la conclusión; se cuida el orden de palabras para evitar ambigüedad (gerundios). [G§3.1.1]
+Mal: «EP resuelve XOR con osciladores». Bien: «Resolución de XOR con osciladores acoplados entrenados con EP».
+
+**G4. Resumen en un párrafo de 150 a 250 palabras.** Condensa, en ese orden, objetivo principal, métodos esenciales, resultados con cifras y conclusión principal. Se cuentan las palabras. [G§3.1.2] Lint: cuenta palabras de `00_resumen.tex`.
+Mal: tres párrafos de 320 palabras sin cifra. Bien: un párrafo de 220 palabras con «0,848» y «0,906».
+
+**G5. Resumen en pretérito.** Sintetiza una investigación concluida. [G§3.1.2, §4.1]
+Mal: «Este trabajo estudia…». Bien: «Se entrenaron redes…»; «La exactitud fue…».
+
+**G6. Resumen autónomo.** Sin citas bibliográficas, sin llamadas a figuras, tablas o secciones y sin abreviaturas no definidas en el propio resumen. [G§3.1.2] Lint: `\cite`, `\ref` en el resumen.
+Mal: «…como en [12] (tabla 4.1); la SVM…». Bien: «…una máquina de vectores de soporte…».
+
+**G7. Palabras clave.** De 3 a 8 términos, ordenados de lo general (disciplina) a lo específico (caso). [G§3.1.2]
+Mal: «XOR, osciladores, aprendizaje». Bien: «aprendizaje automático; sistemas dinámicos; osciladores acoplados; modelo de Kuramoto; Equilibrium Propagation; clasificación».
+
+### 0.2. Introducción, objetivos e hipótesis
+
+**G8. Los cinco pasos de la introducción.** En este orden: 1) naturaleza y alcance del problema; 2) literatura pertinente (estado del arte); 3) hipótesis y fundamento racional; 4) método elegido y por qué; 5) resultados y conclusiones principales. [G§3.1.3]
+Mal: introducción que termina en la pregunta. Bien: introducción que termina con los resultados principales y la organización del libro.
+
+**G9. Sin final sorpresa.** Los resultados principales se anticipan en la introducción, con cifras; solo los que existen. [G§3.1.3]
+Mal: «Los resultados se verán en el capítulo 4.» Bien: «EP alcanzó 0,848 en Iris, 0,104 por debajo del perceptrón de igual topología.»
+
+**G10. Introducción en presente.** Presente para el problema y el conocimiento consolidado; pretérito solo para el anticipo de lo hecho. [G§3.1.3, §4.1]
+Mal: «Kuramoto propuso que la sincronización ocurría…» (para un hecho vigente). Bien: «En el modelo de Kuramoto, la sincronización ocurre por encima de un acoplamiento crítico.»
+
+**G11. Hipótesis explícita.** Se enuncia en la introducción como proposición afirmativa, precisa y contrastable con los datos. [G§2.3]
+Mal: «Se espera explorar si EP funciona.» Bien: «En Iris, la exactitud media de EP es menor que la del perceptrón de igual topología, con diferencia significativa tras la corrección de Holm.»
+
+**G12. Objetivo general y objetivos específicos.** Se distinguen: el general es la meta; los específicos, los pasos para alcanzarla. [G§2.3]
+Mal: una lista de seis objetivos sin jerarquía. Bien: «El objetivo general es… Los objetivos específicos son: …».
+
+**G13. Verbos precisos en los objetivos.** Infinitivos de acción cognitiva o evaluativa: evaluar, determinar, analizar, comparar, sintetizar; no «estudiar» ni «examinar». [G§2.3] Lint: «estudiar»/«examinar» en `01c_propuesta.tex`.
+Mal: «Estudiar el modelo…». Bien: «Determinar las condiciones de equilibrio del modelo…».
+
+**G14. Estado del arte crítico, con brechas.** No es una lista enciclopédica: evalúa aportes y contradicciones y señala el vacío que el trabajo llena. [G§2.3]
+Mal: «A propuso X. B propuso Y. C propuso Z.» Bien: «A y B evaluaron EP solo por exactitud; ninguno lo comparó de forma pareada con un perceptrón de igual tamaño.»
+
+**G15. Índice como hipótesis de trabajo.** La estructura de capítulos responde a la pregunta y se ajusta si los datos lo exigen; cada capítulo tiene un objeto. [G§2.2]
+Mal: un capítulo «Otros resultados». Bien: capítulos ordenados según la pregunta: fundamentos, métodos, resultados, conclusiones.
+
+**G16. Justificación del método.** Se explica por qué se eligió cada técnica frente a las alternativas, incluido el análisis estadístico (prueba, nivel α, programa). [G§2.4]
+Mal: «Se usó la prueba de Wilcoxon.» Bien: «Se usó la prueba de rangos con signo de Wilcoxon, que no supone normalidad de las diferencias, con α = 0,05.»
+
+### 0.3. Métodos, resultados, discusión y conclusiones
+
+**G17. Métodos en pretérito y reproducibles.** Cantidades exactas, procedimientos, estadísticos e instrumentos con detalle para repetir el experimento. [G§3.1.4]
+Mal: «Se entrena con una tasa adecuada.» Bien: «Se entrenó con tasa 0,05 durante 300 épocas y 20 semillas.»
+
+**G18. Subtítulos paralelos entre métodos y resultados.** Los subtítulos del capítulo de métodos coinciden con los del capítulo de resultados. [G§3.1.4]
+Mal: métodos «Sustrato físico» y resultados «Circuito y montaje». Bien: «Simulación de circuito» en ambos.
+
+**G19. Métodos sin resultados.** En métodos no aparece ningún dato obtenido en los experimentos. [G§3.1.4]
+Mal: «Se entrenó con 30 semillas y la media fue 0,848.» Bien: «Se entrenó con 30 semillas.» (la media, en resultados).
+
+**G20. Resultados en pretérito, con datos procesados.** Medias, intervalos, proporciones; no listados de corridas. [G§3.1.5]
+Mal: «La semilla 0 dio 0,85, la 1 dio 0,84, …». Bien: «La exactitud media fue 0,848 (IC 95 %: 0,814 a 0,882; 30 semillas).»
+
+**G21. El texto no repite las tablas.** Resalta la tendencia o el dato relevante y remite a la tabla o figura entre paréntesis; no copia cifras ni empieza con «La tabla X muestra…». [G§3.1.5]
+Mal: «La tabla 4.6 muestra que MLP-top obtuvo 0,953, MLP-par 0,960, RL 0,954…». Bien: «Todos los métodos superaron a EP en Iris (tabla 4.6).»
+
+**G22. Tabla o figura según el dato.** Tabla para valores exactos e independientes; figura para tendencias e iteraciones. [G§3.1.5]
+Mal: una tabla de 300 épocas de exactitud. Bien: una figura de exactitud por época.
+
+**G23. Discusión con los cinco componentes.** 1) principios, relaciones y generalizaciones que muestran los resultados; 2) excepciones, faltas de correlación y puntos no resueltos; 3) concordancia o no con la literatura; 4) consecuencias teóricas y aplicaciones; 5) conclusiones claras. [G§3.1.6]
+Mal: discusión sin ninguna cita. Bien: «La exactitud de 0,906 en MNIST-5 queda por debajo del 97,77 % que reportan Rageau y Grollier (2025) en MNIST, con una red y una codificación distintas.»
+
+**G24. La discusión no recapitula.** Expone lo que los resultados significan; no repite las cifras de resultados sin interpretarlas. [G§3.1.6]
+Mal: un párrafo que repite la tabla de exactitud. Bien: «La distancia con los perceptrones no se debe a la topología: el perceptrón de igual topología resolvió XOR en las 20 semillas.»
+
+**G25. Excepciones a la vista; sin técnica del calamar.** Los datos que contradicen la hipótesis se dicen con la misma claridad; no se esconden tras jerga ni palabrería. [G§3.1.6]
+Mal: «En ciertos regímenes, la dinámica presenta comportamientos que ameritan un análisis ulterior.» Bien: «H6 se rechazó: con el 10 % de los datos la diferencia con el perceptrón fue mayor.»
+
+**G26. Conclusiones derivadas de los resultados.** Confirman o rechazan cada hipótesis con los datos; sin elucubraciones sin evidencia. [G§3.1.7]
+Mal: «El enfoque promete superar a las redes convencionales.» Bien: «H2 se confirmó: diferencia de 0,104 (IC 95 %: 0,069 a 0,140), p de Holm 2·10⁻⁵.»
+
+### 0.4. Estilo
+
+**G27. Tiempos verbales.** Presente: conocimiento consolidado, literatura, lo que muestran tablas y figuras. Pretérito: trabajo propio (resumen, métodos, resultados). [G§4.1]
+Mal: «Se entrena la red y la exactitud es 0,848.» Bien: «Se entrenó la red y la exactitud fue 0,848; la tabla 4.2 muestra la dispersión.»
+
+**G28. Voz activa.** Se prefiere sujeto y verbo activo a la pasiva con «ser» y a la pasiva imprecisa. [G§4.2] Lint: «fue/fueron/es/son … por».
+Mal: «La exactitud fue alcanzada por la SVM.» Bien: «La SVM alcanzó la exactitud más alta.»
+
+**G29. Primera persona.** El plural modesto («elegimos», «interpretamos») solo para decisiones de diseño o interpretaciones críticas propias; nunca «nosotros» mayestático; en lo demás, impersonal o activa con sujeto real. [G§4.2]
+Mal: «Nosotros entrenamos las redes y nosotros observamos…». Bien: «Elegimos la lectura por fase porque…»; «Se entrenaron las redes».
+
+**G30. Sustantivos abstractos a verbos.** [G§4.2]
+Mal: «Se llevó a cabo la realización del entrenamiento.» Bien: «Se entrenó.»
+
+**G31. Sin jerga.** Usar (no utilizar, emplear), hacer (no realizar, efectuar), comenzar (no dar principio, iniciar), antes (no previamente a), ahora (no en la coyuntura actual). [G§4.2] Lint.
+Mal: «Se utilizó el método y se realizó la búsqueda previamente a la prueba.» Bien: «Se usó el método e hizo la búsqueda antes de la prueba.»
+
+### 0.5. Notación y matemática
+
+**G32. Ninguna notación superflua.** Solo se introducen símbolos que se reusan; no se nombra lo que no vuelve a citarse. [G§4.3.1]
+Mal: «Sea $M$ la matriz de pesos» y $M$ no vuelve a aparecer. Bien: «la matriz de pesos» en palabras.
+
+**G33. Armonía alfabética.** Notación coherente con la disciplina: griegas minúsculas para escalares, latinas minúsculas en negrita para vectores, latinas mayúsculas para matrices. [G§4.3.2]
+Mal: $a$ para la matriz de acoplamiento y $\mathbf{K}$ para un escalar. Bien: $K$ matriz, $\kappa$ escalar, $\btheta$ vector.
+
+**G34. Ecuaciones puntuadas.** Las ecuaciones desplegadas llevan coma, punto o punto y coma como parte de la oración. [G§4.3.3] Lint.
+Mal: `\[ E = -\sum K_{ij}\cos(\theta_i-\theta_j) \]` al final de la oración. Bien: el mismo con punto final dentro.
+
+**G35. Ninguna oración empieza con un símbolo.** [G§4.3.4] Lint.
+Mal: «$K$ es simétrica.» Bien: «La matriz $K$ es simétrica.»
+
+**G36. Regla del Buen Samaritano.** Toda remisión a una ecuación o resultado lleva una palabra que lo describa. [G§4.3.5] Lint: `\eqref` sin palabra descriptiva previa.
+Mal: «De \eqref{eq:x} y \eqref{eq:y}». Bien: «De la energía \eqref{eq:x} y del estimador \eqref{eq:y}».
+
+**G37. Demostraciones hacia adelante.** Sin constantes mágicas al comienzo; el argumento se desarrolla en el orden en que se construye. [G§4.3.6]
+Mal: «Sea $\delta=(\epsilon/3M^2)^{1/2}$.» Bien: «Se acota el término … y se elige $\delta$ para que la cota sea menor que $\epsilon$.»
+
+### 0.6. Citas
+
+**G38. Sistema autor-fecha.** En ciencias exactas, cita con apellido y año: `\citet` cuando el autor es parte de la oración, `\citep` entre paréntesis (natbib, `plainnat-es`). [G§5.1] Lint: `\cite{` sin `t`/`p`.
+Mal: «Kuramoto [3] propuso…». Bien: «\citet{kuramoto1984} propuso…» → «Kuramoto (1984) propuso…».
+
+**G39. Fuentes primarias.** Se cita la fuente original en su edición más acreditada; «citado por» solo si no hay acceso, y se declara. [G§1.4]
+Mal: atribuir a Kuramoto un resultado leído solo en una revisión, sin declararlo. Bien: «Kuramoto (1984), citado por Acebrón y col. (2005)», si no se accedió al original.
+
+**G40. Las diez reglas de Eco.** 1) fuentes primarias con amplitud razonable; 2) literatura crítica solo si corrobora; no citar perogrulladas; 3) citar implica compartir la idea salvo comentario crítico; 4) autor y fuente reconocibles; 5) edición crítica o más acreditada; 6) lengua original en citas literarias, traducción si solo aporta datos; 7) remisión inequívoca, sin *op. cit.* confusos; 8) hasta tres líneas entre comillas, más largas en bloque sangrado sin comillas; 9) exactitud literal, elipsis con «[…]», agregados entre corchetes; 10) poder exhibir siempre la fuente. Paráfrasis: reescritura propia con cita; cambiar solo palabras es plagio. [G§5.2]
+Mal: una cita de cinco líneas entre comillas en el párrafo. Bien: la misma en bloque `quote`, sin comillas.
+
+### 0.7. Reglas de contenido del autor (asociadas a esta versión)
+
+**G41. Alcance: simulación de circuito, sin realización física.** No se menciona montaje, construcción, mediciones sobre un dispositivo, el Instituto de Física del Litoral ni resultados pendientes de medición; no hay marcadores `[pendiente: …]`. La red de XOR con resistores comerciales se llama «red de XOR con valores comerciales»; los pesos se trasladan a un «modelo de circuito». [DA] Lint: «pendiente», «montaje», «IFIS», «Instituto de Física», «implementación física», «sustrato físico».
+Mal: «la red del montaje». Bien: «la red de XOR con valores comerciales».
+
+**G42. Sin motivación por consumo ni por lo que no se mide.** No se motiva el trabajo por eficiencia energética, consumo, tamaño de modelos o latencia, ni se mencionan magnitudes que el trabajo no mide. La función de energía de los modelos basados en energía es contenido técnico y sí se nombra. [DA] Lint: «consumo», «eficiencia energética», «latencia».
+Mal: «La ventaja de consumo de estos dispositivos…». Bien: «Estos clasificadores calculan relajando un sistema dinámico; falta saber cómo se comparan con un perceptrón.»
+
+**G43. Comparaciones con métricas, sin veredicto.** Se informan diferencias, intervalos y pruebas; no se usa «competitivo» ni un umbral fijo de equivalencia; juzga el lector. [DA] Lint: «competitiv».
+Mal: «EP es competitivo con el MLP.» Bien: «EP quedó 0,040 por debajo del MLP de igual topología en MNIST-5 (IC 95 %: 0,032 a 0,049).»
+
+**G44. Alcance de la comparación.** La comparación abarca un MLP de igual topología, un MLP de igual número de parámetros, regresión logística, SVM y bosque aleatorio; las redes profundas quedan fuera, y ninguna frase sugiere una comparación con ellas. [DA]
+Mal: «EP queda lejos del estado del arte de las redes convolucionales.» Bien: «Las redes profundas quedan fuera del alcance de la comparación.»
+
+**G45. Enmiendas declaradas.** La Enmienda 2 del protocolo (EP con la configuración de referencia, decidida después de ver los resultados) se declara con esa franqueza; las cifras de EP con la configuración elegida por la búsqueda (0,843 y 0,905) aparecen solo en el análisis de sensibilidad y en la descripción de la enmienda. [DA; G§3.1.6 (no ocultar datos)]
+Mal: omitir que la asignación se decidió tras ver resultados. Bien: «Esta asignación se decidió después de ver los resultados y quedó registrada como enmienda.»
+
 ## 1. Estructura de la tesis
 
 **1.1. Algo que decir y un lector concreto.** Cada capítulo responde una pregunta fijada de antemano, y la tesis se escribe para un lector no especialista que no vio el trabajo. Si un capítulo trata dos temas, se divide; si no tiene tema, se elimina.
@@ -16,13 +169,13 @@ Mal: «En esta sección se describe la simulación.» Bien: «La simulación int
 **1.4. Cierre con síntesis, sin metatexto.** El capítulo cierra con lo aportado, no con una limitación ni con una promesa. La síntesis va al final, no a mitad. [PE B; AR7.3; Higham §6.12]
 Mal: «Queda mucho por hacer.» Bien: «El capítulo fijó la convención de acoplamiento y la métrica de exactitud que usan los dos siguientes.»
 
-**1.5. Introducción: problema, pregunta, método, resultado.** Debe decir qué pregunta se responde, por qué importa, qué se sabía, qué método se usa y qué se obtuvo, sin adelantar el relato como suspenso. La primera oración lleva contenido, no generalidades («Las redes de osciladores son ubicuas»). Se cierra con un plan por contenido, no con la lista de títulos. [Audin 2.4; Day cap. 7; Higham §6.8; Hernández §4]
+**1.5. Introducción: problema, pregunta, método, resultado (ajustada a G8–G11).** Sigue los cinco pasos de G8. Debe decir qué pregunta se responde, por qué importa, qué se sabía, qué método se usa y qué se obtuvo, sin adelantar el relato como suspenso. La primera oración lleva contenido, no generalidades («Las redes de osciladores son ubicuas»). Se cierra con un plan por contenido, no con la lista de títulos. [Audin 2.4; Day cap. 7; Higham §6.8; Hernández §4]
 Mal: «El objetivo de este trabajo es mejorar el resultado de [17].» Bien: «El enunciado de [17] vale para redes completas; aquí se verifica para topologías dispersas.»
 
-**1.6. Resumen autónomo.** Un párrafo, en pretérito para lo hecho, con objetivo, método, resultados con cifra y conclusión. Sin citas numéricas, sin ecuaciones desplegadas, sin información que no esté en el cuerpo, sin «En este trabajo…». Se escribe al final. [Day cap. 6; Higham §6.6; Hernández §4]
+**1.6. Resumen autónomo (ajustada a G4–G7).** Un párrafo de 150 a 250 palabras, en pretérito, con objetivo, método, resultados con cifra y conclusión. Sin citas numéricas, sin ecuaciones desplegadas, sin información que no esté en el cuerpo, sin «En este trabajo…». Se escribe al final. [Day cap. 6; Higham §6.6; Hernández §4]
 Mal: «Se presenta una comparación de métodos.» Bien: «La exactitud fue de 0,92 con 48 osciladores frente a 0,88 del modelo de referencia.»
 
-**1.7. Objetivos en prosa.** El objetivo general va en infinitivo y articula los específicos en prosa continua, no en viñetas (DA). [PE B; AR7.2]
+**1.7. Objetivos (ajustada a G12–G13).** El objetivo general va en infinitivo y se distingue de los específicos, que pueden ir numerados para marcar la secuencia; verbos precisos (evaluar, determinar, analizar, comparar, sintetizar). [G§2.3; PE B; AR7.2]
 
 **1.8. Conclusiones que no repiten.** Las conclusiones ofrecen otro punto de vista: limitaciones, alcance, trabajo futuro. No copian frases de la introducción. Se afirman con la misma seguridad que los resultados las respaldan. [Higham §6.12; Day cap. 10; Eco V.6]
 Mal: «Parece que los datos podrían sugerir quizá…» Bien: «La exactitud aumentó con la densidad hasta 0,3 y luego se estancó.»
@@ -31,7 +184,7 @@ Mal: «Parece que los datos podrían sugerir quizá…» Bien: «La exactitud au
 
 **1.10. Cuerpo y apéndices.** El cuerpo tiene narrativa, fundamentos, método, experimentos centrales y conclusiones; los apéndices, demostraciones extensas, parámetros, semillas, código y tablas completas. Todo apéndice se cita desde el cuerpo, se llama «apéndice» (no «sección») y nada esencial vive solo en él. [PE E; GE; AR7.8; Higham §6.14; Eco VI.3]
 
-**1.11. Pendientes.** Lo no resuelto se marca únicamente como `[pendiente: …]` con lo que falta; nunca queda una cifra inventada ni «[dato pendiente]» en la versión entregada (DA, AR7.2). [Halmos §9: decir el estatus de cada afirmación]
+**1.11. Sin pendientes (ajustada a G41).** El libro no contiene marcadores `[pendiente: …]` ni cifras por completar: lo que no se hizo se declara como no hecho o como trabajo futuro, en una oración. [DA; Halmos §9: decir el estatus de cada afirmación]
 
 **1.12. Una sola ruta de lectura.** Sin repeticiones entre capítulos: lo definido una vez se remite con `\ref`. Sin material de relleno ni resultados colaterales no relacionados con la pregunta. [Higham §6.2; Hernández §3; Day cap. 9]
 
@@ -50,7 +203,7 @@ Mal: «Teorema 3» para una desigualdad auxiliar. Bien: «Lema 3».
 **2.5. Demostración legible, no codificada.** Se desgranan las etapas en frases; las cadenas de igualdades se acompañan de palabras que digan qué se hizo en cada paso. Se señala el paso clave y lo que se omite («un cálculo directo da…»). No se escribe «evidente» ni «es fácil ver» sin haberlo verificado. Cálculos engorrosos se declaran como tales y se llevan al apéndice. [Audin 2.3.15; Halmos §9, §15; Higham §3.2]
 Mal: «Demostración. Por 3.3.2, 2.4.6 y 2.7.8.» Bien: «Como X es conexo (proposición 3.2.2) y f continua, f(X) es conexo (teorema 2.4.6).»
 
-**2.6. Referencias a ecuaciones con nombre.** Una referencia a una fórmula lleva una palabra que la describa; se evita «la ecuación (7)» sola y «Eq.». Una desigualdad no se llama ecuación. [Higham §3.9 («Good Samaritan Rule»); Halmos §15]
+**2.6. Referencias a ecuaciones con nombre (ver G36).** Una referencia a una fórmula lleva una palabra que la describa; se evita «la ecuación (7)» sola y «Eq.». Una desigualdad no se llama ecuación. [Higham §3.9 («Good Samaritan Rule»); Halmos §15]
 Mal: «De (3.14) y (2.9)». Bien: «De la recurrencia (3.14) y la desigualdad (2.9)».
 
 **2.7. Ejemplos con propósito.** Cada ejemplo ilustra a la vez el interés y el método; el primero es el mejor. Los contraejemplos se anuncian o se dan. [Audin 2.3.16; Halmos §4; Higham §3.3]
@@ -83,7 +236,7 @@ Mal: *sin θ*, *E_ext*. Bien: sin θ, *E*<sub>ext</sub>.
 
 **3.6. Símbolos distinguibles.** No usar pares casi iguales (sombrero y tilde, X y X̃ para objetos distintos). No superíndice asterisco para óptimo si ya denota conjugado. [Higham §3.5]
 
-**3.7. Palabras o símbolos.** Se usa símbolo si la palabra es engorrosa o hace falta precisión; palabra si no ocupa más espacio. En prosa, ∀, ∃, ⇒ se sustituyen por «para todo», «existe», «entonces». No se comienza una oración con un símbolo ni se separan dos expresiones con solo una coma. [Higham §3.6, §3.9; Halmos §16; Audin ejercicios]
+**3.7. Palabras o símbolos (ver G35).** Se usa símbolo si la palabra es engorrosa o hace falta precisión; palabra si no ocupa más espacio. En prosa, ∀, ∃, ⇒ se sustituyen por «para todo», «existe», «entonces». No se comienza una oración con un símbolo ni se separan dos expresiones con solo una coma. [Higham §3.6, §3.9; Halmos §16; Audin ejercicios]
 Mal: «Dado que ε > 0, δ > 0 existe.» Bien: «Dado ε > 0, existe δ > 0.»
 
 **3.8. Lectura verbal constante.** Un mismo símbolo se lee siempre igual (∈ como «está en»; «para x en A, tenemos x ∈ B»). [Halmos §16]
@@ -92,7 +245,7 @@ Mal: «Dado que ε > 0, δ > 0 existe.» Bien: «Dado ε > 0, existe δ > 0.»
 
 ## 4. Ecuaciones
 
-**4.1. Puntuación gramatical.** Las ecuaciones desplegadas son parte de la oración: coma o punto dentro del entorno, en redonda. Una ecuación recuadrada lleva la puntuación dentro. [PE C; Pérez Ortiz «Fórmulas»; Halmos §16; Higham §3.9]
+**4.1. Puntuación gramatical (ver G34).** Las ecuaciones desplegadas son parte de la oración: coma o punto dentro del entorno, en redonda. Una ecuación recuadrada lleva la puntuación dentro. [PE C; Pérez Ortiz «Fórmulas»; Halmos §16; Higham §3.9]
 Mal: `\dot\theta = \omega` sin punto al final de la frase. Bien: `\dot\theta = \omega.`
 
 **4.2. Qué se despliega.** Se despliega lo que se numera, no cabe en línea o merece atención; lo demás va en línea. Solo se numeran las ecuaciones a las que se remite. [Higham §3.7; Halmos §16]
@@ -124,7 +277,7 @@ Mal: `0,123456`. Bien: `0,12`.
 
 **5.9. Leyenda autocontenida.** Condición, unidad, convención, fuente y significado de las marcas, de modo que se entienda sin leer el texto. Termina con punto. [PE D; GE; Pérez Ortiz «Puntos»; Day cap. 13–14]
 
-**5.10. El texto comenta, no copia.** Una cifra de la tabla no se repite en el texto salvo que se interprete; se remite con `\ref` («la tabla 3 da…»). [Hernández §4; Wolfe; Higham §6.10; PE D]
+**5.10. El texto comenta, no copia (ajustada a G21).** Una cifra de la tabla no se repite en el texto salvo que se interprete; se remite entre paréntesis («(tabla 3)»), no con «la tabla 3 muestra que…». [Hernández §4; Wolfe; Higham §6.10; PE D]
 
 **5.11. Cada cifra es trazable.** Aparece igual en texto, tablas y apéndices, con el mismo número de decimales y con fuente en el repositorio (GE; AR7.4). [Higham §6.16 («cuidar los números»)]
 
@@ -134,15 +287,15 @@ Mal: `0,123456`. Bien: `0,12`.
 
 **6.1. Toda idea ajena lleva cita.** Lo que no es conocimiento general ni resultado propio se cita, y el texto distingue lo previo de lo propio. Citar es abonar con testigos: autor, obra, página o teorema, verificable. [PE D; Eco V.3 (reglas 4, 10); Wolfe «Ponga en claro lo suyo»; Audin 2.4.4]
 
-**6.2. Nombrar sin cita es una falta.** Si se menciona a un autor, va con `\cite`. Una cita por idea, sin acumular ni repetir en frases consecutivas. [AR7.7; Higham §6.11]
-Mal: «Según Kuramoto el modelo se sincroniza.» Bien: «Según Kuramoto [3], el modelo se sincroniza.»
+**6.2. Nombrar sin cita es una falta.** Si se menciona a un autor, va con `\citet`. Una cita por idea, sin acumular ni repetir en frases consecutivas. [AR7.7; Higham §6.11]
+Mal: «Según Kuramoto el modelo se sincroniza.» Bien: «Según \citet{kuramoto1984}, el modelo se sincroniza.»
 
-**6.3. Posición de la cita.** La cita no interrumpe la oración: «Este método resultó inestable [17]». Se prueba borrándola. Con cita numérica se nombra al autor si el aporte es más que de pasada. [Higham §6.11; Audin 2.3.6]
-Mal: «Esto fue abordado por [5].» Bien: «Esto fue abordado por Jones [5].»
+**6.3. Posición de la cita (ajustada a G38).** La cita parentética (`\citep`) no interrumpe la oración: «Este método resultó inestable (Jones, 2001)». Si el autor es sujeto, `\citet`. [Higham §6.11; Audin 2.3.6]
+Mal: «Esto fue abordado por (Jones, 2001).» Bien: «Jones (2001) abordó esto.»
 
 **6.4. Peso de la cita.** Al usar un resultado ajeno, se dice cuán profundo es y con precisión (capítulo, página, teorema). Si no se pudo verificar en la fuente, no se atribuye. [Higham §6.11; Eco V.3 reglas 7, 9]
 
-**6.5. Sistema único.** Numérico, por orden de aparición (`unsrt`), uniforme; números ordenados dentro del corchete. [AR7.7; GE; Higham §6.11]
+**6.5. Sistema único (ajustada a G38).** Autor-fecha con natbib (`\citet`, `\citep`) y estilo `plainnat-es`, lista alfabética; ningún `\cite` numérico. [G§5.1; AR7.7; Higham §6.11]
 
 **6.6. Fuente verificada.** No se inventa ni se completa de memoria. Se copia el dato de la fuente original, con todas las iniciales y el título sin alterar; si es de segunda mano, «citado en». [Higham §6.15; Hernández §8; Eco VI.2]
 
@@ -153,15 +306,15 @@ Mal: «Esto fue abordado por [5].» Bien: «Esto fue abordado por Jones [5].»
 **6.9. Citas textuales y paráfrasis.** La cita literal va entre comillas con fuente; la paráfrasis cambia estructura, no solo palabras. Un enunciado ajeno puede copiarse literal si se cita. [Eco V.3.2; Higham §6.16; Wolfe]
 
 **6.10. Autores en el texto.** Solo por apellido, sin títulos ni adjetivos; ortografía correcta y en español los nombres clásicos. [Hernández §2.6; Audin 2.3.6]
-Mal: «el ilustre Dr. Kuramoto». Bien: «Kuramoto [3]».
+Mal: «el ilustre Dr. Kuramoto». Bien: «Kuramoto (1984)».
 
 ## 7. Estilo científico en español
 
 ### 7.1. Voz y registro
 
-**7.1.1. Impersonal con «se».** «Se implementó», «se observa»; sin «yo»; el «nosotros» no se usa (DA, GE). Una excepción deliberada es «hagamos» o «veamos» con el sentido de autor y lector. «Este trabajo» es admisible como sujeto en la comparación final. [PE A; GE; AR7.1; Hernández §2.6; Pérez Ortiz «Impersonal»; Halmos §12; Audin 2.3.6]
+**7.1.1. Impersonal con «se» o activa (ajustada a G28–G29).** «Se implementó», «la SVM alcanzó»; sin «yo»; plural modesto solo para decisiones de diseño o interpretaciones propias; nunca «nosotros» mayestático. Una excepción deliberada es «hagamos» o «veamos» con el sentido de autor y lector. «Este trabajo» es admisible como sujeto en la comparación final. [PE A; GE; AR7.1; Hernández §2.6; Pérez Ortiz «Impersonal»; Halmos §12; Audin 2.3.6]
 
-**7.1.2. Evitar la pasiva con «ser».** «Se midió» o «el integrador resolvió», no «fue medido por». Evitar «estar siendo». [Audin 2.3.6; Day cap. 32; Pérez Ortiz «Voz pasiva»; Higham §4.4]
+**7.1.2. Evitar la pasiva con «ser» (ver G28).** «Se midió» o «el integrador resolvió», no «fue medido por». Evitar «estar siendo». [Audin 2.3.6; Day cap. 32; Pérez Ortiz «Voz pasiva»; Higham §4.4]
 Mal: «La señal fue procesada por el filtro.» Bien: «El filtro procesó la señal.»
 
 **7.1.3. Sobriedad.** Sin exclamaciones, puntos suspensivos, ironía, metáfora ni adjetivos ponderativos; sin coloquialismos rioplatenses («acá», «de acá en más»). No se anuncia que algo es «interesante» ni «sorprendente»; se dice qué muestra. [PE A; AR7.1; Eco V.2; Hernández §2.6; Higham §4.5]
@@ -182,7 +335,7 @@ Mal: «El modelo de Kuramoto describió…» / «Se obtiene 0,92 en la prueba.»
 
 **7.2.3. Excepciones.** Resultados de cálculos y estadísticas en presente («estos valores son mayores, lo que indica…»); atribuciones («Smith demostró que…»). [Day cap. 32]
 
-**7.2.4. Lo no hecho.** Se escribe como pendiente, en futuro o condicional, hasta que se realice (DA, AR7.2).
+**7.2.4. Lo no hecho (ajustada a G41).** Se dice en una oración que no se hizo («no se midió», «no se ensayó»), sin marcadores de pendiente.
 
 ### 7.3. Léxico, anglicismos, términos
 
@@ -193,7 +346,7 @@ Mal: «El modelo de Kuramoto describió…» / «Se obtiene 0,92 en la prueba.»
 **7.3.3. Un término por concepto.** «Tanque LC activo», «oscilador de referencia», «fase perturbada»: no alternar sinónimos por variedad. Evitar también el eco de palabras de sentido distinto. [AR7.9; Higham §4.15, §4.20]
 Mal: «el sistema… la red… el dispositivo… la plataforma» para lo mismo. Bien: «la red» siempre.
 
-**7.3.4. Jerga evitable.** Terminología técnica sí, tras definirla; jerigonza no («utilizar» por «usar» si no hay motivo; «efectuar»). «Caso» y «con respecto a» suelen sobrar. [Day cap. 33; Hernández §3]
+**7.3.4. Jerga evitable (ver G31).** Terminología técnica sí, tras definirla; jerigonza no («utilizar» por «usar» si no hay motivo; «efectuar»). «Caso» y «con respecto a» suelen sobrar. [Day cap. 33; Hernández §3]
 
 **7.3.5. Términos con doble sentido.** «Significativo» solo con sentido estadístico; «robusto», «alternativa», «variable» y «problema» solo con su sentido preciso. [Higham §4.20; Day cap. 32]
 
@@ -245,20 +398,21 @@ Mal: «Se simuló la red con el integrador, el cual…» (¿red o integrador?). 
 
 Prohibiciones y reglas fijas, aplicables a todo el texto:
 - No nombrar archivos, cuadernos, scripts ni rutas en el texto. Se describe el procedimiento; la trazabilidad va en un apéndice o en el repositorio. Mal: «según `experimento_3.ipynb`». Bien: «según la corrida de validación».
+- Alcance: sin realización física (G41); sin motivación por consumo (G42); sin «competitivo» (G43); redes profundas fuera de la comparación (G44).
 - Evitar «protocolo», «final» como versión (versión final, configuración final) y «robusto». Mal: «protocolo robusto». Bien: «procedimiento; error menor de 0,02 con 20 semillas». Los conceptos usan nombres descriptivos («procedimiento de entrenamiento», «versión entregada»).
 - Sin «Esta sección…», «En esta sección…» como apertura.
 - Pretérito para lo hecho y presente para lo establecido (7.2.1).
-- Objetivos en prosa (1.7).
+- Objetivos: general y específicos, con verbos precisos (1.7, G12–G13).
 - Un símbolo, un significado (3.1).
-- Pendientes únicamente como `[pendiente: …]` (1.11).
-- Solo la configuración que vale: sin enmiendas ni corridas previas en el documento de resultados (memoria del autor).
+- Ningún marcador de pendiente (1.11, G41).
+- Solo la configuración que vale en los resultados; la única excepción es la Enmienda 2 del protocolo de comparación, que se declara (G45) junto con el análisis de sensibilidad.
 - Sin mención a «auditoría», asistentes, «Actividad X.Y» ni códigos de tarea (7.1.6).
 - «Apéndice» nunca «sección» para los anexos; «capítulo» y «sección» con la unidad correcta (1.10).
 
 ## 9. Lista de verificación por pasada
 
-**Por párrafo.** 1) ¿Cada afirmación tiene cifra, sistema y condición, o cita? 2) ¿El tiempo distingue lo hecho de lo establecido y de lo pendiente? 3) ¿La cifra coincide con la fuente y con otras apariciones? 4) ¿Hay símbolo sin definir o con otro significado? 5) ¿Repite una tabla o figura que se puede remitir? 6) ¿Hay metatexto, frase prohibida, coloquialismo, gerundio de posterioridad o pasiva con «ser»? 7) ¿Remitir con `\ref` y con la palabra correcta (apéndice, sección, capítulo)? [AR7.11; Hernández §3 (lectura en voz alta)]
+**Por párrafo.** 1) ¿Cada afirmación tiene cifra, sistema y condición, o cita? 2) ¿El tiempo distingue lo hecho de lo establecido? 3) ¿La cifra coincide con la fuente y con otras apariciones? 4) ¿Hay símbolo sin definir o con otro significado? 5) ¿Repite una tabla o figura que se puede remitir? 6) ¿Hay metatexto, frase prohibida, coloquialismo, gerundio de posterioridad o pasiva con «ser»? 7) ¿Remitir con `\ref` y con la palabra correcta (apéndice, sección, capítulo)? [AR7.11; Hernández §3 (lectura en voz alta)]
 
 **Por capítulo.** Apertura sitúa el propósito; síntesis al final; cada sección tiene un objeto; no hay definiciones al comienzo sin uso; la matemática se lee en prosa; las figuras y tablas son necesarias y autocontenidas.
 
-**Por documento.** Tabla de símbolos coherente; bibliografía completa y citada; pendientes resueltos o marcados; resumen escrito al final y consistente con las conclusiones; una persona ajena lee la introducción y las conclusiones. [Halmos §6 (reescribir en espiral); Wolfe; Higham §9.3]
+**Por documento.** Tabla de símbolos coherente; bibliografía completa y citada; sin marcadores de pendiente; resumen escrito al final y consistente con las conclusiones; una persona ajena lee la introducción y las conclusiones. [Halmos §6 (reescribir en espiral); Wolfe; Higham §9.3]
