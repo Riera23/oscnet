@@ -36,7 +36,6 @@ $\mathbf{D}_{\mathrm{g}}$, $\mathbf{L}$ & Matriz de grados y laplaciano del graf
 $\mathrm{Dec}$ & Lectura de clase de una salida a partir de su fase, función con valores en $\{0,1\}$; en la proposición~\ref{teo:imposibilidad} debe cumplir la condición de lectura complementaria \eqref{eq:dec-complementaria}. \\
 \multicolumn{2}{@{}l}{\emph{Reducción de fase y promediado}} \\
 $\varepsilon$ & Parámetro pequeño de escalas. \\
-$\boldsymbol{\varsigma}(t)$ & Perturbación débil de la EDO de un oscilador, $\dot u=f(u)+\varepsilon\,\boldsymbol{\varsigma}(t)$. \\
 $u$, $u_{i}$ & Estado vectorial de la EDO genérica y, con subíndice, estado del oscilador $i$ en la red de promediado. \\
 $u^{*}(t)$ & Ciclo límite de período $T_{p}$ en la EDO genérica. \\
 $f_{i}$ & Campo local del oscilador $i$ en la red de promediado, $f_{i}=f+O(\varepsilon)$. \\
@@ -57,13 +56,11 @@ $\mu_{\mathrm{c}}$ & Umbral de enganche de dos tanques, en $\mathrm{s}^{-1}$ (se
 $g(\omega)$, $K_{c}$ & Densidad de frecuencias naturales en el límite $N\to\infty$ y acoplamiento crítico de campo medio de Kuramoto, $K_{c}=2/(\pi g(0))$. \\
 $p_{\omega}$ & Densidad estacionaria de la fase de un oscilador no enganchado de frecuencia $\omega$, $p_{\omega}(\theta)\propto1/\lvert\omega-Kr\sin\theta\rvert$ (sección~\ref{sec:ap-kc}). \\
 $h$, $\Lambda$ & Función de la condición de autoconsistencia, $h(\Lambda)=\int_{-\pi/2}^{\pi/2}\cos^{2}\phi\,g(\Lambda\sin\phi)\,\mathrm{d}\phi$, y su argumento, $\Lambda=Kr$ (sección~\ref{sec:ap-kc}). \\
-$R_{o}$ & Amplitud efectiva de la salida $o$, $R_{o}=\lvert\sum_{j}K_{oj}\mathrm{e}^{\mathrm{i}\theta_{j}}\rvert$ (sección~\ref{sec:ap-inversion}). \\
 $\mathcal{A}_{4}$ & Suma real $K_{14}\cos\theta_{1}+K_{24}\cos\theta_{2}+b_{4}$ de la red sin oscilador oculto (sección~\ref{sec:ap-inversion}). \\
 \multicolumn{2}{@{}l}{\emph{Osciladores de Stuart--Landau}} \\
 $\psi_{i}$ & Estado complejo del oscilador de Stuart--Landau $i$. \\
 $a$, $\rho_{i}$ & Parámetro de bifurcación de Stuart--Landau (el radio del ciclo es $\sqrt{a}$) y módulo de $\psi_{i}$, $\psi_{i}=\rho_{i}\mathrm{e}^{\mathrm{i}\theta_{i}}$. \\
 $\kappa_{\mathrm{SL}}$ & Intensidad del acoplamiento difusivo complejo de Stuart--Landau. \\
-$\mathcal{G}$ & Saturación de amplitud de Stuart--Landau para una no linealidad cualquiera, en lugar de $-\lvert\psi\rvert^{2}$ (sección~\ref{sec:ap-rlc}). \\
 $\upsilon$ & Variable normalizada del oscilador de van der Pol (escalar). \\
 \multicolumn{2}{@{}l}{\emph{Energía, equilibrio y EP}} \\
 $E$ & Energía de la red. \\
@@ -73,7 +70,6 @@ $\Phi_{\beta}$, $F_{\beta}$ & Función auxiliar del apéndice~\ref{ap:deduccione
 $\mathsf{k}$ & Cociente de EP, $\mathsf{k}(\beta,\lambda)=\partial_{\lambda}E_{\lambda}(\bs^{\beta}(\lambda))$. \\
 $\mathcal{K}$ & Compacto del espacio de parámetros en el que se acota el error del cociente (apéndice~\ref{ap:deducciones}). \\
 $\Xi_{\omega}$ & Función auxiliar de EP con frecuencias fijas, $\Xi_{\omega}=\Phi_{\beta}(\btheta^{\beta}(\blambda,\boldsymbol\omega);\blambda,\boldsymbol\omega)$ (sección~\ref{sec:ap-omega}). \\
-$\mathcal{Q}$ & Pérdida con frecuencias fijas, $\mathcal{Q}(\blambda,\boldsymbol\omega)=C(\btheta_{O}^{0}(\blambda,\boldsymbol\omega);y)$; con $\boldsymbol\omega=\mathbf{0}$ es $\mathcal{L}$. Su derivada $\partial\mathcal{Q}/\partial\omega_{i}$ es la sensibilidad de la pérdida a la frecuencia del nodo libre $i$, que estima el cociente de fases \eqref{eq:ap-omega-i} (proposición~\ref{prop:ep-omega}). \\
 $\btheta_{\mathrm{ini}}$ & Condición inicial de la relajación libre, fija o función continua de $\lambda$ (inicialización de referencia). \\
 $\tau_{0}$ & Corrimiento global de las fases, $\btheta+\tau_{0}\mathbf{1}$. \\
 $\mathrm{cod}$ & Codificación antipodal de un bit en una fase, $\mathrm{cod}(0)=0$ y $\mathrm{cod}(1)=\pi$. \\
@@ -87,7 +83,6 @@ $\nu_{k}$ & Autovalores de la hessiana, con $\nu_{1}$ el menor, que fija la frec
 $\iota_{k}$, $\mathbf{D}_{\iota}$ & Aporte del nodo libre $k$ a la diagonal de la hessiana por sus conexiones a nodos fijos y al sesgo, y su matriz diagonal. \\
 $K_{\mathrm{tot},i}$ & Rigidez de acoplamiento del nodo libre $i$, $K_{\mathrm{tot},i}=\sum_{j}|K_{ij}|+|b_{i}|$ (cota del módulo de la fuerza que actúa sobre $i$). \\
 $C$, $\mathcal{L}$ & Función de costo de EP de una muestra y pérdida evaluada en el equilibrio libre. \\
-$\bar{\mathcal{L}}$ & Pérdida media sobre el conjunto de entrenamiento. \\
 $\lambda$, $\lambda_{a}$, $P$ & Vector de parámetros entrenables $(K,b)$, componente $a$ de ese vector y su dimensión. \\
 $\beta$ & Parámetro de perturbación de EP (nudging). \\
 $\eta$ & Tasa de aprendizaje. \\
@@ -97,9 +92,6 @@ $W$, $W_{\max}$ & Pesos de la regla de EP (1 en la clase correcta) y mayor peso 
 $x$, $y$ & Entrada de muestra y objetivo de una muestra. \\
 \multicolumn{2}{@{}l}{\emph{Clasificación supervisada y comparación (sección~\ref{sec:aprendizaje-supervisado})}} \\
 $\ell$, $\hat\ell$ & Clase de una muestra, $\ell\in\{1,\dots,M\}$, y clase predicha. \\
-$\mathbf{v}$, $\hat y_{k}$ & Puntuaciones del perceptrón multicapa y probabilidad softmax de la clase $k$. \\
-$\mathbf{U}_{1}$, $\mathbf{U}_{2}$, $\mathbf{U}_{0}$ & Pesos del perceptrón de la entrada a la capa oculta, de la capa oculta a la salida y de la conexión directa. \\
-$\mathbf{a}_{1}$, $\mathbf{a}_{2}$ & Sesgos de la capa oculta y de la salida del perceptrón (no es el parámetro $a$ de Stuart--Landau). \\
 $k$, $n$, $\hat p$ & Aciertos, ensayos (o semillas) y proporción $\hat p=k/n$ en el intervalo de Wilson. \\
 $A_{1},\dots,A_{n}$, $S_{A}$ & Exactitudes de prueba por semilla y su desvío muestral (no son las envolventes $A_{i}$ del circuito). \\
 $\mathrm{t}_{n-1}$ & Cuantil $0{,}975$ de la distribución $t$ de Student con $n-1$ grados de libertad. \\
@@ -131,7 +123,6 @@ $T_{p}$ & Período. \\
 $N_{\mathrm{tr}}$, $e$ & Número de muestras de entrenamiento y número de época. \\
 $\rho_{\mathrm{tot}}$ & Radio espectral (mayor módulo de autovalor) de la jacobiana del estado libre (en entrenamiento, sobre la submuestra; en MOEA/D, sobre el lote completo). \\
 $\bar{A}$ & Exactitud media: de validación sobre los pliegues o de prueba sobre las semillas. \\
-$\mathcal{U}(-1,1)$ & Distribución uniforme en $(-1,1)$ (apéndice~\ref{ap:parametros}). \\
 \multicolumn{2}{@{}l}{\emph{Búsqueda de arquitectura (MOEA/D)}} \\
 $\mathfrak{a}$, $\mathfrak{b}$ & Arquitecturas candidatas. \\
 $\mathbf{z}$ & Vector de decisión binario de la arquitectura, obtenido del genotipo por umbral $0{,}5$ (el punto ideal es $\mathbf{p}^{\ast}$, nunca $\mathbf{z}^{\ast}$). \\
@@ -142,10 +133,8 @@ $\mathcal{O}_{m}$ & Funciones objetivo de la búsqueda: error de validación, fr
 $\mathcal{O}^{\mathrm{ref}}$ & Punto de referencia del hipervolumen, $\mathcal{O}^{\mathrm{ref}}=(1,1,1)$. \\
 $\mathbf{w}^{k}$, $g^{\mathrm{tch}}$ & Vector de pesos del subproblema $k$ y función de Tchebycheff. \\
 $\mathbf{p}^{\ast}$, $p^{\ast}_{m}$ & Punto ideal de los objetivos observado hasta el momento y su componente $m$. \\
-$\mathcal{N}(k)$ & Vecindad del subproblema $k$. \\
 $n_{\mathrm{sub}}$, $D_{s}$, $T_{v}$ & Número de subproblemas, divisiones del símplex y tamaño de la vecindad. \\
 $n_{\mathrm{hijos}}$, $n_{r}$ & Hijos producidos por generación y reemplazos máximos por hijo. \\
-$p_{v}$ & Probabilidad de elegir los padres de la vecindad (MOEA/D). \\
 $F_{\mathrm{DE}}$, $CR$, $\eta_{m}$ & Escala de la cruza diferencial, probabilidad de cruza e índice de la mutación polinomial. \\
 $\varpi$, $\varkappa$ & Número uniforme en $[0,1]$ sorteado en la mutación polinomial y factor de la mutación. \\
 $\mathbf{q}^{\mathrm{mut}}$, $\mathbf{o}$ & Mutante diferencial de MOEA/D y descendiente generado para un subproblema. \\
