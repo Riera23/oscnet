@@ -1,0 +1,30 @@
+% ============================================================
+%  CAPÍTULO 2, SECCIÓN 2.4 — CLASIFICACIÓN SUPERVISADA Y COMPARACIÓN DE MÉTODOS
+% ============================================================
+
+La red de osciladores resuelve un problema de clasificación supervisada, y se compara con métodos que resuelven el mismo problema por otros medios. Un conjunto de entrenamiento reúne $N_{\mathrm{tr}}$ pares $(x,\ell)$, con $x$ el vector de entrada y $\ell\in\{1,\dots,M\}$ su clase, y un clasificador es una función que asigna a cada entrada una clase predicha $\hat\ell$. Con $M=2$ el problema es binario y con $M>2$, multiclase. El clasificador se ajusta con el conjunto de entrenamiento y se juzga sobre un conjunto de prueba separado, que no interviene en el ajuste. La medida de este trabajo es la \emph{exactitud}: la fracción de muestras de prueba con $\hat\ell=\ell$.
+
+El método de referencia es el perceptrón multicapa (MLP) de una capa oculta. Con $N_{H}$ unidades ocultas de activación tangente hiperbólica, asigna a la entrada el vector de puntuaciones
+\begin{equation}
+    \mathbf{v}(x)=\mathbf{U}_{2}\tanh(\mathbf{U}_{1}x+\mathbf{a}_{1})+\mathbf{U}_{0}x+\mathbf{a}_{2},
+    \label{eq:mlp}
+\end{equation}
+donde $\mathbf{U}_{1}$ y $\mathbf{U}_{2}$ son las matrices de pesos de la entrada a la capa oculta y de la capa oculta a la salida, $\mathbf{a}_{1}$ y $\mathbf{a}_{2}$ los vectores de sesgos y $\mathbf{U}_{0}$ la conexión directa entre entrada y salida, que la variante sin conexión directa fija en cero. La tangente se aplica componente a componente. La salida softmax convierte las puntuaciones en probabilidades, $\hat y_{k}=\mathrm{e}^{v_{k}}/\sum_{j=1}^{M}\mathrm{e}^{v_{j}}$, la clase predicha es la de mayor probabilidad y la pérdida de una muestra es la entropía cruzada $-\log\hat y_{\ell}$. Con $M=2$ basta una salida sigmoidea y la entropía cruzada binaria. La retropropagación calcula el gradiente de la pérdida media respecto de todos los pesos por la regla de la cadena: un pase hacia adelante evalúa la red y un pase hacia atrás lleva el error desde la salida hasta cada capa con las matrices transpuestas. Con ese gradiente, el optimizador Adam actualiza los pesos en minilotes con pasos que se adaptan a la escala de cada componente \citep{kingma2015}.
+
+La red de osciladores también minimiza una pérdida por descenso de gradiente: la pérdida $\mathcal{L}$ de la definición \eqref{eq:perdida}, evaluada en el equilibrio libre con el costo de la red de fases \eqref{eq:costo-osciladores}. Lo que cambia es la manera de obtener el gradiente. En el MLP lo da la retropropagación, con un pase distinto del de inferencia y una señal de error que recorre toda la red; en la red de osciladores lo estima EP con la regla local \eqref{eq:regla-K}--\eqref{eq:regla-b}, a partir de dos relajaciones de la misma dinámica (sección~\ref{cap:ep}). Las dos familias se comparan con las mismas entradas y las mismas particiones (sección~\ref{sec:comparacion-protocolo}).
+
+Cada exactitud es una estimación, y la comparación necesita medir su incertidumbre. Cuando se cuentan $k$ aciertos en $n$ ensayos independientes, la proporción $\hat p=k/n$ estima la probabilidad de acierto, y el intervalo de \citet{wilson1927} de $95\,\%$ es
+\begin{equation}
+    \frac{1}{1+1{,}96^{2}/n}\left[\hat p+\frac{1{,}96^{2}}{2n}\pm1{,}96\sqrt{\frac{\hat p(1-\hat p)}{n}+\frac{1{,}96^{2}}{4n^{2}}}\,\right],
+    \label{eq:wilson}
+\end{equation}
+con $1{,}96$ el cuantil $0{,}975$ de la normal estándar. Se obtiene invirtiendo la prueba normal de la proporción y, a diferencia del intervalo $\hat p\pm1{,}96\sqrt{\hat p(1-\hat p)/n}$, no se anula cuando $\hat p$ vale $0$ o $1$ ni sale de $[0,1]$, lo que importa con pocos ensayos.
+
+Cuando un método se entrena con $n$ semillas, que cambian la partición y la inicialización, sus exactitudes de prueba $A_{1},\dots,A_{n}$ son una muestra. Con su media $\bar A$ y su desvío muestral $S_{A}$, el intervalo $t$ de $95\,\%$ para la exactitud esperada es
+\begin{equation}
+    \bar A\pm \mathrm{t}_{n-1}\,\frac{S_{A}}{\sqrt{n}},
+    \label{eq:intervalo-t}
+\end{equation}
+con $\mathrm{t}_{n-1}$ el cuantil $0{,}975$ de la distribución $t$ de Student con $n-1$ grados de libertad. Es exacto si las exactitudes son normales y aproximado en otro caso. Dos métodos entrenados con las mismas semillas se comparan con las diferencias pareadas por semilla, que eliminan la variación que comparten por la partición. La prueba de rangos con signo de \citet{wilcoxon1945} contrasta si esas diferencias se reparten simétricamente alrededor de cero: ordena sus valores absolutos, suma los rangos de las positivas y compara esa suma con su distribución bajo la hipótesis nula. No supone normalidad, lo que conviene con exactitudes acotadas y con pocas semillas.
+
+Varias comparaciones a la vez aumentan la probabilidad de declarar alguna diferencia por azar. El procedimiento de \citet{holm1979} controla la probabilidad de cometer al menos un error de ese tipo en la familia. Con $n_{\mathrm{c}}$ comparaciones y sus valores $p$ ordenados de menor a mayor, $p_{(1)}\leq\dots\leq p_{(n_{\mathrm{c}})}$, rechaza las hipótesis nulas en ese orden mientras $p_{(j)}\leq0{,}05/(n_{\mathrm{c}}-j+1)$ y se detiene en la primera que no lo cumple. Rechaza al menos lo mismo que la corrección de Bonferroni, que divide el nivel por $n_{\mathrm{c}}$ en todas las comparaciones, con la misma garantía. Qué familias, semillas y medidas se usaron se fija en la sección~\ref{sec:comparacion-protocolo}.

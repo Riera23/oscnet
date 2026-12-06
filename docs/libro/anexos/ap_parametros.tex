@@ -1,4 +1,4 @@
-Los parámetros con que se corrió cada experimento del capítulo~\ref{cap:experimentos} (datos y particiones, hiperparámetros de EP, semillas y configuración de las búsquedas) se fijaron como sigue. Las redes se definen en la sección~\ref{sec:simulacion} y el algoritmo de entrenamiento en la sección~\ref{cap:entrenamiento}. Los parámetros de la comparación con retropropagación están en la sección~\ref{sec:ap-bp} del apéndice~\ref{ap:experimentos}. Los de la comparación con otros métodos están en la sección~\ref{sec:ap-comp-parametros}.
+Los parámetros con que se corrió cada experimento del capítulo~\ref{cap:experimentos} (datos y particiones, hiperparámetros de EP, semillas y configuración de las búsquedas) se fijaron como sigue. Las redes se definen en la sección~\ref{sec:simulacion} y el algoritmo de entrenamiento en la sección~\ref{cap:entrenamiento}. Los de la comparación con otros métodos están en la sección~\ref{sec:ap-comp-parametros}.
 
 \paragraph{Integración temporal.} En XOR, el entrenamiento integró las relajaciones con Runge--Kutta de orden cuatro (RK4) de paso fijo, $\Delta t=0{,}15$, con fases iniciales de $0{,}1\,\mathrm{rad}$ en las ocultas y de $-0{,}1\,\mathrm{rad}$ en las salidas. En Iris y MNIST, el integrador también es RK4, con inicialización por suma compleja (cada oscilador oculto o de salida parte de la fase de la suma compleja de sus entradas fijas y de su sesgo) y el paso adaptativo de la ecuación~\eqref{eq:c6-paso}. Los estudios de XOR con los cuatro patrones exactos usaron RK45 con las tolerancias de la tabla~\ref{tab:c7-ap-xor}.
 
@@ -6,7 +6,7 @@ Los parámetros con que se corrió cada experimento del capítulo~\ref{cap:exper
 
 \paragraph{Actualización de EP.} La actualización es la de las ecuaciones~\eqref{eq:c6-regla-K} y~\eqref{eq:c6-regla-b}, con $\varrho=\eta/(2\beta)$.
 
-\paragraph{Entorno de ejecución.} Los entrenamientos y las simulaciones de este trabajo se corrieron con PyTorch 2.11.0, en CPU o en GPU según el experimento. El código requiere Python 3.10 o posterior y declara como versiones mínimas CasADi~3.6, NumPy~1.26, SciPy~1.11 y scikit-learn~1.3. Las simulaciones de circuito usaron ngspice, en su versión~42 en el entorno de ejecución.
+\paragraph{Entorno de ejecución.} Los entrenamientos y las simulaciones de este trabajo se corrieron con PyTorch 2.15.0, en CPU o en GPU según el experimento. El código requiere Python 3.10 o posterior y declara como versiones mínimas CasADi~3.6, NumPy~1.26, SciPy~1.11 y scikit-learn~1.3. Las simulaciones de circuito usaron ngspice~45.2. El código está disponible en \url{https://github.com/Riera23/oscnet}.
 
 \section{Datos y particiones}
 
@@ -53,7 +53,7 @@ La tabla~\ref{tab:c7-ap-datos} fija, para cada experimento, el preprocesamiento 
   \end{tabular}}
 \end{table}
 
-Las redes planas de MNIST tienen conexión directa entre entradas y salidas; la arquitectura espacial no la tiene. En ellas, $N_H=20$ es una capacidad fijada de antemano, sin ajuste. En XOR se conservó la semilla de menor costo final de entrenamiento para la curva y la matriz de confusión, y la partición es común a las $20$ semillas. Las cifras de referencia de Iris con $30$ semillas ($0$ a $29$), del modelo de fase y del circuito, están en las secciones~\ref{sec:resultados-software} y~\ref{sec:resultados-hardware}; las de los candidatos reevaluados con $20$ semillas son otro experimento.
+Las redes planas de MNIST tienen conexión directa entre entradas y salidas; la arquitectura espacial no la tiene. En ellas, $N_H=20$ es una capacidad fijada de antemano, sin ajuste. La submuestra de $300$ imágenes por clase se sorteó una sola vez, estratificada y con semilla $0$, y es común a todas las corridas; la semilla de cada corrida fija solo la partición y la inicialización. En MNIST-10, dos corridas adicionales con las semillas $10$ y $11$ se abortaron antes de terminar, en las épocas $51$ y $41$, y no entran en ninguna cifra. En XOR se conservó la semilla de menor costo final de entrenamiento para la curva y la matriz de confusión, y la partición es común a las $20$ semillas. Las cifras de referencia de Iris con $30$ semillas ($0$ a $29$), del modelo de fase y del circuito, están en las secciones~\ref{sec:resultados-software} y~\ref{sec:resultados-hardware}; las de los candidatos reevaluados con $20$ semillas son otro experimento.
 
 \section{Parámetros de XOR con los cuatro patrones exactos}
 
@@ -185,7 +185,7 @@ Las tablas~\ref{tab:c7-ap-robustez} y~\ref{tab:c7-ap-otros} dan los parámetros 
 
 \section{Simulaciones de circuito}
 
-Las simulaciones de circuito usaron tanques con $C_0=25\,\mu\mathrm{F}$ y $L_i=1\,\mathrm{mH}$; el análisis y las cifras están en el apéndice~\ref{ap:experimentos} (tabla~\ref{tab:ap-circuito}). La resistencia unitaria $R_U$, el peso $K_{ij}$ y la tasa $\mu$ se definen en la sección~\ref{subsec:c8-rlc-mapeo}. La tabla~\ref{tab:c7-ap-ru} da el valor de $R_U$ de cada red y la tasa que resulta.
+Las simulaciones de circuito usaron tanques con $C_0=25\,\mu\mathrm{F}$ y $L_i=1\,\mathrm{mH}$, con los métodos de integración, pasos y horizontes de la sección~\ref{cap:fisica}; el análisis y las cifras están en el apéndice~\ref{ap:experimentos} (tabla~\ref{tab:ap-circuito}). La resistencia unitaria $R_U$, el peso $K_{ij}$ y la tasa $\mu$ se definen en la sección~\ref{subsec:c8-rlc-mapeo}. La tabla~\ref{tab:c7-ap-ru} da el valor de $R_U$ de cada red y la tasa que resulta.
 
 \begin{table}[ht]
   \centering
@@ -223,7 +223,7 @@ Los pesos entrenados de las tres redes simuladas en circuito se dan en la tabla~
   \end{tabular}
 \end{table}
 
-Con estos valores, $\mu$ queda entre $7$ y $28\,\mathrm{s}^{-1}$ (sección~\ref{subsec:c8-rlc-mapeo}). En la red de XOR con valores comerciales, la XOR entrenada de la semilla $3$ con valores comerciales de resistencia y $R_F=39\,\Omega$ ($g_0=513\,\mathrm{s^{-1}}$), el cociente $\sum_j\mu_{ij}/g_0$ vale $0{,}13$ en el nodo oculto y $0{,}05$ en el de salida. Los demás cocientes están en la sección~\ref{subsec:c8-rlc-mapeo}.
+Con estos valores, $\mu$ queda entre $7$ y $28\,\mathrm{s}^{-1}$ (sección~\ref{subsec:c8-rlc-mapeo}). En la red de XOR con valores comerciales, la XOR entrenada de la semilla $3$ con valores comerciales de resistencia y $R_F=39\,\Omega$ ($g_0=513\,\mathrm{s^{-1}}$), el cociente $\sum_j\mu_{ij}/g_0$ vale $0{,}13$ en el nodo oculto y $0{,}05$ en el de salida. Los demás cocientes están en la sección~\ref{sec:resultados-hardware}.
 
 \section{Comparación con otros métodos}
 \label{sec:ap-comp-parametros}
@@ -266,4 +266,11 @@ Los intervalos de las hipótesis H6 y H7 se obtuvieron por bootstrap, con $10\,0
   \end{tabular}
 \end{table}
 
-El cómputo de la comparación sumó unas $25$ horas de CPU, casi todas de EP: unas $3$ en la búsqueda, $18$ en las corridas finales y $4$ en las curvas de aprendizaje; los demás métodos sumaron menos de media hora. Se corrió en un procesador AMD Ryzen 9 7900X de $12$ núcleos, con $22$ procesos en paralelo, con Python 3.14.4, NumPy 2.5.5, SciPy 1.18.1, scikit-learn 1.9.1 y PyTorch 2.15.0; EP se integró en CPU. Estos datos se informan solo para la reproducción de las corridas.
+El cómputo de la comparación se midió por bloque: $884$~s en la búsqueda, $155$~s en las corridas finales y $806$~s en las curvas de aprendizaje; las corridas finales de EP con la configuración de referencia no se repitieron, porque se reutilizaron las del resto del libro. Se corrió en un procesador AMD Ryzen 9 7900X de $12$ núcleos, con $22$ procesos en paralelo, con Python 3.14.4, NumPy 2.5.5, SciPy 1.18.1, scikit-learn 1.9.1 y PyTorch 2.15.0; EP se integró en CPU. Estos datos se informan solo para la reproducción de las corridas.
+
+\section{Controles posteriores a la comparación}
+\label{sec:ap-controles}
+
+Los controles de la sección~\ref{sec:comparacion-protocolo} usaron los parámetros siguientes. El control de lote completo entrenó MLP-top con descenso de gradiente simple durante $200$ actualizaciones, en Iris y MNIST-5. Sus ocho configuraciones se sortearon con el generador del protocolo para MLP-top (semilla $12345+1$) y con los mismos espacios de regularización L2 y de escala inicial, salvo el de la tasa de aprendizaje, que fue log-uniforme entre $10^{-2}$ y $3$, con la configuración $0$ en $0{,}1$. Esta es una desviación respecto del protocolo: el rango pensado para Adam, de $10^{-3}$ a $0{,}3$, da pasos demasiado chicos con descenso de gradiente sin momento. La búsqueda usó las semillas $0$ y $1$ sobre la partición interna de validación, y la corrida final, las $30$ semillas finales; un empate en la validación se resolvió con la configuración de menor índice.
+
+Los controles de circuito usaron la red de XOR de la semilla $3$, la fuente a $1005{,}17\,\mathrm{Hz}$, un horizonte de $3\,\mathrm{s}$ y el método de Gear. El de tolerancias separadas hizo $60$ sorteos por caso, con el generador \texttt{np.random.default\_rng(1000 + k)} para el sorteo $k$, de $0$ a $59$, los mismos del análisis original, con variaciones uniformes e independientes de $\pm1\,\%$ en los resistores y de $\pm1$, $\pm2$ o $\pm5\,\%$ en los capacitores, y paso de $5\,\mu\mathrm{s}$ salvo en el caso conjunto con $1\,\mu\mathrm{s}$; las bobinas quedaron en su valor nominal. El control del paso usó pasos de $5$, $1$ y $0{,}5\,\mu\mathrm{s}$. El del horizonte equivalente usó $R_U$ de $2619{,}8$, $2784{,}4$, $2431{,}5$ y $2500\,\Omega$ en XOR, AND, OR e Iris, con $\mu$ de $7{,}634$, $7{,}183$, $8{,}225$ y $8{,}0\,\mathrm{s^{-1}}$. El de la deriva normalizada midió el límite de XOR con $T=60$, condición inicial $(0{,}05;-0{,}05)\,\mathrm{rad}$, paso $\Delta t=0{,}02$ y bisección con tolerancia $10^{-3}$, como en la tabla~\ref{tab:c7-ap-robustez}, y evaluó Iris con $\omega_{\mathrm{c}}\in\{0{,}2;0{,}5;1{,}0\}$ sobre sus $30$ semillas.
