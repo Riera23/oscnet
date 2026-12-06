@@ -1,0 +1,14 @@
+{
+ "problema": "mnist5",
+ "config": 7,
+ "hp": {
+  "tasa": 1.2172978590691617,
+  "l2": 0.0,
+  "escala": 0.8253084891505182
+ },
+ "semilla": 0,
+ "acc_validacion": 0.9375,
+ "n_entrenamiento": 960,
+ "n_validacion": 240,
+ "segundos": 4.87738808299946
+}

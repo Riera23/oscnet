@@ -1,0 +1,2 @@
+fuente 1005.17 Hz 2.476 V; tol_R=0.0 tol_C=0.02
+{'tol_R': 0.0, 'tol_C': 0.02, 'fuente_hz': np.float64(1005.1724620163881), 'amp_fuente_V': np.float64(2.47578863), 'tstop_s': 3.0, 'paso': '5u', 'metodo': 'gear', 'semilla': 'default_rng(1000+sorteo)', 'sorteos': 60, 'ok': 12, 'lecturas_ok': 119, 'amp_lt_1V': 58, 'amp_min': 0.07191819351829531, 'amp_mediana': 1.6215143317400462, 'segundos': 258.21965885162354}

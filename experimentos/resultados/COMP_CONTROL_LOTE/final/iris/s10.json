@@ -1,0 +1,1019 @@
+{
+ "problema": "iris",
+ "metodo": "mlp_top_gd_lote",
+ "semilla": 10,
+ "config": 0,
+ "hp": {
+  "tasa": 0.1,
+  "l2": 0.0,
+  "escala": 0.5
+ },
+ "n_entrenamiento": 112,
+ "n_prueba": 38,
+ "n_parametros": 23,
+ "acc_prueba": 0.9736842105263158,
+ "actualizaciones_umbral": 149,
+ "curva": [
+  {
+   "actualizacion": 1,
+   "costo": 1.501027165620109,
+   "acc_train": 0.33035714285714285
+  },
+  {
+   "actualizacion": 2,
+   "costo": 1.2237264155626189,
+   "acc_train": 0.08035714285714286
+  },
+  {
+   "actualizacion": 3,
+   "costo": 1.1007717240182138,
+   "acc_train": 0.2767857142857143
+  },
+  {
+   "actualizacion": 4,
+   "costo": 1.0346098494464158,
+   "acc_train": 0.3392857142857143
+  },
+  {
+   "actualizacion": 5,
+   "costo": 0.9888408682732021,
+   "acc_train": 0.3392857142857143
+  },
+  {
+   "actualizacion": 6,
+   "costo": 0.9522380929956621,
+   "acc_train": 0.375
+  },
+  {
+   "actualizacion": 7,
+   "costo": 0.9207421285984384,
+   "acc_train": 0.49107142857142855
+  },
+  {
+   "actualizacion": 8,
+   "costo": 0.8926124237456375,
+   "acc_train": 0.6517857142857143
+  },
+  {
+   "actualizacion": 9,
+   "costo": 0.8670010410931036,
+   "acc_train": 0.7053571428571429
+  },
+  {
+   "actualizacion": 10,
+   "costo": 0.8434470430677432,
+   "acc_train": 0.7232142857142857
+  },
+  {
+   "actualizacion": 11,
+   "costo": 0.8216693923719957,
+   "acc_train": 0.7321428571428571
+  },
+  {
+   "actualizacion": 12,
+   "costo": 0.8014746598705249,
+   "acc_train": 0.7321428571428571
+  },
+  {
+   "actualizacion": 13,
+   "costo": 0.7827141503324603,
+   "acc_train": 0.7321428571428571
+  },
+  {
+   "actualizacion": 14,
+   "costo": 0.7652636579455973,
+   "acc_train": 0.7410714285714286
+  },
+  {
+   "actualizacion": 15,
+   "costo": 0.74901389136205,
+   "acc_train": 0.7410714285714286
+  },
+  {
+   "actualizacion": 16,
+   "costo": 0.733865967525993,
+   "acc_train": 0.7410714285714286
+  },
+  {
+   "actualizacion": 17,
+   "costo": 0.7197292874460911,
+   "acc_train": 0.7410714285714286
+  },
+  {
+   "actualizacion": 18,
+   "costo": 0.7065204954885413,
+   "acc_train": 0.7410714285714286
+  },
+  {
+   "actualizacion": 19,
+   "costo": 0.6941629004419541,
+   "acc_train": 0.7410714285714286
+  },
+  {
+   "actualizacion": 20,
+   "costo": 0.6825860695902692,
+   "acc_train": 0.7410714285714286
+  },
+  {
+   "actualizacion": 21,
+   "costo": 0.6717254702323644,
+   "acc_train": 0.7410714285714286
+  },
+  {
+   "actualizacion": 22,
+   "costo": 0.6615221113716679,
+   "acc_train": 0.7589285714285714
+  },
+  {
+   "actualizacion": 23,
+   "costo": 0.6519221740706804,
+   "acc_train": 0.7589285714285714
+  },
+  {
+   "actualizacion": 24,
+   "costo": 0.6428766337305066,
+   "acc_train": 0.7589285714285714
+  },
+  {
+   "actualizacion": 25,
+   "costo": 0.6343408822759043,
+   "acc_train": 0.7678571428571429
+  },
+  {
+   "actualizacion": 26,
+   "costo": 0.6262743584514473,
+   "acc_train": 0.7767857142857143
+  },
+  {
+   "actualizacion": 27,
+   "costo": 0.6186401929140593,
+   "acc_train": 0.7946428571428571
+  },
+  {
+   "actualizacion": 28,
+   "costo": 0.6114048728462537,
+   "acc_train": 0.7946428571428571
+  },
+  {
+   "actualizacion": 29,
+   "costo": 0.6045379289820713,
+   "acc_train": 0.7946428571428571
+  },
+  {
+   "actualizacion": 30,
+   "costo": 0.5980116464392827,
+   "acc_train": 0.8035714285714286
+  },
+  {
+   "actualizacion": 31,
+   "costo": 0.5918007996215816,
+   "acc_train": 0.8035714285714286
+  },
+  {
+   "actualizacion": 32,
+   "costo": 0.585882410655809,
+   "acc_train": 0.8035714285714286
+  },
+  {
+   "actualizacion": 33,
+   "costo": 0.5802355303004282,
+   "acc_train": 0.8125
+  },
+  {
+   "actualizacion": 34,
+   "costo": 0.574841039939941,
+   "acc_train": 0.8125
+  },
+  {
+   "actualizacion": 35,
+   "costo": 0.5696814731107438,
+   "acc_train": 0.8125
+  },
+  {
+   "actualizacion": 36,
+   "costo": 0.5647408549425521,
+   "acc_train": 0.8125
+  },
+  {
+   "actualizacion": 37,
+   "costo": 0.5600045579115547,
+   "acc_train": 0.8125
+  },
+  {
+   "actualizacion": 38,
+   "costo": 0.5554591723611984,
+   "acc_train": 0.8125
+  },
+  {
+   "actualizacion": 39,
+   "costo": 0.5510923903352535,
+   "acc_train": 0.8125
+  },
+  {
+   "actualizacion": 40,
+   "costo": 0.5468929013723713,
+   "acc_train": 0.8035714285714286
+  },
+  {
+   "actualizacion": 41,
+   "costo": 0.5428502990225212,
+   "acc_train": 0.8125
+  },
+  {
+   "actualizacion": 42,
+   "costo": 0.5389549969574096,
+   "acc_train": 0.8125
+  },
+  {
+   "actualizacion": 43,
+   "costo": 0.5351981536552154,
+   "acc_train": 0.8125
+  },
+  {
+   "actualizacion": 44,
+   "costo": 0.5315716047423725,
+   "acc_train": 0.8125
+  },
+  {
+   "actualizacion": 45,
+   "costo": 0.5280678021702923,
+   "acc_train": 0.8125
+  },
+  {
+   "actualizacion": 46,
+   "costo": 0.5246797594923004,
+   "acc_train": 0.8125
+  },
+  {
+   "actualizacion": 47,
+   "costo": 0.5214010025855086,
+   "acc_train": 0.8125
+  },
+  {
+   "actualizacion": 48,
+   "costo": 0.5182255252340796,
+   "acc_train": 0.8214285714285714
+  },
+  {
+   "actualizacion": 49,
+   "costo": 0.5151477490547804,
+   "acc_train": 0.8214285714285714
+  },
+  {
+   "actualizacion": 50,
+   "costo": 0.5121624873033195,
+   "acc_train": 0.8214285714285714
+  },
+  {
+   "actualizacion": 51,
+   "costo": 0.5092649121513484,
+   "acc_train": 0.8214285714285714
+  },
+  {
+   "actualizacion": 52,
+   "costo": 0.5064505250696831,
+   "acc_train": 0.8214285714285714
+  },
+  {
+   "actualizacion": 53,
+   "costo": 0.5037151299938676,
+   "acc_train": 0.8214285714285714
+  },
+  {
+   "actualizacion": 54,
+   "costo": 0.5010548089841653,
+   "acc_train": 0.8214285714285714
+  },
+  {
+   "actualizacion": 55,
+   "costo": 0.49846590012393827,
+   "acc_train": 0.8214285714285714
+  },
+  {
+   "actualizacion": 56,
+   "costo": 0.49594497742857585,
+   "acc_train": 0.8303571428571429
+  },
+  {
+   "actualizacion": 57,
+   "costo": 0.49348883256212644,
+   "acc_train": 0.8303571428571429
+  },
+  {
+   "actualizacion": 58,
+   "costo": 0.4910944581808875,
+   "acc_train": 0.8303571428571429
+  },
+  {
+   "actualizacion": 59,
+   "costo": 0.488759032742787,
+   "acc_train": 0.8303571428571429
+  },
+  {
+   "actualizacion": 60,
+   "costo": 0.4864799066387245,
+   "acc_train": 0.8303571428571429
+  },
+  {
+   "actualizacion": 61,
+   "costo": 0.4842545895173984,
+   "acc_train": 0.8303571428571429
+  },
+  {
+   "actualizacion": 62,
+   "costo": 0.4820807386887579,
+   "acc_train": 0.8303571428571429
+  },
+  {
+   "actualizacion": 63,
+   "costo": 0.479956148503294,
+   "acc_train": 0.8303571428571429
+  },
+  {
+   "actualizacion": 64,
+   "costo": 0.4778787406151017,
+   "acc_train": 0.8303571428571429
+  },
+  {
+   "actualizacion": 65,
+   "costo": 0.4758465550461613,
+   "acc_train": 0.8303571428571429
+  },
+  {
+   "actualizacion": 66,
+   "costo": 0.4738577419777516,
+   "acc_train": 0.8392857142857143
+  },
+  {
+   "actualizacion": 67,
+   "costo": 0.47191055420243444,
+   "acc_train": 0.8392857142857143
+  },
+  {
+   "actualizacion": 68,
+   "costo": 0.47000334017675244,
+   "acc_train": 0.8392857142857143
+  },
+  {
+   "actualizacion": 69,
+   "costo": 0.46813453762075735,
+   "acc_train": 0.8392857142857143
+  },
+  {
+   "actualizacion": 70,
+   "costo": 0.4663026676158148,
+   "acc_train": 0.8392857142857143
+  },
+  {
+   "actualizacion": 71,
+   "costo": 0.46450632915688933,
+   "acc_train": 0.8392857142857143
+  },
+  {
+   "actualizacion": 72,
+   "costo": 0.4627441941197678,
+   "acc_train": 0.8392857142857143
+  },
+  {
+   "actualizacion": 73,
+   "costo": 0.4610150026074806,
+   "acc_train": 0.8482142857142857
+  },
+  {
+   "actualizacion": 74,
+   "costo": 0.4593175586435902,
+   "acc_train": 0.8482142857142857
+  },
+  {
+   "actualizacion": 75,
+   "costo": 0.45765072618306796,
+   "acc_train": 0.8571428571428571
+  },
+  {
+   "actualizacion": 76,
+   "costo": 0.4560134254142177,
+   "acc_train": 0.8660714285714286
+  },
+  {
+   "actualizacion": 77,
+   "costo": 0.45440462932756975,
+   "acc_train": 0.8839285714285714
+  },
+  {
+   "actualizacion": 78,
+   "costo": 0.4528233605298734,
+   "acc_train": 0.8839285714285714
+  },
+  {
+   "actualizacion": 79,
+   "costo": 0.4512686882833116,
+   "acc_train": 0.8839285714285714
+  },
+  {
+   "actualizacion": 80,
+   "costo": 0.44973972575184956,
+   "acc_train": 0.8839285714285714
+  },
+  {
+   "actualizacion": 81,
+   "costo": 0.4482356274382458,
+   "acc_train": 0.8928571428571429
+  },
+  {
+   "actualizacion": 82,
+   "costo": 0.44675558679671074,
+   "acc_train": 0.8928571428571429
+  },
+  {
+   "actualizacion": 83,
+   "costo": 0.44529883400751563,
+   "acc_train": 0.8928571428571429
+  },
+  {
+   "actualizacion": 84,
+   "costo": 0.44386463390104275,
+   "acc_train": 0.8928571428571429
+  },
+  {
+   "actualizacion": 85,
+   "costo": 0.4424522840198453,
+   "acc_train": 0.8928571428571429
+  },
+  {
+   "actualizacion": 86,
+   "costo": 0.44106111280826094,
+   "acc_train": 0.8928571428571429
+  },
+  {
+   "actualizacion": 87,
+   "costo": 0.439690477920005,
+   "acc_train": 0.8928571428571429
+  },
+  {
+   "actualizacion": 88,
+   "costo": 0.4383397646349735,
+   "acc_train": 0.8928571428571429
+  },
+  {
+   "actualizacion": 89,
+   "costo": 0.4370083843772116,
+   "acc_train": 0.8928571428571429
+  },
+  {
+   "actualizacion": 90,
+   "costo": 0.4356957733266676,
+   "acc_train": 0.8928571428571429
+  },
+  {
+   "actualizacion": 91,
+   "costo": 0.43440139111795034,
+   "acc_train": 0.8928571428571429
+  },
+  {
+   "actualizacion": 92,
+   "costo": 0.43312471961986165,
+   "acc_train": 0.8928571428571429
+  },
+  {
+   "actualizacion": 93,
+   "costo": 0.43186526178996765,
+   "acc_train": 0.8928571428571429
+  },
+  {
+   "actualizacion": 94,
+   "costo": 0.43062254059893423,
+   "acc_train": 0.8928571428571429
+  },
+  {
+   "actualizacion": 95,
+   "costo": 0.4293960980197634,
+   "acc_train": 0.8928571428571429
+  },
+  {
+   "actualizacion": 96,
+   "costo": 0.42818549407744705,
+   "acc_train": 0.8928571428571429
+  },
+  {
+   "actualizacion": 97,
+   "costo": 0.4269903059549046,
+   "acc_train": 0.8839285714285714
+  },
+  {
+   "actualizacion": 98,
+   "costo": 0.42581012715138256,
+   "acc_train": 0.8839285714285714
+  },
+  {
+   "actualizacion": 99,
+   "costo": 0.4246445666897905,
+   "acc_train": 0.8839285714285714
+  },
+  {
+   "actualizacion": 100,
+   "costo": 0.42349324836970925,
+   "acc_train": 0.8839285714285714
+  },
+  {
+   "actualizacion": 101,
+   "costo": 0.42235581006305384,
+   "acc_train": 0.8839285714285714
+  },
+  {
+   "actualizacion": 102,
+   "costo": 0.42123190304959596,
+   "acc_train": 0.8839285714285714
+  },
+  {
+   "actualizacion": 103,
+   "costo": 0.4201211913897568,
+   "acc_train": 0.8839285714285714
+  },
+  {
+   "actualizacion": 104,
+   "costo": 0.41902335133227064,
+   "acc_train": 0.8839285714285714
+  },
+  {
+   "actualizacion": 105,
+   "costo": 0.41793807075449135,
+   "acc_train": 0.8928571428571429
+  },
+  {
+   "actualizacion": 106,
+   "costo": 0.4168650486332745,
+   "acc_train": 0.8928571428571429
+  },
+  {
+   "actualizacion": 107,
+   "costo": 0.4158039945445172,
+   "acc_train": 0.8928571428571429
+  },
+  {
+   "actualizacion": 108,
+   "costo": 0.4147546281895678,
+   "acc_train": 0.8928571428571429
+  },
+  {
+   "actualizacion": 109,
+   "costo": 0.4137166789468491,
+   "acc_train": 0.8928571428571429
+  },
+  {
+   "actualizacion": 110,
+   "costo": 0.4126898854471483,
+   "acc_train": 0.8928571428571429
+  },
+  {
+   "actualizacion": 111,
+   "costo": 0.4116739951711366,
+   "acc_train": 0.8928571428571429
+  },
+  {
+   "actualizacion": 112,
+   "costo": 0.4106687640677797,
+   "acc_train": 0.8928571428571429
+  },
+  {
+   "actualizacion": 113,
+   "costo": 0.4096739561923881,
+   "acc_train": 0.8928571428571429
+  },
+  {
+   "actualizacion": 114,
+   "costo": 0.4086893433631452,
+   "acc_train": 0.8928571428571429
+  },
+  {
+   "actualizacion": 115,
+   "costo": 0.4077147048350236,
+   "acc_train": 0.8928571428571429
+  },
+  {
+   "actualizacion": 116,
+   "costo": 0.40674982699007656,
+   "acc_train": 0.8928571428571429
+  },
+  {
+   "actualizacion": 117,
+   "costo": 0.4057945030431552,
+   "acc_train": 0.8928571428571429
+  },
+  {
+   "actualizacion": 118,
+   "costo": 0.4048485327621652,
+   "acc_train": 0.8928571428571429
+  },
+  {
+   "actualizacion": 119,
+   "costo": 0.4039117222020351,
+   "acc_train": 0.8928571428571429
+  },
+  {
+   "actualizacion": 120,
+   "costo": 0.4029838834516184,
+   "acc_train": 0.8928571428571429
+  },
+  {
+   "actualizacion": 121,
+   "costo": 0.40206483439280555,
+   "acc_train": 0.8928571428571429
+  },
+  {
+   "actualizacion": 122,
+   "costo": 0.4011543984711639,
+   "acc_train": 0.8928571428571429
+  },
+  {
+   "actualizacion": 123,
+   "costo": 0.4002524044774693,
+   "acc_train": 0.8928571428571429
+  },
+  {
+   "actualizacion": 124,
+   "costo": 0.39935868633953,
+   "acc_train": 0.8928571428571429
+  },
+  {
+   "actualizacion": 125,
+   "costo": 0.3984730829237449,
+   "acc_train": 0.8928571428571429
+  },
+  {
+   "actualizacion": 126,
+   "costo": 0.39759543784586654,
+   "acc_train": 0.8928571428571429
+  },
+  {
+   "actualizacion": 127,
+   "costo": 0.39672559929047796,
+   "acc_train": 0.8928571428571429
+  },
+  {
+   "actualizacion": 128,
+   "costo": 0.39586341983871665,
+   "acc_train": 0.8928571428571429
+  },
+  {
+   "actualizacion": 129,
+   "costo": 0.39500875630381166,
+   "acc_train": 0.8928571428571429
+  },
+  {
+   "actualizacion": 130,
+   "costo": 0.3941614695740214,
+   "acc_train": 0.8928571428571429
+  },
+  {
+   "actualizacion": 131,
+   "costo": 0.3933214244625889,
+   "acc_train": 0.8928571428571429
+  },
+  {
+   "actualizacion": 132,
+   "costo": 0.39248848956434884,
+   "acc_train": 0.8928571428571429
+  },
+  {
+   "actualizacion": 133,
+   "costo": 0.39166253711864624,
+   "acc_train": 0.8928571428571429
+  },
+  {
+   "actualizacion": 134,
+   "costo": 0.39084344287824485,
+   "acc_train": 0.8928571428571429
+  },
+  {
+   "actualizacion": 135,
+   "costo": 0.3900310859839201,
+   "acc_train": 0.8928571428571429
+  },
+  {
+   "actualizacion": 136,
+   "costo": 0.3892253488444536,
+   "acc_train": 0.8928571428571429
+  },
+  {
+   "actualizacion": 137,
+   "costo": 0.3884261170217556,
+   "acc_train": 0.8928571428571429
+  },
+  {
+   "actualizacion": 138,
+   "costo": 0.3876332791208647,
+   "acc_train": 0.8928571428571429
+  },
+  {
+   "actualizacion": 139,
+   "costo": 0.38684672668458214,
+   "acc_train": 0.8928571428571429
+  },
+  {
+   "actualizacion": 140,
+   "costo": 0.38606635409251505,
+   "acc_train": 0.8928571428571429
+  },
+  {
+   "actualizacion": 141,
+   "costo": 0.3852920584643135,
+   "acc_train": 0.8928571428571429
+  },
+  {
+   "actualizacion": 142,
+   "costo": 0.38452373956689984,
+   "acc_train": 0.8928571428571429
+  },
+  {
+   "actualizacion": 143,
+   "costo": 0.38376129972549855,
+   "acc_train": 0.8928571428571429
+  },
+  {
+   "actualizacion": 144,
+   "costo": 0.3830046437382858,
+   "acc_train": 0.8928571428571429
+  },
+  {
+   "actualizacion": 145,
+   "costo": 0.38225367879448646,
+   "acc_train": 0.8928571428571429
+  },
+  {
+   "actualizacion": 146,
+   "costo": 0.381508314395759,
+   "acc_train": 0.8928571428571429
+  },
+  {
+   "actualizacion": 147,
+   "costo": 0.38076846228071165,
+   "acc_train": 0.8928571428571429
+  },
+  {
+   "actualizacion": 148,
+   "costo": 0.3800340363524074,
+   "acc_train": 0.8928571428571429
+  },
+  {
+   "actualizacion": 149,
+   "costo": 0.37930495260871794,
+   "acc_train": 0.9017857142857143
+  },
+  {
+   "actualizacion": 150,
+   "costo": 0.37858112907539887,
+   "acc_train": 0.9017857142857143
+  },
+  {
+   "actualizacion": 151,
+   "costo": 0.37786248574175824,
+   "acc_train": 0.9017857142857143
+  },
+  {
+   "actualizacion": 152,
+   "costo": 0.377148944498806,
+   "acc_train": 0.9017857142857143
+  },
+  {
+   "actualizacion": 153,
+   "costo": 0.37644042907976977,
+   "acc_train": 0.9017857142857143
+  },
+  {
+   "actualizacion": 154,
+   "costo": 0.37573686500287223,
+   "acc_train": 0.9017857142857143
+  },
+  {
+   "actualizacion": 155,
+   "costo": 0.37503817951627016,
+   "acc_train": 0.9017857142857143
+  },
+  {
+   "actualizacion": 156,
+   "costo": 0.37434430154505954,
+   "acc_train": 0.9017857142857143
+  },
+  {
+   "actualizacion": 157,
+   "costo": 0.3736551616402575,
+   "acc_train": 0.9017857142857143
+  },
+  {
+   "actualizacion": 158,
+   "costo": 0.37297069192967186,
+   "acc_train": 0.9017857142857143
+  },
+  {
+   "actualizacion": 159,
+   "costo": 0.3722908260705813,
+   "acc_train": 0.9107142857142857
+  },
+  {
+   "actualizacion": 160,
+   "costo": 0.3716154992041449,
+   "acc_train": 0.9107142857142857
+  },
+  {
+   "actualizacion": 161,
+   "costo": 0.3709446479114676,
+   "acc_train": 0.9107142857142857
+  },
+  {
+   "actualizacion": 162,
+   "costo": 0.37027821017125334,
+   "acc_train": 0.9107142857142857
+  },
+  {
+   "actualizacion": 163,
+   "costo": 0.36961612531897664,
+   "acc_train": 0.9107142857142857
+  },
+  {
+   "actualizacion": 164,
+   "costo": 0.36895833400751027,
+   "acc_train": 0.9107142857142857
+  },
+  {
+   "actualizacion": 165,
+   "costo": 0.3683047781691472,
+   "acc_train": 0.9107142857142857
+  },
+  {
+   "actualizacion": 166,
+   "costo": 0.3676554009789611,
+   "acc_train": 0.9107142857142857
+  },
+  {
+   "actualizacion": 167,
+   "costo": 0.36701014681944766,
+   "acc_train": 0.9107142857142857
+  },
+  {
+   "actualizacion": 168,
+   "costo": 0.36636896124639645,
+   "acc_train": 0.9107142857142857
+  },
+  {
+   "actualizacion": 169,
+   "costo": 0.36573179095594227,
+   "acc_train": 0.9107142857142857
+  },
+  {
+   "actualizacion": 170,
+   "costo": 0.3650985837527477,
+   "acc_train": 0.9107142857142857
+  },
+  {
+   "actualizacion": 171,
+   "costo": 0.3644692885192734,
+   "acc_train": 0.9107142857142857
+  },
+  {
+   "actualizacion": 172,
+   "costo": 0.3638438551860899,
+   "acc_train": 0.9107142857142857
+  },
+  {
+   "actualizacion": 173,
+   "costo": 0.3632222347031922,
+   "acc_train": 0.9107142857142857
+  },
+  {
+   "actualizacion": 174,
+   "costo": 0.3626043790122753,
+   "acc_train": 0.9107142857142857
+  },
+  {
+   "actualizacion": 175,
+   "costo": 0.36199024101993466,
+   "acc_train": 0.9107142857142857
+  },
+  {
+   "actualizacion": 176,
+   "costo": 0.361379774571754,
+   "acc_train": 0.9107142857142857
+  },
+  {
+   "actualizacion": 177,
+   "costo": 0.3607729344272471,
+   "acc_train": 0.9107142857142857
+  },
+  {
+   "actualizacion": 178,
+   "costo": 0.36016967623561996,
+   "acc_train": 0.9107142857142857
+  },
+  {
+   "actualizacion": 179,
+   "costo": 0.3595699565123221,
+   "acc_train": 0.9107142857142857
+  },
+  {
+   "actualizacion": 180,
+   "costo": 0.3589737326163564,
+   "acc_train": 0.9107142857142857
+  },
+  {
+   "actualizacion": 181,
+   "costo": 0.35838096272832026,
+   "acc_train": 0.9107142857142857
+  },
+  {
+   "actualizacion": 182,
+   "costo": 0.3577916058291472,
+   "acc_train": 0.9107142857142857
+  },
+  {
+   "actualizacion": 183,
+   "costo": 0.3572056216795266,
+   "acc_train": 0.9107142857142857
+  },
+  {
+   "actualizacion": 184,
+   "costo": 0.3566229707999731,
+   "acc_train": 0.9107142857142857
+  },
+  {
+   "actualizacion": 185,
+   "costo": 0.3560436144515232,
+   "acc_train": 0.9107142857142857
+  },
+  {
+   "actualizacion": 186,
+   "costo": 0.35546751461703546,
+   "acc_train": 0.9107142857142857
+  },
+  {
+   "actualizacion": 187,
+   "costo": 0.3548946339830713,
+   "acc_train": 0.9107142857142857
+  },
+  {
+   "actualizacion": 188,
+   "costo": 0.3543249359223372,
+   "acc_train": 0.9107142857142857
+  },
+  {
+   "actualizacion": 189,
+   "costo": 0.3537583844766659,
+   "acc_train": 0.9107142857142857
+  },
+  {
+   "actualizacion": 190,
+   "costo": 0.3531949443405171,
+   "acc_train": 0.9107142857142857
+  },
+  {
+   "actualizacion": 191,
+   "costo": 0.352634580844982,
+   "acc_train": 0.9107142857142857
+  },
+  {
+   "actualizacion": 192,
+   "costo": 0.3520772599422685,
+   "acc_train": 0.9107142857142857
+  },
+  {
+   "actualizacion": 193,
+   "costo": 0.3515229481906555,
+   "acc_train": 0.9107142857142857
+  },
+  {
+   "actualizacion": 194,
+   "costo": 0.35097161273989513,
+   "acc_train": 0.9107142857142857
+  },
+  {
+   "actualizacion": 195,
+   "costo": 0.3504232213170501,
+   "acc_train": 0.9107142857142857
+  },
+  {
+   "actualizacion": 196,
+   "costo": 0.3498777422127501,
+   "acc_train": 0.9107142857142857
+  },
+  {
+   "actualizacion": 197,
+   "costo": 0.349335144267851,
+   "acc_train": 0.9107142857142857
+  },
+  {
+   "actualizacion": 198,
+   "costo": 0.3487953968604863,
+   "acc_train": 0.9107142857142857
+  },
+  {
+   "actualizacion": 199,
+   "costo": 0.34825846989349374,
+   "acc_train": 0.9107142857142857
+  },
+  {
+   "actualizacion": 200,
+   "costo": 0.3477243337822071,
+   "acc_train": 0.9107142857142857
+  }
+ ],
+ "segundos": 1.4082870740003273
+}
