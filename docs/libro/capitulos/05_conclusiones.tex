@@ -2,39 +2,75 @@
 %  CAPÍTULO 5 — CONCLUSIONES
 % ============================================================
 
+El trabajo planteó la hipótesis de que, con los mismos datos, particiones, semillas y presupuesto de ajuste, una red de osciladores de fase entrenada con \emph{Equilibrium Propagation} (EP) clasifica con menor exactitud que un perceptrón multicapa (MLP) de la misma topología y que clasificadores clásicos, con mayor dispersión entre semillas, y que su caída de exactitud ante ruido en los pesos y en las entradas no supera la de ese MLP. Los resultados confirman la parte de exactitud y de dispersión, contradicen la de pocos datos y la de convergencia, y muestran que la tolerancia de EP depende del tipo de perturbación: mayor ante ruido en los pesos y menor ante ruido en las entradas.
 
-El trabajo preguntó si una red de osciladores de fase acoplados, entrenada con \emph{Equilibrium Propagation} (EP), puede resolver problemas de clasificación, con qué topología y parametrización, y cuánto de lo aprendido se conserva al trasladar la red a un circuito. La respuesta es afirmativa, con límites, en simulación de fase para Iris y para MNIST. Con la topología de referencia, XOR no se resolvió de forma consistente. Se construyó además un montaje de XOR con la red entrenada de la semilla $3$, para comparar su desempeño con la simulación de circuito (sección~\ref{sec:resultados-hardware}).
+\section{Contraste de las hipótesis}
+\label{sec:c5-hipotesis}
+
+La tabla~\ref{tab:c5-hipotesis} da, para cada una de las ocho hipótesis de la sección~\ref{sec:c1-propuesta}, el valor que la decide con el criterio fijado antes de correr los experimentos (sección~\ref{sec:comparacion-protocolo}). Las diferencias son de exactitud de prueba, del método de referencia menos EP, con intervalo $t$ de $95\,\%$; en H4 y H5, de caídas de exactitud, MLP de igual topología menos EP, por lo que un valor positivo indica que EP perdió más.
+
+\begin{table}[ht]
+  \centering
+  \caption{Contraste de las hipótesis de la comparación con la configuración de referencia de EP. MLP-top: perceptrón de la misma topología; MLP-par: perceptrón con el mismo número de parámetros; SVM: máquina de vectores de soporte. El valor $p_{\mathrm{Holm}}$ es el de la prueba de rangos con signo de Wilcoxon corregido por Holm sobre doce comparaciones.}
+  \label{tab:c5-hipotesis}
+  \small
+  \begin{tabular}{@{}p{0.06\textwidth}p{0.62\textwidth}p{0.22\textwidth}@{}}
+    \toprule
+    & Valor que decide & Resultado \\
+    \midrule
+    H1 & Tasa de éxito en XOR: EP $0{,}10$, MLP-top $1{,}00$. & Se confirma. \\
+    H2 & Iris, MLP-top menos EP: $0{,}104$ $[0{,}069;\,0{,}140]$, $p_{\mathrm{Holm}}=2\times10^{-5}$. & Se confirma. \\
+    H3 & MNIST-5, SVM menos EP: $0{,}068$ $[0{,}061;\,0{,}074]$; MLP-par menos EP: $0{,}052$ $[0{,}046;\,0{,}058]$; ambas con $p_{\mathrm{Holm}}=2\times10^{-5}$. & Se confirma. \\
+    H4 & Ruido en pesos $\sigma_w=0{,}1$: Iris $[-0{,}021;\,0{,}009]$; MNIST-5 $[-0{,}007;\,0{,}002]$. & Se confirma. \\
+    H5 & Ruido en entradas $\sigma_x=0{,}2\,\mathrm{rad}$: Iris $0{,}024$ $[0{,}007;\,0{,}040]$; MNIST-5 $0{,}004$ $[0{,}000;\,0{,}008]$. & Se confirma por el criterio; EP perdió más. \\
+    H6 & MLP-top menos EP con el $10\,\%$ y con el $100\,\%$ de los datos: Iris $0{,}111$ y $0{,}095$; MNIST-5 $0{,}060$ y $0{,}040$. & Se rechaza. \\
+    H7 & Desvío entre semillas, EP y MLP-top: XOR $0{,}103$ y $0$; Iris $0{,}092$ y $0{,}028$; MNIST-5 $0{,}0166$ y $0{,}0156$. & Se confirma; en MNIST-5, por un margen mínimo. \\
+    H8 & Fracción que alcanza el umbral de entrenamiento, EP y MLP-top: XOR $0{,}10$ y $1{,}00$; Iris $0{,}90$ y $1{,}00$; MNIST-5 $1{,}00$ y $1{,}00$. & Se rechaza. \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Se confirmaron seis hipótesis y se rechazaron dos. EP tuvo menor exactitud que todos los métodos de referencia en Iris y en MNIST-5, y que el MLP de igual topología en XOR (H1 a H3); la única comparación sin diferencia fue con el MLP de igual número de parámetros en XOR. La hipótesis de pocos datos (H6) se rechazó: la distancia con el MLP de igual topología fue mayor con el $10\,\%$ de los datos que con todos, aunque en Iris los intervalos, con diez semillas, se superponen y la diferencia no siguió una tendencia con el tamaño. La de convergencia (H8) se rechazó porque en MNIST-5 todas las semillas de los dos métodos alcanzaron el umbral; EP necesitó más épocas en los tres problemas. H7 se sostiene en MNIST-5 por una diferencia de desvíos de $0{,}001$.
+
+H4 y H5 se confirman con el criterio fijado, que exige que el límite superior del intervalo de la diferencia de caídas no quede por debajo de cero. Ese criterio solo se incumple si EP pierde significativamente menos que el MLP, y no detecta que pierda más. En H4 el intervalo contiene al cero en los dos problemas, y la caída de EP no se distinguió de la del MLP. En H5 el intervalo quedó por encima de cero en Iris y en el borde en MNIST-5: la hipótesis se confirma como se enunció en términos medibles, pero los datos indican que, con ruido en las entradas, EP perdió más exactitud que el MLP de igual topología.
+
+La comparación usó para EP la configuración de referencia, la del resto del libro. El protocolo preveía usar la configuración elegida por la búsqueda de hiperparámetros, y la asignación a la de referencia se decidió después de ver los resultados de prueba, para que las cifras de EP fueran las mismas en todo el libro; quedó registrada como Enmienda 2 del protocolo. Con la configuración elegida, las decisiones de las hipótesis son las mismas salvo H7, que se rechazaría, y la exactitud de EP no se distinguió de la de referencia (sección~\ref{sec:comparacion-otros}).
 
 \section{Conclusiones}
 
-La teoría muestra que el estimador de dos fases de EP da el gradiente del costo con un error de segundo orden en la perturbación, bajo hipótesis locales de regularidad. La misma regla se extiende a frecuencias naturales fijas. Si los equilibrios de patrones complementarios difieren en $\pi$, ninguna red sin sesgo cuya lectura no asigne la clase 1 a dos fases que difieren en $\pi$ resuelve XOR (teorema~\ref{teo:imposibilidad}). La hipótesis no se demostró para la relajación desde un estado inicial fijo, y no se entrenó ninguna red sin sesgo.
+En estos tres problemas, con redes de una capa oculta y codificación en fase de las entradas, la red de osciladores entrenada con EP clasificó con menor exactitud que un MLP de la misma topología y que la regresión logística, una máquina de vectores de soporte y un bosque aleatorio, con diferencias de $0{,}096$ a $0{,}111$ en Iris y de $0{,}040$ a $0{,}068$ en MNIST-5. La distancia no se debe a la falta de una búsqueda de hiperparámetros, porque la configuración que eligió la búsqueda no cambió la exactitud de EP, ni al número de parámetros, porque la regresión logística, con menos parámetros, también la superó. Con ruido multiplicativo de desvío relativo $0{,}2$ o mayor en los parámetros, EP perdió menos exactitud que el MLP de igual topología en los tres problemas; en MNIST-5, con desvío $0{,}4$, terminó con $0{,}790$, frente a $0{,}730$ de ese MLP.
 
-En simulación de fase, EP entrenó Iris ($0{,}848$; 30 semillas), MNIST con cinco clases ($0{,}906$; 30) y MNIST con diez clases ($0{,}759$; 10). En XOR, con la topología de referencia, la media fue $0{,}773$ en 20 semillas, indistinguible de $0{,}75$; una semilla alcanzó exactitud de entrenamiento completa, y 17 quedaron en el nivel de $0{,}75$. Un perceptrón de la misma topología, entrenado por retropropagación, alcanzó $1{,}000$ en las 20. La solución explícita con sesgo existe, pero EP no la recuperó en general, y el experimento no aísla la causa.
+La teoría muestra que el estimador simétrico de EP da el gradiente del costo con un error de segundo orden en la perturbación, bajo hipótesis locales de regularidad, también con frecuencias naturales fijas. Si los equilibrios de patrones complementarios difieren en $\pi$, ninguna red sin sesgo cuya lectura no asigne la clase 1 a dos fases que difieren en $\pi$ resuelve XOR (teorema~\ref{teo:imposibilidad}). Esa hipótesis no se demostró para la relajación desde un estado inicial fijo, y no se entrenó ninguna red sin sesgo.
 
-Las tres imperfecciones del sustrato se simularon. En XOR no se obtuvo una medida de tolerancia: 18 de las 20 redes no superaron el nivel sin capa oculta, así que su media no informa cuánto se pierde con cada imperfección.
+En simulación de fase, EP entrenó Iris ($0{,}848$; 30 semillas), MNIST-5 ($0{,}906$; 30) y MNIST con diez clases ($0{,}759$ con la red plana y $0{,}671$ con la arquitectura espacial; 10). En XOR, con la topología de referencia, la media fue $0{,}773$ en 20 semillas, indistinguible de $0{,}75$, y el MLP de la misma topología alcanzó $1{,}000$ en las 20. La solución explícita con sesgo existe, pero EP no la recuperó en general, y el experimento no aísla la causa. En XOR no se obtuvo una medida de tolerancia a las imperfecciones del modelo, porque 18 de las 20 redes no superaron el nivel de una red sin capa oculta.
 
-El tanque RLC activo tipo van der Pol se redujo a la ecuación de Kuramoto. En ngspice, el circuito reprodujo la clase del modelo en XOR, AND y OR, y en Iris la exactitud media bajó de $0{,}848$ a $0{,}828$. La causa de esa diferencia no se aisló. En la red del montaje de XOR, con tolerancias comerciales, solo 12 de 60 sorteos decodifican con lectura a 3 s. En MNIST-5, con carga de amplitud $1{,}7$, el acuerdo de 29 de 30 muestras contradice la explicación única por la carga.
+El tanque RLC activo se redujo a la ecuación de Kuramoto. En ngspice, el circuito reprodujo la clase del modelo en XOR, AND y OR; en Iris la exactitud media bajó de $0{,}848$ a $0{,}828$, con un intervalo de la diferencia que contiene al cero, y el acuerdo de clase fue de $0{,}925$. La red de XOR con valores comerciales decodificó los cuatro patrones en la simulación nominal, pero solo en 12 de 60 sorteos de tolerancias. En MNIST-5, con carga de amplitud $1{,}7$, fuera del régimen de la reducción, el circuito coincidió con la clase del modelo en 29 de 30 muestras, por lo que la carga por sí sola no explica el acuerdo.
+
+Estas conclusiones valen para redes pequeñas, simuladas, en problemas de hasta cinco clases en la comparación. El trabajo no comparó el enfoque con redes neuronales profundas y no afirma nada sobre cómo se ubica frente al estado del arte de esas arquitecturas.
 
 \section{Aportes}
 
 \begin{enumerate}
+    \item Una comparación estadística pareada de la red de osciladores entrenada con EP con dos perceptrones y tres clasificadores clásicos, con los mismos datos y presupuesto de ajuste, en exactitud, convergencia, tolerancia a perturbaciones, pocos datos y dispersión.
     \item Una solución explícita de XOR con una unidad oculta y sesgo, con márgenes en forma cerrada, y el análisis de su mínimo degenerado.
     \item Una prueba condicional de que ninguna red sin sesgo cuya lectura no asigne la clase 1 a dos fases que difieren en $\pi$ resuelve XOR.
     \item La identidad del estimador simétrico de EP con el gradiente del costo en el toro y con frecuencias naturales fijas.
     \item La derivación del tanque RLC activo hasta la ecuación de Kuramoto, con rama inversora y carga de amplitud, y su simulación en ngspice.
-    \item Un estudio de las imperfecciones del sustrato (dispersión de frecuencias naturales, desajuste de la fase de entrada y ruido sobre esas fases) y de la restricción de los acoplamientos a valores no negativos.
+    \item Un análisis de las imperfecciones del modelo (dispersión de frecuencias naturales, desajuste de la fase de entrada y ruido sobre esas fases) y de la restricción de los acoplamientos a valores no negativos.
     \item Una arquitectura de red que incorpora la disposición espacial de la entrada mediante ventanas locales de la imagen, sin reducción por componentes principales.
     \item La biblioteca \texttt{oscnet}, de simulación de redes de osciladores y de su entrenamiento con EP.
 \end{enumerate}
 
 \section{Trabajo futuro}
 
-\textbf{EP en tiempo continuo, implementado en un sustrato físico.} En la variante de Ernoult y colaboradores \cite{ernoult2020}, los parámetros se actualizan durante la relajación con las velocidades de las fases, sin detener la dinámica ni guardar el equilibrio libre. Este trabajo usó la versión de dos fases y no implementó esa variante. Falta saber si funciona en un sustrato físico, donde detener la dinámica y guardar un estado es costoso.
+\textbf{Comparación con redes mayores y otras codificaciones.} La comparación usó la red pequeña de cada problema y la codificación en fase para todos los métodos. Falta saber cómo se ordenan los métodos con redes de osciladores con más capas o más osciladores, y con otra codificación de la entrada.
 
-\textbf{Variantes en otros sustratos.} La misma dinámica se puede realizar con otras familias de dispositivos. Cada una impone límites distintos, como el rango de acoplamientos, la ganancia que requiere el circuito y la dispersión de fabricación. Falta saber qué sustrato tolera la regla de EP y cuál no.
+\textbf{Criterios de tolerancia en las dos direcciones.} El criterio de H4 y H5 no detecta que EP pierda más que el MLP. Una comparación futura de tolerancias debería fijar de antemano un contraste bilateral de la diferencia de caídas.
 
-\textbf{Problemas de salida continua.} La misma red puede entrenarse para regresión, leyendo la fase de salida como una magnitud continua. Un caso natural es la predicción de series temporales, donde la dinámica del sustrato podría aportar la memoria, una hipótesis que no se ensayó.
+\textbf{EP en tiempo continuo.} En la variante de \citet{ernoult2020}, los parámetros se actualizan durante la relajación con las velocidades de las fases, sin detener la dinámica ni guardar el equilibrio libre. Este trabajo usó la versión de dos fases y no implementó esa variante.
+
+\textbf{Entrenamiento con la dinámica del circuito.} Los pesos se entrenaron en el modelo de fase y se trasladaron al circuito. Ejecutar las dos relajaciones de EP y la actualización de las conductancias en la simulación del circuito evitaría ese traslado y mediría cuánto afectan la saturación y las no idealidades del amplificador a la regla.
+
+\textbf{Problemas de salida continua.} La misma red puede entrenarse para regresión, leyendo la fase de salida como una magnitud continua. Un caso natural es la predicción de series temporales, donde la dinámica de la red podría aportar la memoria, una hipótesis que no se ensayó.
 
 \textbf{Aprendizaje no supervisado.} La energía de la red admite una lectura de memoria asociativa. Entrenar sus mínimos para que almacenen o agrupen patrones de entrada permitiría agrupamiento sin etiquetas y sin fase objetivo.
-
-\textbf{Aprendizaje directamente en el sustrato.} Hoy los pesos se entrenan en simulación y se trasladan al circuito. Ejecutar las dos relajaciones de EP y la actualización de los acoplamientos en el propio dispositivo evitaría ese traslado.

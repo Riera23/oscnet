@@ -16,17 +16,17 @@ $M_{F}$ & Número de nodos libres, $M_{F}=|\mathcal{V}_{F}|$. \\
 $\omega_{i}$, $\boldsymbol{\omega}$, $\bar\omega$ & Frecuencia natural del oscilador $i$, vector de frecuencias naturales $\boldsymbol{\omega}$, y media $\bar\omega=\frac{1}{N}\sum_{i}\omega_{i}$. \\
 $\omega$ & Frecuencia escalar del ciclo límite, $\omega=2\pi/T_{p}$. \\
 $\Omega$ & Frecuencia del marco rotante en la reducción de fase. \\
-$\omega_{\mathrm{ref}}$ & Frecuencia de referencia del sustrato RLC, con la que se miden las frecuencias de los tanques. \\
+$\omega_{\mathrm{ref}}$ & Frecuencia de referencia del circuito RLC, con la que se miden las frecuencias de los tanques. \\
 $\omega_{\mathrm{c}}$ & Desplazamiento común de frecuencia: deriva escalar sumada a las frecuencias naturales de los nodos libres del modelo de fase (unidades del modelo). \\
 $\omega_{\circ}$ & Valor de referencia del vector de frecuencias naturales en las demostraciones con frecuencias fijas (apéndice~\ref{ap:deducciones}). \\
-$\tilde\omega_{i}$ & Frecuencia natural efectiva del oscilador $i$ tras absorber el término $\sin\alpha$ del acoplamiento: $\omega_{i}+c\sin\alpha$ en la reducción de Stuart--Landau y $\omega_{0,i}-\omega_{\mathrm{ref}}+\sum_{j}\mu_{ij}\sin\alpha_{ij}$ en el sustrato RLC. \\
+$\tilde\omega_{i}$ & Frecuencia natural efectiva del oscilador $i$ tras absorber el término $\sin\alpha$ del acoplamiento: $\omega_{i}+c\sin\alpha$ en la reducción de Stuart--Landau y $\omega_{0,i}-\omega_{\mathrm{ref}}+\sum_{j}\mu_{ij}\sin\alpha_{ij}$ en el circuito RLC. \\
 $\delta\omega_{i}$ & Heterogeneidad de frecuencia del tanque $i$ respecto de la referencia, $\delta\omega_{i}=\omega_{0,i}-\omega_{\mathrm{ref}}$. \\
 $\Delta\omega_{12}$ & Diferencia de frecuencias naturales entre los osciladores $1$ y $2$. \\
-$K_{ij}$ & Peso de acoplamiento de $j$ sobre $i$, sin el factor $1/N$; $K_{ij}=K_{ji}\in\R$. En el sustrato RLC es adimensional, $|K_{ij}|=R_{U}/R_{ij}$, y el signo negativo lo da un inversor. \\
+$K_{ij}$ & Peso de acoplamiento de $j$ sobre $i$, sin el factor $1/N$; $K_{ij}=K_{ji}\in\R$. En el circuito RLC es adimensional, $|K_{ij}|=R_{U}/R_{ij}$, y el signo negativo lo da un inversor. \\
 $K$ & Intensidad común de acoplamiento; en el campo medio, $K_{ij}=K/N$. \\
 $\mathbf{K}$ & Matriz de pesos de acoplamiento. \\
 $\alpha$ & Desfase de Sakaguchi--Kuramoto uniforme ($\alpha=0$ en las redes entrenadas). \\
-$\alpha_{ij}$ & Desfase por arista; coincide con el de Sakaguchi--Kuramoto solo si es uniforme ($\alpha_{ij}=\varphi_{ij}$ en el sustrato RLC). \\
+$\alpha_{ij}$ & Desfase por arista; coincide con el de Sakaguchi--Kuramoto solo si es uniforme ($\alpha_{ij}=\varphi_{ij}$ en el circuito RLC). \\
 $w_{ij}$ & Peso de interacción simétrico de la reducción de fase, $w_{ij}=w_{ji}\in\R$. \\
 $b_{i}$, $\theta_{\mathrm{r}}$ & Sesgo del nodo $i$ (arista con el oscilador de referencia) y fase de referencia fija, $\theta_{\mathrm{r}}\equiv 0$. \\
 $\theta_{\mathrm{r}}$ & Fase del oscilador de referencia, fija en $\theta_{\mathrm{r}}\equiv0$; el sesgo $b_{i}$ es el peso de su acoplamiento con el oscilador $i$ (sección~\ref{sec:red-io}). \\
@@ -119,7 +119,7 @@ $t$, $\mathrm{rtol}$, $\mathrm{atol}$ & Tiempo de integración y tolerancias rel
 $T$ & Horizonte de tiempo de la fase libre o de la perturbada. \\
 $T_{p}$ & Período. \\
 $N_{\mathrm{tr}}$, $e$ & Número de muestras de entrenamiento y número de época. \\
-$c_{i}$ & Carga de amplitud relativa del nodo $i$, $c_{i}=\sum_{j}|\mu_{ij}|/g_{0}$ (sustrato RLC, sección~\ref{sec:ap-rlc-hip}); no es el acoplamiento $c$ de Stuart--Landau. \\
+$c_{i}$ & Carga de amplitud relativa del nodo $i$, $c_{i}=\sum_{j}|\mu_{ij}|/g_{0}$ (circuito RLC, sección~\ref{sec:ap-rlc-hip}); no es el acoplamiento $c$ de Stuart--Landau. \\
 $\rho_{\mathrm{tot}}$ & Radio espectral (mayor módulo de autovalor) de la jacobiana del estado libre (en entrenamiento, sobre la submuestra; en MOEA/D, sobre el lote completo). \\
 $\bar{A}$ & Exactitud de validación media sobre los pliegues. \\
 \multicolumn{2}{@{}l}{\emph{Búsqueda de arquitectura (MOEA/D)}} \\
@@ -157,6 +157,6 @@ $R_{ij}$, $X_{ij}$ & Resistencia y reactancia de la rama de acoplamiento. \\
 $R_{F}$, $R_{A}$, $R_{B}$ & Resistencias de realimentación del convertidor de impedancia negativa; con $R_{A}=R_{B}$, $g_{1}=1/R_{F}$. \\
 $\mathcal{N}$, $\rho_{s}$ & Función descriptiva de la corriente del elemento activo, $\mathcal{N}(\rho)=g_{1}-\tfrac34 g_{3}\rho^{2}$ en el caso cúbico, y amplitud $\rho_{s}$ del ciclo, el cero de $\mathcal{N}$ (apéndice~\ref{ap:deducciones}). \\
 $\mathcal{Z}_{ij}$, $Y_{ij}$, $\varphi_{ij}$ & Impedancia y admitancia de la rama de acoplamiento $ij$, y fase de la impedancia. \\
-$\mu$, $\mu_{ij}$ & Tasa de referencia del sustrato, $\mu=1/(2C_{0}R_{U})$ en $\mathrm{s}^{-1}$, y acoplamiento (tasa) de la rama $ij$, $\mu_{ij}=\mu K_{ij}$, negativo en una rama con inversor. \\
+$\mu$, $\mu_{ij}$ & Tasa de referencia del circuito, $\mu=1/(2C_{0}R_{U})$ en $\mathrm{s}^{-1}$, y acoplamiento (tasa) de la rama $ij$, $\mu_{ij}=\mu K_{ij}$, negativo en una rama con inversor. \\
 \bottomrule
 \end{longtable}

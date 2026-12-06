@@ -2,7 +2,7 @@
 %  CAPÍTULO 2, SECCIÓN 2.2 — RED CON ENTRADAS, SALIDAS Y SESGO
 % ============================================================
 
-Para clasificar, los osciladores se dividen en tres grupos \cite{wang2024}. Los de entrada, $\mathcal{V}_{I}$, tienen la fase fijada por el dato $x$ y no se mueven durante la relajación. Los ocultos, $\mathcal{V}_{H}$, y los de salida, $\mathcal{V}_{O}$, evolucionan libremente, y el equilibrio de las salidas da la predicción. Los osciladores libres forman el conjunto $\mathcal{V}_{F}=\mathcal{V}_{H}\cup\mathcal{V}_{O}$, de $M_{F}=|\mathcal{V}_{F}|$ elementos. Con $\omega_{i}=0$ y $\alpha=0$, la energía de la red, en la que solo las fases libres $\btheta_{F}$ son variables, es
+Para clasificar, los osciladores se dividen en tres grupos \citep{wang2024}. Los de entrada, $\mathcal{V}_{I}$, tienen la fase fijada por el dato $x$ y no se mueven durante la relajación. Los ocultos, $\mathcal{V}_{H}$, y los de salida, $\mathcal{V}_{O}$, evolucionan libremente, y el equilibrio de las salidas da la predicción. Los osciladores libres forman el conjunto $\mathcal{V}_{F}=\mathcal{V}_{H}\cup\mathcal{V}_{O}$, de $M_{F}=|\mathcal{V}_{F}|$ elementos. Con $\omega_{i}=0$ y $\alpha=0$, la energía de la red, en la que solo las fases libres $\btheta_{F}$ son variables, es
 \begin{equation}
     E(\btheta_{F};\btheta_{I},\blambda) =
     -\sum_{\{i,j\}\in\mathcal{E}}K_{ij}\cos(\theta_{i}-\theta_{j})
@@ -17,7 +17,7 @@ donde $\btheta_{I}$ son las fases de entrada y $\mathcal{E}$ es el conjunto de a
     \label{eq:parametros}
 \end{equation}
 
-La relajación libre es el flujo de gradiente $\dot\btheta_{F}=-\partial E/\partial\btheta_{F}$, y sus equilibrios son los puntos críticos de $E$. Un equilibrio es asintóticamente estable si las trayectorias que parten cerca de él permanecen cerca y convergen a él; cuando la jacobiana no tiene autovalores de parte real nula, la linealización decide la estabilidad \cite{khalil2002}. En un flujo de gradiente esa jacobiana es menos la hessiana de la energía. Se llama $H$ a la hessiana de \eqref{eq:energia-red} respecto de las fases libres en un equilibrio $\btheta_{F}^{*}$, una matriz simétrica de $M_{F}\times M_{F}$ con autovalores reales $\nu_{1}\le\dots\le\nu_{M_{F}}$.
+La relajación libre es el flujo de gradiente $\dot\btheta_{F}=-\partial E/\partial\btheta_{F}$, y sus equilibrios son los puntos críticos de $E$. Un equilibrio es asintóticamente estable si las trayectorias que parten cerca de él permanecen cerca y convergen a él; cuando la jacobiana no tiene autovalores de parte real nula, la linealización decide la estabilidad \citep{khalil2002}. En un flujo de gradiente esa jacobiana es menos la hessiana de la energía. Se llama $H$ a la hessiana de \eqref{eq:energia-red} respecto de las fases libres en un equilibrio $\btheta_{F}^{*}$, una matriz simétrica de $M_{F}\times M_{F}$ con autovalores reales $\nu_{1}\le\dots\le\nu_{M_{F}}$.
 
 \begin{proposition}[Criterio espectral de estabilidad]
 \label{prop:estabilidad-espectral}
@@ -76,7 +76,7 @@ entonces $\mathrm{Dec}(\btheta^{*}_{O}(x))\neq x_{1}\oplus x_{2}$ para algún $x
 
 La prueba está en la sección~\ref{sec:ap-inversion}. La lectura de una salida por el signo de su coseno (ecuación~\eqref{eq:c4-lectura}) cumple \eqref{eq:ap-dec}; una lectura que no distinga $\theta$ de $\theta+\pi$, como la de una diferencia de fase entre dos salidas, queda fuera del teorema. La correspondencia no está demostrada para la relajación desde una condición inicial fija, la misma para todos los patrones, cuando la energía tiene varios mínimos no emparejados por $\pi$, que es el régimen de las simulaciones; el teorema vale dentro de ese alcance. Con sesgo la energía deja de ser invariante y la correspondencia no se sigue de la simetría. Por eso las redes de XOR de este trabajo llevan sesgo.
 
-El sesgo no basta sin un oscilador oculto. Con una sola salida acoplada a las entradas, la red decide la clase con un umbral lineal, y un discriminante lineal no separa XOR \cite{minsky1969}.
+El sesgo no basta sin un oscilador oculto. Con una sola salida acoplada a las entradas, la red decide la clase con un umbral lineal, y un discriminante lineal no separa XOR \citep{minsky1969}.
 
 \begin{proposition}[Red sin oscilador oculto]
 \label{prop:sin-oculta}

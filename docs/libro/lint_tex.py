@@ -224,7 +224,7 @@ def revisar(path, claves, labels):
                 problemas.append(f"L{i}: anglicismo /{pat}/ (en cursiva la primera vez o traducir)")
         if ACTIVIDAD.search(s):
             problemas.append(f"L{i}: mención a actividad por código")
-        if re.search(r"\d\.\d", s) and not re.search(r"\\(cite|ref|label|eqref|includegraphics|input)|http|\$|\\S|[Cc]ap\.|[Ss]ec|versi", s):
+        if re.search(r"\d\.\d", s) and not re.search(r"\\(cite|ref|label|eqref|includegraphics|input)|http|\$|\\S|[Cc]ap\.|[Ss]ec|versi|textwidth|linewidth", s):
             if re.search(r"(?<![\w.])\d+\.\d+(?![\w.])", s):
                 problemas.append(f"L{i}: posible punto decimal (usar coma)")
         if re.search(r"\\cite\{", s):

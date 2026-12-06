@@ -18,7 +18,7 @@
 \usepackage{parskip}
 \usepackage{listings}
 \usepackage{longtable}
-\usepackage{cite}
+\usepackage[round,authoryear]{natbib}
 
 \geometry{margin=2.7cm}
 \setcounter{secnumdepth}{3}
@@ -73,7 +73,7 @@
 % INFORMACIÓN DEL DOCUMENTO
 % ============================================================
 
-\title{\textbf{Modelado e implementación en software y hardware de redes de osciladores acoplados para resolución de problemas de clasificación}}
+\title{\textbf{Modelado e implementación de redes de osciladores acoplados para la resolución de problemas de clasificación}}
 \author{Riera, Bartolomé Augusto \\[0.8em] Trabajo final de la Licenciatura en Ciencia de Datos\\
 Facultad de Ingeniería Química, Universidad Nacional del Litoral\\[0.8em]
 Director: Gerard, Matías Fernando \\
@@ -146,7 +146,7 @@ Codirector: Tosi, Leandro}
 \label{sec:metaheuristicas}
 \input{capitulos/03c_moead}
 
-\section{Sustrato físico: el tanque RLC activo y su circuito}
+\section{Simulación de circuito}
 \label{cap:fisica}
 \input{capitulos/03b_materiales_sistema_elegido}
 
@@ -166,7 +166,7 @@ Codirector: Tosi, Leandro}
 \label{sec:resultados-software}
 \input{capitulos/04a2_iris_mnist}
 
-\section{Circuito y montaje físico}
+\section{Simulación de circuito}
 \label{sec:resultados-hardware}
 \input{capitulos/04b_hardware}
 
@@ -182,7 +182,7 @@ Codirector: Tosi, Leandro}
 \label{cap:conclusiones}
 \input{capitulos/05_conclusiones}
 
-\bibliographystyle{unsrt}
+\bibliographystyle{plainnat-es}
 \bibliography{referencias}
 
 \appendix
