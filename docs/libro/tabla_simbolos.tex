@@ -29,20 +29,18 @@ $\alpha$ & Desfase de Sakaguchi--Kuramoto uniforme ($\alpha=0$ en las redes entr
 $\alpha_{ij}$ & Desfase por arista; coincide con el de Sakaguchi--Kuramoto solo si es uniforme ($\alpha_{ij}=\varphi_{ij}$ en el circuito RLC). \\
 $w_{ij}$ & Peso de interacción simétrico de la reducción de fase, $w_{ij}=w_{ji}\in\R$. \\
 $b_{i}$, $\theta_{\mathrm{r}}$ & Sesgo del nodo $i$ (arista con el oscilador de referencia) y fase de referencia fija, $\theta_{\mathrm{r}}\equiv 0$. \\
-$\theta_{\mathrm{r}}$ & Fase del oscilador de referencia, fija en $\theta_{\mathrm{r}}\equiv0$; el sesgo $b_{i}$ es el peso de su acoplamiento con el oscilador $i$ (sección~\ref{sec:red-io}). \\
 $\vartheta(x_{i})$ & Fase ideal con que se codifica la entrada $x_{i}$. \\
 $\theta$ & Fase codificada de una entrada, $\theta=\pi\tilde{x}$. \\
 $\tilde{x}$ & Entrada normalizada en $[0,1]$. \\
 $\mathcal{E}$, $\mathcal{E}_{\max}$ & Conjunto de aristas presentes y conjunto admisible de aristas de la capacidad máxima. \\
 $\mathbf{D}_{\mathrm{g}}$, $\mathbf{L}$ & Matriz de grados y laplaciano del grafo, $\mathbf{L}=\mathbf{D}_{\mathrm{g}}-\mathbf{K}$. \\
-$\mathrm{Dec}$ & Lectura de clase de una salida a partir de su fase, función con valores en $\{0,1\}$; en el teorema~\ref{teo:imposibilidad} debe cumplir \eqref{eq:ap-dec}. \\
+$\mathrm{Dec}$ & Lectura de clase de una salida a partir de su fase, función con valores en $\{0,1\}$; en el teorema~\ref{teo:imposibilidad} debe cumplir la condición \eqref{eq:ap-dec}. \\
 \multicolumn{2}{@{}l}{\emph{Reducción de fase y promediado}} \\
 $\varepsilon$ & Parámetro pequeño de escalas. \\
 $\boldsymbol{\varsigma}(t)$ & Perturbación débil de la EDO de un oscilador, $\dot u=f(u)+\varepsilon\,\boldsymbol{\varsigma}(t)$. \\
 $\boldsymbol{u}$, $u_{i}$ & Estado vectorial de la EDO genérica y, con subíndice, estado del oscilador $i$ en la red de promediado. \\
 $u^{*}(t)$, $\mathcal{U}$ & Ciclo límite de período $T_{p}$ en la EDO genérica y su entorno tubular. \\
 $\Sigma$ & Órbita del ciclo límite, $\Sigma=\{u^{*}(t):t\in[0,T_{p})\}$. \\
-$\mathcal{B}(\Sigma)$ & Cuenca de atracción del conjunto invariante $\Sigma$. \\
 $v$ & Perturbación transversal al ciclo límite en la reducción de fase; no es un autovector $v_{k}$ de la hessiana. \\
 $f$ & Campo vectorial genérico de la dinámica de un oscilador. \\
 $\delta u$ & Perturbación $u-u^{*}$ de la linealización alrededor de un punto fijo $u^{*}$. \\
@@ -56,7 +54,7 @@ $r_{B}$ & Radio de una bola en la demostración sobre el toro (sección~\ref{sec
 $\xi$ & Coseno de la fase de salida, $\xi=\cos\theta_{4}$, en el cálculo de los márgenes de la solución explícita (apéndice~\ref{ap:deducciones}). \\
 $\nu$ & Cota de convexidad fuerte en la demostración sobre el toro (sección~\ref{sec:ap-ep-toro}); no es un autovalor $\nu_{k}$. \\
 $\bs$, $s(t)$ & Estado genérico de un sistema y trayectoria de sincronización. \\
-$\mu_{c}$ & Umbral de enganche de dos osciladores, en $\mathrm{s}^{-1}$ (sección~\ref{cap:fisica}). \\
+$\mu_{\mathrm{c}}$ & Umbral de enganche de dos osciladores, en $\mathrm{s}^{-1}$ (sección~\ref{cap:fisica}). \\
 $g(\omega)$, $K_{c}$, $\gamma_{\mathrm{L}}$ & Densidad de frecuencias naturales en el límite $N\to\infty$, acoplamiento crítico de Kuramoto, $K_{c}=2/(\pi g(0))$, y semiancho de una densidad lorentziana. \\
 \multicolumn{2}{@{}l}{\emph{Osciladores de Stuart--Landau}} \\
 $\psi_{i}$ & Estado complejo del oscilador de Stuart--Landau $i$. \\
@@ -72,10 +70,9 @@ $\mathsf{k}$ & Cociente de EP, $\mathsf{k}(\beta,\lambda)=\partial_{\lambda}E_{\
 $\mathcal{K}$ & Compacto del espacio de parámetros en el que se acota el error del cociente (apéndice~\ref{ap:deducciones}). \\
 $\Xi$, $\Xi_{\omega}$ & Funciones auxiliares de EP sin y con frecuencias fijas, $\Xi(\lambda,\beta)=F_{\beta}(\bs^{\beta}(\lambda),\lambda)$. \\
 $\mathbf{g}$, $\mathbf{g}_{\omega}$ & Campo $\partial F_{\beta}/\partial\bs$ en la demostración del teorema del gradiente, y función cuyo cero define la rama de puntos críticos en la proposición de frecuencias fijas (apéndice~\ref{ap:deducciones}). \\
-$\theta_{\mathrm{ini}}$ & Condición inicial de la relajación libre, fija o función continua de $\lambda$ (inicialización de referencia). \\
+$\btheta_{\mathrm{ini}}$ & Condición inicial de la relajación libre, fija o función continua de $\lambda$ (inicialización de referencia). \\
 $\tau_{0}$ & Corrimiento global de las fases, $\btheta+\tau_{0}\mathbf{1}$. \\
 $\mathrm{cod}$ & Codificación antipodal de un bit en una fase, $\mathrm{cod}(0)=0$ y $\mathrm{cod}(1)=\pi$. \\
-$\mathcal{Q}(\lambda,\omega)$ & Criterio auxiliar del apéndice~\ref{ap:deducciones}, $\mathcal{Q}(\lambda,\omega)=C(\theta^{0}_{O}(\lambda,\omega);y)$. \\
 $\theta^{0}$ & Equilibrio libre de fases como función de los parámetros, $\theta^{0}(\lambda,\omega)$, con $\nabla_{\btheta}E_{\lambda}(\theta^{0})=\omega$. \\
 $\delta$ & Cota positiva que define el entorno $\mathcal{W}\times(-\delta,\delta)$ en las demostraciones de EP (apéndice~\ref{ap:deducciones}); no es el desajuste de fase de entrada $\delta_{i}$. \\
 $\mathcal{W}$, $\mathcal{W}_{\omega}$ & Entornos de los parámetros y de las frecuencias en las demostraciones. \\
@@ -91,11 +88,9 @@ $\lambda$, $\lambda_{a}$, $P$ & Vector de parámetros entrenables $(K,b)$, compo
 $\beta$ & Parámetro de perturbación de EP (nudging). \\
 $\eta$ & Tasa de aprendizaje. \\
 $\varrho$ & Cociente de escalas de EP, $\varrho=\eta/(2\beta)$. \\
-$\theta^{\pm}_{i}$ & Fases de las relajaciones perturbadas con $+\beta$ y con $-\beta$. \\
 $\Delta K_{ij}$, $\Delta b_{i}$ & Actualizaciones de EP de los pesos y de los sesgos. \\
 $W$, $W_{\max}$ & Pesos de la regla de EP (1 en la clase correcta) y mayor peso de la regla de EP en la época. \\
 $x$, $y$ & Entrada de muestra y objetivo de una muestra. \\
-$\mathrm{tol}$ & Tolerancia de la bisección. \\
 \multicolumn{2}{@{}l}{\emph{Hipótesis}} \\
 $(\mathrm{H}1)$--$(\mathrm{H}3)$ & Hipótesis de la regla de gradiente; (H2) pide hessiana invertible y (H3), la continuidad de la rama de equilibrios. \\
 $(\mathrm{T})$ & Hipótesis de primer armónico de la reducción de fase; no confundir con el horizonte $T$. \\
@@ -119,7 +114,6 @@ $t$, $\mathrm{rtol}$, $\mathrm{atol}$ & Tiempo de integración y tolerancias rel
 $T$ & Horizonte de tiempo de la fase libre o de la perturbada. \\
 $T_{p}$ & Período. \\
 $N_{\mathrm{tr}}$, $e$ & Número de muestras de entrenamiento y número de época. \\
-$c_{i}$ & Carga de amplitud relativa del nodo $i$, $c_{i}=\sum_{j}|\mu_{ij}|/g_{0}$ (circuito RLC, sección~\ref{sec:ap-rlc-hip}); no es el acoplamiento $c$ de Stuart--Landau. \\
 $\rho_{\mathrm{tot}}$ & Radio espectral (mayor módulo de autovalor) de la jacobiana del estado libre (en entrenamiento, sobre la submuestra; en MOEA/D, sobre el lote completo). \\
 $\bar{A}$ & Exactitud de validación media sobre los pliegues. \\
 \multicolumn{2}{@{}l}{\emph{Búsqueda de arquitectura (MOEA/D)}} \\
@@ -128,10 +122,8 @@ $\mathbf{z}$ & Vector de decisión binario de la arquitectura, obtenido del geno
 $\mathbf{q}$ & Genotipo continuo de la búsqueda, $\mathbf{q}\in[0,1]^{d}$. \\
 $d$ & Dimensión del vector de decisión. \\
 $L_{\max}$, $N_{\mathrm{cap}}$ & Capacidad: número máximo de capas ocultas y de osciladores por capa. \\
-$N_{\mathrm{osc}}$ & Número de osciladores ocultos activos de una arquitectura. \\
 $\mathcal{O}_{m}$ & Funciones objetivo de la búsqueda: error de validación, fracción de aristas y fracción de osciladores ocultos ($m=1,2,3$). \\
 $\mathcal{O}^{\mathrm{ref}}$ & Punto de referencia del hipervolumen, $\mathcal{O}^{\mathrm{ref}}=(1,1,1)$. \\
-$\mathcal{A}$ & Conjunto no dominado (archivo) de arquitecturas. \\
 $\mathbf{w}^{k}$, $g^{\mathrm{tch}}$ & Vector de pesos del subproblema $k$ y función de Tchebycheff. \\
 $\mathbf{p}^{\ast}$, $p^{\ast}_{m}$ & Punto ideal de los objetivos observado hasta el momento y su componente $m$. \\
 $\mathcal{N}(k)$ & Vecindad del subproblema $k$. \\

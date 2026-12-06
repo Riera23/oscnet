@@ -22,20 +22,20 @@ Cada variable de entrada fija la fase de un oscilador de entrada durante toda la
 \end{equation}
 que extiende de forma afín la codificación binaria $0\mapsto0$, $1\mapsto\pi$. Los datos ocupan el semicírculo $[0,\pi]$, por eso ninguno cruza el punto de empalme de la circunferencia. La normalización que lleva cada variable a $[0,1]$ depende del problema.
 
-La clase se codifica en las fases objetivo de los osciladores de salida. Con $M>2$ clases se usa un oscilador de salida por clase, y para una muestra de clase $\ell\in\{1,\dots,M\}$ la fase objetivo del oscilador $k$ es
+La clase se codificó en las fases objetivo de los osciladores de salida. Con $M>2$ clases se usó un oscilador de salida por clase, y para una muestra de clase $\ell\in\{1,\dots,M\}$ la fase objetivo del oscilador $k$ es
 \begin{equation}
     y_k =
     \begin{cases}
         0, & k=\ell,\\
-        \pi, & k\neq\ell.
+        \pi, & k\neq\ell,
     \end{cases}
 \end{equation}
-Con $M=2$ basta un único oscilador de salida, con objetivo $y=\pi\ell$ para $\ell\in\{0,1\}$. El costo es el de la ecuación~\eqref{eq:costo-osciladores}. La predicción se lee en el equilibrio libre $\theta_O^{0}$ frente a la referencia fija $\theta_{\mathrm{r}}\equiv0$:
+Con $M=2$ basta un único oscilador de salida, con objetivo $y=\pi\ell$ para $\ell\in\{0,1\}$. El costo es el de la ecuación~\eqref{eq:costo-osciladores}. La predicción se leyó en el equilibrio libre $\theta_O^{0}$ frente a la referencia fija $\theta_{\mathrm{r}}\equiv0$:
 \begin{equation}
     \hat{\ell} =
     \begin{cases}
         \mathbb{1}\bigl[\cos\theta_{O}^{0}<0\bigr], & \text{un oscilador de salida},\\[2pt]
-        \operatorname*{arg\,max}_{k}\cos\theta_{k}^{0}, & M>2 \text{ osciladores de salida.}
+        \operatorname*{arg\,max}_{k}\cos\theta_{k}^{0}, & M>2 \text{ osciladores de salida}.
     \end{cases}
     \label{eq:c4-lectura}
 \end{equation}
@@ -46,7 +46,7 @@ Todas las redes entrenadas tienen la misma forma. Hay $N_I$ osciladores de entra
     N_{\mathrm{par}} = N_IN_H + N_HN_O + N_IN_O + N_H + N_O,
     \label{eq:c4-parametros}
 \end{equation}
-donde los dos últimos términos son los sesgos. Los pesos iniciales se sortean de una normal de media cero, con un desvío que depende del problema. El bloque entrada--salida, la conexión directa, permite que la salida resuelva sin pasar por las ocultas una dicotomía linealmente separable. La variante sin conexión directa fija ese bloque en cero y lo excluye de la actualización, y entonces toda influencia de la entrada sobre la salida pasa por las ocultas.
+donde los dos últimos términos son los sesgos. Los pesos iniciales se sortearon de una normal de media cero, con un desvío que depende del problema. El bloque entrada--salida, la conexión directa, permite que la salida resuelva sin pasar por las ocultas una dicotomía linealmente separable. La variante sin conexión directa fija ese bloque en cero y lo excluye de la actualización, y entonces toda influencia de la entrada sobre la salida pasa por las ocultas.
 
 El sesgo $b_i$ es el peso de la arista que une el oscilador $i$ con el oscilador de referencia. A diferencia de las entradas, la referencia no depende del patrón, y por eso rompe la simetría del corrimiento de todas las fases en $\pi$. Sin sesgo y con lectura absoluta, ninguna red resuelve XOR bajo la correspondencia de equilibrios de la sección~\ref{sec:red-io} (teorema~\ref{teo:imposibilidad}). Todas las redes entrenadas llevan sesgo en todos sus osciladores libres.
 
@@ -60,6 +60,6 @@ Iris \citep{fisher1936}, disponible en el repositorio UCI, tiene 150 muestras de
 
 MNIST \citep{lecun1998} reúne imágenes de dígitos manuscritos de $28\times28$ píxeles, cada una con 784 intensidades. Se usaron dos subconjuntos anidados: MNIST-5, con los dígitos $0$ a $4$, y MNIST-10, con los diez dígitos. Cada uno se entrenó por separado. La dificultad nueva es la dimensión de la entrada y, en MNIST-10, la cantidad de salidas. Relajar cada muestra por completo en cada época es costoso, así que no se usó el conjunto entero: se tomó una submuestra de $300$ imágenes por clase, extraída del conjunto completo sin respetar la división original, y se partió en entrenamiento y prueba (sección~\ref{cap:entrenamiento}). Los resultados de MNIST se refieren a esas submuestras; por eso no son comparables con los obtenidos con el conjunto completo de entrenamiento.
 
-En las redes planas de MNIST, las 784 intensidades se redujeron en tres pasos. Un análisis de componentes principales (PCA), ajustado solo con las imágenes de entrenamiento, proyecta cada imagen sobre $30$ componentes. Cada componente se blanquea: se escala a varianza unitaria. Por último, cada componente $z$ se normaliza con los percentiles $2$ y $98$ de las imágenes de entrenamiento, $\tilde{z}=\operatorname{clip}\bigl((z-p_{2})/(p_{98}-p_{2}),0,1\bigr)$, y se codifica con la ecuación~\eqref{eq:c4-codificacion}. La red es la $30/20/M$ con conexión directa, con $M=5$ o $M=10$ salidas; $N_H=20$ es una capacidad fijada de antemano, sin ajuste.
+En las redes planas de MNIST, las 784 intensidades se redujeron en tres pasos. Un análisis de componentes principales (PCA), ajustado solo con las imágenes de entrenamiento, proyectó cada imagen sobre $30$ componentes. Cada componente se blanqueó: se escaló a varianza unitaria. Por último, cada componente $z$ se normalizó con los percentiles $2$ y $98$ de las imágenes de entrenamiento, $\tilde{z}=\operatorname{clip}\bigl((z-p_{2})/(p_{98}-p_{2}),0,1\bigr)$, y se codificó con la ecuación~\eqref{eq:c4-codificacion}. La red es la $30/20/M$ con conexión directa, con $M=5$ o $M=10$ salidas; $N_H=20$ es una capacidad fijada de antemano, sin ajuste.
 
-La reducción con PCA mezcla los píxeles y pierde su disposición en el plano. Para conservarla, en MNIST-5 y MNIST-10 se ensayó también una arquitectura espacial local, sin PCA. Cada muestra se representa con $169$ entradas, la intensidad media de cada ventana de $4\times4$ píxeles con paso de dos píxeles sobre la imagen de $28\times28$, dividida por $255$; las entradas forman una grilla de $13\times13$ y quedan en $[0,1]$. Hay $36$ osciladores ocultos, dispuestos en una grilla de $6\times6$. El oculto de posición $(a,b)$ recibe las nueve entradas de la ventana de $3\times3$ de la grilla de entrada que empieza en $(2a,2b)$, y las ventanas vecinas se solapan en una fila y una columna. Las salidas, una por clase, se conectan a todos los ocultos. No hay aristas entre ocultos ni conexión directa: el bloque entrada--salida se fija en cero. Cada oscilador libre tiene sesgo, como en el resto de las redes. Con diez clases, la capa de salida tiene diez osciladores y el resto de la arquitectura no cambia. Esta arquitectura se entrenó con diez semillas ($0$ a $9$) y con la configuración de referencia de cada problema, $\eta=3{,}0$ en MNIST-5 y $\eta=12$ en MNIST-10 (apéndice~\ref{ap:parametros}). Sus resultados están en la sección~\ref{sec:resultados-software}.
+La reducción con PCA mezcla los píxeles y pierde su disposición en el plano. Para conservarla, en MNIST-5 y MNIST-10 se ensayó también una arquitectura espacial local, sin PCA. Cada muestra se representó con $169$ entradas, la intensidad media de cada ventana de $4\times4$ píxeles con paso de dos píxeles sobre la imagen de $28\times28$, dividida por $255$; las entradas forman una grilla de $13\times13$ y quedan en $[0,1]$. Hay $36$ osciladores ocultos, dispuestos en una grilla de $6\times6$. El oculto de posición $(a,b)$ recibe las nueve entradas de la ventana de $3\times3$ de la grilla de entrada que empieza en $(2a,2b)$, y las ventanas vecinas se solapan en una fila y una columna. Las salidas, una por clase, se conectan a todos los ocultos. No hay aristas entre ocultos ni conexión directa: el bloque entrada--salida se fija en cero. Cada oscilador libre tiene sesgo, como en el resto de las redes. Con diez clases, la capa de salida tiene diez osciladores y el resto de la arquitectura no cambia. Esta arquitectura se entrenó con diez semillas ($0$ a $9$) y con la configuración de referencia de cada problema, $\eta=3{,}0$ en MNIST-5 y $\eta=12$ en MNIST-10 (apéndice~\ref{ap:parametros}). Sus resultados están en la sección~\ref{sec:resultados-software}.

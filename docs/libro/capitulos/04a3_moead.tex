@@ -1,0 +1,33 @@
+% ============================================================
+%  CAPÍTULO 4 — 4.2 BÚSQUEDA DE ARQUITECTURA CON MOEA/D
+% ============================================================
+\label{sec:c7-busqueda}
+
+La red plana se fijó a mano; la búsqueda de topología sobre Iris pregunta si hay una mejor. Se hizo con MOEA/D \citep{zhang2007moead}, en un espacio de hasta tres capas ocultas de hasta tres osciladores cada una (la capacidad $3\times3$). La decisión tiene $78$ componentes: nueve osciladores ocultos y $69$ aristas candidatas, que forman el conjunto $\mathcal{E}_{\max}$ del espacio. Los tres objetivos son el error de validación, la fracción de aristas presentes y la fracción de osciladores ocultos activos (sección~\ref{sec:metaheuristicas}). La búsqueda con semilla $0$ corrió $80$ generaciones con $n_{\mathrm{hijos}}=30$ hijos por generación y tuvo $2445$ evaluaciones, incluida la población inicial de $45$ arquitecturas. Terminó con un frente de $11$ arquitecturas no dominadas, todas de profundidad uno, con uno o dos osciladores en esa capa y entre cuatro y catorce de las $69$ aristas posibles. El hipervolumen alcanzó su valor final, $0{,}748$, en la generación $69$.
+
+Cada arquitectura del frente se reentrenó con la configuración de referencia de Iris, $20$ semillas (de $0$ a $19$), $200$ épocas y partición por semilla (tabla~\ref{tab:c7-reeval}). La red elegida por validación es la de $14$ aristas y dos osciladores ocultos: tiene la mayor validación del frente, $0{,}929$, y en prueba quedó por debajo de los $0{,}862$ de la red plana (tabla~\ref{tab:c7-candidatos}), que tiene cinco aristas más. Entre las redes de un oscilador oculto del frente, la media de prueba crece casi monótonamente con la validación, con una sola inversión; la red de $14$ aristas y un oscilador (validación $0{,}884$, media $0{,}829$) no es la elegida.
+
+Se hicieron otras dos búsquedas, con semillas $1$ y $2$ del generador aleatorio y la misma configuración. Los hipervolúmenes finales fueron $0{,}748$ (semilla $0$), $0{,}755$ (semilla $1$) y $0{,}740$ (semilla $2$), y se alcanzaron en las generaciones $69$, $73$ y $69$. Los frentes de las semillas $1$ y $2$ tuvieron $10$ y $9$ arquitecturas. Los frentes de las tres búsquedas cubren rangos parecidos de aristas, de $4$ a $18$, y en los tres todas las redes tienen profundidad uno.
+
+Antes de reentrenar se fijó un criterio de candidatos: la red de mayor exactitud de validación de cada búsqueda y, en la búsqueda que tenía más de una red con validación de al menos $0{,}90$, la de menor número de aristas entre ellas. Eso da cuatro candidatos, reentrenados con $20$ semillas cada uno y la configuración de referencia de Iris (tabla~\ref{tab:c7-candidatos}): las redes de mayor validación de las semillas $0$, $1$ y $2$ y, de la semilla $1$, la de $12$ aristas. La validación da dos candidatos empatados en $0{,}929$, el de la semilla $0$ y el de $18$ aristas de la semilla $1$; el de $14$ aristas domina al otro, porque tiene la misma exactitud con menos aristas y el mismo número de osciladores ocultos, y es el elegido por validación.
+
+\begin{table}[t]
+\centering
+\caption{Candidatos de las tres búsquedas, reentrenados con $20$ semillas bajo la configuración de referencia de Iris ($200$ épocas). Validación es la exactitud media sobre los pliegues de la búsqueda. La última columna es la media de prueba a $300$ épocas, un análisis de sensibilidad al presupuesto de entrenamiento.}
+\label{tab:c7-candidatos}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lccccccc}
+\toprule
+Candidato & Aristas & Ocultos & Validación & Media & Mediana & Mínimo--máximo & Media, $300$ épocas \\
+\midrule
+Semilla $0$ (elegido) & $14$ & $2$ & $0{,}929$ & $0{,}749$ & $0{,}684$ & $0{,}342$--$1{,}000$ & $0{,}776$ \\
+Semilla $1$, de $12$ aristas & $12$ & $1$ & $0{,}902$ & $0{,}872$ & $0{,}921$ & $0{,}632$--$1{,}000$ & $0{,}878$ \\
+Semilla $1$, de $18$ aristas & $18$ & $2$ & $0{,}929$ & $0{,}834$ & $0{,}882$ & $0{,}500$--$1{,}000$ & --- \\
+Semilla $2$ & $15$ & $2$ & $0{,}920$ & $0{,}714$ & $0{,}724$ & $0{,}316$--$0{,}947$ & --- \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+Entre los cuatro candidatos, el de mayor media de prueba es el de $12$ aristas de la semilla $1$, con $0{,}872$, que supera a la red plana en $0{,}011$, con intervalo de Welch de $95\,\%$ de $-0{,}051$ a $0{,}072$: no se distingue de ella. Esa identificación usó los datos de prueba, y elegir con los mismos datos que se informan sesga la cifra hacia arriba; por eso la media de $0{,}872$ es optimista, el intervalo no basta para afirmar que iguale a la red plana, y sin datos nuevos no hay una estimación sin sesgo para ese candidato. El candidato entró entre los cuatro por el criterio fijado antes de reentrenar; solo su identificación como el de mayor media usó la prueba. Con un presupuesto de $300$ épocas subieron las medias de prueba de los dos candidatos (tabla~\ref{tab:c7-candidatos}), y la diferencia entre ambos bajó de $0{,}124\pm0{,}091$ a $0{,}101\pm0{,}079$ (intervalos de Welch al $95\,\%$), con la misma salvedad.
+
+La búsqueda no encontró redes profundas no dominadas. Un sondeo independiente, con $20$ redes aleatorias por profundidad (uno, dos y tres), evaluadas por el error de validación, dio exactitud media de validación de $0{,}649$, $0{,}612$ y $0{,}575$. Con el presupuesto de entrenamiento de la búsqueda, las redes profundas aleatorias no fueron más exactas que las de profundidad uno, y $19$ de las $20$ de profundidad dos y $19$ de las $20$ de profundidad tres quedaron dominadas por alguna red de profundidad uno de la muestra. El sondeo no optimiza las redes profundas, y por eso no descarta que una red profunda optimizada sea más exacta.

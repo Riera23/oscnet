@@ -63,7 +63,7 @@ DESCRIPTIVAS = re.compile(
     r"derivada|estimaci|deriva|p[eé]rdida|lectura|codificaci|soluci|equilibrio|acoplamiento|amplitud|"
     r"frecuencia|fase|margen|m[aá]rgenes|tasa|perturbaci|ruido|promedio|media|correcci|cambio|velocidad|"
     r"producto|suma|ganancia|resistencia|capacitancia|inductancia|tensi[oó]n|corriente|estabilidad|"
-    r"invarianza|simetr|torque|fuerza|norma|distancia|valor|par\b|enganche|desinton|oscilador|hessiana|flujo|"
+    r"invarianza|correspondencia|simetr|torque|fuerza|norma|distancia|valor|par\b|enganche|desinton|oscilador|hessiana|flujo|"
     r"promediad|bifurcaci|autoconsistencia|integral|serie|n[uú]cleo|parametrizaci",
     re.I)
 ANGLICISMOS = [r"state[- ]of[- ]the[- ]art", r"\bframework\b", r"\bbenchmark", r"\bsolver", r"\bspeedup",
@@ -123,6 +123,7 @@ def revisar_ecuaciones(cuerpo):
             contenido = m.group(2) if k == 0 else m.group(1)
             c = re.sub(r"\\(label|tag)\{[^}]*\}|\\nonumber|\\notag", "", contenido)
             c = re.sub(r"\\(,|;|!|quad|qquad)|\\\\|\s", "", c)
+            c = re.sub(r"(\\end\{(cases|aligned|array|split|gathered)\})+$", "", c)
             linea = cuerpo.count("\n", 0, m.start()) + 1
             if not c or c[-1] not in ",.;":
                 problemas.append(f"L{linea}: ecuación desplegada sin puntuación final (G34)")
@@ -139,7 +140,7 @@ def revisar_remisiones(i, s):
         antes = re.sub(r"\\[a-zA-Z]+|[{}~(),]", " ", antes)
         ultimas = [w for w in antes.split() if w.lower() not in ("y", "o", "e", "de", "del", "la", "las", "el",
                                                                    "los", "en", "con", "a", "al", "por", "según")]
-        if not any(DESCRIPTIVAS.search(w) for w in ultimas[-4:]):
+        if not any(DESCRIPTIVAS.search(w) for w in ultimas[-6:]):
             problemas.append(f"L{i}: remisión a ecuación sin palabra descriptiva (G36): {m.group(0)}")
     return problemas
 
@@ -213,9 +214,12 @@ def revisar(path, claves, labels):
                 problemas.append(f"L{i}: jerga (G31) /{pat}/")
         if PASIVA.search(re.sub(r"\$[^$]*\$", "X", s_vis)):
             problemas.append(f"L{i}: pasiva con «ser … por» (G28): «{PASIVA.search(re.sub(r'[$][^$]*[$]', 'X', s_vis)).group(0)}»")
+        previa = next((sin_comentarios(x).strip() for x in reversed(lineas[:i - 1]) if x.strip()), "")
+        inicio_oracion = (not lineas[i - 2].strip() if i > 1 else True) or previa.endswith((".", "!", "?"))
         if prosa and "&" not in s:
             t = s.strip()
-            if re.match(r"(\\item(\[[^\]]*\])?\s*|\\caption\{)?\$", t) or \
+            if re.match(r"(\\item(\[[^\]]*\])?\s*|\\caption\{)\$", t) or \
+                    (inicio_oracion and t.startswith("$")) or \
                     re.search(r"(?<!\bp)(?<!\bej)(?<!\bvs)[.!?]\s+\$", t):
                 problemas.append(f"L{i}: oración que empieza con un símbolo (G35)")
         problemas += revisar_remisiones(i, s)

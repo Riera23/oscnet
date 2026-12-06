@@ -34,7 +34,7 @@ La tabla~\ref{tab:c7-ap-datos} fija, para cada experimento, el preprocesamiento 
 
 \begin{table}[ht]
   \centering
-  \caption{Hiperparámetros de las redes entrenadas por EP en las configuraciones de referencia. $\sigma_0$ es el desvío de la normal de media cero con que se sortearon los pesos y sesgos iniciales. $T$ es el horizonte de la fase libre y de la perturbada. El paso es fijo en XOR y adaptativo en Iris y MNIST, con cota $20/150$; la cota rige en el $100\,\%$ de las épocas de MNIST-5 y en el $96\,\%$ de las de Iris. $N_{\mathrm{par}}$ se obtiene de la ecuación~\eqref{eq:c4-parametros}.}
+  \caption{Hiperparámetros de las redes entrenadas por EP en las configuraciones de referencia. El desvío $\sigma_0$ es el de la normal de media cero con que se sortearon los pesos y sesgos iniciales. El horizonte $T$ es el de la fase libre y de la perturbada. El paso es fijo en XOR y adaptativo en Iris y MNIST, con cota $20/150$; la cota rige en el $100\,\%$ de las épocas de MNIST-5 y en el $96\,\%$ de las de Iris. El número de parámetros $N_{\mathrm{par}}$ se obtiene de la ecuación~\eqref{eq:c4-parametros}.}
   \label{tab:c7-ap-ep}
   \small
   \resizebox{\textwidth}{!}{%
@@ -84,7 +84,7 @@ La búsqueda de arquitectura se hizo con MOEA/D sobre el problema de Iris, con c
 
 \begin{table}[ht]
   \centering
-  \caption{Valores usados en la búsqueda MOEA/D sobre Iris, con $L_{\max}=3$ y $N_{\mathrm{cap}}=3$, y en la reevaluación de su frente. Los valores de los operadores se fijaron en este trabajo. $\mathcal{E}_{\max}$ es el conjunto de aristas posibles de la capacidad máxima.}
+  \caption{Valores usados en la búsqueda MOEA/D sobre Iris, con $L_{\max}=3$ y $N_{\mathrm{cap}}=3$, y en la reevaluación de su frente. Los valores de los operadores se fijaron en este trabajo. El conjunto $\mathcal{E}_{\max}$ es el de las aristas posibles de la capacidad máxima.}
   \label{tab:ap-moead-parametros}
   \small
   \begin{tabular}{@{}p{5.6cm}p{7.6cm}@{}}
@@ -206,7 +206,7 @@ Los pesos entrenados de las tres redes simuladas en circuito se dan en la tabla~
 
 \begin{table}[ht]
   \centering
-  \caption{Pesos entrenados de las redes simuladas en circuito, en la escala del modelo de fase. $W_{ih}$: entradas a la oculta; $W_{io}$: entradas a la salida (conexión directa); $W_{ho}$: oculta a la salida; $b_h$ y $b_o$: sesgos. Las dos primeras columnas de $W_{ih}$ y de $W_{io}$ corresponden a $x_1$ y $x_2$.}
+  \caption{Pesos entrenados de las redes simuladas en circuito, en la escala del modelo de fase. Columnas: $W_{ih}$, entradas a la oculta; $W_{io}$, entradas a la salida (conexión directa); $W_{ho}$, oculta a la salida; $b_h$ y $b_o$, sesgos. Las dos primeras columnas de $W_{ih}$ y de $W_{io}$ corresponden a $x_1$ y $x_2$.}
   \label{tab:c7-ap-pesos}
   \small
   \begin{tabular}{@{}lrrrrrrr@{}}
