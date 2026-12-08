@@ -42,7 +42,7 @@ Que el mínimo global sea correcto no garantiza que la dinámica llegue a él, p
 
 EP entrena la red de la sección~\ref{sec:c4-arquitecturas}, con dos entradas, un oscilador oculto, una salida y conexión directa entrada--salida (siete parámetros), sobre $80$ réplicas ruidosas de los cuatro patrones ($60$ de entrenamiento y $20$ de prueba), con $20$ semillas entrenadas por separado. Las réplicas ruidosas evitan las esquinas estacionarias. Con las entradas fijadas exactamente en $\{0,\pi\}$, la relajación libre puede terminar en una esquina de $\{0,\pi\}^2$, que es un punto estacionario para cualesquiera pesos, y en ella el gradiente del costo respecto de la fase de salida se anula aunque la predicción sea errónea (sección~\ref{subsec:c4-xor}). Tras una inicialización aleatoria pequeña, la relajación terminó en una esquina en tres de los cuatro patrones y muy cerca de una en el cuarto, y la regla de EP no recibe señal en esas condiciones (apéndice~\ref{ap:experimentos}).
 
-Entrenadas con réplicas ruidosas, las $20$ semillas dieron una exactitud de prueba media de $0{,}773$ (intervalo $t$ de $95\,\%$ entre $0{,}724$ y $0{,}821$), mediana $0{,}750$, mínimo $0{,}500$ y máximo $1{,}000$. La media no se distingue de $0{,}75$, el nivel que alcanza una función lineal de las entradas, que acierta tres de los cuatro patrones (el azar es $0{,}50$). Dos semillas (la $3$ y la $10$) alcanzaron exactitud de prueba $1$, $2$ de $20$ (intervalo de Wilson de $95\,\%$ entre $0{,}03$ y $0{,}30$), y fueron además las dos únicas cuya exactitud de entrenamiento llegó a $1$ en alguna época. Al terminar el entrenamiento, la semilla $3$ tenía exactitud de entrenamiento $1$ y la $10$, $0{,}983$. La semilla $3$ fue a la vez la de menor costo final, $0{,}0158$, y su matriz de confusión de prueba es diagonal ($10$ y $10$ aciertos). En $17$ de las $20$ semillas la exactitud de entrenamiento final estuvo entre $0{,}733$ y $0{,}767$, el nivel de referencia de $0{,}75$, y una quedó en $0{,}5$; salvo las semillas $3$ y $10$, ninguna superó el nivel sin capa oculta.
+Entrenadas con réplicas ruidosas, las $20$ semillas dieron una exactitud de prueba media de $0{,}773$ (intervalo $t$ de $95\,\%$ entre $0{,}724$ y $0{,}821$), mediana $0{,}750$, mínimo $0{,}500$ y máximo $1{,}000$. La media no se distingue de $0{,}75$, el nivel que alcanza una función lineal de las entradas, que acierta tres de los cuatro patrones (el azar es $0{,}50$). Dos semillas (la $3$ y la $10$) alcanzaron exactitud de prueba $1$, $2$ de $20$ (intervalo de Wilson de $95\,\%$ entre $0{,}03$ y $0{,}30$), y fueron además las dos únicas cuya exactitud de entrenamiento llegó a $1$ en alguna época. Al terminar el entrenamiento, la semilla $3$ tenía exactitud de entrenamiento $1$ y la $10$, $0{,}983$. La semilla $3$ fue a la vez la de menor costo final, $0{,}0158$, y su matriz de confusión de prueba es diagonal ($10$ y $10$ aciertos). En $17$ de las $20$ semillas la exactitud de entrenamiento final estuvo entre $0{,}733$ y $0{,}767$, y una quedó en $0{,}5$.
 
 \begin{figure}[t]
 \centering
@@ -72,23 +72,3 @@ El modelo de fase del tanque RLC, con hiperparámetros propios (apéndice~\ref{a
 Con $\alpha=0$, en la red entrenada de la semilla $10$, la energía no creció en ningún paso de la relajación libre de los cuatro patrones.
 
 Al entrenar XOR con $N_{H}=1$ barriendo $\alpha$ de $0$ a $1$ ($30$ semillas por valor, $300$ épocas; tabla~\ref{tab:c8-rlc-sakaguchi}), la exactitud media quedó entre $0{,}717$ y $0{,}733$ para $\alpha$ entre $0{,}2$ y $1{,}0$, sin tendencia de caída; el punto $\alpha=0$ quedó $0{,}06$ por debajo de los demás, sin prueba de esa diferencia. Para $\alpha=0$ la media, $0{,}658$, y el desvío, $0{,}154$, coinciden con los del punto $\sigma_\omega=0$ de la tabla~\ref{tab:c8-rlc-omega}. Hubo semillas con exactitud perfecta únicamente en $\alpha=0$ y en $\alpha=1{,}0$, con una fracción de $0{,}033$ en cada caso.
-
-Para separar el efecto de Sakaguchi de la dificultad de la arquitectura mínima se repitió el barrido con $N_{H}=3$ y $30$ semillas por valor de $\alpha$ (apéndice~\ref{ap:parametros}). A medida que creció $\alpha$ bajó la fracción de semillas con exactitud perfecta, de $0{,}267$ en $\alpha=0$ a cero en $\alpha=0{,}4$ y $\alpha=0{,}6$, y repuntó levemente en $\alpha=0{,}8$ y $\alpha=1{,}0$. Frente a $\alpha=0$, con la prueba exacta de Fisher y la corrección de Holm por cinco comparaciones, solo $\alpha=0{,}4$ y $\alpha=0{,}6$ quedaron por debajo de $0{,}05$ (tabla~\ref{tab:c8-rlc-sakaguchi-nh3}). En cambio, la exactitud media no siguió una tendencia clara.
-
-\begin{table}[t]
-\centering
-\caption[{Exactitud de XOR frente a $\alpha$ (modelo de fase del tanque RLC, $N_{H}=3$, $30$ semillas por valor, $200$ épocas).}]{Exactitud de XOR frente a $\alpha$ (modelo de fase del tanque RLC, $N_{H}=3$, $30$ semillas por valor, $200$ épocas). El desvío es el desvío estándar muestral, con $n-1$. La fracción es la de semillas con exactitud perfecta; $p$ es el valor de la prueba exacta de Fisher frente a $\alpha=0$ y $p_{\mathrm{Holm}}$ el corregido por cinco comparaciones.}
-\label{tab:c8-rlc-sakaguchi-nh3}
-\begin{tabular}{cccccc}
-\toprule
-$\alpha$ & Exactitud media & Desvío & Fracción con exactitud perfecta & $p$ & $p_{\mathrm{Holm}}$ \\
-\midrule
-$0{,}0$ & $0{,}767$ & $0{,}173$ & $0{,}267$ & --- & --- \\
-$0{,}2$ & $0{,}783$ & $0{,}086$ & $0{,}133$ & $0{,}33$ & $0{,}33$ \\
-$0{,}4$ & $0{,}750$ & $0$ & $0$ & $0{,}005$ & $0{,}023$ \\
-$0{,}6$ & $0{,}733$ & $0{,}063$ & $0$ & $0{,}005$ & $0{,}023$ \\
-$0{,}8$ & $0{,}675$ & $0{,}163$ & $0{,}033$ & $0{,}026$ & $0{,}077$ \\
-$1{,}0$ & $0{,}683$ & $0{,}146$ & $0{,}067$ & $0{,}080$ & $0{,}159$ \\
-\bottomrule
-\end{tabular}
-\end{table}

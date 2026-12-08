@@ -78,28 +78,27 @@ La figura~\ref{fig:c8-circuito-xor} muestra el circuito de XOR, y la tabla~\ref{
     \cmidrule(lr){3-5}\cmidrule(lr){6-8}\cmidrule(lr){9-11}
     Resistor & Nodos & $K$ & ideal & com. & $K$ & ideal & com. & $K$ & ideal & com. \\
     \midrule
-    $R_{F,h}$ & tanque oculto y salida de su NIC & -- & $40$ & $39$ & -- & $40$ & $39$ & -- & $40$ & $39$ \\
-    $R_{A,h}$ & salida del NIC oculto y su entrada inversora & -- & $1000$ & $1000$ & -- & $1000$ & $1000$ & -- & $1000$ & $1000$ \\
-    $R_{B,h}$ & entrada inversora del NIC oculto y tierra & -- & $1000$ & $1000$ & -- & $1000$ & $1000$ & -- & $1000$ & $1000$ \\
-    $R_{F,o}$ & tanque de salida y salida de su NIC & -- & $40$ & $39$ & -- & $40$ & $39$ & -- & $40$ & $39$ \\
-    $R_{A,o}$ & salida del NIC de salida y su entrada inversora & -- & $1000$ & $1000$ & -- & $1000$ & $1000$ & -- & $1000$ & $1000$ \\
-    $R_{B,o}$ & entrada inversora del NIC de salida y tierra & -- & $1000$ & $1000$ & -- & $1000$ & $1000$ & -- & $1000$ & $1000$ \\
+    $R_{1}$ & referencia y oculta (sesgo $b_h$) & $-2{,}299$ & $1140$ & $1100$ & $+0{,}227$ & $12276$ & $12000$ & $-0{,}698$ & $3481$ & $3600$ \\
+    $R_{2}$ & entrada $x_1$ y oculta & $+2{,}605$ & $1006$ & $1000$ & $-2{,}257$ & $1234$ & $1200$ & $-2{,}372$ & $1025$ & $1000$ \\
+    $R_{3}$ & entrada $x_2$ y oculta & $-2{,}339$ & $1120$ & $1100$ & $-2{,}259$ & $1233$ & $1200$ & $-2{,}533$ & $960$ & $1000$ \\
+    $R_{4}$ & entrada $x_2$ y salida & $-0{,}600$ & $4369$ & $4300$ & $+1{,}547$ & $1799$ & $1800$ & $+1{,}473$ & $1651$ & $1600$ \\
+    $R_{5}$ & entrada $x_1$ y salida & $+0{,}601$ & $4359$ & $4300$ & $+1{,}392$ & $2000$ & $2000$ & $+1{,}216$ & $2000$ & $2000$ \\
+    $R_{6}$ & referencia y salida (sesgo $b_o$) & $-0{,}605$ & $4330$ & $4300$ & $+0{,}663$ & $4198$ & $4300$ & $-0{,}435$ & $5591$ & $5600$ \\
     \midrule
-    $R_{1h}$ & entrada $x_1$ y oculta & $+2{,}605$ & $1006$ & $1000$ & $-2{,}257$ & $1234$ & $1200$ & $-2{,}372$ & $1025$ & $1000$ \\
-    $R_{2h}$ & entrada $x_2$ y oculta & $-2{,}339$ & $1120$ & $1100$ & $-2{,}259$ & $1233$ & $1200$ & $-2{,}533$ & $960$ & $1000$ \\
-    $R_{bh}$ & referencia y oculta (sesgo $b_h$) & $-2{,}299$ & $1140$ & $1100$ & $+0{,}227$ & $12276$ & $12000$ & $-0{,}698$ & $3481$ & $3600$ \\
-    $R_{1o}$ & entrada $x_1$ y salida & $+0{,}601$ & $4359$ & $4300$ & $+1{,}392$ & $2000$ & $2000$ & $+1{,}216$ & $2000$ & $2000$ \\
-    $R_{2o}$ & entrada $x_2$ y salida & $-0{,}600$ & $4369$ & $4300$ & $+1{,}547$ & $1799$ & $1800$ & $+1{,}473$ & $1651$ & $1600$ \\
-    $R_{bo}$ & referencia y salida (sesgo $b_o$) & $-0{,}605$ & $4330$ & $4300$ & $+0{,}663$ & $4198$ & $4300$ & $-0{,}435$ & $5591$ & $5600$ \\
+    $R_{7}$ & entrada inversora del NIC de salida y tierra & -- & $1000$ & $1000$ & -- & $1000$ & $1000$ & -- & $1000$ & $1000$ \\
+    $R_{8}$ & salida del NIC de salida y su entrada inversora & -- & $1000$ & $1000$ & -- & $1000$ & $1000$ & -- & $1000$ & $1000$ \\
+    $R_{9}$ & tanque de salida y salida de su NIC & -- & $40$ & $39$ & -- & $40$ & $39$ & -- & $40$ & $39$ \\
+    $R_{13}$ & entrada inversora del NIC oculto y tierra & -- & $1000$ & $1000$ & -- & $1000$ & $1000$ & -- & $1000$ & $1000$ \\
+    $R_{14}$ & salida del NIC oculto y su entrada inversora & -- & $1000$ & $1000$ & -- & $1000$ & $1000$ & -- & $1000$ & $1000$ \\
+    $R_{15}$ & tanque oculto y salida de su NIC & -- & $40$ & $39$ & -- & $40$ & $39$ & -- & $40$ & $39$ \\
     \midrule
-    $R_{ho}$ & oculta y salida, directo & -- & -- & -- & $+0{,}723$ & $3853$ & $3900$ & $+0{,}867$ & $2804$ & $2700$ \\
-    $R_{ho}^{a}$ & oculta inv. hacia salida & $-1{,}310$ & $2000$ & $2000$ & -- & -- & -- & -- & -- & -- \\
-    $R_{ho}^{b}$ & salida inv. hacia oculta & $-1{,}310$ & $2000$ & $2000$ & -- & -- & -- & -- & -- & -- \\
+    $R_{10}$ & salida y entrada del inversor de la salida & -- & $10000$ & $10000$ & -- & -- & -- & -- & -- & -- \\
+    $R_{18}$ & entrada y salida del inversor de la salida & -- & $10000$ & $10000$ & -- & -- & -- & -- & -- & -- \\
+    $R_{16}$ & oculta y entrada del inversor de la oculta & -- & $10000$ & $10000$ & -- & -- & -- & -- & -- & -- \\
+    $R_{17}$ & entrada y salida del inversor de la oculta & -- & $10000$ & $10000$ & -- & -- & -- & -- & -- & -- \\
     \midrule
-    $R_{\mathrm{in},h}$ & oculta y entrada del inversor de la oculta & -- & $10000$ & $10000$ & -- & -- & -- & -- & -- & -- \\
-    $R_{\mathrm{fb},h}$ & entrada y salida del inversor de la oculta & -- & $10000$ & $10000$ & -- & -- & -- & -- & -- & -- \\
-    $R_{\mathrm{in},o}$ & salida y entrada del inversor de la salida & -- & $10000$ & $10000$ & -- & -- & -- & -- & -- & -- \\
-    $R_{\mathrm{fb},o}$ & entrada y salida del inversor de la salida & -- & $10000$ & $10000$ & -- & -- & -- & -- & -- & -- \\
+    $R_{11}$ & oculta y salida (en XOR, salida invertida hacia la oculta) & $-1{,}310$ & $2000$ & $2000$ & $+0{,}723$  & $3853$  & $3900$  & $+0{,}867$  & $2804$  & $2700$ \\
+    $R_{12}$ & oculta invertida hacia la salida & $-1{,}310$ & $2000$ & $2000$ & -- & -- & -- & -- & -- & -- \\
     \bottomrule
   \end{tabular}}
 \end{table}
@@ -108,11 +107,11 @@ La mayor desviación entre el valor comercial y el ideal es de $3{,}5\,\%$ en XO
 
 \begin{figure}[t]
   \centering
-  \IfFileExists{figuras/circuito_xor.pdf}{%
-    \includegraphics[width=\linewidth]{figuras/circuito_xor.pdf}}{%
+  \IfFileExists{figuras/circuito_xor.png}{%
+    \includegraphics[width=\linewidth]{figuras/circuito_xor.png}}{%
     \framebox[0.9\linewidth][c]{\rule{0pt}{7cm}}}
-  % Lugar del PDF del circuito de XOR (exportar circuito_compuertas.drawio.html).
-  \caption[{Circuito de la red XOR entrenada con la semilla $3$ (red de XOR con valores comerciales), con los resistores de la tabla~\ref{tab:c8-resistores}.}]{Circuito de la red XOR entrenada con la semilla $3$ (red de XOR con valores comerciales), con los resistores de la tabla~\ref{tab:c8-resistores}. Entradas $x_1$ y $x_2$, referencia $X_0$, tanque oculto y tanque de salida, cada uno con su inductor, su capacitor y su NIC. Los dos inversores y las ramas $R_{ho}^{a}$ y $R_{ho}^{b}$ implementan el peso negativo entre la oculta y la salida. AND y OR usan el mismo circuito sin los inversores ni esas dos ramas, y con un resistor directo $R_{ho}$ entre la oculta y la salida; sus valores están en la misma tabla.}
+  % Imagen del circuito de XOR: exportar figuras/circuito_compuertas.html a figuras/circuito_xor.png.
+  \caption[{Circuito de la red XOR entrenada con la semilla $3$ (red de XOR con valores comerciales), con los resistores de la tabla~\ref{tab:c8-resistores}.}]{Circuito de la red XOR entrenada con la semilla $3$ (red de XOR con valores comerciales), con los resistores de la tabla~\ref{tab:c8-resistores}. Las fuentes $X_0$ (referencia), $X_1$ y $X_2$ son las entradas. El tanque de $C_1$ y $L_1$ es el de salida, con su NIC ($U_1$, $R_7$, $R_8$, $R_9$), y el de $C_2$ y $L_2$ es el oculto, con su NIC ($U_3$, $R_{13}$, $R_{14}$, $R_{15}$). Los resistores $R_1$ a $R_6$ son los pesos de las entradas y los sesgos. Los inversores $U_2$ y $U_4$, con $R_{10}$, $R_{18}$ y $R_{16}$, $R_{17}$, y los resistores $R_{11}$ y $R_{12}$ implementan el peso negativo entre la oculta y la salida. AND y OR usan el mismo circuito sin los inversores ni $R_{12}$, y con $R_{11}$ como resistor directo entre la oculta y la salida.}
   \label{fig:c8-circuito-xor}
 \end{figure}
 

@@ -22,7 +22,7 @@ La comparación abarca redes pequeñas, simuladas, en problemas de hasta cinco c
 
 \textbf{EP en tiempo continuo.} En la variante de \citet{ernoult2020}, los parámetros se actualizan durante la relajación con las velocidades de las fases, sin detener la dinámica ni guardar el equilibrio libre. Este trabajo usó la versión de dos fases y no implementó esa variante.
 
-\textbf{Entrenamiento con la dinámica del circuito.} Los pesos se entrenaron en el modelo de fase y se trasladaron al circuito. Ejecutar las dos relajaciones de EP y la actualización de los pesos dentro de la simulación del circuito evitaría ese traslado.
+\textbf{Entrenamiento con la dinámica del circuito.} Los pesos se entrenaron en el modelo de fase y se trasladaron al circuito. Una línea de trabajo es adaptar el entrenamiento a la dinámica del circuito, con una versión continua de EP que actualice los pesos mientras el circuito evoluciona.
 
 \textbf{Problemas de salida continua.} La misma red puede entrenarse para regresión, leyendo la fase de salida como una magnitud continua. Un caso natural es la predicción de series temporales, donde la dinámica de la red podría aportar la memoria, una posibilidad que no se ensayó.
 
