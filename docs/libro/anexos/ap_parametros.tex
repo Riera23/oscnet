@@ -76,11 +76,11 @@ La tabla~\ref{tab:c7-ap-xor} reúne los parámetros de los estudios de márgenes
 \section{Búsqueda de arquitectura con MOEA/D}
 \label{ap:parametros-moead}
 
-La búsqueda de arquitectura se hizo con MOEA/D sobre el problema de Iris, con capacidad de hasta $L_{\max}=3$ capas ocultas de hasta $N_{\mathrm{cap}}=3$ osciladores cada una, lo que da nueve osciladores ocultos posibles, $69$ aristas admisibles y una decisión de dimensión $d=78$. La tabla~\ref{tab:ap-moead-parametros} reúne los valores usados, y la sección~\ref{sec:c4-moead} describe el procedimiento.
+La búsqueda de arquitectura se hizo con MOEA/D sobre el problema de Iris, con capacidad de hasta $L_{\max}=3$ capas ocultas de hasta $N_{\mathrm{cap}}=3$ osciladores cada una, lo que da nueve osciladores ocultos posibles, $69$ conexiones admisibles y una decisión de dimensión $d=78$. La tabla~\ref{tab:ap-moead-parametros} reúne los valores usados, y la sección~\ref{sec:c4-moead} describe el procedimiento.
 
 \begin{table}[ht]
   \centering
-  \caption[{Valores usados en la búsqueda MOEA/D sobre Iris, con $L_{\max}=3$ y $N_{\mathrm{cap}}=3$, y en la reevaluación de su frente.}]{Valores usados en la búsqueda MOEA/D sobre Iris, con $L_{\max}=3$ y $N_{\mathrm{cap}}=3$, y en la reevaluación de su frente. Los valores de los operadores se fijaron en este trabajo. El conjunto $\mathcal{E}_{\max}$ es el de las aristas posibles de la capacidad máxima.}
+  \caption[{Valores usados en la búsqueda MOEA/D sobre Iris, con $L_{\max}=3$ y $N_{\mathrm{cap}}=3$, y en la reevaluación de su frente.}]{Valores usados en la búsqueda MOEA/D sobre Iris, con $L_{\max}=3$ y $N_{\mathrm{cap}}=3$, y en la reevaluación de su frente. Los valores de los operadores se fijaron en este trabajo. El conjunto $\mathcal{E}_{\max}$ es el de las conexiones posibles de la capacidad máxima.}
   \label{tab:ap-moead-parametros}
   \small
   \begin{tabular}{@{}p{5.6cm}p{7.6cm}@{}}
@@ -90,10 +90,10 @@ La búsqueda de arquitectura se hizo con MOEA/D sobre el problema de Iris, con c
     \multicolumn{2}{@{}l}{\emph{Espacio de búsqueda}} \\
     Entradas, salidas & $N_I=4$, $N_O=3$ \\
     Capacidad & $L_{\max}=3$ capas, $N_{\mathrm{cap}}=3$ osciladores por capa \\
-    Dimensión de la decisión & $d=78$: nueve nodos ocultos y $69$ aristas de $\mathcal{E}_{\max}$ \\
+    Dimensión de la decisión & $d=78$: nueve nodos ocultos y $69$ conexiones de $\mathcal{E}_{\max}$ \\
     \multicolumn{2}{@{}l}{\emph{Objetivos a minimizar}} \\
     $\mathcal{O}_1$ & $1-\bar{A}$, con $\bar{A}$ la exactitud de validación media sobre los pliegues \\
-    $\mathcal{O}_2$ & $\lvert\mathcal{E}\rvert/69$, fracción de aristas presentes \\
+    $\mathcal{O}_2$ & $\lvert\mathcal{E}\rvert/69$, fracción de conexiones presentes \\
     $\mathcal{O}_3$ & $N_{\mathrm{osc}}/9$, fracción de osciladores ocultos activos \\
     \multicolumn{2}{@{}l}{\emph{Descomposición y presupuesto}} \\
     Subproblemas & $n_{\mathrm{sub}}=45$, con $D_s=8$ divisiones del símplex \\
@@ -124,9 +124,9 @@ La búsqueda de arquitectura se hizo con MOEA/D sobre el problema de Iris, con c
   \end{tabular}
 \end{table}
 
-La codificación usa un genotipo continuo $\mathbf{q}\in[0,1]^{78}$, y la decisión binaria $\mathbf{z}$ se obtiene umbralizando cada componente de $\mathbf{q}$ en $0{,}5$. Las primeras nueve componentes indican qué osciladores ocultos están activos, y las restantes $69$ indican qué aristas están presentes. Hay $12$ aristas entre las entradas y la primera capa, $18$ entre capas consecutivas, $27$ entre las capas y las salidas (solo cuenta la última capa activa) y $12$ entre entradas y salidas.
+La codificación usa un genotipo continuo $\mathbf{q}\in[0,1]^{78}$, y la decisión binaria $\mathbf{z}$ se obtiene umbralizando cada componente de $\mathbf{q}$ en $0{,}5$. Las primeras nueve componentes indican qué osciladores ocultos están activos, y las restantes $69$ indican qué conexiones están presentes. Hay $12$ conexiones entre las entradas y la primera capa, $18$ entre capas consecutivas, $27$ entre las capas y las salidas (solo cuenta la última capa activa) y $12$ entre entradas y salidas.
 
-La reparación de un genotipo decodificado consta de cuatro pasos. (i) Se conservan solo las capas contiguas desde la primera, y las posteriores a una capa vacía se desactivan. (ii) Se desactivan los osciladores ocultos sin entrada o sin salida, y el paso se repite hasta que no quede ninguno. (iii) Si una salida no es alcanzable desde ninguna entrada, se activa la arista directa desde la primera entrada hacia esa salida. (iv) Si no queda ningún oscilador oculto, o si la desactivación no se estabiliza en un número de iteraciones igual a cuatro veces el de osciladores ocultos posibles, la arquitectura se reemplaza por un único oscilador en la primera capa. Ese oscilador recibe una arista desde la primera entrada y envía aristas a todas las salidas, y se conservan también las aristas directas entrada--salida del genotipo.
+La reparación de un genotipo decodificado consta de cuatro pasos. (i) Se conservan solo las capas contiguas desde la primera, y las posteriores a una capa vacía se desactivan. (ii) Se desactivan los osciladores ocultos sin entrada o sin salida, y el paso se repite hasta que no quede ninguno. (iii) Si una salida no es alcanzable desde ninguna entrada, se activa la conexión directa desde la primera entrada hacia esa salida. (iv) Si no queda ningún oscilador oculto, o si la desactivación no se estabiliza en un número de iteraciones igual a cuatro veces el de osciladores ocultos posibles, la arquitectura se reemplaza por un único oscilador en la primera capa. Ese oscilador recibe una conexión desde la primera entrada y envía conexiones a todas las salidas, y se conservan también las conexiones directas entrada--salida del genotipo.
 
 Los vectores de pesos de la función de Tchebycheff, ecuación~\eqref{eq:c6-tch}, se toman de la rejilla del símplex con $D_s$ divisiones,
 \begin{equation}
@@ -155,8 +155,8 @@ Las tablas~\ref{tab:c7-ap-robustez} y~\ref{tab:c7-ap-otros} dan los parámetros 
     \toprule
     Estudio & Parámetros \\
     \midrule
-    Desajuste de frecuencia & deriva $\omega_{\mathrm{c}}$ común a $\omega_3$ y $\omega_4$, sumada a la dinámica libre; $\Delta t=0{,}02$, $t\in[0,60]$; grilla de $31$ valores de $\omega_{\mathrm{c}}\in[0,3]$ con $\kappa=1$; frontera de éxito por bisección (paso grueso $0{,}1$, $\mathrm{tol}=10^{-3}$) para $\kappa\in\{0{,}25;0{,}5;0{,}75;1;1{,}5;2;3\}$; criterio: exactitud perfecta en los cuatro patrones \\
-    Desajuste de fase de entrada & $\theta_i=\vartheta(x_i)+\delta_i$, con $\vartheta(x_i)$ la fase ideal de la entrada y $\delta_i$ uniforme en $[-\delta_{\max},\delta_{\max}]$, independiente por entrada, patrón y repetición; $13$ valores de $\delta_{\max}$ entre cero y $\pi/2\,\mathrm{rad}$; $60$ repeticiones de los cuatro patrones por valor ($240$ relajaciones); semilla $7$; $\kappa=1$; criterio de tolerancia: exactitud $\geq0{,}99$ \\
+    Desajuste de frecuencia & deriva $\omega_{\mathrm{c}}$ común a $\omega_3$ y $\omega_4$, sumada a la dinámica libre; $\Delta t=0{,}02$, $t\in[0,60]$; grilla de $31$ valores de $\omega_{\mathrm{c}}\in[0,3]$ con $\kappa=1$; mayor $\omega_{\mathrm{c}}$ con los cuatro patrones bien decodificados, por bisección (paso grueso $0{,}1$, $\mathrm{tol}=10^{-3}$) para $\kappa\in\{0{,}25;0{,}5;0{,}75;1;1{,}5;2;3\}$ \\
+    Desajuste de fase de entrada & $\theta_i=\vartheta(x_i)+\delta_i$, con $\vartheta(x_i)$ la fase ideal de la entrada y $\delta_i$ uniforme en $[-\delta_{\max},\delta_{\max}]$, independiente por entrada, patrón y repetición; $13$ valores de $\delta_{\max}$ entre cero y $\pi/2\,\mathrm{rad}$; $60$ repeticiones de los cuatro patrones por valor ($240$ relajaciones); semilla $7$; $\kappa=1$ \\
     Segundo orden con amortiguación & $m=1$, velocidad inicial nula, $\Delta t=0{,}01$, $t\in[0,40]$; trayectorias con $\gamma\in\{0{,}3;1;2;6\}$ (unidad de tiempo inversa); barrido de $25$ valores de $\gamma$ entre $0{,}2$ y $8$ con paso $0{,}325$, con decodificación de los cuatro patrones \\
     Ruido de fase con amortiguación & incremento gaussiano $\sigma\sqrt{\Delta t}$ sobre las fases en cada paso, $\sigma=0{,}15\,\mathrm{rad}/\sqrt{\text{unidad de tiempo}}$; $\gamma\in\{0{,}3;1;3;8\}$; $80$ repeticiones de cada patrón ($320$ por $\gamma$); semilla $3$ \\
     \bottomrule

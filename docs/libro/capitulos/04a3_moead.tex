@@ -3,21 +3,21 @@
 % ============================================================
 \label{sec:c7-busqueda}
 
-La red plana de Iris se fijó a mano. Para buscar una mejor se usó la topología con MOEA/D \citep{zhang2007moead}, en un espacio de hasta tres capas ocultas de hasta tres osciladores cada una (la capacidad $3\times3$). El vector de decisión reúne $78$ componentes, nueve osciladores ocultos y $69$ aristas candidatas que forman el conjunto $\mathcal{E}_{\max}$ del espacio. Los tres objetivos son el error de validación, la fracción de aristas presentes y la fracción de osciladores ocultos activos (sección~\ref{sec:metaheuristicas}). La búsqueda corrió $80$ generaciones (apéndice~\ref{ap:parametros}) y terminó con un frente de $11$ arquitecturas no dominadas, todas de profundidad uno, con uno o dos osciladores en esa capa y entre cuatro y catorce de las $69$ aristas posibles.
+La red plana de Iris se fijó a mano. Para buscar una mejor se usó la topología con MOEA/D \citep{zhang2007moead}, en un espacio de hasta tres capas ocultas de hasta tres osciladores cada una (la capacidad $3\times3$). El vector de decisión reúne $78$ componentes, nueve osciladores ocultos y $69$ conexiones candidatas que forman el conjunto $\mathcal{E}_{\max}$ del espacio. Los tres objetivos son el error de validación, la fracción de conexiones presentes y la fracción de osciladores ocultos activos (sección~\ref{sec:metaheuristicas}). La búsqueda corrió $80$ generaciones (apéndice~\ref{ap:parametros}) y terminó con un frente de $11$ arquitecturas no dominadas, todas de profundidad uno, con uno o dos osciladores en esa capa y entre cuatro y catorce de las $69$ conexiones posibles.
 
 Cada pliegue de validación entrenó cada arquitectura con una sola inicialización de pesos, y por eso la validación favorece a las redes con una inicialización afortunada.
 
-Cada arquitectura del frente se reentrenó con la configuración de referencia de Iris, $20$ semillas y partición por semilla (tabla~\ref{tab:c7-reeval} del apéndice~\ref{ap:experimentos}). Por validación se eligió la red de $19$ parámetros ($14$ aristas y dos osciladores ocultos). Tuvo la mayor validación del frente, $0{,}929$, y en prueba tuvo media $0{,}749$, por debajo de los $0{,}862$ de la red plana (tabla~\ref{tab:c7-candidatos}), que tiene $23$ parámetros. Con las mismas semillas y particiones, la diferencia pareada fue de $-0{,}113$ (intervalo $t$ de $95\,\%$ de $-0{,}193$ a $-0{,}033$; prueba de Wilcoxon, $p=0{,}014$).
+Cada arquitectura del frente se reentrenó con la configuración de referencia de Iris, $20$ semillas y partición por semilla (tabla~\ref{tab:c7-reeval} del apéndice~\ref{ap:experimentos}). Por validación se eligió la red de $19$ parámetros ($14$ conexiones y dos osciladores ocultos). Tuvo la mayor validación del frente, $0{,}929$, y en prueba tuvo media $0{,}749$, por debajo de los $0{,}862$ de la red plana (tabla~\ref{tab:c7-candidatos}), que tiene $23$ parámetros. Con las mismas semillas y particiones, la diferencia pareada fue de $-0{,}113$ (intervalo $t$ de $95\,\%$ de $-0{,}193$ a $-0{,}033$; prueba de Wilcoxon, $p=0{,}014$).
 
 La caída de $0{,}929$ a $0{,}749$ es coherente con el sesgo de elegir por una validación de una sola inicialización.
 
-Entre las redes de un oscilador oculto del frente, la media de prueba crece casi monótonamente con la validación, con una sola inversión. La red de $14$ aristas y un oscilador (validación $0{,}884$, media $0{,}829$) no es la elegida.
+Entre las redes de un oscilador oculto del frente, la media de prueba crece casi monótonamente con la validación, con una sola inversión. La red de $14$ conexiones y un oscilador (validación $0{,}884$, media $0{,}829$) no es la elegida.
 
-Otras dos búsquedas, con semillas $1$ y $2$, dieron frentes de $9$ y $8$ arquitecturas. Las tres búsquedas cubren rangos parecidos de aristas, de $4$ a $18$. En las tres, todas las arquitecturas tienen una sola capa oculta activa, así que la reevaluación no ejercitó las capas múltiples que admite la capacidad $3\times3$.
+Otras dos búsquedas, con semillas $1$ y $2$, dieron frentes de $9$ y $8$ arquitecturas. Las tres búsquedas cubren rangos parecidos de conexiones, de $4$ a $18$. En las tres, todas las arquitecturas tienen una sola capa oculta activa, así que la reevaluación no ejercitó las capas múltiples que admite la capacidad $3\times3$.
 
-Antes de reentrenar se fijó un criterio de candidatos, que toma la red de mayor exactitud de validación de cada búsqueda y, donde había más de una con validación de al menos $0{,}90$, la de menor número de aristas entre ellas. De ahí surgieron cuatro candidatos, las redes de mayor validación de las semillas $0$, $1$ y $2$ y, de la semilla $1$, la de $12$ aristas, reentrenados con $20$ semillas cada uno y la configuración de referencia de Iris (tabla~\ref{tab:c7-candidatos}).
+Antes de reentrenar se fijó un criterio de candidatos, que toma la red de mayor exactitud de validación de cada búsqueda y, donde había más de una con validación de al menos $0{,}90$, la de menor número de conexiones entre ellas. De ahí surgieron cuatro candidatos, las redes de mayor validación de las semillas $0$, $1$ y $2$ y, de la semilla $1$, la de $12$ conexiones, reentrenados con $20$ semillas cada uno y la configuración de referencia de Iris (tabla~\ref{tab:c7-candidatos}).
 
-La validación da dos candidatos empatados en $0{,}929$, el de la semilla $0$ y el de $18$ aristas de la semilla $1$. El de $14$ aristas domina al otro, porque tiene la misma exactitud con menos aristas y el mismo número de osciladores ocultos, y es el elegido por validación.
+La validación da dos candidatos empatados en $0{,}929$, el de la semilla $0$ y el de $18$ conexiones de la semilla $1$. El de $14$ conexiones domina al otro, porque tiene la misma exactitud con menos conexiones y el mismo número de osciladores ocultos, y es el elegido por validación.
 
 \begin{table}[t]
 \centering
@@ -29,14 +29,14 @@ La validación da dos candidatos empatados en $0{,}929$, el de la semilla $0$ y 
 Candidato & Parámetros & Aristas & Ocultos & Validación & Media & Mediana & Mínimo--máximo & Media, $300$ épocas \\
 \midrule
 Semilla $0$ (elegido) & $19$ & $14$ & $2$ & $0{,}929$ & $0{,}749$ & $0{,}684$ & $0{,}342$--$1{,}000$ & $0{,}776$ \\
-Semilla $1$, de $12$ aristas & $16$ & $12$ & $1$ & $0{,}902$ & $0{,}872$ & $0{,}921$ & $0{,}632$--$1{,}000$ & $0{,}878$ \\
-Semilla $1$, de $18$ aristas & $23$ & $18$ & $2$ & $0{,}929$ & $0{,}834$ & $0{,}882$ & $0{,}500$--$1{,}000$ & --- \\
+Semilla $1$, de $12$ conexiones & $16$ & $12$ & $1$ & $0{,}902$ & $0{,}872$ & $0{,}921$ & $0{,}632$--$1{,}000$ & $0{,}878$ \\
+Semilla $1$, de $18$ conexiones & $23$ & $18$ & $2$ & $0{,}929$ & $0{,}834$ & $0{,}882$ & $0{,}500$--$1{,}000$ & --- \\
 Semilla $2$ & $20$ & $15$ & $2$ & $0{,}920$ & $0{,}714$ & $0{,}724$ & $0{,}316$--$0{,}947$ & --- \\
 \bottomrule
 \end{tabular}}
 \end{table}
 
-Entre los cuatro candidatos, el de mayor media de prueba es el de $16$ parámetros ($12$ aristas) de la semilla $1$, con $0{,}872$, que supera a la red plana en $0{,}011$. Ambas redes se entrenaron con las mismas semillas y particiones, y la comparación es pareada. La diferencia por semilla tiene intervalo $t$ de $95\,\%$ de $-0{,}035$ a $0{,}056$, y la prueba de Wilcoxon da $p=0{,}23$; no se distingue de ella.
+Entre los cuatro candidatos, el de mayor media de prueba es el de $16$ parámetros ($12$ conexiones) de la semilla $1$, con $0{,}872$, que supera a la red plana en $0{,}011$. Ambas redes se entrenaron con las mismas semillas y particiones, y la comparación es pareada. La diferencia por semilla tiene intervalo $t$ de $95\,\%$ de $-0{,}035$ a $0{,}056$, y la prueba de Wilcoxon da $p=0{,}23$; no se distingue de ella.
 
 Esa identificación usó los datos de prueba, y elegir con los mismos datos que se informan sesga la cifra hacia arriba; por eso la media de $0{,}872$ es optimista. El intervalo no basta para afirmar que iguale a la red plana, y sin datos nuevos no hay una estimación sin sesgo para ese candidato. El candidato entró entre los cuatro por el criterio fijado antes de reentrenar; solo su identificación como el de mayor media usó la prueba.
 
