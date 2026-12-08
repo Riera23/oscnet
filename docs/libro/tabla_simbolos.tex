@@ -39,13 +39,15 @@ $\varepsilon$ & Parámetro pequeño de escalas. \\
 $u$, $u_{i}$ & Estado vectorial de la EDO genérica y, con subíndice, estado del oscilador $i$ en la red de promediado. \\
 $u^{*}(t)$ & Ciclo límite de período $T_{p}$ en la EDO genérica. \\
 $f_{i}$ & Campo local del oscilador $i$ en la red de promediado, $f_{i}=f+O(\varepsilon)$. \\
-$\Sigma$ & Órbita del ciclo límite, $\Sigma=\{u^{*}(t):t\in[0,T_{p})\}$. \\
+$\Sigma$, $\mathcal{B}(\Sigma)$ & Órbita del ciclo límite, $\Sigma=\{u^{*}(t):t\in[0,T_{p})\}$, y su cuenca de atracción. \\
+$\phi_{t}$, $\mathbf{Y}$ & Flujo de la EDO genérica y matriz fundamental de la ecuación variacional sobre el ciclo, $\mathbf{Y}(t)=D\phi_{t}(u^{*}(0))$. \\
+$\boldsymbol\varsigma$ & Perturbación acotada de un oscilador, $\dot u=f(u)+\varepsilon\boldsymbol\varsigma(t)$. \\
 $f$ & Campo vectorial genérico de la dinámica de un oscilador. \\
-$\delta u$ & Perturbación $u-u^{*}$ de la linealización alrededor de un punto fijo $u^{*}$. \\
+$\delta u$, $\bar u$ & Perturbación $u-\bar u$ de la linealización alrededor de un equilibrio $\bar u$. \\
 $\Delta_{i}$ & Desintonía normalizada, $\Delta_{i}=(\omega_{i}-\omega)/\varepsilon$. \\
 $\tilde\theta_{i}$ & Fase lenta del oscilador $i$ en el marco rotante, $\tilde\theta_{i}=\theta_{i}-\bar\omega t$ o $\tilde\theta_{i}=\theta_{i}-\omega t$. \\
 $Z(\theta)$, $\Gamma_{2}$, $\Gamma(\Delta\theta)$ & Función de respuesta de fase, función de acoplamiento de dos fases antes de promediar y función de acoplamiento promediada. \\
-$\hat a_{m}$, $\hat b_{m}$ & Coeficientes de Fourier de $\Gamma$ (no confundir con los sesgos $b_{i}$). \\
+$\hat c$, $\hat a_{m}$, $\hat b_{m}$ & Término constante y coeficientes de Fourier de $\Gamma$ (no confundir con los sesgos $b_{i}$). \\
 $\Pi$, $\mathsf{p}$, $\mathbf{B}$ & Función de interacción de la red de osciladores (definida en la sección~\ref{sec:modelos-osciladores}), y su descomposición $\Pi(u_{i},u_{j})=\mathsf{p}(u_{i})+\mathbf{B}\,u_{j}$ en parte no lineal y matriz constante del primer armónico. \\
 $r$, $\Psi$ & Módulo y fase media del parámetro de orden de Kuramoto, $r\,\mathrm{e}^{\mathrm{i}\Psi}=\frac{1}{N}\sum_{j}\mathrm{e}^{\mathrm{i}\theta_{j}}$. \\
 $r_{B}$ & Radio de una bola en la demostración sobre el toro (sección~\ref{sec:ap-ep-toro}). \\
@@ -56,6 +58,7 @@ $\mu_{\mathrm{c}}$ & Umbral de enganche de dos tanques, en $\mathrm{s}^{-1}$ (se
 $g(\omega)$, $K_{c}$ & Densidad de frecuencias naturales en el límite $N\to\infty$ y acoplamiento crítico de campo medio de Kuramoto, $K_{c}=2/(\pi g(0))$. \\
 $p_{\omega}$ & Densidad estacionaria de la fase de un oscilador no enganchado de frecuencia $\omega$, $p_{\omega}(\theta)\propto1/\lvert\omega-Kr\sin\theta\rvert$ (sección~\ref{sec:ap-kc}). \\
 $h$, $\Lambda$ & Función de la condición de autoconsistencia, $h(\Lambda)=\int_{-\pi/2}^{\pi/2}\cos^{2}\phi\,g(\Lambda\sin\phi)\,\mathrm{d}\phi$, y su argumento, $\Lambda=Kr$ (sección~\ref{sec:ap-kc}). \\
+$\Omega$ & Velocidad común de deriva de un estado enganchado en el marco rotante, $\Omega=O(\varepsilon)$. \\
 $\mathcal{A}_{4}$ & Suma real $K_{14}\cos\theta_{1}+K_{24}\cos\theta_{2}+b_{4}$ de la red sin oscilador oculto (sección~\ref{sec:ap-inversion}). \\
 \multicolumn{2}{@{}l}{\emph{Osciladores de Stuart--Landau}} \\
 $\psi_{i}$ & Estado complejo del oscilador de Stuart--Landau $i$. \\
@@ -67,6 +70,9 @@ $E$ & Energía de la red. \\
 $E_{\mathrm{sb}}$ & Energía de la red sin sesgos, $E_{\mathrm{sb}}(\btheta_{F};\btheta_{I})$ (proposición~\ref{teo:invarianza-pi}). \\
 $F_{\omega}$ & Energía con frecuencias naturales, $F_{\omega}=E-\sum_{i}\omega_{i}\theta_{i}$. \\
 $\Phi_{\beta}$, $F_{\beta}$ & Función auxiliar del apéndice~\ref{ap:deducciones}, $\Phi_{\beta}=F_{\omega}+\beta C$, y su valor con $\omega=0$, $F_{\beta}=\Phi_{\beta}|_{\omega=0}$. \\
+$\mathcal{Q}$ & Costo en el equilibrio libre como función de $\blambda$ y $\boldsymbol\omega$, $\mathcal{Q}=C(\btheta^{0};y)$; con $\boldsymbol\omega=\mathbf 0$ es $\mathcal{L}$. \\
+$K^{\mathrm{ef}}_{kl}$, $\mathbf{L}_{\mathrm{ef}}$ & Pesos efectivos $K_{kl}\cos(\theta_{k}^{*}-\theta_{l}^{*})$ y laplaciano del subgrafo libre con esos pesos. \\
+$T_{0}$ & Instante a partir del cual la trayectoria entra en la bola de convexidad fuerte (demostración sobre el toro). \\
 $\mathsf{k}$ & Cociente de EP, $\mathsf{k}(\beta,\lambda)=\partial_{\lambda}E_{\lambda}(\bs^{\beta}(\lambda))$. \\
 $\mathcal{K}$ & Compacto del espacio de parámetros en el que se acota el error del cociente (apéndice~\ref{ap:deducciones}). \\
 $\Xi_{\omega}$ & Función auxiliar de EP con frecuencias fijas, $\Xi_{\omega}=\Phi_{\beta}(\btheta^{\beta}(\blambda,\boldsymbol\omega);\blambda,\boldsymbol\omega)$ (sección~\ref{sec:ap-omega}). \\

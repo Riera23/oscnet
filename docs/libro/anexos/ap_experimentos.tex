@@ -1,9 +1,9 @@
-Los experimentos adicionales del capítulo~\ref{cap:experimentos} se describen con su configuración y, cuando corresponde, sus cifras. Su interpretación se discute en el capítulo, y el apéndice~\ref{ap:parametros} da los parámetros de las corridas.
+Este apéndice reúne los experimentos complementarios que cita el capítulo~\ref{cap:experimentos}. Los parámetros de las corridas están en el apéndice~\ref{ap:parametros}.
 
 \section{MNIST-10 en red plana}
 \label{sec:ap-mnist10}
 
-La clasificación de los diez dígitos con la arquitectura de MNIST-5 usó la red plana $30/20/10$ con conexión directa entre entradas y salidas, entrenada por EP con la tasa de aprendizaje de la ley $\eta=\eta_0\,(M/M_0)^2$ para $M=10$ y el resto de la configuración de la tabla~\ref{tab:c7-ap-ep}. Se usaron $2400$ muestras de entrenamiento y $600$ de prueba, con partición por semilla, y diez semillas ($0$ a $9$); la red es fija y no se buscó su topología. En las diez semillas la exactitud de prueba fue de al menos $0{,}730$, frente a $0{,}10$ del azar con diez clases (tabla~\ref{tab:ap-mnist10}).
+La clasificación de los diez dígitos con la arquitectura de MNIST-5 usó la red plana $30/20/10$ con conexión directa entre entradas y salidas. Se entrenó por EP con la tasa de aprendizaje de la ley $\eta=\eta_0\,(M/M_0)^2$ para $M=10$ y el resto de la configuración de la tabla~\ref{tab:c7-ap-ep}. Se usaron $2400$ muestras de entrenamiento y $600$ de prueba, con partición por semilla, y diez semillas ($0$ a $9$); la red es fija y no se buscó su topología. En las diez semillas la exactitud de prueba fue de al menos $0{,}730$, frente a $0{,}10$ del azar con diez clases (tabla~\ref{tab:ap-mnist10}).
 
 \begin{table}[ht]
   \centering
@@ -23,7 +23,7 @@ La clasificación de los diez dígitos con la arquitectura de MNIST-5 usó la re
 \section{Arquitectura espacial local}
 \label{sec:ap-espacial}
 
-La arquitectura espacial reemplaza la reducción por componentes principales por una codificación que conserva la disposición de los píxeles (sección~\ref{subsec:c4-espacial}), con una grilla de entrada de $13\times13$ (ventanas de $4\times4$ píxeles con paso de dos píxeles), $36$ osciladores ocultos en una grilla de $6\times6$ y ninguna conexión directa entre entradas y salidas. En MNIST-5 se entrenó con diez semillas ($0$ a $9$) y la configuración de MNIST-5 de la tabla~\ref{tab:c7-ap-ep}, con la tasa de aprendizaje de la ley de MNIST, $\eta=\eta_0\,(M/M_0)^2$, que para $M=5$ da $\eta=3{,}0$; su exactitud de prueba media fue de $0{,}903$, frente a $0{,}912$ de la red plana con las mismas diez semillas (sección~\ref{sec:resultados-software}). En MNIST-10 se entrenó con diez semillas y la misma configuración, con la tasa de aprendizaje de MNIST-10 ($200$ épocas, $\eta=12{,}0$, $\beta=0{,}1$, fase libre de $60$ unidades de tiempo y perturbada de $30$, paso adaptativo, inicialización por suma compleja, $2400$ muestras de entrenamiento y $600$ de prueba), con partición por semilla. La tabla~\ref{tab:ap-mnist10-espacial} reúne los resultados de MNIST-10 y los compara con los de la red plana.
+La arquitectura espacial está descrita en la sección~\ref{subsec:c4-espacial} y sus hiperparámetros están en la tabla~\ref{tab:c7-ap-ep}. Se entrenó con diez semillas ($0$ a $9$) y partición por semilla, en MNIST-5 y en MNIST-10, con la tasa de aprendizaje de la ley $\eta=\eta_0\,(M/M_0)^2$. En MNIST-5 la exactitud de prueba media fue de $0{,}903$, frente a $0{,}912$ de la red plana con las mismas diez semillas (sección~\ref{sec:resultados-software}). La tabla~\ref{tab:ap-mnist10-espacial} reúne los resultados de MNIST-10 y los compara con los de la red plana.
 
 \begin{table}[ht]
   \centering
@@ -269,7 +269,7 @@ La dispersión entre semillas se resume en la tabla~\ref{tab:ap-comp-disp}; las 
   \end{tabular}
 \end{table}
 
-La tabla~\ref{tab:ap-control-lote} da el control de la forma de actualizar, con MLP-top entrenado por descenso de gradiente de lote completo, con paso constante y sin momento, durante $200$ actualizaciones, las épocas de EP. Sus hiperparámetros se eligieron entre ocho configuraciones con las semillas $0$ y $1$ sobre la validación interna, con el mismo generador que la búsqueda de MLP-top; el espacio de la tasa de aprendizaje se cambió respecto del protocolo, a log-uniforme entre $10^{-2}$ y $3$ (con la primera configuración en $0{,}1$), porque el rango de Adam daba pasos demasiado chicos con descenso simple. Se eligieron, en Iris, tasa $0{,}1$, sin regularización y escala de inicialización $0{,}5$ (validación $0{,}978$, empatada con otras dos configuraciones; se tomó la de menor índice), y en MNIST-5, tasa $0{,}144$, sin regularización y escala $0{,}889$ (validación $0{,}944$). La corrida final usó $30$ semillas por problema.
+La tabla~\ref{tab:ap-control-lote} da el control de la forma de actualizar, con MLP-top entrenado por descenso de gradiente de lote completo, con paso constante y sin momento, durante $200$ actualizaciones, las épocas de EP. Sus hiperparámetros se eligieron entre ocho configuraciones con las semillas $0$ y $1$ sobre la validación interna, con el mismo generador que la búsqueda de MLP-top (parámetros en la sección~\ref{sec:ap-controles}). Se eligieron, en Iris, tasa $0{,}1$, sin regularización y escala de inicialización $0{,}5$ (validación $0{,}978$, empatada con otras dos configuraciones; se tomó la de menor índice), y en MNIST-5, tasa $0{,}144$, sin regularización y escala $0{,}889$ (validación $0{,}944$). La corrida final usó $30$ semillas por problema.
 
 \begin{table}[ht]
   \centering
@@ -403,6 +403,8 @@ La tabla~\ref{tab:ap-control-lote} da el control de la forma de actualizar, con 
 \section{Solución explícita de XOR}
 \label{sec:ap-xor-explicita}
 
+\subsection{Construcción con sesgo}
+
 Con una unidad oculta y sesgo se halló una familia de soluciones explícitas de XOR, de pesos $K_{13}=K_{23}=3\kappa$, $K_{14}=K_{24}=\kappa$, $K_{34}=-2\kappa$, $b_3=2\kappa$ y $b_4=\kappa$. Los índices uno y dos corresponden a las entradas, tres a la oculta y cuatro a la salida. La energía tiene su mínimo global en la codificación correcta de los cuatro patrones, con márgenes de energía estrictamente positivos, y se verificó numéricamente para $\kappa\in\{0{,}3;0{,}5;1;2\}$ (apéndice~\ref{ap:parametros}).
 
 En los patrones mixtos, $(0,\pi)$ y $(\pi,0)$, la energía de las fases libres es $\kappa\,[\,2\cos(\theta_3-\theta_4)-2\cos\theta_3-\cos\theta_4\,]$. Su mínimo global es $(\theta_3,\theta_4)=(0,\pm\pi)$, con energía $-3\kappa$, y su hessiana, $\kappa\begin{psmallmatrix}4&-2\\-2&1\end{psmallmatrix}$, tiene autovalores $0$ y $5\kappa$, por lo que el mínimo es degenerado. La relajación libre hacia él es algebraica, y la distancia de $\theta_4$ a $\pi$ decrece como $\sqrt{5/(\kappa t)}$. Con $\kappa=1$ y condición inicial $(0{,}3;-0{,}2)\,\mathrm{rad}$, esa distancia fue de $0{,}453\,\mathrm{rad}$ en $t=25$ (fase de salida $-2{,}688$) y de $0{,}291\,\mathrm{rad}$ en $t=60$, frente a $0{,}447$ y $0{,}289$ predichos (figura~\ref{fig:c7-xor-relajacion}). El valor de $\theta_4$ a esos tiempos es, por tanto, transitorio. En los patrones $(0,0)$ y $(\pi,\pi)$ los mínimos son no degenerados, con autovalores $0{,}298$ y $6{,}702$ para $\kappa=1$.
@@ -416,10 +418,12 @@ En los patrones mixtos, $(0,\pi)$ y $(\pi,0)$, la energía de las fases libres e
 
 Esta solución no se usó para entrenar. Sirve como punto de referencia, y como red fija en los estudios de desajuste y amortiguación.
 
+\subsection{Patrones exactos y muestreo de pesos}
 \label{sec:ap-xor-exactos}
+
 La verificación de la solución explícita y el estudio de acoplamiento no negativo en XOR usaron los cuatro patrones exactos, sin réplicas con ruido. Con las entradas exactamente en $\{0,\pi\}$, cada esquina de $\{0,\pi\}^{2}$ es un estado estacionario de la relajación libre para cualquier valor de los pesos (apéndice~\ref{ap:deducciones}), y la relajación puede terminar en una de ellas. Por eso la configuración de referencia usa réplicas con ruido. Los resultados de este estudio están en la sección~\ref{sec:resultados-xor}.
 
-La búsqueda al azar no separó los dos casos. Con una grilla de $90\times90$ puntos, se sortearon $4000$ conjuntos de pesos uniformes en $[-s,s]$, con $s\in\{2,4,8\}$, sin sesgo (cinco parámetros) y con sesgo (siete), y ninguno tuvo los cuatro márgenes positivos, en ninguno de los dos casos; el mejor margen mínimo fue $-0{,}0010$ sin sesgo y $-0{,}0076$ con sesgo. Con sesgo el conjunto factible no es vacío, como muestra la solución explícita, pero es una región estrecha que el muestreo uniforme en siete dimensiones no alcanzó. La necesidad del sesgo descansa entonces en la proposición~\ref{teo:imposibilidad}, que excluye las lecturas autoduales y cuyas hipótesis están en la sección~\ref{sec:red-io}, y en la construcción explícita; este muestreo no la contrasta.
+La búsqueda al azar no separó los dos casos. Se sortearon conjuntos de pesos (parámetros en la tabla~\ref{tab:c7-ap-xor}), sin sesgo (cinco parámetros) y con sesgo (siete), y ninguno tuvo los cuatro márgenes positivos, en ninguno de los dos casos; el mejor margen mínimo fue $-0{,}0010$ sin sesgo y $-0{,}0076$ con sesgo. Con sesgo el conjunto factible no es vacío, como muestra la solución explícita, pero es una región estrecha que el muestreo uniforme en siete dimensiones no alcanzó. La necesidad del sesgo descansa entonces en la proposición~\ref{teo:imposibilidad}, que excluye las lecturas autoduales y cuyas hipótesis están en la sección~\ref{sec:red-io}, y en la construcción explícita; este muestreo no la contrasta.
 
 \section{Acoplamiento simétrico y no negativo}
 \label{sec:ap-nonneg}
@@ -442,7 +446,7 @@ réplicas ruidosas (configuración de referencia), con restricción & $0{,}512$ 
 \end{tabular}}
 \end{table}
 
-En Iris, con partición por semilla, $38$ muestras de prueba y $20$ semillas, la exactitud media de prueba fue de $0{,}613$, con intervalo $t$ de $95\,\%$ de $0{,}572$ a $0{,}654$ (mediana $0{,}658$, mínimo $0{,}447$, máximo $0{,}684$), frente a $0{,}862$ sin la restricción en las mismas semillas. La caída de $0{,}249$ (intervalo de $-0{,}311$ a $-0{,}186$) es compatible con que las soluciones de Iris dependan de acoplamientos repulsivos.
+En Iris, con partición por semilla, $38$ muestras de prueba y $20$ semillas, la exactitud media de prueba fue de $0{,}613$, con intervalo $t$ de $95\,\%$ de $0{,}572$ a $0{,}654$ (mediana $0{,}658$, mínimo $0{,}447$, máximo $0{,}684$). Sin la restricción, la media en las mismas semillas fue de $0{,}862$. La caída de $0{,}249$ (intervalo de $-0{,}311$ a $-0{,}186$) es compatible con que las soluciones de Iris dependan de acoplamientos repulsivos.
 
 \section{Normalización de Iris con las muestras de entrenamiento}
 \label{sec:ap-iris-norm}
@@ -452,31 +456,29 @@ La normalización mínimo--máximo de Iris usa las $150$ muestras, incluidas las
 \section{Tablas complementarias y estudios de sensibilidad}
 \label{sec:ap-sensibilidad}
 
-El apéndice reúne las tablas y figuras complementarias que el capítulo~\ref{cap:experimentos} cita desde su cuerpo.
-
-La tabla~\ref{tab:c7-reeval} reevalúa con veinte semillas las redes del frente de la búsqueda $3\times3$ de la semilla $0$ (sección~\ref{sec:resultados-moead}). La red elegida es la de catorce aristas y dos osciladores ocultos. Durante la búsqueda, cada pliegue de validación entrenó cada arquitectura con una sola inicialización, y el frente se reconstruyó con una tolerancia de $10^{-9}$ en la dominancia; en la semilla $0$ conserva sus $11$ arquitecturas. Como todas las filas se entrenaron con las mismas semillas y particiones, sus comparaciones con la red plana son pareadas (sección~\ref{sec:c4-moead}).
+La tabla~\ref{tab:c7-reeval} reevalúa con veinte semillas las redes del frente de la búsqueda $3\times3$ de la semilla $0$ (sección~\ref{sec:resultados-moead}). La red elegida es la de $19$ parámetros ($14$ aristas) y dos osciladores ocultos. Durante la búsqueda, cada pliegue de validación entrenó cada arquitectura con una sola inicialización, y el frente se reconstruyó con una tolerancia de $10^{-9}$ en la dominancia; en la semilla $0$ conserva sus $11$ arquitecturas. Como todas las filas se entrenaron con las mismas semillas y particiones, sus comparaciones con la red plana son pareadas (sección~\ref{sec:c4-moead}).
 
 \begin{table}[t]
 \centering
-\caption[{Frente de la búsqueda $3\times3$ sobre Iris, ordenado por número de aristas.}]{Frente de la búsqueda $3\times3$ sobre Iris, ordenado por número de aristas. La exactitud de validación es la media sobre cuatro pliegues durante la búsqueda, con $100$ épocas. Las columnas de prueba resumen $20$ semillas con la configuración de referencia ($200$ épocas). La fila de $14$ aristas y un oscilador oculto es un candidato que no se elige; la red elegida es la de $14$ aristas y dos osciladores ocultos. La última fila es la red plana de la sección~\ref{sec:resultados-software}, con sus semillas $0$ a $19$ y $19$ aristas.}
+\caption[{Frente de la búsqueda $3\times3$ sobre Iris, ordenado por número de parámetros.}]{Frente de la búsqueda $3\times3$ sobre Iris, ordenado por número de parámetros. La exactitud de validación es la media sobre cuatro pliegues durante la búsqueda, con $100$ épocas. Las columnas de prueba resumen $20$ semillas con la configuración de referencia ($200$ épocas). La fila de $18$ parámetros es un candidato que no se elige; la red elegida es la de $19$ parámetros ($14$ aristas) y dos osciladores ocultos. La última fila es la red plana de la sección~\ref{sec:resultados-software}, con sus semillas $0$ a $19$ y $23$ parámetros ($19$ aristas).}
 \label{tab:c7-reeval}
 \begin{tabular}{rrccccc}
 \toprule
-Aristas & Ocultos & Validación & Media & Mediana & Mínimo & Máximo \\
+Parámetros & Ocultos & Validación & Media & Mediana & Mínimo & Máximo \\
 \midrule
-$4$  & $1$ & $0{,}509$ & $0{,}437$ & $0{,}342$ & $0{,}316$ & $0{,}658$ \\
-$5$  & $1$ & $0{,}589$ & $0{,}459$ & $0{,}368$ & $0{,}105$ & $0{,}684$ \\
-$6$  & $1$ & $0{,}643$ & $0{,}555$ & $0{,}658$ & $0{,}316$ & $0{,}763$ \\
-$7$  & $1$ & $0{,}670$ & $0{,}595$ & $0{,}658$ & $0{,}316$ & $0{,}816$ \\
-$8$  & $1$ & $0{,}741$ & $0{,}568$ & $0{,}658$ & $0{,}316$ & $0{,}816$ \\
-$9$  & $1$ & $0{,}750$ & $0{,}629$ & $0{,}658$ & $0{,}316$ & $0{,}895$ \\
-$10$ & $1$ & $0{,}786$ & $0{,}661$ & $0{,}684$ & $0{,}368$ & $0{,}842$ \\
-$11$ & $1$ & $0{,}857$ & $0{,}729$ & $0{,}697$ & $0{,}553$ & $0{,}868$ \\
-$12$ & $1$ & $0{,}875$ & $0{,}791$ & $0{,}816$ & $0{,}553$ & $1{,}000$ \\
-$14$ & $1$ & $0{,}884$ & $0{,}829$ & $0{,}868$ & $0{,}658$ & $0{,}947$ \\
-$14$ & $2$ (elegida) & $0{,}929$ & $0{,}749$ & $0{,}684$ & $0{,}342$ & $1{,}000$ \\
+$8$  & $1$ & $0{,}509$ & $0{,}437$ & $0{,}342$ & $0{,}316$ & $0{,}658$ \\
+$9$  & $1$ & $0{,}589$ & $0{,}459$ & $0{,}368$ & $0{,}105$ & $0{,}684$ \\
+$10$  & $1$ & $0{,}643$ & $0{,}555$ & $0{,}658$ & $0{,}316$ & $0{,}763$ \\
+$11$  & $1$ & $0{,}670$ & $0{,}595$ & $0{,}658$ & $0{,}316$ & $0{,}816$ \\
+$12$  & $1$ & $0{,}741$ & $0{,}568$ & $0{,}658$ & $0{,}316$ & $0{,}816$ \\
+$13$  & $1$ & $0{,}750$ & $0{,}629$ & $0{,}658$ & $0{,}316$ & $0{,}895$ \\
+$14$ & $1$ & $0{,}786$ & $0{,}661$ & $0{,}684$ & $0{,}368$ & $0{,}842$ \\
+$15$ & $1$ & $0{,}857$ & $0{,}729$ & $0{,}697$ & $0{,}553$ & $0{,}868$ \\
+$16$ & $1$ & $0{,}875$ & $0{,}791$ & $0{,}816$ & $0{,}553$ & $1{,}000$ \\
+$18$ & $1$ & $0{,}884$ & $0{,}829$ & $0{,}868$ & $0{,}658$ & $0{,}947$ \\
+$19$ & $2$ (elegida) & $0{,}929$ & $0{,}749$ & $0{,}684$ & $0{,}342$ & $1{,}000$ \\
 \midrule
-$19$ (red plana) & $1$ & --- & $0{,}862$ & $0{,}868$ & $0{,}632$ & $0{,}947$ \\
+$23$ (red plana) & $1$ & --- & $0{,}862$ & $0{,}868$ & $0{,}632$ & $0{,}947$ \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -511,7 +513,7 @@ La figura~\ref{fig:c7-fase-entrada} da la exactitud de la solución explícita c
 \label{fig:c7-fase-entrada}
 \end{figure}
 
-La tabla~\ref{tab:c7-xor-ruido-final} da la exactitud con ruido en las fases de entrada. Con $\sigma=0$ solo dos de las veinte redes resuelven los cuatro patrones (fracción $0{,}10$), así que la media no mide la tolerancia al ruido. Esa medida requiere las dos redes que resuelven la tarea y la solución explícita; este estudio no la hace.
+La tabla~\ref{tab:c7-xor-ruido-final} da la exactitud con ruido en las fases de entrada. Con $\sigma=0$ solo dos de las veinte redes resuelven los cuatro patrones (fracción $0{,}10$), así que la media no mide la tolerancia al ruido.
 
 \begin{table}[t]
 \centering
@@ -529,7 +531,7 @@ $0{,}5$ & $0{,}752$ ($0{,}05$) & $0{,}744$ \\
 \end{tabular}
 \end{table}
 
-La figura~\ref{fig:c7-amortiguacion} corresponde al estudio de amortiguación, un análisis de sensibilidad del modelo de fase de segundo orden y de la solución explícita de XOR. No representa una no idealidad simulada del circuito adoptado, cuya amortiguación se compensa con la retroalimentación del tanque (el elemento activo, sección~\ref{cap:fisica}). El modelo de fase pura es el límite sobreamortiguado de un oscilador con inercia y no admite un término de fricción sin cambiar el orden del sistema. Para estudiar el efecto de ese término se integró el sistema de segundo orden $m\ddot\theta_i+\gamma\dot\theta_i=F_i(\btheta)$, con $m=1$, velocidad inicial nula y el mismo campo $F_i$ y la misma solución explícita que en los demás estudios. Los puntos de equilibrio son los mismos que en primer orden, porque en ellos $\dot\theta_i=0$ y $F_i=0$. Los pesos que resuelven XOR no dependen de $\gamma$ ni de $m$, y cambia el camino hacia ellos. Con $\gamma=0{,}3$ la salida osciló con amplitud apreciable durante las primeras $20$ unidades de tiempo. Con $\gamma=6$ el acercamiento fue monótono y lento, y hacia $t=40$ todavía no había asentado. Los $25$ valores de $\gamma$ barridos, entre $0{,}2$ y $8$ con paso $0{,}325$, decodificaron bien los cuatro patrones. No se estimó un tiempo de asentamiento, porque con $\gamma=0{,}3$ la fase en $t=40$ todavía se desplaza y con $\gamma=6$ no había asentado, y por eso no se asocia ningún valor de $\gamma$ a un régimen de amortiguación. La falta de asentamiento tampoco se debe a la amortiguación, ya que en los patrones mixtos de la solución explícita el mínimo es degenerado y la aproximación al equilibrio es algebraica ya en primer orden (sección~\ref{sec:resultados-xor}).
+La figura~\ref{fig:c7-amortiguacion} corresponde al estudio de amortiguación, un análisis de sensibilidad del modelo de fase de segundo orden y de la solución explícita de XOR. No representa una no idealidad simulada del circuito adoptado, cuya amortiguación se compensa con la retroalimentación del tanque (el elemento activo, sección~\ref{cap:fisica}). El modelo de fase pura es el límite sobreamortiguado de un oscilador con inercia y no admite un término de fricción sin cambiar el orden del sistema. Para estudiar el efecto de ese término se integró el sistema de segundo orden $m\ddot\theta_i+\gamma\dot\theta_i=F_i(\btheta)$, con $m=1$, velocidad inicial nula y el mismo campo $F_i$ y la misma solución explícita que en los demás estudios. Los puntos de equilibrio son los mismos que en primer orden, porque en ellos $\dot\theta_i=0$ y $F_i=0$. Los pesos que resuelven XOR no dependen de $\gamma$ ni de $m$, y cambia el camino hacia ellos. Con $\gamma=0{,}3$ la salida osciló con amplitud apreciable durante las primeras $20$ unidades de tiempo. Con $\gamma=6$ el acercamiento fue monótono y lento, y hacia $t=40$ todavía no había asentado. Los $25$ valores de $\gamma$ barridos, entre $0{,}2$ y $8$ con paso $0{,}325$, decodificaron bien los cuatro patrones. No se estimó un tiempo de asentamiento, porque con $\gamma=0{,}3$ la fase en $t=40$ todavía se desplaza y con $\gamma=6$ no había asentado.
 
 \begin{figure}[t]
 \centering
@@ -538,7 +540,7 @@ La figura~\ref{fig:c7-amortiguacion} corresponde al estudio de amortiguación, u
 \label{fig:c7-amortiguacion}
 \end{figure}
 
-Se midió también el efecto conjunto de la amortiguación y del ruido de fase, con incrementos gaussianos de desvío $\sigma\sqrt{h}$ por paso y $\sigma=0{,}15$ $\mathrm{rad}/\sqrt{\text{unidad de tiempo}}$, sobre $320$ relajaciones por valor de $\gamma$ ($80$ repeticiones de cada patrón). La exactitud fue $1{,}000$ con $\gamma=0{,}3$, $1$ y $3$, y $0{,}969$ ($310$ de $320$) con $\gamma=8$. A este nivel de ruido no se observó deterioro con amortiguación baja, por lo que no hay evidencia de que subir $\gamma$ mejore la tolerancia al ruido. La caída con $\gamma=8$ podría deberse a que la relajación, más lenta en ese régimen, no terminó a $t=40$; el experimento no distingue esa causa de otra.
+Se midió también el efecto conjunto de la amortiguación y del ruido de fase, con incrementos gaussianos de desvío $\sigma\sqrt{h}$ por paso y $\sigma=0{,}15$ $\mathrm{rad}/\sqrt{\text{unidad de tiempo}}$, sobre $320$ relajaciones por valor de $\gamma$ ($80$ repeticiones de cada patrón). La exactitud fue $1{,}000$ con $\gamma=0{,}3$, $1$ y $3$, y $0{,}969$ ($310$ de $320$) con $\gamma=8$. A este nivel de ruido no se observó deterioro con amortiguación baja, por lo que no hay evidencia de que subir $\gamma$ mejore la tolerancia al ruido. La caída con $\gamma=8$ podría deberse a que la relajación, más lenta en ese régimen, no terminó a $t=40$.
 
 La tabla~\ref{tab:c7-omega-reentreno} compara, en Iris, las redes reentrenadas con $\omega_{\mathrm{c}}$ fija con las entrenadas con $\omega=0$ y evaluadas con la misma $\omega_{\mathrm{c}}$ (sección~\ref{sec:resultados-software}). Con $\omega_{\mathrm{c}}=0{,}5$ el intervalo de la recuperación apenas excluye el cero, y con $0{,}2$ no hubo mejora medible. Los intervalos de las diferencias entre redes reentrenadas y evaluadas en distintas condiciones son de Welch al $95\,\%$, porque se entrenaron por separado y no hay pareo entre ellas. Evaluadas con $\omega=0$, las redes reentrenadas tuvieron exactitudes del mismo orden que con $\omega_{\mathrm{c}}$ (cuarta columna), sin diferencia respecto del control.
 
@@ -569,7 +571,7 @@ La tabla~\ref{tab:c7-omega-dispersion} da la pérdida por una dispersión $\sigm
 \toprule
 Red (semillas) & Base & $\sigma_\omega=0{,}05$ & $\sigma_\omega=0{,}1$ & $\sigma_\omega=0{,}2$ & $\sigma_\omega=0{,}3$ & $\sigma_\omega=0{,}5$ \\
 \midrule
-Iris plana, 19 aristas (30: 0 a 29) & $0{,}848$ & --- & --- & $-0{,}003\pm0{,}010$ & --- & --- \\
+Iris plana, 23 parámetros (30: 0 a 29) & $0{,}848$ & --- & --- & $-0{,}003\pm0{,}010$ & --- & --- \\
 XOR con patrones exactos, 2-1-1 (20) & $0{,}688$ & --- & $+0{,}001\pm0{,}003$ & --- & $-0{,}020\pm0{,}015$ & $-0{,}076\pm0{,}043$ \\
 MNIST-5, 30/20/5 (5: 0 a 4) & $0{,}915$ & --- & --- & $-0{,}002\pm0{,}003$ & --- & $-0{,}023\pm0{,}006$ \\
 \bottomrule
@@ -606,11 +608,11 @@ constante 1       & $1111$ & $1{,}000$ & $30/30$ \\
 \end{tabular}
 \end{table}
 
-La tabla~\ref{tab:c8-rlc-booleanas} da los conteos de las dieciséis funciones en el modelo de fase del sustrato RLC. No es comparable con la tabla~\ref{tab:c7-booleanas}, y la diferencia se debe a los datos. Ambas integran el modelo de fase con $\alpha=0$ en la red $2$-$1$-$1$ con conexión directa, con $\eta=0{,}6$, $\beta=0{,}35$, $\sigma_0=0{,}9$ y $250$ épocas, pero la de la tabla~\ref{tab:c7-booleanas} entrena con $80$ réplicas de los patrones con ruido gaussiano de $0{,}12\,\mathrm{rad}$ en las fases de entrada, y esta usa los cuatro patrones exactos, con entradas en $\{0,\pi\}$, y evalúa sobre los mismos cuatro. Con entradas exactas la relajación puede terminar en una esquina estacionaria (sección~\ref{sec:resultados-xor}), y el ruido evita partir de ellas. Con patrones exactos la constante $0$ se aprendió en $13$ de $30$ semillas (frente a $30$ de $30$), y la exactitud media de las $16$ funciones fue de $0{,}711$, frente a $0{,}931$; XOR con patrones exactos dio $0{,}688$ con $20$ semillas (tabla~\ref{tab:c7-xor-nonneg}). La caída es compatible con ese mecanismo, que ningún control aísla, porque cambian a la vez el ruido, el número de muestras y el conjunto de evaluación.
+La tabla~\ref{tab:c8-rlc-booleanas} da los conteos de las dieciséis funciones en el modelo de fase del tanque RLC activo. No es comparable con la tabla~\ref{tab:c7-booleanas}, y la diferencia se debe a los datos. Ambas tablas integran el modelo de fase con $\alpha=0$ en la red $2$-$1$-$1$ con conexión directa ($\eta=0{,}6$, $\beta=0{,}35$, $\sigma_0=0{,}9$ y $250$ épocas). La tabla~\ref{tab:c7-booleanas} entrena con $80$ réplicas con ruido gaussiano de $0{,}12\,\mathrm{rad}$ en las fases de entrada. Esta usa los cuatro patrones exactos, con entradas en $\{0,\pi\}$, y evalúa sobre los mismos cuatro. Con entradas exactas la relajación puede terminar en una esquina estacionaria (sección~\ref{sec:resultados-xor}), y el ruido evita partir de ellas. Con patrones exactos la constante $0$ se aprendió en $13$ de $30$ semillas (frente a $30$ de $30$), y la exactitud media de las $16$ funciones fue de $0{,}711$, frente a $0{,}931$; XOR con patrones exactos dio $0{,}688$ con $20$ semillas (tabla~\ref{tab:c7-xor-nonneg}). La caída es compatible con ese mecanismo, que ningún control aísla, porque cambian a la vez el ruido, el número de muestras y el conjunto de evaluación.
 
 \begin{table}[t]
 \centering
-\caption[{Las $16$ funciones booleanas de dos entradas en el modelo de fase del sustrato RLC ($\alpha=0$, arquitectura $2$-$1$-$1$, $250$ épocas, $30$ semillas por función).}]{Las $16$ funciones booleanas de dos entradas en el modelo de fase del sustrato RLC ($\alpha=0$, arquitectura $2$-$1$-$1$, $250$ épocas, $30$ semillas por función). Se informan las semillas con exactitud de entrenamiento de al menos $0{,}99$ sobre los cuatro patrones, que equivale a cuatro de cuatro, y la media de esa exactitud. Los patrones de prueba son los mismos que los de entrenamiento.}
+\caption[{Las $16$ funciones booleanas de dos entradas en el modelo de fase del tanque RLC activo ($\alpha=0$, arquitectura $2$-$1$-$1$, $250$ épocas, $30$ semillas por función).}]{Las $16$ funciones booleanas de dos entradas en el modelo de fase del tanque RLC activo ($\alpha=0$, arquitectura $2$-$1$-$1$, $250$ épocas, $30$ semillas por función). Se informan las semillas con exactitud de entrenamiento de al menos $0{,}99$ sobre los cuatro patrones, que equivale a cuatro de cuatro, y la media de esa exactitud. Los patrones de prueba son los mismos que los de entrenamiento.}
 \label{tab:c8-rlc-booleanas}
 \begin{tabular}{lccc}
 \toprule
@@ -636,11 +638,11 @@ constante 1 & $1111$ & $0{,}700$ & $9$ \\
 \end{tabular}
 \end{table}
 
-La tabla~\ref{tab:c8-rlc-omega} y la figura~\ref{fig:c8-rlc-omega} dan la exactitud de XOR en el modelo de fase del sustrato RLC con dispersión de frecuencias naturales. Los tanques $LC$ de un circuito difieren en $\omega_{0,i}$ por la tolerancia de sus valores (sección~\ref{cap:fisica}). Se agregó a cada oscilador oculto y de salida una frecuencia natural propia, $\omega_i\sim\mathcal N(0,\sigma_\omega^2)$ con $i\in\mathcal V_H\cup\mathcal V_O$, fija durante todo el entrenamiento, y se barrió $\sigma_\omega$ de $0$ a $10$ ($30$ semillas por punto, $250$ épocas cada una). Las $30$ semillas de cada valor de $\sigma_\omega$ comparten un único sorteo de $\omega_h$ y $\omega_o$ (semilla $0$), y el desvío de la tabla no incluye la dispersión entre circuitos. El paso de integración se adaptó a cada $\sigma_\omega$; el tiempo libre se resuelve en $81$ pasos con $\sigma_\omega=0$ y en $1719$ con $\sigma_\omega=10$, así que el efecto de $\sigma_\omega$ se mezcla con el de la resolución numérica; el barrido no se repitió con paso fijo.
+La tabla~\ref{tab:c8-rlc-omega} y la figura~\ref{fig:c8-rlc-omega} dan la exactitud de XOR en el modelo de fase del tanque RLC activo con dispersión de frecuencias naturales. Los tanques $LC$ de un circuito difieren en $\omega_{0,i}$ por la tolerancia de sus valores (sección~\ref{cap:fisica}). Se agregó a cada oscilador oculto y de salida una frecuencia natural propia, $\omega_i\sim\mathcal N(0,\sigma_\omega^2)$ con $i\in\mathcal V_H\cup\mathcal V_O$, fija durante todo el entrenamiento, y se barrió $\sigma_\omega$ de $0$ a $10$ ($30$ semillas por punto, $250$ épocas cada una). Las $30$ semillas de cada valor de $\sigma_\omega$ comparten un único sorteo de $\omega_h$ y $\omega_o$ (semilla $0$), y el desvío de la tabla no incluye la dispersión entre circuitos. El paso de integración se adaptó a cada $\sigma_\omega$; el tiempo libre se resuelve en $81$ pasos con $\sigma_\omega=0$ y en $1719$ con $\sigma_\omega=10$, así que el efecto de $\sigma_\omega$ se mezcla con el de la resolución numérica; el barrido no se repitió con paso fijo.
 
 \begin{table}[t]
 \centering
-\caption{Exactitud de XOR frente a la dispersión de frecuencia natural $\sigma_\omega$ (modelo de fase del sustrato RLC, $30$ semillas por punto, $250$ épocas).}
+\caption{Exactitud de XOR frente a la dispersión de frecuencia natural $\sigma_\omega$ (modelo de fase del tanque RLC activo, $30$ semillas por punto, $250$ épocas).}
 \label{tab:c8-rlc-omega}
 \begin{tabular}{ccccc}
 \toprule
@@ -659,17 +661,17 @@ $10{,}0$ & $0{,}750$ & $0{,}000$ & $0$ & $30$ \\
 \begin{figure}[t]
 \centering
 \includegraphics[width=0.68\textwidth]{figuras/fig_08_rlc_sensibilidad_omega.png}
-\caption[{Exactitud de XOR (media $\pm$ desvío estándar muestral, con $n-1$, $30$ semillas) en función de la dispersión de frecuencia natural entre osciladores, modelo de fase del sustrato RLC.}]{Exactitud de XOR (media $\pm$ desvío estándar muestral, con $n-1$, $30$ semillas) en función de la dispersión de frecuencia natural entre osciladores, modelo de fase del sustrato RLC. Eje horizontal en escala simétrica-logarítmica.}
+\caption[{Exactitud de XOR (media $\pm$ desvío estándar muestral, con $n-1$, $30$ semillas) en función de la dispersión de frecuencia natural entre osciladores, modelo de fase del tanque RLC activo.}]{Exactitud de XOR (media $\pm$ desvío estándar muestral, con $n-1$, $30$ semillas) en función de la dispersión de frecuencia natural entre osciladores, modelo de fase del tanque RLC activo. Eje horizontal en escala simétrica-logarítmica.}
 \label{fig:c8-rlc-omega}
 \end{figure}
 
-La exactitud media pasó de $0{,}658$ a $0{,}750$ al crecer $\sigma_\omega$, sin aumento monótono ($0{,}650$ en $\sigma_\omega=0{,}1$). Con $\sigma_\omega=10$ las $30$ semillas dieron exactitud $0{,}750$ (tres de cuatro patrones); el aumento de la media es un desplazamiento hacia ese valor, sin mejora de la solución. Como todas las semillas de cada $\sigma_\omega$ comparten un único sorteo de $\omega$, el efecto está mezclado con ese sorteo. Al crecer $\sigma_\omega$, la población dejó de caer en el mínimo de exactitud $0{,}5$ y se concentró en el de $0{,}75$, y la fracción que alcanza el óptimo global siguió siendo rara en todo el rango, de $1$ de $30$ semillas en $\sigma_\omega=0$ a ninguna en $\sigma_\omega=10$. Una hipótesis es que romper la simetría exacta entre osciladores desestabiliza el mínimo local más degenerado de la codificación antipodal, sin que eso implique encontrar más seguido el óptimo global. Entrenar con una dispersión fija no degradó la exactitud media. Para $\sigma_\omega\leq1$ eso es coherente con la identidad de EP con frecuencias fijas (sección~\ref{sec:ap-omega}) y la regla estima el gradiente de la pérdida de la red con esas frecuencias, porque el término de frecuencia no interviene en el estimador; esa lectura no se contrastó con las redes de esta tabla. Para $\sigma_\omega\geq5$ no se sostiene. El sorteo común dio $\omega_h=0{,}126\,\sigma_\omega$ y $\omega_o=-0{,}132\,\sigma_\omega$; el mayor $|\omega_i|$ fue de $0{,}13$ con $\sigma_\omega=1$, $0{,}66$ con $5$ y $1{,}32$ con $10$, y la existencia de equilibrio exige $|\omega_i|\le K_{\mathrm{tot},i}$ (sección~\ref{sec:red-io}). El estudio no registró la fracción de relajaciones convergidas ni $K_{\mathrm{tot},i}$, así que no se verificó que exista equilibrio con $\sigma_\omega\geq5$; el valor $0{,}750$ idéntico en las $30$ semillas con $\sigma_\omega=10$ es compatible con un régimen sin equilibrio, donde EP no está definido.
+La exactitud media pasó de $0{,}658$ a $0{,}750$ al crecer $\sigma_\omega$, sin aumento monótono ($0{,}650$ en $\sigma_\omega=0{,}1$). Con $\sigma_\omega=10$ las $30$ semillas dieron exactitud $0{,}750$ (tres de cuatro patrones); el aumento de la media es un desplazamiento hacia ese valor, sin mejora de la solución. Como todas las semillas de cada $\sigma_\omega$ comparten un único sorteo de $\omega$, el efecto está mezclado con ese sorteo. Al crecer $\sigma_\omega$, la población dejó de caer en el mínimo de exactitud $0{,}5$ y se concentró en el de $0{,}75$. La fracción que alcanza el óptimo global siguió siendo rara en todo el rango, de $1$ de $30$ semillas en $\sigma_\omega=0$ a ninguna en $\sigma_\omega=10$. Entrenar con una dispersión fija no degradó la exactitud media. Para $\sigma_\omega\leq1$ eso es coherente con la identidad de EP con frecuencias fijas (sección~\ref{sec:ap-omega}) y la regla estima el gradiente de la pérdida de la red con esas frecuencias, porque el término de frecuencia no interviene en el estimador. Para $\sigma_\omega\geq5$ no se sostiene. El sorteo común dio $\omega_h=0{,}126\,\sigma_\omega$ y $\omega_o=-0{,}132\,\sigma_\omega$; el mayor $|\omega_i|$ fue de $0{,}13$ con $\sigma_\omega=1$, $0{,}66$ con $5$ y $1{,}32$ con $10$, y la existencia de equilibrio exige $|\omega_i|\le K_{\mathrm{tot},i}$ (sección~\ref{sec:red-io}). El estudio no registró la fracción de relajaciones convergidas ni $K_{\mathrm{tot},i}$, así que no se verificó que exista equilibrio con $\sigma_\omega\geq5$; el valor $0{,}750$ idéntico en las $30$ semillas con $\sigma_\omega=10$ es compatible con un régimen sin equilibrio, donde EP no está definido.
 
 La tabla~\ref{tab:c8-rlc-sakaguchi} da la exactitud de XOR frente al desfase de Sakaguchi $\alpha$ con la arquitectura mínima ($N_{H}=1$), cuyo barrido se comenta en la sección~\ref{sec:resultados-xor}.
 
 \begin{table}[t]
 \centering
-\caption[{Exactitud de XOR frente a $\alpha$ (modelo de fase del sustrato RLC, $N_{H}=1$, $30$ semillas por valor, $300$ épocas).}]{Exactitud de XOR frente a $\alpha$ (modelo de fase del sustrato RLC, $N_{H}=1$, $30$ semillas por valor, $300$ épocas). La fracción es la de semillas con exactitud perfecta.}
+\caption[{Exactitud de XOR frente a $\alpha$ (modelo de fase del tanque RLC activo, $N_{H}=1$, $30$ semillas por valor, $300$ épocas).}]{Exactitud de XOR frente a $\alpha$ (modelo de fase del tanque RLC activo, $N_{H}=1$, $30$ semillas por valor, $300$ épocas). La fracción es la de semillas con exactitud perfecta.}
 \label{tab:c8-rlc-sakaguchi}
 \begin{tabular}{cccc}
 \toprule
