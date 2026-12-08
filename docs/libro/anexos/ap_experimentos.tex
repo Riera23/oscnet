@@ -76,7 +76,7 @@ Las cifras de las simulaciones del circuito RLC figuran en la tabla~\ref{tab:ap-
 
 Con paso de $1\,\mu\mathrm{s}$ y con paso de $5\,\mu\mathrm{s}$ coinciden las decodificaciones de XOR, AND y OR. Sobre las $300$ muestras de prueba, el modelo de fase de MNIST-5 tiene una exactitud de $0{,}937$. Las simulaciones de MNIST-5 se hicieron sobre $30$ muestras, sin usar las $300$, y el circuito de MNIST-10 no se simuló en este trabajo. La red de MNIST-5 incumple la hipótesis de la reducción a fase (sección~\ref{subsec:c8-rlc-mapeo}), y su acuerdo con el modelo se lee con esa salvedad.
 
-Las corridas de $1\,\mathrm{\mu s}$ fijan la fuente a $1005{,}17\,\mathrm{Hz}$, la frecuencia libre medida con el paso de $5\,\mathrm{\mu s}$, en lugar de los $1005{,}51\,\mathrm{Hz}$ que tiene el tanque aislado con $1\,\mathrm{\mu s}$. La diferencia, de $0{,}34\,\mathrm{Hz}$, es el $0{,}03\,\%$ de la portadora, pero equivale a $2{,}14\,\mathrm{rad/s}$, y con $\mu=7{,}63\,\mathrm{s^{-1}}$ (red de XOR) son $0{,}28$ unidades del modelo (entre $0{,}26$ y $0{,}30$ en las redes de AND y OR). Las corridas de XOR, AND y OR con paso de $1\,\mathrm{\mu s}$ llevan entonces implícito un desplazamiento común de frecuencia $\omega_{\mathrm{c}}\approx0{,}28$ en todos los nodos libres. En cifra absoluta ese valor es del orden del límite $0{,}2715\,\kappa$ de la solución explícita de XOR con $\kappa=1$, pero las redes tienen rigideces distintas, y la comparación se hace con $\omega_{\mathrm{c}}/K_{\mathrm{tot,min}}$ (tabla~\ref{tab:ap-rigidez}). Normalizado, el desplazamiento implícito sobre la red de XOR de la semilla $3$ es de $0{,}090$, $1{,}7$ veces el límite normalizado de la solución explícita ($0{,}054$) y por debajo del límite medido para esa red ($0{,}120$). Las decodificaciones de $1\,\mathrm{\mu s}$ coincidieron con las de $5\,\mathrm{\mu s}$, que no llevan ese desplazamiento. Para AND, OR e Iris no se midió un límite.
+Las corridas de $1\,\mathrm{\mu s}$ fijan la fuente a $1005{,}17\,\mathrm{Hz}$, la frecuencia libre medida con el paso de $5\,\mathrm{\mu s}$, en lugar de los $1005{,}51\,\mathrm{Hz}$ que tiene el tanque aislado con $1\,\mathrm{\mu s}$. La diferencia, de $0{,}34\,\mathrm{Hz}$, es el $0{,}03\,\%$ de la portadora, pero equivale a $2{,}14\,\mathrm{rad/s}$, y con $\mu=7{,}63\,\mathrm{s^{-1}}$ (red de XOR) son $0{,}28$ unidades del modelo (entre $0{,}26$ y $0{,}30$ en las redes de AND y OR). Las corridas de XOR, AND y OR con paso de $1\,\mathrm{\mu s}$ llevan entonces implícito un desplazamiento común de frecuencia $\omega_{\mathrm{c}}\approx0{,}28$ en todos los nodos libres. En cifra absoluta ese valor es del orden del límite $0{,}2711\,\kappa$ de la solución explícita de XOR con $\kappa=1$, pero las redes tienen rigideces distintas, y la comparación se hace con $\omega_{\mathrm{c}}/K_{\mathrm{tot,min}}$ (tabla~\ref{tab:ap-rigidez}). Normalizado, el desplazamiento implícito sobre la red de XOR de la semilla $3$ es de $0{,}090$, $1{,}7$ veces el límite normalizado de la solución explícita ($0{,}054$) y por debajo del límite medido para esa red ($0{,}120$). Las decodificaciones de $1\,\mathrm{\mu s}$ coincidieron con las de $5\,\mathrm{\mu s}$, que no llevan ese desplazamiento. Para AND, OR e Iris no se midió un límite.
 
 \section{Controles de la simulación de circuito}
 \label{sec:ap-controles-circuito}
@@ -178,7 +178,7 @@ La tabla~\ref{tab:ap-rigidez} normaliza los desplazamientos comunes de frecuenci
     \toprule
     Red & $\omega_{\mathrm{c}}$ & $K_{\mathrm{tot}}$ oculta / salida & $K_{\mathrm{tot,min}}$ & $\omega_{\mathrm{c}}/K_{\mathrm{tot,min}}$ \\
     \midrule
-    Solución explícita, $\kappa=1$ & $0{,}2715$ (límite) & $10$ / $5$ & $5{,}00$ & $0{,}054$ \\
+    Solución explícita, $\kappa=1$ & $0{,}2711$ (límite) & $10$ / $5$ & $5{,}00$ & $0{,}054$ \\
     XOR, semilla $3$ & $0{,}374$ (límite) & $8{,}55$ / $3{,}12$ & $3{,}12$ & $0{,}120$ \\
     XOR, semilla $3$ & $0{,}28$ (implícito en $1\,\mathrm{\mu s}$) & $8{,}55$ / $3{,}12$ & $3{,}12$ & $0{,}090$ \\
     AND, semilla $26$ & $0{,}28$ (implícito) & $5{,}46$ / $4{,}33$ & $4{,}33$ & $0{,}065$ \\
@@ -247,24 +247,24 @@ La dispersión entre semillas se resume en la tabla~\ref{tab:ap-comp-disp}; las 
 
 \begin{table}[ht]
   \centering
-  \caption[{Convergencia del entrenamiento.}]{Convergencia del entrenamiento. Fracción: semillas cuya exactitud de entrenamiento alcanzó el umbral de entrenamiento en alguna época ($1{,}00$ en XOR, $0{,}90$ en Iris y MNIST-5); épocas: mediana de la primera época en que lo alcanzó, entre las semillas que lo alcanzaron; act./época: actualizaciones de parámetros por época (EP, una con el lote completo; los dos MLP, una por minilote de $32$ muestras); actualizaciones: mediana, entre esas mismas semillas, del número de actualizaciones hasta la primera época que alcanzó el umbral; final: exactitud de entrenamiento media en la última época. No se compara el costo de cada actualización.}
+  \caption[{Convergencia del entrenamiento.}]{Convergencia del entrenamiento. Act./época: actualizaciones de parámetros por época (EP, una con el lote completo; los dos MLP, una por minilote de $32$ muestras). Final: exactitud de entrenamiento media en la última época. No se compara el costo de cada actualización.}
   \label{tab:ap-comp-conv}
   \small
-  \begin{tabular}{@{}llccccc@{}}
+  \begin{tabular}{@{}llcc@{}}
     \toprule
-    Problema & Método & Fracción & Épocas & Act./época & Actualizaciones & Final \\
+    Problema & Método & Act./época & Final \\
     \midrule
-    XOR & EP & $0{,}10$ & $204$ & $1$ & $204$ & $0{,}758$ \\
-     & MLP-top & $1{,}00$ & $49$ & $2$ & $98$ & $1{,}000$ \\
-     & MLP-par & $0{,}30$ & $55$ & $2$ & $110$ & $0{,}833$ \\
+    XOR & EP & $1$ & $0{,}758$ \\
+     & MLP-top & $2$ & $1{,}000$ \\
+     & MLP-par & $2$ & $0{,}833$ \\
     \midrule
-    Iris & EP & $0{,}90$ & $56$ & $1$ & $56$ & $0{,}879$ \\
-     & MLP-top & $1{,}00$ & $34{,}5$ & $4$ & $138$ & $0{,}972$ \\
-     & MLP-par & $1{,}00$ & $23{,}5$ & $4$ & $94$ & $0{,}974$ \\
+    Iris & EP & $1$ & $0{,}879$ \\
+     & MLP-top & $4$ & $0{,}972$ \\
+     & MLP-par & $4$ & $0{,}974$ \\
     \midrule
-    MNIST-5 & EP & $1{,}00$ & $33$ & $1$ & $33$ & $0{,}932$ \\
-     & MLP-top & $1{,}00$ & $2$ & $38$ & $76$ & $0{,}997$ \\
-     & MLP-par & $1{,}00$ & $3$ & $38$ & $114$ & $1{,}000$ \\
+    MNIST-5 & EP & $1$ & $0{,}932$ \\
+     & MLP-top & $38$ & $0{,}997$ \\
+     & MLP-par & $38$ & $1{,}000$ \\
     \bottomrule
   \end{tabular}
 \end{table}
@@ -273,7 +273,7 @@ La tabla~\ref{tab:ap-control-lote} da el control de la forma de actualizar, con 
 
 \begin{table}[ht]
   \centering
-  \caption[{Control de lote completo (MLP-top con descenso de gradiente de lote completo, $200$ actualizaciones, $30$ semillas) frente a EP y a MLP-top con Adam en minilotes.}]{Control de lote completo (MLP-top con descenso de gradiente de lote completo, $200$ actualizaciones, $30$ semillas) frente a EP y a MLP-top con Adam en minilotes. Diferencias pareadas con intervalo $t$ de $95\,\%$ y prueba de Wilcoxon bilateral sin corrección por comparaciones múltiples; G/E/P: semillas en que el control ganó, empató o perdió. Umbral: fracción de semillas que alcanzan la exactitud de entrenamiento de $0{,}90$ y mediana de actualizaciones hasta alcanzarla. No se compara el costo de cada actualización.}
+  \caption[{Control de lote completo (MLP-top con descenso de gradiente de lote completo, $200$ actualizaciones, $30$ semillas) frente a EP y a MLP-top con Adam en minilotes.}]{Control de lote completo (MLP-top con descenso de gradiente de lote completo, $200$ actualizaciones, $30$ semillas) frente a EP y a MLP-top con Adam en minilotes. Diferencias pareadas con intervalo $t$ de $95\,\%$ y prueba de Wilcoxon bilateral sin corrección por comparaciones múltiples; G/E/P: semillas en que el control ganó, empató o perdió. No se compara el costo de cada actualización.}
   \label{tab:ap-control-lote}
   \small
   \resizebox{\textwidth}{!}{%
@@ -282,14 +282,31 @@ La tabla~\ref{tab:ap-control-lote} da el control de la forma de actualizar, con 
     Medida & & Iris & MNIST-5 \\
     \midrule
     Exactitud de prueba del control & media $\pm$ desvío [IC] & $0{,}943\pm0{,}040$ [$0{,}928$; $0{,}958$] & $0{,}934\pm0{,}014$ [$0{,}929$; $0{,}939$] \\
-    Éxito del control & & $0{,}80$ & $1{,}00$ \\
     Control menos EP & diferencia [IC]; $p$; G/E/P & $0{,}095$ [$0{,}059$; $0{,}130$]; $1{,}3\times10^{-5}$; $27/2/1$ & $0{,}028$ [$0{,}022$; $0{,}034$]; $2{,}5\times10^{-6}$; $29/1/0$ \\
     Control menos MLP-top (Adam) & diferencia [IC]; $p$; G/E/P & $-0{,}010$ [$-0{,}021$; $0{,}001$]; $0{,}12$; $6/9/15$ & $-0{,}012$ [$-0{,}019$; $-0{,}006$]; $0{,}0014$; $5/0/25$ \\
-    Umbral, EP & fracción; mediana & $0{,}90$; $56$ & $1{,}00$; $33$ \\
-    Umbral, MLP-top (Adam, minilotes) & fracción; mediana & $1{,}00$; $138$ & $1{,}00$; $76$ \\
-    Umbral, control de lote completo & fracción; mediana & $1{,}00$; $109$ & $1{,}00$; $47$ \\
     \bottomrule
   \end{tabular}}
+\end{table}
+
+La tabla~\ref{tab:ap-ep-largo} da el control de la duración del entrenamiento, con EP entrenado cinco veces más épocas que en la comparación y la misma configuración. Se corrió en XOR ($20$ semillas, $1250$ épocas), Iris ($30$ semillas, $1000$ épocas) y MNIST-5 ($10$ semillas, $1000$ épocas). Las semillas son las primeras de cada problema, y la columna de referencia usa las mismas semillas con el entrenamiento habitual.
+
+\begin{table}[ht]
+  \centering
+  \caption[{Control de la duración del entrenamiento de EP: exactitud de prueba con el número de épocas de la comparación y con cinco veces más, con las mismas semillas.}]{Control de la duración del entrenamiento de EP: exactitud de prueba con el número de épocas de la comparación y con cinco veces más, con las mismas semillas. Diferencia pareada (largo menos habitual) con intervalo $t$ de $95\,\%$ y prueba de Wilcoxon bilateral; G/E/P: semillas en que el entrenamiento largo ganó, empató o perdió.}
+  \label{tab:ap-ep-largo}
+  \small
+  \begin{tabular}{@{}lccc@{}}
+    \toprule
+    Medida & XOR & Iris & MNIST-5 \\
+    \midrule
+    Épocas habituales / largas & $250$ / $1250$ & $200$ / $1000$ & $200$ / $1000$ \\
+    Exactitud de prueba, habitual & $0{,}773$ & $0{,}848$ & $0{,}912$ \\
+    Exactitud de prueba, larga & $0{,}773$ & $0{,}881$ & $0{,}901$ \\
+    Exactitud de entrenamiento final, habitual / larga & $0{,}758$ / $0{,}759$ & $0{,}879$ / $0{,}909$ & $0{,}929$ / $0{,}925$ \\
+    Diferencia [IC]; $p$; G/E/P & $0$ [$0$; $0$]; $1{,}0$; $0/20/0$ & $0{,}032$ [$-0{,}001$; $0{,}066$]; $0{,}11$; $15/7/8$ & $-0{,}011$ [$-0{,}033$; $0{,}011$]; $0{,}33$; $4/0/6$ \\
+    Exactitud de prueba de MLP-top (Adam) & $1{,}000$ & $0{,}953$ & $0{,}952$ \\
+    \bottomrule
+  \end{tabular}
 \end{table}
 
 \begin{table}[ht]
@@ -584,26 +601,26 @@ La tabla~\ref{tab:c7-booleanas} resume las dieciséis funciones booleanas de dos
 \centering
 \caption[{Las $16$ funciones booleanas de dos entradas con la configuración de XOR y ruido de codificación de desvío $0{,}12\,\mathrm{rad}$, $30$ semillas por función.}]{Las $16$ funciones booleanas de dos entradas con la configuración de XOR y ruido de codificación de desvío $0{,}12\,\mathrm{rad}$, $30$ semillas por función. Se informan la exactitud media de entrenamiento y el número de semillas con exactitud de entrenamiento de al menos $0{,}99$.}
 \label{tab:c7-booleanas}
-\begin{tabular}{lcrr}
+\begin{tabular}{lcr}
 \toprule
-Función & Salidas ($00$, $01$, $10$, $11$) & Exactitud media & Semillas $\geq0{,}99$ \\
+Función & Salidas ($00$, $01$, $10$, $11$) & Exactitud media \\
 \midrule
-constante 0       & $0000$ & $1{,}000$ & $30/30$ \\
-AND               & $0001$ & $0{,}900$ & $18/30$ \\
-$x_1$ AND NOT $x_2$ & $0010$ & $0{,}950$ & $24/30$ \\
-$x_1$             & $0011$ & $0{,}984$ & $29/30$ \\
-NOT $x_1$ AND $x_2$ & $0100$ & $0{,}908$ & $19/30$ \\
-$x_2$             & $0101$ & $0{,}933$ & $26/30$ \\
-XOR               & $0110$ & $0{,}754$ & $2/30$ \\
-OR                & $0111$ & $0{,}928$ & $21/30$ \\
-NOR               & $1000$ & $0{,}966$ & $24/30$ \\
-XNOR              & $1001$ & $0{,}804$ & $6/30$ \\
-NOT $x_2$          & $1010$ & $0{,}983$ & $29/30$ \\
-$x_1$ OR NOT $x_2$  & $1011$ & $0{,}943$ & $23/30$ \\
-NOT $x_1$          & $1100$ & $1{,}000$ & $30/30$ \\
-NOT $x_1$ OR $x_2$  & $1101$ & $0{,}928$ & $22/30$ \\
-NAND              & $1110$ & $0{,}912$ & $19/30$ \\
-constante 1       & $1111$ & $1{,}000$ & $30/30$ \\
+constante 0       & $0000$ & $1{,}000$ \\
+AND               & $0001$ & $0{,}900$ \\
+$x_1$ AND NOT $x_2$ & $0010$ & $0{,}950$ \\
+$x_1$             & $0011$ & $0{,}984$ \\
+NOT $x_1$ AND $x_2$ & $0100$ & $0{,}908$ \\
+$x_2$             & $0101$ & $0{,}933$ \\
+XOR               & $0110$ & $0{,}754$ \\
+OR                & $0111$ & $0{,}928$ \\
+NOR               & $1000$ & $0{,}966$ \\
+XNOR              & $1001$ & $0{,}804$ \\
+NOT $x_2$          & $1010$ & $0{,}983$ \\
+$x_1$ OR NOT $x_2$  & $1011$ & $0{,}943$ \\
+NOT $x_1$          & $1100$ & $1{,}000$ \\
+NOT $x_1$ OR $x_2$  & $1101$ & $0{,}928$ \\
+NAND              & $1110$ & $0{,}912$ \\
+constante 1       & $1111$ & $1{,}000$ \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -614,26 +631,26 @@ La tabla~\ref{tab:c8-rlc-booleanas} da los conteos de las dieciséis funciones e
 \centering
 \caption[{Las $16$ funciones booleanas de dos entradas en el modelo de fase del tanque RLC activo ($\alpha=0$, arquitectura $2$-$1$-$1$, $250$ épocas, $30$ semillas por función).}]{Las $16$ funciones booleanas de dos entradas en el modelo de fase del tanque RLC activo ($\alpha=0$, arquitectura $2$-$1$-$1$, $250$ épocas, $30$ semillas por función). Se informan las semillas con exactitud de entrenamiento de al menos $0{,}99$ sobre los cuatro patrones, que equivale a cuatro de cuatro, y la media de esa exactitud. Los patrones de prueba son los mismos que los de entrenamiento.}
 \label{tab:c8-rlc-booleanas}
-\begin{tabular}{lccc}
+\begin{tabular}{lcc}
 \toprule
-Función & Salidas ($00$, $01$, $10$, $11$) & Exactitud media & Semillas $\geq0{,}99$ \\
+Función & Salidas ($00$, $01$, $10$, $11$) & Exactitud media \\
 \midrule
-constante 0 & $0000$ & $0{,}733$ & $13$ \\
-AND & $0001$ & $0{,}683$ & $8$ \\
-$x_1$ AND NOT $x_2$ & $0010$ & $0{,}767$ & $11$ \\
-$x_1$ & $0011$ & $0{,}742$ & $12$ \\
-NOT $x_1$ AND $x_2$ & $0100$ & $0{,}667$ & $3$ \\
-$x_2$ & $0101$ & $0{,}692$ & $11$ \\
-XOR & $0110$ & $0{,}658$ & $1$ \\
-OR & $0111$ & $0{,}667$ & $7$ \\
-NOR & $1000$ & $0{,}750$ & $12$ \\
-XNOR & $1001$ & $0{,}642$ & $2$ \\
-NOT $x_2$ & $1010$ & $0{,}808$ & $18$ \\
-$x_1$ OR NOT $x_2$ & $1011$ & $0{,}758$ & $7$ \\
-NOT $x_1$ & $1100$ & $0{,}708$ & $13$ \\
-NOT $x_1$ OR $x_2$ & $1101$ & $0{,}683$ & $7$ \\
-NAND & $1110$ & $0{,}725$ & $6$ \\
-constante 1 & $1111$ & $0{,}700$ & $9$ \\
+constante 0 & $0000$ & $0{,}733$ \\
+AND & $0001$ & $0{,}683$ \\
+$x_1$ AND NOT $x_2$ & $0010$ & $0{,}767$ \\
+$x_1$ & $0011$ & $0{,}742$ \\
+NOT $x_1$ AND $x_2$ & $0100$ & $0{,}667$ \\
+$x_2$ & $0101$ & $0{,}692$ \\
+XOR & $0110$ & $0{,}658$ \\
+OR & $0111$ & $0{,}667$ \\
+NOR & $1000$ & $0{,}750$ \\
+XNOR & $1001$ & $0{,}642$ \\
+NOT $x_2$ & $1010$ & $0{,}808$ \\
+$x_1$ OR NOT $x_2$ & $1011$ & $0{,}758$ \\
+NOT $x_1$ & $1100$ & $0{,}708$ \\
+NOT $x_1$ OR $x_2$ & $1101$ & $0{,}683$ \\
+NAND & $1110$ & $0{,}725$ \\
+constante 1 & $1111$ & $0{,}700$ \\
 \bottomrule
 \end{tabular}
 \end{table}

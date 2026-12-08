@@ -54,7 +54,7 @@ Las redes planas de MNIST tienen conexión directa entre entradas y salidas; la 
 
 \section{Parámetros de XOR con los cuatro patrones exactos}
 
-La tabla~\ref{tab:c7-ap-xor} reúne los parámetros de los estudios de márgenes de energía, muestreo de pesos, alcanzabilidad, relajación monótona y red sin unidad oculta, hechos sobre los cuatro patrones exactos.
+La tabla~\ref{tab:c7-ap-xor} reúne los parámetros de los estudios de márgenes de energía, muestreo de pesos, alcanzabilidad, y relajación monótona, hechos sobre los cuatro patrones exactos.
 
 \begin{table}[ht]
   \centering
@@ -69,7 +69,6 @@ La tabla~\ref{tab:c7-ap-xor} reúne los parámetros de los estudios de márgenes
     Muestreo de pesos & $4000$ sorteos, semilla $11$; cada peso uniforme en un intervalo simétrico de semiancho dos, cuatro u ocho, elegido al azar; grilla de $90\times90$ para los márgenes; cinco parámetros sin sesgo y siete con sesgo \\
     Alcanzabilidad & condición inicial $(0{,}05;-0{,}05)\,\mathrm{rad}$, $t\in[0,60]$ unidades de tiempo, $\mathrm{rtol}=10^{-9}$, $\mathrm{atol}=10^{-11}$; $\kappa\in\{0{,}5;1;2\}$ \\
     Relajación monótona & patrón $(1,0)$, $\kappa=1$, condición inicial $(0{,}3;-0{,}2)\,\mathrm{rad}$, $t\in[0,25]$ unidades de tiempo, $\mathrm{rtol}=10^{-10}$, $\mathrm{atol}=10^{-12}$ \\
-    Sin unidad oculta & grilla de $25\times25$ valores de $(K_{14},K_{24})\in[-3,3]^2$; condición inicial $0{,}1\,\mathrm{rad}$, $t\in[0,40]$ unidades de tiempo \\
     \bottomrule
   \end{tabular}
 \end{table}
