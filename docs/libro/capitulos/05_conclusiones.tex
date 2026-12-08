@@ -2,38 +2,6 @@
 %  CAPÍTULO 5 — CONCLUSIONES
 % ============================================================
 
-El trabajo se preguntó cómo se compara una red de osciladores de fase entrenada con \emph{Equilibrium Propagation} (EP) con un MLP y con clasificadores clásicos, con los mismos datos, particiones, semillas y presupuesto de ajuste de hiperparámetros. La comparación se organizó con ocho hipótesis (sección~\ref{sec:comparacion-protocolo}). Según ellas, EP tendría menor exactitud media de prueba que MLP-top y que los clasificadores clásicos, una distancia con ese MLP que no crece con pocos datos y una dispersión entre semillas mayor. Además, menos semillas alcanzarían el umbral de entrenamiento, y su caída de exactitud ante ruido en los pesos y en las fases de entrada no superaría la de ese MLP. Los resultados confirman la parte de exactitud y la de tolerancia ante ruido en los pesos. Contradicen la de ruido en las entradas, en la que EP perdió más que ese MLP, y la de convergencia, y no permiten decidir la de pocos datos ni la de dispersión.
-
-\section{Contraste de las hipótesis}
-\label{sec:c5-hipotesis}
-
-La tabla~\ref{tab:c5-hipotesis} da, para cada una de las ocho hipótesis de la comparación, enunciadas en la sección~\ref{sec:comparacion-protocolo}, el valor que la decide con los criterios del protocolo, corregidos en H4 a H7 por la Enmienda 3 (sección~\ref{sec:comparacion-protocolo}). Las diferencias son de exactitud de prueba, del método de referencia menos EP, con intervalo $t$ de $95\,\%$; en H4 y H5, de caídas de exactitud, MLP-top menos EP, por lo que un valor positivo indica que EP perdió más; en H6 y H7, con intervalos bootstrap de $95\,\%$.
-
-\begin{table}[t]
-  \centering
-  \caption[{Contraste de las hipótesis de la comparación con la configuración de referencia de EP.}]{Contraste de las hipótesis de la comparación con la configuración de referencia de EP. MLP-top: MLP de la misma topología; MLP-par: MLP con el mismo número de parámetros; SVM: máquina de vectores de soporte. El valor $p_{\mathrm{Holm}}$ es el de la prueba de rangos con signo de Wilcoxon corregido por Holm sobre doce comparaciones.}
-  \label{tab:c5-hipotesis}
-  \small
-  \begin{tabular}{@{}p{0.06\textwidth}p{0.62\textwidth}>{\raggedright\arraybackslash}p{0.22\textwidth}@{}}
-    \toprule
-    & Valor que decide & Resultado \\
-    \midrule
-    H1 & Tasa de éxito en XOR: EP $0{,}10$, MLP-top $1{,}00$. & Se confirma. \\
-    H2 & Iris, MLP-top menos EP: $0{,}104$ $[0{,}069;\,0{,}140]$, $p_{\mathrm{Holm}}=2\times10^{-5}$. & Se confirma. \\
-    H3 & MNIST-5, SVM menos EP: $0{,}068$ $[0{,}061;\,0{,}074]$; MLP-par menos EP: $0{,}052$ $[0{,}046;\,0{,}058]$; ambas con $p_{\mathrm{Holm}}=2\times10^{-5}$. & Se confirma. \\
-    H4 & Ruido en pesos $\sigma_w=0{,}1$: Iris $-0{,}006$ $[-0{,}021;\,0{,}009]$; MNIST-5 $-0{,}002$ $[-0{,}007;\,0{,}002]$. & Se confirma. \\
-    H5 & Ruido en entradas $\sigma_x=0{,}2\,\mathrm{rad}$: Iris $0{,}024$ $[0{,}007;\,0{,}040]$; MNIST-5 $0{,}004$ $[0{,}0001;\,0{,}008]$. & Se rechaza; en MNIST-5, por un margen mínimo. \\
-    H6 & Aumento de la diferencia MLP-top menos EP del $100\,\%$ al $10\,\%$ de los datos: Iris $0{,}016$ $[-0{,}013;\,0{,}045]$; MNIST-5 $0{,}020$ $[-0{,}007;\,0{,}049]$. & No concluyente. \\
-    H7 & Desvío entre semillas, EP y MLP-top: XOR $0{,}103$ y $0$; Iris $0{,}092$ y $0{,}028$; MNIST-5 $0{,}0166$ y $0{,}0156$ (diferencia $0{,}001$ $[-0{,}005;\,0{,}007]$). & No concluyente (mayor en XOR e Iris; sin diferencia en MNIST-5). \\
-    H8 & Fracción que alcanza el umbral de entrenamiento, EP y MLP-top: XOR $0{,}10$ y $1{,}00$; Iris $0{,}90$ y $1{,}00$; MNIST-5 $1{,}00$ y $1{,}00$. & Se rechaza. \\
-    \bottomrule
-  \end{tabular}
-\end{table}
-
-Se confirmaron cuatro hipótesis, se rechazaron dos y dos resultaron no concluyentes. EP tuvo menor exactitud que todos los métodos de referencia en Iris y en MNIST-5, y que MLP-top en XOR (H1 a H3); la única comparación sin diferencia fue con MLP-par en XOR ($0{,}030$ $[-0{,}065;\,0{,}125]$, $p_{\mathrm{Holm}}=0{,}88$). Con ruido en los pesos, la caída de EP no superó la de MLP-top (H4); con ruido en las entradas, la superó en los dos problemas (H5), en MNIST-5 por un margen mínimo. La distancia con MLP-top creció con el $10\,\%$ de los datos, pero los intervalos contienen al cero (H6). El desvío de EP fue mayor en XOR y en Iris, y en MNIST-5 no se distinguió del del MLP (H7). La hipótesis de convergencia (H8) se rechazó porque en MNIST-5 todas las semillas de los dos métodos alcanzaron el umbral. Contadas en actualizaciones de parámetros, entre las semillas que alcanzaron el umbral, EP necesitó una mediana de $204$ frente a $98$ del MLP en XOR, donde solo lo alcanzó el $10\,\%$ de sus semillas, $56$ frente a $138$ en Iris y $33$ frente a $76$ en MNIST-5; EP actualiza una vez por época con el lote completo y el MLP, con minilotes de $32$, por lo que la comparación no indica que EP converja más lento.
-
-La comparación usó para EP la configuración de referencia, la del resto del libro. El protocolo preveía usar la configuración elegida por la búsqueda de hiperparámetros, y la asignación a la de referencia se decidió después de ver los resultados de prueba, para que las cifras de EP fueran las mismas en todo el libro; quedó registrada como Enmienda 2 del protocolo. Con la configuración elegida, la exactitud de EP no se distinguió de la de referencia (sección~\ref{sec:comparacion-otros}). La Enmienda 3 se decidió igualmente después de ver los resultados, a raíz de una revisión crítica. El criterio original de H4 y H5 solo se incumplía si EP perdía significativamente menos que el MLP y no podía detectar que perdiera más; se reemplazó por la regla de rechazar que EP no pierde más cuando el límite inferior del intervalo de la diferencia de caídas supera a cero. H6 y H7 pasaron a intervalos bootstrap con tres veredictos (se confirma, se rechaza, no concluyente), y la convergencia se midió en actualizaciones de parámetros en lugar de épocas. Con el criterio original, H5 se habría confirmado, H6 rechazado y H7 confirmado.
-
 \section{Conclusiones}
 
 En estos tres problemas, con redes de una capa oculta y codificación en fase de las entradas, la red de osciladores entrenada con EP clasificó con menor exactitud que MLP-top y que la regresión logística, una máquina de vectores de soporte y un bosque aleatorio, con diferencias de $0{,}096$ a $0{,}111$ en Iris y de $0{,}040$ a $0{,}068$ en MNIST-5. Una búsqueda de ocho configuraciones no cambió la exactitud de EP, y la regresión logística, con menos parámetros, la superó igualmente; ni el ajuste explorado, ni el número de parámetros, ni la forma de actualizar explican la distancia, porque un MLP de la misma topología con lote completo y una actualización por época también la superó (sección~\ref{sec:comparacion-otros}). EP tolera mejor que MLP-top el ruido multiplicativo en los pesos a partir de un desvío relativo de $0{,}2$. Con ese nivel o uno mayor perdió menos exactitud en Iris y en MNIST-5, y con desvío $0{,}4$ terminó en MNIST-5 con $0{,}790$, frente a $0{,}730$ de ese MLP. En XOR la menor caída de EP refleja sobre todo un efecto piso, porque su exactitud partía de $0{,}773$, cerca del nivel de una red sin capa oculta, y la del MLP, de $1{,}000$. Con ruido en las entradas, EP perdió más.
@@ -48,23 +16,9 @@ El tanque RLC activo se redujo a la ecuación de Kuramoto. En ngspice, el circui
 
 La comparación abarca redes pequeñas, simuladas, en problemas de hasta cinco clases; ninguna conclusión se extiende a redes profundas (sección~\ref{sec:c1-propuesta}).
 
-\section{Aportes}
-
-\begin{enumerate}
-    \item Una comparación estadística pareada de la red de osciladores entrenada con EP con dos MLP y tres clasificadores clásicos, con los mismos datos y presupuesto de ajuste, en exactitud, convergencia, tolerancia a perturbaciones, desempeño con pocos datos y dispersión.
-    \item Para XOR, una solución explícita con una unidad oculta y sesgo, con márgenes en forma cerrada, y una prueba condicional de imposibilidad sin sesgo.
-    \item La identidad del estimador simétrico de EP con el gradiente del costo en el toro y con frecuencias naturales fijas.
-    \item La derivación del tanque RLC activo hasta la ecuación de Kuramoto, con rama inversora y carga de amplitud, y su simulación en ngspice.
-    \item Un análisis de las imperfecciones del modelo (dispersión de frecuencias naturales, desajuste de la fase de entrada y ruido sobre esas fases) y de la restricción de los acoplamientos a valores no negativos.
-    \item Una arquitectura de red que incorpora la disposición espacial de la entrada mediante ventanas locales de la imagen, sin reducción por componentes principales.
-    \item La biblioteca \texttt{oscnet}, de simulación de redes de osciladores y de su entrenamiento con EP.
-\end{enumerate}
-
 \section{Trabajo futuro}
 
 \textbf{Comparación con redes mayores y otras codificaciones.} La comparación usó la red pequeña de cada problema y la codificación en fase para todos los métodos. Falta saber cómo se ordenan los métodos con redes de osciladores con más osciladores ocultos y con otra codificación de la entrada.
-
-\textbf{Criterios fijados en las dos direcciones.} Los criterios de H4 a H7 se corrigieron después de ver los resultados (Enmienda 3). Una comparación futura debería fijar de antemano contrastes bilaterales con tres veredictos y medir la convergencia en actualizaciones de parámetros.
 
 \textbf{EP en tiempo continuo.} En la variante de \citet{ernoult2020}, los parámetros se actualizan durante la relajación con las velocidades de las fases, sin detener la dinámica ni guardar el equilibrio libre. Este trabajo usó la versión de dos fases y no implementó esa variante.
 

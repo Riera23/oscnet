@@ -237,7 +237,7 @@ Cada método tuvo ocho configuraciones. La configuración $0$ fue la de referenc
 
 Los MLP usaron Adam con $\beta_1=0{,}9$, $\beta_2=0{,}999$ y $\epsilon=10^{-8}$, minilotes de $32$ muestras barajadas en cada época con semilla $s+7$ (dos actualizaciones por época en XOR, cuatro en Iris y $38$ en MNIST-5), mientras que EP actualiza una vez por época con el lote completo, y $250$ épocas en XOR y $200$ en Iris y MNIST-5, las mismas que EP. MLP-par tuvo dos ocultas en XOR ($9$ parámetros), tres en Iris ($27$) y $24$ en MNIST-5 ($869$). RL usó hasta $5000$ iteraciones; la SVM y BA, semilla $s$. La tabla~\ref{tab:ap-comp-hp} da la configuración usada en la comparación. En EP fue la de referencia en los tres problemas; la búsqueda eligió otra en Iris (configuración $2$) y en MNIST-5 (configuración $7$), que se informa como análisis de sensibilidad en la tabla~\ref{tab:ap-comp-ref} del apéndice~\ref{ap:experimentos}.
 
-Los intervalos de las hipótesis H6 y H7 se obtuvieron por bootstrap, con $10\,000$ remuestreos de semillas con reposición, pareados entre métodos, e intervalo percentil de $95\,\%$. El generador usó las semillas $6004$ (Iris) y $6006$ (MNIST-5) en H6, y $7003$ (XOR), $7004$ (Iris) y $7006$ (MNIST-5) en H7.
+Los intervalos de las diferencias de brechas y de desvíos se obtuvieron por bootstrap, con $10\,000$ remuestreos de semillas con reposición, pareados entre métodos, e intervalo percentil de $95\,\%$. El generador usó las semillas $6004$ (Iris) y $6006$ (MNIST-5) en H6, y $7003$ (XOR), $7004$ (Iris) y $7006$ (MNIST-5) en H7.
 
 \begin{table}[ht]
   \centering
