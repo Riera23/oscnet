@@ -62,7 +62,7 @@ La tabla~\ref{tab:ap-circuito} reúne las cifras de las simulaciones del circuit
     Frecuencia libre, corrida base, usada como fuente en XOR, AND y OR & $1005{,}17\,\mathrm{Hz}$ frente a $1006{,}58\,\mathrm{Hz}$ nominal ($-0{,}140\,\%$) & $5\,\mu\mathrm{s}$ (medición); $1\,\mu\mathrm{s}$ (corridas) \\
     Umbral del par, desintonía de $0{,}5\,\%$ & predicho $1263{,}6\,\Omega$ con $\Delta\omega_{12}=31{,}66\,\mathrm{rad/s}$ medida; enganche hasta $1268\,\Omega$ y sin enganche desde $1290\,\Omega$ & $1\,\mu\mathrm{s}$ \\
     Umbral del par, desintonía de $1\,\%$ & predicho $631{,}8\,\Omega$ con $\Delta\omega_{12}=63{,}31\,\mathrm{rad/s}$ medida; enganche hasta $620\,\Omega$ y sin enganche desde $634\,\Omega$ & $1\,\mu\mathrm{s}$ \\
-    Umbral de enganche $\mu_{\mathrm{c}}$ medido, desintonía de $0{,}5\,\%$ & $15{,}83\,\mathrm{s}^{-1}$, frente a $15{,}73\,\mathrm{s}^{-1}$ predicho con la diferencia nominal & $1\,\mu\mathrm{s}$ \\
+    Umbral de enganche $\mu_{\mathrm{c}}$ medido, desintonía de $0{,}5\,\%$ & $15{,}83\,\mathrm{s}^{-1}$, frente a $15{,}81\,\mathrm{s}^{-1}$ predicho con la diferencia nominal & $1\,\mu\mathrm{s}$ \\
     XOR (red entrenada, semilla $3$) & $4$ de $4$ en circuito; acuerdo con el modelo $4$ de $4$; asentamiento de $0{,}364$ a $2{,}197\,\mathrm{s}$ & $1\,\mu\mathrm{s}$ \\
     AND (semilla $26$) & $4$ de $4$ en circuito; acuerdo $4$ de $4$; asentamiento hasta $1{,}33\,\mathrm{s}$ & $1\,\mu\mathrm{s}$ \\
     OR (semilla $26$) & $4$ de $4$ en circuito; acuerdo $4$ de $4$; asentamiento hasta $0{,}72\,\mathrm{s}$ & $1\,\mu\mathrm{s}$ \\
@@ -552,6 +552,62 @@ Para el control de $\beta$ se entrenó EP con $\beta=0{,}1$ y $0{,}05$ en lugar 
     Iris & $0{,}40$ (referencia) & $0{,}848$ & $0{,}879$ & --- & --- \\
      & $0{,}10$ & $0{,}848$ & $0{,}862$ & $-0{,}000$ [$-0{,}032$; $0{,}032$] & $12/6/12$ \\
      & $0{,}05$ & $0{,}851$ & $0{,}876$ & $0{,}003$ [$-0{,}034$; $0{,}039$] & $11/4/15$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Para el control del costo, se entrenó XOR con las $20$ semillas de la referencia, con el costo $-\ln(1+\cos d)$ de \citet{wang2024}, con $d$ la diferencia entre la fase de salida y la objetivo, y con inicialización aleatoria de las fases ocultas y de salida (tabla~\ref{tab:ap-xor-costo}). La fuerza de perturbación de ese costo es $-\beta\sin d/(1+\cos d+\varepsilon)$, con $\varepsilon$ una regularización que evita la divergencia en $d=\pi$. La relajación se reescribió en NumPy, y con el costo $1-\cos$ y la inicialización determinista reproduce la referencia (exactitud $0{,}773$, $2$ de $20$ semillas perfectas). La perturbación fue simétrica en todas las variantes.
+
+\begin{table}[ht]
+  \centering
+  \caption[{XOR con el costo $-\ln(1+\cos)$ y con inicialización aleatoria.}]{XOR con distintos costos e inicializaciones, topología de referencia, $20$ semillas. Exactitud media de prueba y semillas con exactitud perfecta; $\varepsilon$ es la regularización de la fuerza del costo logarítmico. La inicialización aleatoria se sorteó en cada época o una sola vez por muestra.}
+  \label{tab:ap-xor-costo}
+  \small
+  \begin{tabular}{@{}llcc@{}}
+    \toprule
+    Costo & Inicialización & Exactitud de prueba & Semillas perfectas \\
+    \midrule
+    $1-\cos$ & determinista (referencia) & $0{,}773$ & $2/20$ \\
+    $1-\cos$ & aleatoria, en cada época & $0{,}773$ & $2/20$ \\
+    $1-\cos$ & aleatoria, una vez & $0{,}770$ & $1/20$ \\
+    $-\ln(1+\cos)$, $\varepsilon=0{,}1$ & determinista & $0{,}972$ & $18/20$ \\
+    $-\ln(1+\cos)$, $\varepsilon=0{,}1$ & aleatoria, en cada época & $0{,}972$ & $18/20$ \\
+    $-\ln(1+\cos)$, $\varepsilon=0{,}01$ & determinista & $1{,}000$ & $20/20$ \\
+    $-\ln(1+\cos)$, $\varepsilon=1$ & determinista & $0{,}785$ & $2/20$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Para el control del optimizador se entrenó EP en Iris con Adam ($\beta_1=0{,}9$, $\beta_2=0{,}999$) sobre minilotes de $32$ muestras, con el mismo estimador simétrico y $\beta=0{,}4$ que la referencia, $200$ épocas de cuatro actualizaciones cada una, y las mismas $30$ semillas (tabla~\ref{tab:ap-ep-adam}). La tasa de aprendizaje se eligió entre seis valores, de $10^{-3}$ a $0{,}3$, con la validación interna de las semillas $0$ y $1$, como en el control de MLP-top, y resultó $0{,}3$, el borde de la grilla. Se descartó una primera corrida con una grilla que llegaba hasta $0{,}03$, también en el borde.
+
+\begin{table}[ht]
+  \centering
+  \caption[{EP con Adam en minilotes en Iris.}]{EP con Adam en minilotes en Iris, $30$ semillas. Diferencia pareada con intervalo $t$ de $95\,\%$ y, entre corchetes, con la corrección de \citet{nadeau2003}; G/E/P: semillas en que EP con Adam ganó, empató o perdió.}
+  \label{tab:ap-ep-adam}
+  \small
+  \begin{tabular}{@{}lccc@{}}
+    \toprule
+    Comparación & Diferencia [IC $t$] & IC corregido & G/E/P \\
+    \midrule
+    EP con Adam ($0{,}871$) menos EP de referencia ($0{,}848$) & $0{,}023$ [$-0{,}018$; $0{,}063$] & [$-0{,}112$; $0{,}158$] & $17/2/11$ \\
+    EP con Adam menos MLP-top ($0{,}953$) & $-0{,}082$ [$-0{,}110$; $-0{,}054$] & [$-0{,}175$; $0{,}012$] & $1/4/25$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Para el control del costo en Iris se usó la misma red, las $30$ semillas y las particiones de la comparación, con el costo $-\ln(1+\cos d)$ y regularización $\varepsilon$ de $0{,}1$ y $0{,}01$ (tabla~\ref{tab:ap-iris-costo}). La relajación se reescribió en NumPy; con el costo $1-\cos$ da $0{,}841$ en lugar de $0{,}848$, con $14$ de las $30$ semillas idénticas a la referencia, y los intervalos se dan respecto de la referencia original.
+
+\begin{table}[ht]
+  \centering
+  \caption[{EP con el costo $-\ln(1+\cos)$ en Iris.}]{EP con el costo $-\ln(1+\cos)$ en Iris, $30$ semillas. Diferencia pareada con la referencia ($0{,}848$) y con MLP-top ($0{,}953$), con intervalo $t$ de $95\,\%$; G/E/P: semillas en que el costo logarítmico ganó, empató o perdió frente a la referencia.}
+  \label{tab:ap-iris-costo}
+  \small
+  \begin{tabular}{@{}lcccc@{}}
+    \toprule
+    $\varepsilon$ & Exactitud de prueba & Diferencia con la referencia [IC] & G/E/P & Diferencia con MLP-top [IC] \\
+    \midrule
+    $0{,}1$  & $0{,}911$ & $0{,}063$ [$0{,}025$; $0{,}101$] & $20/5/5$ & $-0{,}041$ [$-0{,}057$; $-0{,}025$] \\
+    $0{,}01$ & $0{,}914$ & $0{,}066$ [$0{,}028$; $0{,}103$] & $23/4/3$ & $-0{,}039$ [$-0{,}059$; $-0{,}018$] \\
     \bottomrule
   \end{tabular}
 \end{table}
