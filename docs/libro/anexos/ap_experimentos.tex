@@ -59,7 +59,7 @@ La tabla~\ref{tab:ap-circuito} reúne las cifras de las simulaciones del circuit
     Medida & Valor & Paso \\
     \midrule
     Frecuencia libre, corrida base & $1005{,}51\,\mathrm{Hz}$ frente a $1006{,}58\,\mathrm{Hz}$ nominal ($-0{,}107\,\%$) & $1\,\mu\mathrm{s}$ \\
-    Frecuencia libre, corrida base, usada como fuente en XOR, AND y OR & $1005{,}17\,\mathrm{Hz}$ frente a $1006{,}58\,\mathrm{Hz}$ nominal ($-0{,}140\,\%$) & $5\,\mu\mathrm{s}$ (medición); $1\,\mu\mathrm{s}$ (corridas) \\
+    Frecuencia libre, corrida base, usada como fuente en XOR, AND y OR & $1005{,}17\,\mathrm{Hz}$ frente a $1006{,}58\,\mathrm{Hz}$ nominal ($-0{,}140\,\%$) & $5\,\mu\mathrm{s}$ (medición); $5$ y $1\,\mu\mathrm{s}$ (corridas) \\
     Umbral del par, desintonía de $0{,}5\,\%$ & predicho $1263{,}6\,\Omega$ con $\Delta\omega_{12}=31{,}66\,\mathrm{rad/s}$ medida; enganche hasta $1268\,\Omega$ y sin enganche desde $1290\,\Omega$ & $1\,\mu\mathrm{s}$ \\
     Umbral del par, desintonía de $1\,\%$ & predicho $631{,}8\,\Omega$ con $\Delta\omega_{12}=63{,}31\,\mathrm{rad/s}$ medida; enganche hasta $620\,\Omega$ y sin enganche desde $634\,\Omega$ & $1\,\mu\mathrm{s}$ \\
     Umbral de enganche $\mu_{\mathrm{c}}$ medido, desintonía de $0{,}5\,\%$ & $15{,}83\,\mathrm{s}^{-1}$, frente a $15{,}81\,\mathrm{s}^{-1}$ predicho con la diferencia nominal & $1\,\mu\mathrm{s}$ \\
@@ -67,10 +67,10 @@ La tabla~\ref{tab:ap-circuito} reúne las cifras de las simulaciones del circuit
     AND (semilla $26$) & $4$ de $4$ en circuito; acuerdo $4$ de $4$; asentamiento hasta $1{,}33\,\mathrm{s}$ & $1\,\mu\mathrm{s}$ \\
     OR (semilla $26$) & $4$ de $4$ en circuito; acuerdo $4$ de $4$; asentamiento hasta $0{,}72\,\mathrm{s}$ & $1\,\mu\mathrm{s}$ \\
     XOR, AND y OR a mayor paso & decodifican bien $1$, $3$ y $3$ patrones de $4$ & $10\,\mu\mathrm{s}$ \\
-    XOR, semilla $3$ con valores comerciales de resistencia, sin tolerancias &$4$ de $4$ en circuito; fases de salida de los patrones $(0,0)$, $(0,1)$, $(1,0)$ y $(1,1)$: $-0{,}404$, $2{,}816$, $3{,}006$ y $-0{,}324\,\mathrm{rad}$ (tabla~\ref{tab:ap-xor-paso}); asentamiento de la salida hasta $2{,}60\,\mathrm{s}$ & $5\,\mu\mathrm{s}$ \\
+    XOR, semilla $3$ con valores comerciales de resistencia, sin tolerancias &$4$ de $4$ en circuito; fases de salida de los patrones $(0,0)$, $(0,1)$, $(1,0)$ y $(1,1)$: $-0{,}404$, $2{,}816$, $3{,}006$ y $-0{,}324\,\mathrm{rad}$ (tabla~\ref{tab:c8-e24}); asentamiento de la salida hasta $2{,}60\,\mathrm{s}$ & $5\,\mu\mathrm{s}$ \\
     XOR, semilla $3$ con valores comerciales de resistencia y tolerancias &$12$ de $60$ sorteos decodifican bien los cuatro patrones (proporción $0{,}20$; intervalo de Wilson de $95\,\%$ de $0{,}12$ a $0{,}32$); $110$ de $240$ lecturas correctas (tabla~\ref{tab:ap-tolerancias}; margen mínimo de $0{,}013\,\mathrm{rad}$ y mediano de $0{,}750\,\mathrm{rad}$) & $5\,\mu\mathrm{s}$ \\
     MNIST-5, $30$ muestras de prueba sorteadas al azar (semilla de muestreo $0$, sin estratificar) & $29$ de $30$ en circuito ($0{,}967$; intervalo de Wilson de $95\,\%$ de $0{,}833$ a $0{,}994$), $28$ de $30$ en el modelo ($0{,}933$; intervalo de $0{,}787$ a $0{,}982$); acuerdo $29$ de $30$ & $5\,\mu\mathrm{s}$ \\
-    Iris, $30$ semillas (agregado; lectura a $0{,}8\,\mathrm{s}$, método trapezoidal) & exactitud $0{,}828$ en circuito y $0{,}848$ en el modelo; acuerdo $0{,}925$ (media de $30$ semillas; intervalo $t$ de $95\,\%$ de $0{,}903$ a $0{,}946$) & $5\,\mu\mathrm{s}$ \\
+    Iris, $30$ semillas (agregado; lectura a $0{,}8\,\mathrm{s}$, método trapezoidal) & exactitud $0{,}839$ en circuito y $0{,}848$ en el modelo; diferencia pareada $-0{,}010$ (intervalo $t$ de $95\,\%$ de $-0{,}028$ a $0{,}008$); acuerdo $0{,}954$ (media de $30$ semillas; intervalo $t$ de $95\,\%$ de $0{,}940$ a $0{,}967$); $3420$ de $3420$ salidas enganchadas; fuente en $1005{,}428\,\mathrm{Hz}$ & $5\,\mu\mathrm{s}$ \\
     Iris, semilla $0$, $38$ muestras de prueba & $32$ de $38$ en circuito, $33$ de $38$ en el modelo, acuerdo $37$ de $38$ & $5\,\mu\mathrm{s}$ \\
     \bottomrule
   \end{tabular}
@@ -78,7 +78,25 @@ La tabla~\ref{tab:ap-circuito} reúne las cifras de las simulaciones del circuit
 
 Las decodificaciones de XOR, AND y OR coinciden con paso de $1\,\mu\mathrm{s}$ y de $5\,\mu\mathrm{s}$. El modelo de fase de MNIST-5 tiene una exactitud de $0{,}937$ sobre las $300$ muestras de prueba; el circuito se simuló solo sobre $30$ de ellas, y MNIST-10 no se simuló. La red de MNIST-5 incumple la hipótesis de la reducción a fase (sección~\ref{subsec:c8-rlc-mapeo}).
 
-Las corridas de $1\,\mathrm{\mu s}$ fijan la fuente a $1005{,}17\,\mathrm{Hz}$, la frecuencia libre medida con $5\,\mathrm{\mu s}$, y no a los $1005{,}51\,\mathrm{Hz}$ del tanque aislado con $1\,\mathrm{\mu s}$. La diferencia de $0{,}34\,\mathrm{Hz}$ equivale a $2{,}14\,\mathrm{rad/s}$, que con $\mu=7{,}63\,\mathrm{s^{-1}}$ (red de XOR) son $0{,}28$ unidades del modelo ($0{,}26$ a $0{,}30$ en AND y OR). Esas corridas llevan implícito un desplazamiento común de frecuencia $\omega_{\mathrm{c}}\approx0{,}28$ en todos los nodos libres, del orden del límite $0{,}2711\,\kappa$ de la solución explícita de XOR con $\kappa=1$. Normalizado por $K_{\mathrm{tot,min}}$ (tabla~\ref{tab:ap-rigidez}), el de la red de XOR de la semilla $3$ es $0{,}090$, $1{,}7$ veces el límite normalizado de la solución explícita ($0{,}054$) y por debajo del límite medido para esa red ($0{,}120$). Las decodificaciones de $1\,\mathrm{\mu s}$ coincidieron con las de $5\,\mathrm{\mu s}$, que no llevan ese desplazamiento. Para AND, OR e Iris no se midió un límite.
+La frecuencia libre del tanque aislado depende del método y del paso (tabla~\ref{tab:ap-frecuencia-libre}). Las corridas de XOR, AND y OR con paso de $5\,\mathrm{\mu s}$ fijan la fuente a $1005{,}17\,\mathrm{Hz}$, la frecuencia libre de Gear con ese paso; las de $1\,\mathrm{\mu s}$ de esas tres redes usaron la misma fuente, a $0{,}34\,\mathrm{Hz}$ de la libre de Gear con $1\,\mathrm{\mu s}$, y sus decodificaciones coincidieron con las de $5\,\mathrm{\mu s}$. Para el control de convergencia del paso, la red de XOR de la semilla $3$ con valores ideales se simuló con la fuente igual a la frecuencia libre medida con el mismo método y paso (tabla~\ref{tab:ap-xor-paso}), y Iris, en las semillas $0$ a $9$, con el método trapezoidal a $5$ y $1\,\mathrm{\mu s}$ y la fuente en la frecuencia libre de cada paso. Las fases de XOR con $5$ y $1\,\mathrm{\mu s}$ difieren en $0{,}01$ a $0{,}02\,\mathrm{rad}$. En Iris, con $5$ y $1\,\mathrm{\mu s}$ la exactitud fue de $0{,}834$ y $0{,}839$ y el acuerdo con el modelo de $0{,}953$ en los dos, con todas las salidas enganchadas; la diferencia de fase de salida entre pasos fue de $0{,}006\,\mathrm{rad}$ de media y $0{,}002\,\mathrm{rad}$ de mediana, y $6$ de las $1140$ salidas ($380$ muestras por $3$ salidas) tuvieron clase distinta, con un máximo de $2{,}63\,\mathrm{rad}$ en un caso aislado. Los resultados de Iris se informan con $5\,\mathrm{\mu s}$ y la fuente en $1005{,}428\,\mathrm{Hz}$.
+
+\begin{table}[ht]
+  \centering
+  \caption[{Frecuencia libre del tanque aislado según el método y el paso.}]{Frecuencia libre del tanque aislado, medida con el método y el paso indicados, como la inversa del período medio entre cruces por cero ascendentes.}
+  \label{tab:ap-frecuencia-libre}
+  \small
+  \begin{tabular}{@{}lcc@{}}
+    \toprule
+    Método & Paso & Frecuencia libre (Hz) \\
+    \midrule
+    Gear & $5\,\mathrm{\mu s}$ & $1005{,}172$ \\
+    Gear & $1\,\mathrm{\mu s}$ & $1005{,}506$ \\
+    Gear & $0{,}5\,\mathrm{\mu s}$ & $1005{,}516$ \\
+    Trapezoidal & $5\,\mathrm{\mu s}$ & $1005{,}428$ \\
+    Trapezoidal & $1\,\mathrm{\mu s}$ & $1005{,}516$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
 
 \section{Controles de la simulación de circuito}
 \label{sec:ap-controles-circuito}
@@ -101,7 +119,6 @@ En las tablas~\ref{tab:ap-tolerancias} y~\ref{tab:ap-tolerancias-amp}, cada tole
     Solo C $\pm1\,\%$ & $9$ & $119$ & $0{,}433$--$0{,}559$ & $25/28/38/28$ \\
     Solo C $\pm2\,\%$ & $12$ & $119$ & $0{,}433$--$0{,}559$ & $29/28/34/28$ \\
     Solo C $\pm5\,\%$ & $11$ & $112$ & $0{,}405$--$0{,}530$ & $23/27/35/27$ \\
-    R $\pm1\,\%$ y C $\pm5\,\%$, paso de $1\,\mathrm{\mu s}$ & $14$ & $111$ & $0{,}401$--$0{,}526$ & $21/24/40/26$ \\
     \bottomrule
   \end{tabular}
 \end{table}
@@ -165,20 +182,20 @@ Con tolerancia de los capacitores desde $\pm1\,\%$, la mayoría de las salidas o
   \end{tabular}
 \end{table}
 
-En la tabla~\ref{tab:ap-xor-paso} (horizonte de $3\,\mathrm{s}$) los cuatro patrones se decodificaron bien en los seis casos. El asentamiento máximo (oculta y salida) con valores ideales fue de $2{,}35$ y $2{,}64\,\mathrm{s}$ con $5\,\mathrm{\mu s}$, $1{,}90$ y $2{,}20\,\mathrm{s}$ con $1\,\mathrm{\mu s}$ y $1{,}87$ y $2{,}17\,\mathrm{s}$ con $0{,}5\,\mathrm{\mu s}$. Con valores comerciales fue de $2{,}34$ y $2{,}60\,\mathrm{s}$, $2{,}02$ y $2{,}36\,\mathrm{s}$, y $1{,}99$ y $2{,}32\,\mathrm{s}$.
+En la tabla~\ref{tab:ap-xor-paso} (horizonte de $3\,\mathrm{s}$, valores ideales) los cuatro patrones se decodificaron bien en los tres pasos. El asentamiento máximo (oculta y salida) fue de $2{,}29$ y $2{,}64\,\mathrm{s}$ con $5\,\mathrm{\mu s}$, $2{,}22$ y $2{,}60\,\mathrm{s}$ con $1\,\mathrm{\mu s}$ y $2{,}22$ y $2{,}60\,\mathrm{s}$ con $0{,}5\,\mathrm{\mu s}$.
 
 \begin{table}[ht]
   \centering
-  \caption[{Fase de salida de la red de XOR según el paso de integración.}]{Fase de salida (rad) de la red de XOR de la semilla $3$ en los patrones $00$, $01$, $10$ y $11$, con valores ideales y comerciales de resistencia. Las fases con $0{,}5$ y $1\,\mathrm{\mu s}$ difieren en unos $0{,}03\,\mathrm{rad}$; las de $5\,\mathrm{\mu s}$ están rotadas unos $1{,}4\,\mathrm{rad}$ en los cuatro patrones.}
+  \caption[{Fase de salida de la red de XOR según el paso de integración.}]{Fase de salida (rad) de la red de XOR de la semilla $3$ con valores ideales en los patrones $00$, $01$, $10$ y $11$, con el método de Gear y la fuente igual a la frecuencia libre medida con el mismo método y paso (tabla~\ref{tab:ap-frecuencia-libre}). No se repitió con valores comerciales de resistencia.}
   \label{tab:ap-xor-paso}
   \small
   \begin{tabular}{@{}lcc@{}}
     \toprule
-    Paso & Valores ideales & Valores comerciales \\
+    Paso & Fuente (Hz) & Fases de salida \\
     \midrule
-    $5\,\mathrm{\mu s}$ & $-0{,}047$; $3{,}072$; $3{,}102$; $-0{,}069$ & $-0{,}404$; $2{,}816$; $3{,}006$; $-0{,}324$ \\
-    $1\,\mathrm{\mu s}$ & $1{,}348$; $-2{,}038$; $-2{,}510$; $1{,}152$ & $1{,}155$; $-2{,}157$; $-2{,}652$; $0{,}985$ \\
-    $0{,}5\,\mathrm{\mu s}$ & $1{,}375$; $-2{,}011$; $-2{,}490$; $1{,}179$ & $1{,}186$; $-2{,}127$; $-2{,}633$; $1{,}015$ \\
+    $5\,\mathrm{\mu s}$ & $1005{,}172$ & $-0{,}047$; $3{,}072$; $3{,}102$; $-0{,}069$ \\
+    $1\,\mathrm{\mu s}$ & $1005{,}506$ & $-0{,}065$; $3{,}062$; $3{,}097$; $-0{,}081$ \\
+    $0{,}5\,\mathrm{\mu s}$ & $1005{,}516$ & $-0{,}065$; $3{,}062$; $3{,}097$; $-0{,}081$ \\
     \bottomrule
   \end{tabular}
 \end{table}
@@ -197,9 +214,9 @@ La tabla~\ref{tab:ap-horizonte} evalúa el modelo de fase al horizonte equivalen
     XOR, semilla $3$ & $2619{,}8$ & $7{,}634$ & $12$; $22{,}90$; $60$ & $1{,}000$ en los tres & $4$ de $4$ \\
     AND, semilla $26$ & $2784{,}4$ & $7{,}183$ & $12$; $21{,}55$; $60$ & $1{,}000$ en los tres & $4$ de $4$ \\
     OR, semilla $26$ & $2431{,}5$ & $8{,}225$ & $12$; $24{,}68$; $60$ & $1{,}000$ en los tres & $4$ de $4$ \\
-    Iris, $30$ semillas & $2500$ & $8{,}0$ & $60$ & $0{,}848$ & $0{,}925$ ($0{,}921$) \\
-     & & & $6{,}4$ (lectura a $0{,}8\,\mathrm{s}$) & $0{,}847$ & $0{,}931$ ($0{,}924$) \\
-     & & & $24$ & $0{,}849$ & $0{,}926$ ($0{,}923$) \\
+    Iris, $30$ semillas & $2500$ & $8{,}0$ & $60$ & $0{,}848$ & $0{,}954$ ($0{,}947$) \\
+     & & & $6{,}4$ (lectura a $0{,}8\,\mathrm{s}$) & $0{,}847$ & $0{,}959$ ($0{,}953$) \\
+     & & & $24$ & $0{,}849$ & $0{,}955$ ($0{,}949$) \\
     \bottomrule
   \end{tabular}
 \end{table}
@@ -218,9 +235,6 @@ La tabla~\ref{tab:ap-rigidez} normaliza los desplazamientos de frecuencia por la
     \midrule
     Solución explícita, $\kappa=1$ & $0{,}2711$ (límite) & $10$ / $5$ & $5{,}00$ & $0{,}054$ \\
     XOR, semilla $3$ & $0{,}374$ (límite) & $8{,}55$ / $3{,}12$ & $3{,}12$ & $0{,}120$ \\
-    XOR, semilla $3$ & $0{,}28$ (implícito en $1\,\mathrm{\mu s}$) & $8{,}55$ / $3{,}12$ & $3{,}12$ & $0{,}090$ \\
-    AND, semilla $26$ & $0{,}28$ (implícito) & $5{,}46$ / $4{,}33$ & $4{,}33$ & $0{,}065$ \\
-    OR, semilla $26$ & $0{,}28$ (implícito) & $6{,}47$ / $3{,}99$ & $3{,}99$ & $0{,}070$ \\
     Iris, $30$ semillas & $0{,}2$ & --- & $7{,}08$ ($4{,}70$ a $10{,}47$) & $0{,}028$ ($0{,}019$ a $0{,}043$) \\
      & $0{,}5$ & & & $0{,}071$ ($0{,}048$ a $0{,}106$) \\
      & $1{,}0$ & & & $0{,}141$ ($0{,}096$ a $0{,}213$) \\
@@ -492,6 +506,8 @@ Las semillas de Iris y de MNIST-5 son particiones aleatorias del mismo conjunto,
   \end{tabular}
 \end{table}
 
+La prueba de Wilcoxon de la tabla~\ref{tab:c4-comp-dif} descarta las diferencias nulas (\texttt{zero\_method="wilcox"} de SciPy, la opción de omisión) y toma $p=1$ si todas lo son. Con $38$ muestras de prueba en Iris, la exactitud de cada semilla es un múltiplo de $0{,}026$, y las diferencias entre métodos toman pocos valores, con muchos empates.
+
 En XOR, la prueba exacta de Fisher sobre el número de semillas con exactitud de prueba $1$ da $p=0{,}24$ entre MLP-par ($6$ de $20$) y EP ($2$ de $20$), y $p<10^{-8}$ entre MLP-top ($20$ de $20$) y EP.
 
 La caída relativa es la caída de exactitud dividida por la exactitud sin ruido de la misma semilla. La tabla~\ref{tab:ap-ruido-rel} da su diferencia pareada entre MLP-top y EP (positiva si MLP-top cae más) y el valor $p$ con la corrección de Holm, sobre las comparaciones de cada problema y tipo de ruido.
@@ -514,11 +530,11 @@ La caída relativa es la caída de exactitud dividida por la exactitud sin ruido
   \end{tabular}
 \end{table}
 
-Para comprobar el estimador de EP se tomaron las $30$ redes de Iris entrenadas con la configuración de referencia ($\beta=0{,}4$ en el entrenamiento). Sobre las $112$ muestras de entrenamiento de cada semilla se calculó el gradiente exacto de la pérdida por diferencias centrales de paso $10^{-4}$ a través de la relajación libre, y se lo comparó con el estimador simétrico para cinco valores de $\beta$ (tabla~\ref{tab:ap-gradiente}). El autovalor máximo del jacobiano de la dinámica libre fue negativo, es decir, la hessiana de la energía fue definida positiva, en $4496$ de las $4500$ muestras (entrenamiento y prueba de las $30$ semillas); las cuatro restantes son de las semillas $2$, $5$ y $20$, con el autovalor máximo hasta $0{,}125$. Las semillas $2$ y $5$ son también las que peor se ajustan al gradiente exacto con $\beta$ chico, junto con la $10$ y la $23$.
+Para comprobar el estimador de EP se tomaron las $30$ redes de Iris entrenadas con la configuración de referencia ($\beta=0{,}4$ en el entrenamiento). Sobre las $112$ muestras de entrenamiento de cada semilla se calculó el gradiente de la pérdida a horizonte finito por diferencias centrales de paso $10^{-4}$ a través de la relajación libre, y se lo comparó con el estimador simétrico para cinco valores de $\beta$ (tabla~\ref{tab:ap-gradiente}). El autovalor máximo del jacobiano de la dinámica libre fue negativo, es decir, la hessiana de la energía fue definida positiva, en $4496$ de las $4500$ muestras (entrenamiento y prueba de las $30$ semillas); las cuatro restantes son de las semillas $2$, $5$ y $20$, con el autovalor máximo hasta $0{,}125$. Las semillas $2$ y $5$ son también las que peor se ajustan al gradiente exacto con $\beta$ chico, junto con la $10$ y la $23$.
 
 \begin{table}[ht]
   \centering
-  \caption[{Estimador de EP frente al gradiente exacto en las $30$ redes de Iris entrenadas, según $\beta$.}]{Estimador de EP frente al gradiente exacto en las $30$ redes de Iris entrenadas, según $\beta$. Mediana entre semillas del coseno entre ambos vectores, del error relativo $\lVert\hat g-g\rVert/\lVert g\rVert$ y del cociente $\hat g\cdot g/\lVert g\rVert^{2}$; última columna, semillas con coseno mayor que $0{,}9$.}
+  \caption[{Estimador de EP frente al gradiente de la pérdida a horizonte finito (diferencias centrales) en las $30$ redes de Iris entrenadas, según $\beta$.}]{Estimador de EP frente al gradiente de la pérdida a horizonte finito (diferencias centrales) en las $30$ redes de Iris entrenadas, según $\beta$. Mediana entre semillas del coseno entre ambos vectores, del error relativo $\lVert\hat g-g\rVert/\lVert g\rVert$ y del cociente $\hat g\cdot g/\lVert g\rVert^{2}$; última columna, semillas con coseno mayor que $0{,}9$.}
   \label{tab:ap-gradiente}
   \small
   \begin{tabular}{@{}lcccc@{}}
@@ -534,7 +550,7 @@ Para comprobar el estimador de EP se tomaron las $30$ redes de Iris entrenadas c
   \end{tabular}
 \end{table}
 
-Para el control de $\beta$ se entrenó EP con $\beta=0{,}1$ y $0{,}05$ en lugar de $0{,}35$ en XOR y $0{,}4$ en Iris, con la misma tasa de aprendizaje, épocas y semillas que la referencia (tabla~\ref{tab:ap-beta}). Con $\beta$ chico el estimador se acerca al gradiente exacto (tabla~\ref{tab:ap-gradiente}).
+Para el control de $\beta$ se entrenó EP con $\beta=0{,}1$ y $0{,}05$ en lugar de $0{,}35$ en XOR y $0{,}4$ en Iris, con la misma tasa de aprendizaje, épocas y semillas que la referencia (tabla~\ref{tab:ap-beta}). Con $\beta$ chico el estimador se acerca al gradiente de la pérdida a horizonte finito (tabla~\ref{tab:ap-gradiente}).
 
 \begin{table}[ht]
   \centering
@@ -595,20 +611,25 @@ Para el control del optimizador se entrenó EP en Iris con Adam ($\beta_1=0{,}9$
   \end{tabular}
 \end{table}
 
-Para el control del costo en Iris se usó la misma red, las $30$ semillas y las particiones de la comparación, con el costo $-\ln(1+\varepsilon+\cos d)$ y regularización $\varepsilon$ de $0{,}1$ y $0{,}01$ (tabla~\ref{tab:ap-iris-costo}). La relajación se reescribió en NumPy; con el costo $1-\cos$ da $0{,}841$ en lugar de $0{,}848$, con $14$ de las $30$ semillas idénticas a la referencia, y los intervalos se dan respecto de la referencia original.
+Para el control del costo en Iris se usó la misma red, las $30$ semillas y las particiones de la comparación, con el costo $-\ln(1+\varepsilon+\cos d)$ y regularización $\varepsilon$ de $0{,}1$ y $0{,}01$ (tabla~\ref{tab:ap-iris-costo}). La relajación se reescribió en NumPy; con el costo $1-\cos$ da $0{,}841$ en lugar de $0{,}848$, con $14$ de las $30$ semillas idénticas a la referencia. Las diferencias se dan frente a la referencia original, frente a esa réplica con el costo $1-\cos$ del mismo código y frente a MLP-top. No se reajustaron $\eta$ ni $\beta$ para el costo logarítmico, aunque su fuerza con $\varepsilon$ pequeño llega a $\beta/\sqrt{2\varepsilon}$, mayor que la de $1-\cos$.
 
 \begin{table}[ht]
   \centering
-  \caption[{EP con el costo $-\ln(1+\cos)$ en Iris.}]{EP con el costo $-\ln(1+\cos)$ en Iris, $30$ semillas. Diferencia pareada con la referencia ($0{,}848$) y con MLP-top ($0{,}953$), con intervalo $t$ de $95\,\%$ y con el intervalo corregido por solapamiento de \citet{nadeau2003} (semiancho del intervalo $t$ multiplicado por $3{,}34$); G/E/P: semillas en que el costo logarítmico ganó, empató o perdió frente a la referencia.}
+  \caption[{EP con el costo $-\ln(1+\cos)$ en Iris.}]{EP con el costo $-\ln(1+\cos)$ en Iris, $30$ semillas. Diferencia pareada del costo logarítmico con la referencia ($0{,}848$), con la réplica con el costo $1-\cos$ del mismo código ($0{,}841$) y con MLP-top ($0{,}953$), con intervalo $t$ de $95\,\%$ y con el intervalo corregido por solapamiento de \citet{nadeau2003} (semiancho del intervalo $t$ multiplicado por $3{,}34$); G/E/P: semillas en que el costo logarítmico ganó, empató o perdió frente al término de comparación.}
   \label{tab:ap-iris-costo}
   \small
   \resizebox{\textwidth}{!}{%
-  \begin{tabular}{@{}lccccccc@{}}
+  \begin{tabular}{@{}clccc@{}}
     \toprule
-    $\varepsilon$ & Exactitud de prueba & Dif. con la referencia [IC $t$] & IC corregido & G/E/P & Dif. con MLP-top [IC $t$] & IC corregido \\
+    $\varepsilon$ (exactitud) & Comparación & Diferencia [IC $t$] & IC corregido & G/E/P \\
     \midrule
-    $0{,}1$  & $0{,}911$ & $0{,}063$ [$0{,}025$; $0{,}101$] & [$-0{,}064$; $0{,}190$] & $20/5/5$ & $-0{,}041$ [$-0{,}057$; $-0{,}025$] & [$-0{,}094$; $0{,}012$] \\
-    $0{,}01$ & $0{,}914$ & $0{,}066$ [$0{,}028$; $0{,}103$] & [$-0{,}059$; $0{,}191$] & $23/4/3$ & $-0{,}039$ [$-0{,}059$; $-0{,}018$] & [$-0{,}107$; $0{,}029$] \\
+    $0{,}1$ ($0{,}911$) & con la referencia & $0{,}063$ [$0{,}025$; $0{,}101$] & [$-0{,}064$; $0{,}190$] & $20/5/5$ \\
+     & con la réplica de $1-\cos$ & $0{,}070$ [$0{,}037$; $0{,}103$] & [$-0{,}039$; $0{,}179$] & $20/8/2$ \\
+     & con MLP-top & $-0{,}041$ [$-0{,}057$; $-0{,}025$] & [$-0{,}094$; $0{,}012$] & $2/4/24$ \\
+    \addlinespace
+    $0{,}01$ ($0{,}914$) & con la referencia & $0{,}066$ [$0{,}028$; $0{,}103$] & [$-0{,}059$; $0{,}191$] & $23/4/3$ \\
+     & con la réplica de $1-\cos$ & $0{,}073$ [$0{,}039$; $0{,}106$] & [$-0{,}039$; $0{,}184$] & $25/3/2$ \\
+     & con MLP-top & $-0{,}039$ [$-0{,}059$; $-0{,}018$] & [$-0{,}107$; $0{,}030$] & $4/8/18$ \\
     \bottomrule
   \end{tabular}}
 \end{table}
@@ -792,11 +813,11 @@ Red (semillas) & Base & $\sigma_\omega$ & Diferencia \\
 \midrule
 Iris plana, 23 parámetros (30: 0 a 29) & $0{,}848$ & $0{,}2$ & $-0{,}003\pm0{,}010$ \\
 \midrule
-XOR con patrones exactos, 2-1-1 (20) & $0{,}688$ & $0{,}1$ & $+0{,}001\pm0{,}003$ \\
+XOR con patrones exactos, $2/1/1$ (20) & $0{,}688$ & $0{,}1$ & $+0{,}001\pm0{,}003$ \\
  & & $0{,}3$ & $-0{,}020\pm0{,}015$ \\
  & & $0{,}5$ & $-0{,}076\pm0{,}043$ \\
 \midrule
-MNIST-5, 30/20/5 (5: 0 a 4) & $0{,}915$ & $0{,}2$ & $-0{,}002\pm0{,}003$ \\
+MNIST-5, $30/20/5$ (5: 0 a 4) & $0{,}915$ & $0{,}2$ & $-0{,}002\pm0{,}003$ \\
  & & $0{,}5$ & $-0{,}023\pm0{,}006$ \\
 \bottomrule
 \end{tabular}
@@ -832,13 +853,13 @@ constante 1       & $1111$ & $1{,}000$ \\
 \end{tabular}
 \end{table}
 
-Las exactitudes de las dieciséis funciones en el modelo de fase del tanque RLC activo están en la tabla~\ref{tab:c8-rlc-booleanas}, que no es comparable con la tabla~\ref{tab:c7-booleanas}, porque los datos difieren. Ambas integran el modelo de fase con $\alpha=0$ en la red $2$-$1$-$1$ con conexión directa ($\eta=0{,}6$, $\beta=0{,}35$, $\sigma_0=0{,}9$ y $250$ épocas). La tabla~\ref{tab:c7-booleanas} entrena con $80$ réplicas con ruido gaussiano de $0{,}12\,\mathrm{rad}$ en las fases de entrada; esta usa los cuatro patrones exactos, con entradas en $\{0,\pi\}$, y evalúa sobre los mismos.
+Las exactitudes de las dieciséis funciones en el modelo de fase del tanque RLC activo están en la tabla~\ref{tab:c8-rlc-booleanas}, que no es comparable con la tabla~\ref{tab:c7-booleanas}, porque los datos difieren. Ambas integran el modelo de fase con $\alpha=0$ en la red $2/1/1$ con conexión directa ($\eta=0{,}6$, $\beta=0{,}35$, $\sigma_0=0{,}9$ y $250$ épocas). La tabla~\ref{tab:c7-booleanas} entrena con $80$ réplicas con ruido gaussiano de $0{,}12\,\mathrm{rad}$ en las fases de entrada; esta usa los cuatro patrones exactos, con entradas en $\{0,\pi\}$, y evalúa sobre los mismos.
 
 Con entradas exactas la relajación puede terminar en una esquina estacionaria (sección~\ref{sec:resultados-xor}), y el ruido evita partir de ellas. Con patrones exactos la constante $0$ se aprendió en $13$ de $30$ semillas (frente a $30$ de $30$) y la exactitud media de las $16$ funciones fue de $0{,}711$, frente a $0{,}931$; XOR dio $0{,}688$ con $20$ semillas (tabla~\ref{tab:c7-xor-nonneg}). La caída es compatible con ese mecanismo, que ningún control aísla, porque cambian a la vez el ruido, el número de muestras y el conjunto de evaluación.
 
 \begin{table}[t]
 \centering
-\caption[{Las $16$ funciones booleanas de dos entradas en el modelo de fase del tanque RLC.}]{Las $16$ funciones booleanas de dos entradas en el modelo de fase del tanque RLC activo ($\alpha=0$, arquitectura $2$-$1$-$1$, $250$ épocas, $30$ semillas por función). Exactitud media de entrenamiento sobre los cuatro patrones, que son también los de prueba.}
+\caption[{Las $16$ funciones booleanas de dos entradas en el modelo de fase del tanque RLC.}]{Las $16$ funciones booleanas de dos entradas en el modelo de fase del tanque RLC activo ($\alpha=0$, arquitectura $2/1/1$, $250$ épocas, $30$ semillas por función). Exactitud media de entrenamiento sobre los cuatro patrones, que son también los de prueba.}
 \label{tab:c8-rlc-booleanas}
 \begin{tabular}{lcc}
 \toprule
@@ -864,7 +885,7 @@ constante 1 & $1111$ & $0{,}700$ \\
 \end{tabular}
 \end{table}
 
-La tabla~\ref{tab:c8-rlc-omega} y la figura~\ref{fig:c8-rlc-omega} dan la exactitud de XOR en el modelo de fase del tanque RLC activo con dispersión de frecuencias naturales, que en un circuito proviene de la tolerancia de los componentes (sección~\ref{cap:fisica}). Se agregó a cada oscilador oculto y de salida una frecuencia natural propia, $\omega_i\sim\mathcal N(0,\sigma_\omega^2)$ con $i\in\mathcal V_H\cup\mathcal V_O$, fija durante el entrenamiento, y se barrió $\sigma_\omega$ de $0$ a $10$ ($30$ semillas por punto, $250$ épocas).
+La tabla~\ref{tab:c8-rlc-omega} y la figura~\ref{fig:c8-rlc-omega} dan la exactitud de XOR en el modelo de fase del tanque RLC activo con dispersión de frecuencias naturales, que en un circuito proviene de la tolerancia de los componentes (sección~\ref{cap:fisica}). Se agregó a cada oscilador oculto y de salida una frecuencia natural propia, $\omega_i\sim\mathcal N(0,\sigma_\omega^2)$ con $i\in\mathcal V_H\cup\mathcal V_O$, fija durante el entrenamiento, y se barrió $\sigma_\omega$ de $0$ a $10$ ($30$ semillas por punto, $250$ épocas). Este barrido y el de $\alpha$ usan los cuatro patrones exactos, un régimen en que la relajación cae en esquinas sin señal (sección~\ref{sec:ap-xor-exactos}), y sus conclusiones valen para ese régimen.
 
 Las $30$ semillas de cada $\sigma_\omega$ comparten un único sorteo de $\omega_h$ y $\omega_o$ (semilla $0$), por lo que el desvío de la tabla no incluye la dispersión entre circuitos. El paso de integración se adaptó a cada $\sigma_\omega$, y el tiempo libre se resuelve en $81$ pasos con $\sigma_\omega=0$ y en $1719$ con $\sigma_\omega=10$. El efecto de $\sigma_\omega$ se mezcla con el de la resolución numérica, y el barrido no se repitió con paso fijo.
 
@@ -895,9 +916,9 @@ $10{,}0$ & $0{,}750$ & $0{,}000$ & $0$ & $30$ \\
 
 La exactitud media pasó de $0{,}658$ a $0{,}750$ al crecer $\sigma_\omega$, sin aumento monótono ($0{,}650$ en $\sigma_\omega=0{,}1$). Con $\sigma_\omega=10$ las $30$ semillas dieron $0{,}750$ (tres de cuatro patrones). El aumento no es una mejora de la solución, porque la población dejó de caer en el mínimo de exactitud $0{,}5$ y se concentró en el de $0{,}75$, y está mezclado con el sorteo común de $\omega$. La fracción que alcanza el óptimo global siguió siendo rara, de $1$ de $30$ semillas con $\sigma_\omega=0$ a ninguna con $\sigma_\omega=10$.
 
-Entrenar con una dispersión fija no degradó la exactitud media. Para $\sigma_\omega\leq1$ eso es coherente con la identidad de EP con frecuencias fijas (sección~\ref{sec:ap-omega}), pues el término de frecuencia no interviene en el estimador. Para $\sigma_\omega\geq5$ esa explicación no se sostiene. El sorteo común dio $\omega_h=0{,}126\,\sigma_\omega$ y $\omega_o=-0{,}132\,\sigma_\omega$, y el mayor $|\omega_i|$ fue de $0{,}13$ con $\sigma_\omega=1$, $0{,}66$ con $5$ y $1{,}32$ con $10$. La existencia de equilibrio exige $|\omega_i|\le K_{\mathrm{tot},i}$ (sección~\ref{sec:red-io}), y el estudio no registró la fracción de relajaciones convergidas ni $K_{\mathrm{tot},i}$. No se verificó que exista equilibrio con $\sigma_\omega\geq5$, y el valor $0{,}750$ idéntico en las $30$ semillas con $\sigma_\omega=10$ es compatible con un régimen sin equilibrio, donde EP no está definido.
+Entrenar con una dispersión fija no degradó la exactitud media, aunque con patrones exactos la media parte de un nivel dominado por esas esquinas y no mide la tolerancia de la solución. Para $\sigma_\omega\leq1$ eso es coherente con la identidad de EP con frecuencias fijas (sección~\ref{sec:ap-omega}), pues el término de frecuencia no interviene en el estimador. Para $\sigma_\omega\geq5$ esa explicación no se sostiene. El sorteo común dio $\omega_h=0{,}126\,\sigma_\omega$ y $\omega_o=-0{,}132\,\sigma_\omega$, y el mayor $|\omega_i|$ fue de $0{,}13$ con $\sigma_\omega=1$, $0{,}66$ con $5$ y $1{,}32$ con $10$. La existencia de equilibrio exige $|\omega_i|\le K_{\mathrm{tot},i}$ (sección~\ref{sec:red-io}), y el estudio no registró la fracción de relajaciones convergidas ni $K_{\mathrm{tot},i}$. No se verificó que exista equilibrio con $\sigma_\omega\geq5$, y el valor $0{,}750$ idéntico en las $30$ semillas con $\sigma_\omega=10$ es compatible con un régimen sin equilibrio, donde EP no está definido.
 
-La exactitud de XOR según el desfase de Sakaguchi $\alpha$, con la arquitectura mínima ($N_{H}=1$), está en la tabla~\ref{tab:c8-rlc-sakaguchi} y se comenta en la sección~\ref{sec:resultados-xor}.
+La exactitud de XOR según el desfase de Sakaguchi $\alpha$, con la arquitectura mínima ($N_{H}=1$) y patrones exactos, está en la tabla~\ref{tab:c8-rlc-sakaguchi} y se comenta en la sección~\ref{sec:resultados-xor}. La fila $\alpha=0$ ($300$ épocas) es la misma configuración que la fila $\sigma_\omega=0$ de la tabla~\ref{tab:c8-rlc-omega} ($250$ épocas), sin desfase ni dispersión, y reproduce sus $30$ exactitudes; los dos puntos no son controles independientes.
 
 \begin{table}[t]
 \centering

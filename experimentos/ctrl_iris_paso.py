@@ -17,7 +17,7 @@ CONF = {"trap5": ("trap", "5u"), "trap1": ("trap", "1u"), "gear1": ("gear", "1u"
 TSTOP = 0.8
 
 
-def simular(comps, init, metodo, paso, a0=0.05):
+def simular(comps, init, metodo, paso, a0=float(__import__("os").environ.get("A0_INI", 0.05))):  # A0_INI=0: condiciones iniciales nulas
     lines = g.layout(comps)
     sp, _ = g.parse_to_spice(lines, TSTOP)
     w0 = 2 * math.pi * g.FSRC; k = 0
@@ -53,16 +53,26 @@ def trabajo(a):
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument("--semillas", type=int, default=10); ap.add_argument("--procs", type=int, default=16)
     ap.add_argument("--confs", default="trap5,trap1,gear1"); ap.add_argument("--muestras", type=int, default=None)
+    ap.add_argument("--fuente", default=None, help="fija la fuente por configuracion, p. ej. trap5=1005.43,trap1=1005.516 (Hz); 'auto' = frecuencia libre medida con el mismo metodo y paso")
+    ap.add_argument("--salida", default=None, help="carpeta de salida")
     a = ap.parse_args()
-    g.FSRC, g.ASRC = g.free_run()
-    print("f libre", g.FSRC, flush=True)
+    global SAL
+    if a.salida: SAL = Path(a.salida)
     confs = a.confs.split(",")
+    g.FSRC, g.ASRC = g.free_run()
+    fs = {c: (g.FSRC, g.ASRC) for c in confs}
+    if a.fuente == "auto":
+        import ctrl_paso_resintonizado as cr
+        fs = {c: cr.libre(*CONF[c]) for c in confs}
+    elif a.fuente:
+        fs = {k: (float(v), g.ASRC) for k, v in (kv.split("=") for kv in a.fuente.split(","))}
+    print("f fuente por conf", fs, flush=True)
     jobs, nm = [], {}
     for s in range(a.semillas):
         _, _, Xte, yte = worker.cargar_iris(38 / 150, seed=s); nm[s] = len(yte) if a.muestras is None else a.muestras
         for i in range(nm[s]):
             for c in confs:
-                jobs.append((s, i, c, g.FSRC, g.ASRC))
+                jobs.append((s, i, c, *fs[c]))
     print("simulaciones", len(jobs), flush=True)
     t0 = time.time(); R = {}
     with ProcessPoolExecutor(a.procs) as ex:
@@ -71,13 +81,13 @@ def main():
             if n % 20 == 0: print(n, f"{time.time()-t0:.0f}s", flush=True)
     SAL.mkdir(parents=True, exist_ok=True)
     np.savez_compressed(SAL / "crudo.npz", **{f"{c}_s{s}_{n}": np.array([R[(s, i, c)][k] for i in range(nm[s])]) for s in range(a.semillas) for c in confs for k, n in ((0, "fase"), (1, "amp"))})
-    resumir(a.semillas, nm, confs, R)
+    resumir(a.semillas, nm, confs, R, {c: fs[c][0] for c in confs})
 
 
-def resumir(S, nm, confs, R):
+def resumir(S, nm, confs, R, FS=None):
     from oscnet.experiments import general_ep as gep
     import ep_generico as eg
-    out = {"horizonte_s": TSTOP, "semillas": S, "muestras_por_semilla": nm, "umbral_amplitud_V": 1.0, "por_conf": {}, "por_semilla": {}}
+    out = {"fuente_hz": FS, "horizonte_s": TSTOP, "semillas": S, "muestras_por_semilla": nm, "umbral_amplitud_V": 1.0, "por_conf": {}, "por_semilla": {}}
     pc = {c: {"acc_circ": [], "acuerdo": [], "enganch": [], "n_eng": 0, "n": 0} for c in confs}
     acc_mod = []; dif = {}
     for s in range(S):

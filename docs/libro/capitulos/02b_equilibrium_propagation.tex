@@ -58,7 +58,7 @@ Para la red de fases, el estado $\bs$ son las fases libres $\btheta_{F}\in(\Scir
     C(\btheta_{O};y) = \sum_{k\in \mathcal{V}_{O}}\bigl[1-\cos(\theta_{k}-y_{k})\bigr],
     \label{eq:costo-osciladores}
 \end{equation}
-acotado en $[0,2|\mathcal{V}_{O}|]$. Reemplaza al costo euclídeo, que sobre el círculo no está bien definido porque $\theta$ y $\theta+2\pi$ darían valores distintos. Como $1-\cos\Delta\theta\approx\Delta\theta^{2}/2$, cerca del objetivo el costo es la mitad del cuadrado de la distancia sobre el círculo, y satura en $2$ para un desfase de $\pi$. En la fase libre los nodos libres obedecen
+acotado en $[0,2|\mathcal{V}_{O}|]$. Reemplaza al costo euclídeo, que sobre el círculo no está bien definido porque $\theta$ y $\theta+2\pi$ darían valores distintos. Como $1-\cos\Delta\theta\approx\Delta\theta^{2}/2$, cerca del objetivo el costo es la mitad del cuadrado de la distancia sobre el círculo, y satura en $2$ para un desfase de $\pi$. La fuerza de perturbación que deriva de él se anula en el objetivo y también en $\theta_{k}=y_{k}+\pi$, un máximo del costo; ese punto estacionario inestable produce mesetas largas en el entrenamiento, y por eso \citet{wang2024} adoptaron $-\ln(1+\cos)$ (sección~\ref{cap:discusion}). Este trabajo fija $1-\cos$ por ser el costo del desarrollo que sigue. En la fase libre los nodos libres obedecen
 \begin{equation}
     \dot\theta_{i} = -\frac{\partial E}{\partial\theta_{i}}
     = \sum_{j:\{i,j\}\in\mathcal{E}}K_{ij}\sin(\theta_{j}-\theta_{i})-b_{i}\sin\theta_{i},
