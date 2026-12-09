@@ -466,7 +466,7 @@ En el control de la duración (tabla~\ref{tab:ap-ep-largo}), EP se entrenó cinc
 \section{Correcciones de la comparación y diagnóstico del estimador}
 \label{sec:ap-correcciones}
 
-Las semillas de Iris y de MNIST-5 son particiones aleatorias del mismo conjunto, y sus conjuntos de prueba se solapan. La tabla~\ref{tab:ap-nadeau} repite las diferencias pareadas de la tabla~\ref{tab:c4-comp-dif} con la corrección de Nadeau y Bengio, que multiplica el error estándar de la media por $\sqrt{1+J\,n_{\mathrm{prueba}}/n_{\mathrm{entrenamiento}}}$ con $J$ semillas. El factor es $3{,}3$ en Iris ($38$ muestras de prueba y $112$ de entrenamiento) y $2{,}9$ en MNIST-5 ($300$ y $1200$). En XOR no se aplica, porque la partición es una sola.
+Las semillas de Iris y de MNIST-5 son particiones aleatorias del mismo conjunto, y sus conjuntos de prueba se solapan. La tabla~\ref{tab:ap-nadeau} repite las diferencias pareadas de la tabla~\ref{tab:c4-comp-dif} con la corrección de \citet{nadeau2003}, que multiplica el error estándar de la media por $\sqrt{1+J\,n_{\mathrm{prueba}}/n_{\mathrm{entrenamiento}}}$ con $J$ semillas. El factor es $3{,}3$ en Iris ($38$ muestras de prueba y $112$ de entrenamiento) y $2{,}9$ en MNIST-5 ($300$ y $1200$). En XOR no se aplica, porque la partición es una sola.
 
 \begin{table}[ht]
   \centering
