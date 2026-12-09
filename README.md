@@ -17,14 +17,13 @@ pip install -e .            # core: numpy, scipy (CasADi is a cross-check extra,
 pip install -e .[viz]        # + networkx, matplotlib (topologies, plots)
 pip install -e .[sweep]      # + joblib (parallel sweeps)
 pip install -e .[bench]      # + jax, diffrax, matplotlib, pandas (benchmark-only third backend)
-pip install -e .[notebook]   # + scikit-learn, jupyter (dataset notebooks)
 pip install -e .[dev]        # + pytest
 ```
 
-To reproduce everything (tests, examples, benchmarks, notebooks):
+To reproduce everything (tests and benchmarks):
 
 ```bash
-pip install -e .[viz,sweep,bench,notebook,dev]
+pip install -e .[viz,sweep,bench,dev]
 ```
 
 ## Minimal usage
@@ -130,9 +129,7 @@ result = run_unified_search(spec, X, y, config=UnifiedSearchConfig(top_k=3))
 best_P, best_architecture = result.best_P, result.best_architecture
 ```
 
-See `examples/` for complete worked cases (2/3/4 oscillators, different
-topologies, Stuart-Landau amplitude death) and `experiments/sensitivity.py`
-for parameter sweeps.
+See `src/oscnet/experiments/sensitivity.py` for parameter sweeps.
 
 ## Architecture
 
@@ -167,9 +164,7 @@ src/oscnet/
     memetic.py             # population of continuous weight sets + EP local search
     unified.py             # the consolidated architecture+weight search pipeline
 tests/         # pytest -- see "Tests" below
-examples/      # reproducible small-network scripts
 benchmarks/    # solver/integrator benchmarks
-docs/          # theoretical background notes
 ```
 
 ## Design decisions

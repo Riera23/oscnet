@@ -49,8 +49,7 @@ waves of the network's own natural period ``T0``, with phase offset ``0``
 generator/DAC in a bench setup, exactly the "instrumentacion de banco"
 assumed in A6.1.
 
-Reduced-model correspondence and its limits are discussed in
-``docs/actividad_6_2.tex`` Sec. 2: this module measures locking behaviour
+This module measures locking behaviour
 *numerically* (Sec. "Validacion") rather than deriving an analytic phase
 reduction, because the relaxation-oscillator waveform is far from sinusoidal
 and its phase response curve is not assumed a priori.

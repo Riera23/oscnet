@@ -2,6 +2,5 @@
 #   python3 -m venv .venv && source .venv/bin/activate
 #   pip install -r requirements.txt
 # Las dependencias estan declaradas en pyproject.toml; este archivo instala el paquete
-# en modo editable con los extras de desarrollo, graficos, barridos, notebooks y compilacion de docs.
-# Para los scripts con PyTorch agregar el extra "torch": pip install -e ".[torch]"
--e .[dev,viz,sweep,notebook,docs]
+# en modo editable con los extras de desarrollo, graficos y barridos.
+-e .[dev,viz,sweep]

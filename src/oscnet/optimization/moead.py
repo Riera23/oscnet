@@ -1,6 +1,6 @@
 """MOEA/D (Zhang y Li, 2007) para la busqueda de arquitectura con EP.
 
-Descripcion completa, decisiones y parametros en docs/moead.md. Resumen:
+Resumen de las decisiones y los parametros:
 
 - Dos objetivos a minimizar, ambos en [0, 1]: ``f1 = 1 - A_val`` y ``f2 = |z| / |E_max|``.
   El evaluador ``evaluator(z)`` devuelve la tupla ``(f1, f2)``; la libreria no sabe nada de EP.
