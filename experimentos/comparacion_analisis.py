@@ -346,7 +346,6 @@ def figuras(res):
             y = res["convergencia"][prob][m]["acc_train_media_por_epoca"]
             c, mk, ls = estilos[m]
             a.plot(np.arange(1, len(y) + 1), y, color=c, ls=ls, label=NOMBRES[m])
-        a.axhline(cm.PROBLEMAS[prob]["umbral"], color="0.6", lw=0.8, ls=":")
         a.set_title(NOMBRES_PROB[prob])
         a.set_xlabel("época")
     ax[0].set_ylabel("exactitud de entrenamiento")
