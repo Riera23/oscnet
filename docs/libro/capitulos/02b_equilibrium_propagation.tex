@@ -41,6 +41,10 @@ Para acotar el error con $\beta$ finito se llama $\mathsf{k}(\beta,\blambda)\col
 Supónganse (EP1)--(EP3) y sean $\mathcal K\subset\mathcal W$ un compacto y $\delta'\in(0,\delta)$. Si $E_{\blambda}$ y $C$ son de clase $C^{3}$, el cociente unilateral $[\mathsf{k}(\beta,\blambda)-\mathsf{k}(0,\blambda)]/\beta$ difiere de $\partial\mathcal{L}/\partial\blambda$ en $O(\beta)$. Si son de clase $C^{4}$, el cociente simétrico $[\mathsf{k}(\beta,\blambda)-\mathsf{k}(-\beta,\blambda)]/(2\beta)$ difiere en $O(\beta^{2})$. Las dos cotas son uniformes en $\blambda\in\mathcal K$ y $\lvert\beta\rvert\leq\delta'$.
 \end{corollary}
 
+\begin{remark}
+La teoría vale para el costo regularizado $C_{\varsigma}=-\ln(1+\varsigma+\cos(\theta-y))$, de clase $C^{\infty}$ para $\varsigma>0$, con fuerza de perturbación $-\beta\sin d/(1+\varsigma+\cos d)$, $d=\theta-y$. No vale para $\varsigma=0$, donde el costo diverge en $d=\pi$; la regularización, $\varsigma$ en este capítulo y $\varepsilon$ en los experimentos, no es el $\varepsilon$ del promediado.
+\end{remark}
+
 El cociente simétrico usa los equilibrios $\bs^{+\beta}$ y $\bs^{-\beta}$ de $F_{+\beta}$ y $F_{-\beta}$, relajados desde el mismo equilibrio libre. Gana un orden de precisión \citep{laborieux2021}, y el precio es una relajación más por muestra. La prueba, un desarrollo de Taylor de $\mathsf{k}$ en $\beta$, está en la sección~\ref{sec:ap-gradiente-rn}. Con tasa de aprendizaje $\eta>0$ y el cociente $\varrho\coloneqq\eta/(2\beta)$, el descenso de gradiente con el cociente simétrico es
 \begin{equation}
     \Delta\blambda \approx -\varrho\left[\frac{\partial E_{\blambda}}{\partial\blambda}(\bs^{+\beta})

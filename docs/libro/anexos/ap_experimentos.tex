@@ -556,7 +556,7 @@ Para el control de $\beta$ se entrenó EP con $\beta=0{,}1$ y $0{,}05$ en lugar 
   \end{tabular}
 \end{table}
 
-Para el control del costo, se entrenó XOR con las $20$ semillas de la referencia, con el costo $-\ln(1+\cos d)$ de \citet{wang2024}, con $d$ la diferencia entre la fase de salida y la objetivo, y con inicialización aleatoria de las fases ocultas y de salida (tabla~\ref{tab:ap-xor-costo}). La fuerza de perturbación de ese costo es $-\beta\sin d/(1+\cos d+\varepsilon)$, con $\varepsilon$ una regularización que evita la divergencia en $d=\pi$. La relajación se reescribió en NumPy, y con el costo $1-\cos$ y la inicialización determinista reproduce la referencia (exactitud $0{,}773$, $2$ de $20$ semillas perfectas). La perturbación fue simétrica en todas las variantes.
+Para el control del costo, se entrenó XOR con las $20$ semillas de la referencia, con el costo $-\ln(1+\varepsilon+\cos d)$ de \citet{wang2024}, con $d$ la diferencia entre la fase de salida y la objetivo, y con inicialización aleatoria de las fases ocultas y de salida (tabla~\ref{tab:ap-xor-costo}). La fuerza de perturbación de ese costo es $-\beta\sin d/(1+\cos d+\varepsilon)$, con $\varepsilon$ una regularización que evita la divergencia en $d=\pi$. La relajación se reescribió en NumPy, y con el costo $1-\cos$ y la inicialización determinista reproduce la referencia (exactitud $0{,}773$, $2$ de $20$ semillas perfectas). La perturbación fue simétrica en todas las variantes.
 
 \begin{table}[ht]
   \centering
@@ -595,21 +595,22 @@ Para el control del optimizador se entrenó EP en Iris con Adam ($\beta_1=0{,}9$
   \end{tabular}
 \end{table}
 
-Para el control del costo en Iris se usó la misma red, las $30$ semillas y las particiones de la comparación, con el costo $-\ln(1+\cos d)$ y regularización $\varepsilon$ de $0{,}1$ y $0{,}01$ (tabla~\ref{tab:ap-iris-costo}). La relajación se reescribió en NumPy; con el costo $1-\cos$ da $0{,}841$ en lugar de $0{,}848$, con $14$ de las $30$ semillas idénticas a la referencia, y los intervalos se dan respecto de la referencia original.
+Para el control del costo en Iris se usó la misma red, las $30$ semillas y las particiones de la comparación, con el costo $-\ln(1+\varepsilon+\cos d)$ y regularización $\varepsilon$ de $0{,}1$ y $0{,}01$ (tabla~\ref{tab:ap-iris-costo}). La relajación se reescribió en NumPy; con el costo $1-\cos$ da $0{,}841$ en lugar de $0{,}848$, con $14$ de las $30$ semillas idénticas a la referencia, y los intervalos se dan respecto de la referencia original.
 
 \begin{table}[ht]
   \centering
-  \caption[{EP con el costo $-\ln(1+\cos)$ en Iris.}]{EP con el costo $-\ln(1+\cos)$ en Iris, $30$ semillas. Diferencia pareada con la referencia ($0{,}848$) y con MLP-top ($0{,}953$), con intervalo $t$ de $95\,\%$; G/E/P: semillas en que el costo logarítmico ganó, empató o perdió frente a la referencia.}
+  \caption[{EP con el costo $-\ln(1+\cos)$ en Iris.}]{EP con el costo $-\ln(1+\cos)$ en Iris, $30$ semillas. Diferencia pareada con la referencia ($0{,}848$) y con MLP-top ($0{,}953$), con intervalo $t$ de $95\,\%$ y con el intervalo corregido por solapamiento de \citet{nadeau2003} (semiancho del intervalo $t$ multiplicado por $3{,}34$); G/E/P: semillas en que el costo logarítmico ganó, empató o perdió frente a la referencia.}
   \label{tab:ap-iris-costo}
   \small
-  \begin{tabular}{@{}lcccc@{}}
+  \resizebox{\textwidth}{!}{%
+  \begin{tabular}{@{}lccccccc@{}}
     \toprule
-    $\varepsilon$ & Exactitud de prueba & Diferencia con la referencia [IC] & G/E/P & Diferencia con MLP-top [IC] \\
+    $\varepsilon$ & Exactitud de prueba & Dif. con la referencia [IC $t$] & IC corregido & G/E/P & Dif. con MLP-top [IC $t$] & IC corregido \\
     \midrule
-    $0{,}1$  & $0{,}911$ & $0{,}063$ [$0{,}025$; $0{,}101$] & $20/5/5$ & $-0{,}041$ [$-0{,}057$; $-0{,}025$] \\
-    $0{,}01$ & $0{,}914$ & $0{,}066$ [$0{,}028$; $0{,}103$] & $23/4/3$ & $-0{,}039$ [$-0{,}059$; $-0{,}018$] \\
+    $0{,}1$  & $0{,}911$ & $0{,}063$ [$0{,}025$; $0{,}101$] & [$-0{,}064$; $0{,}190$] & $20/5/5$ & $-0{,}041$ [$-0{,}057$; $-0{,}025$] & [$-0{,}094$; $0{,}012$] \\
+    $0{,}01$ & $0{,}914$ & $0{,}066$ [$0{,}028$; $0{,}103$] & [$-0{,}059$; $0{,}191$] & $23/4/3$ & $-0{,}039$ [$-0{,}059$; $-0{,}018$] & [$-0{,}107$; $0{,}029$] \\
     \bottomrule
-  \end{tabular}
+  \end{tabular}}
 \end{table}
 
 \section{Solución explícita de XOR}
