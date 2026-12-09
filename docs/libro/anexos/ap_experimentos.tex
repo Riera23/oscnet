@@ -253,7 +253,7 @@ La configuración elegida por la búsqueda (tabla~\ref{tab:ap-comp-ref}) no se d
   \end{tabular}
 \end{table}
 
-La tabla~\ref{tab:ap-comp-disp} da la dispersión entre semillas; medias y desvíos están en la tabla~\ref{tab:c4-comp-exactitud}.
+La dispersión entre semillas está en la tabla~\ref{tab:ap-comp-disp}; las medias y los desvíos, en la tabla~\ref{tab:c4-comp-exactitud}.
 
 \begin{table}[ht]
   \centering
@@ -534,6 +534,28 @@ Para comprobar el estimador de EP se tomaron las $30$ redes de Iris entrenadas c
   \end{tabular}
 \end{table}
 
+Para el control de $\beta$ se entrenó EP con $\beta=0{,}1$ y $0{,}05$ en lugar de $0{,}35$ en XOR y $0{,}4$ en Iris, con la misma tasa de aprendizaje, épocas y semillas que la referencia (tabla~\ref{tab:ap-beta}). Con $\beta$ chico el estimador se acerca al gradiente exacto (tabla~\ref{tab:ap-gradiente}).
+
+\begin{table}[ht]
+  \centering
+  \caption[{Exactitud de prueba de EP con $\beta$ chico frente a la referencia, con las mismas semillas.}]{Exactitud de prueba de EP con $\beta$ chico frente a la referencia, con las mismas semillas ($20$ en XOR y $30$ en Iris). Diferencia pareada (menor $\beta$ menos referencia) con intervalo $t$ de $95\,\%$; G/E/P: semillas en que el menor $\beta$ ganó, empató o perdió.}
+  \label{tab:ap-beta}
+  \small
+  \begin{tabular}{@{}llcccc@{}}
+    \toprule
+    Problema & $\beta$ & Exactitud de prueba & Entrenamiento final & Diferencia [IC] & G/E/P \\
+    \midrule
+    XOR & $0{,}35$ (referencia) & $0{,}773$ & $0{,}758$ & --- & --- \\
+     & $0{,}10$ & $0{,}745$ & $0{,}735$ & $-0{,}028$ [$-0{,}064$; $0{,}009$] & $0/17/3$ \\
+     & $0{,}05$ & $0{,}740$ & $0{,}737$ & $-0{,}033$ [$-0{,}076$; $0{,}011$] & $0/17/3$ \\
+    \addlinespace
+    Iris & $0{,}40$ (referencia) & $0{,}848$ & $0{,}879$ & --- & --- \\
+     & $0{,}10$ & $0{,}848$ & $0{,}862$ & $-0{,}000$ [$-0{,}032$; $0{,}032$] & $12/6/12$ \\
+     & $0{,}05$ & $0{,}851$ & $0{,}876$ & $0{,}003$ [$-0{,}034$; $0{,}039$] & $11/4/15$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
 \section{Solución explícita de XOR}
 \label{sec:ap-xor-explicita}
 
@@ -700,7 +722,7 @@ $1{,}0$ & $0{,}627$ & $0{,}804$ ($-0{,}037\pm0{,}048$) & $0{,}818$ ($-0{,}023\pm
 \end{tabular}
 \end{table}
 
-La tabla~\ref{tab:c7-omega-dispersion} da la pérdida por una dispersión $\sigma_\omega$ de frecuencias naturales en tres redes entrenadas con $\omega=0$ y evaluadas sin reentrenar. Son la red plana de Iris, la de XOR con patrones exactos y la de MNIST-5 con cinco semillas.
+La pérdida por una dispersión $\sigma_\omega$ de frecuencias naturales, en redes entrenadas con $\omega=0$ y evaluadas sin reentrenar, está en la tabla~\ref{tab:c7-omega-dispersion}. Las redes son la plana de Iris, la de XOR con patrones exactos y la de MNIST-5 con cinco semillas.
 
 \begin{table}[t]
 \centering
@@ -723,7 +745,7 @@ MNIST-5, 30/20/5 (5: 0 a 4) & $0{,}915$ & $0{,}2$ & $-0{,}002\pm0{,}003$ \\
 \end{tabular}
 \end{table}
 
-La tabla~\ref{tab:c7-booleanas} da la exactitud de entrenamiento de las dieciséis funciones booleanas de dos entradas, con treinta semillas cada una. La columna de salidas es la tabla de verdad para las entradas $00$, $01$, $10$ y $11$.
+La exactitud de entrenamiento de las dieciséis funciones booleanas de dos entradas, con treinta semillas cada una, está en la tabla~\ref{tab:c7-booleanas}. La columna de salidas es la tabla de verdad para las entradas $00$, $01$, $10$ y $11$.
 
 \begin{table}[t]
 \centering
@@ -753,7 +775,7 @@ constante 1       & $1111$ & $1{,}000$ \\
 \end{tabular}
 \end{table}
 
-La tabla~\ref{tab:c8-rlc-booleanas} da las exactitudes de las dieciséis funciones en el modelo de fase del tanque RLC activo. No es comparable con la tabla~\ref{tab:c7-booleanas}, porque los datos difieren. Ambas integran el modelo de fase con $\alpha=0$ en la red $2$-$1$-$1$ con conexión directa ($\eta=0{,}6$, $\beta=0{,}35$, $\sigma_0=0{,}9$ y $250$ épocas). La tabla~\ref{tab:c7-booleanas} entrena con $80$ réplicas con ruido gaussiano de $0{,}12\,\mathrm{rad}$ en las fases de entrada; esta usa los cuatro patrones exactos, con entradas en $\{0,\pi\}$, y evalúa sobre los mismos.
+Las exactitudes de las dieciséis funciones en el modelo de fase del tanque RLC activo están en la tabla~\ref{tab:c8-rlc-booleanas}, que no es comparable con la tabla~\ref{tab:c7-booleanas}, porque los datos difieren. Ambas integran el modelo de fase con $\alpha=0$ en la red $2$-$1$-$1$ con conexión directa ($\eta=0{,}6$, $\beta=0{,}35$, $\sigma_0=0{,}9$ y $250$ épocas). La tabla~\ref{tab:c7-booleanas} entrena con $80$ réplicas con ruido gaussiano de $0{,}12\,\mathrm{rad}$ en las fases de entrada; esta usa los cuatro patrones exactos, con entradas en $\{0,\pi\}$, y evalúa sobre los mismos.
 
 Con entradas exactas la relajación puede terminar en una esquina estacionaria (sección~\ref{sec:resultados-xor}), y el ruido evita partir de ellas. Con patrones exactos la constante $0$ se aprendió en $13$ de $30$ semillas (frente a $30$ de $30$) y la exactitud media de las $16$ funciones fue de $0{,}711$, frente a $0{,}931$; XOR dio $0{,}688$ con $20$ semillas (tabla~\ref{tab:c7-xor-nonneg}). La caída es compatible con ese mecanismo, que ningún control aísla, porque cambian a la vez el ruido, el número de muestras y el conjunto de evaluación.
 
@@ -818,7 +840,7 @@ La exactitud media pasó de $0{,}658$ a $0{,}750$ al crecer $\sigma_\omega$, sin
 
 Entrenar con una dispersión fija no degradó la exactitud media. Para $\sigma_\omega\leq1$ eso es coherente con la identidad de EP con frecuencias fijas (sección~\ref{sec:ap-omega}), pues el término de frecuencia no interviene en el estimador. Para $\sigma_\omega\geq5$ esa explicación no se sostiene. El sorteo común dio $\omega_h=0{,}126\,\sigma_\omega$ y $\omega_o=-0{,}132\,\sigma_\omega$, y el mayor $|\omega_i|$ fue de $0{,}13$ con $\sigma_\omega=1$, $0{,}66$ con $5$ y $1{,}32$ con $10$. La existencia de equilibrio exige $|\omega_i|\le K_{\mathrm{tot},i}$ (sección~\ref{sec:red-io}), y el estudio no registró la fracción de relajaciones convergidas ni $K_{\mathrm{tot},i}$. No se verificó que exista equilibrio con $\sigma_\omega\geq5$, y el valor $0{,}750$ idéntico en las $30$ semillas con $\sigma_\omega=10$ es compatible con un régimen sin equilibrio, donde EP no está definido.
 
-La tabla~\ref{tab:c8-rlc-sakaguchi} da la exactitud de XOR según el desfase de Sakaguchi $\alpha$ con la arquitectura mínima ($N_{H}=1$); se comenta en la sección~\ref{sec:resultados-xor}.
+La exactitud de XOR según el desfase de Sakaguchi $\alpha$, con la arquitectura mínima ($N_{H}=1$), está en la tabla~\ref{tab:c8-rlc-sakaguchi} y se comenta en la sección~\ref{sec:resultados-xor}.
 
 \begin{table}[t]
 \centering

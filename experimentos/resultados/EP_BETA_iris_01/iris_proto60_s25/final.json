@@ -1,0 +1,23 @@
+{
+  "acc": 0.8157894736842105,
+  "acc_train_final": 0.9285714285714286,
+  "costo_final": 0.5058572155480168,
+  "eta": 1.5,
+  "beta": 0.1,
+  "arranque": "hardware",
+  "seed": 25,
+  "K": 3,
+  "n_h": 1,
+  "epocas": 200,
+  "paso_final": 0.11054544070027521,
+  "convergencia": {
+    "train": {
+      "conv_libre": 1.0,
+      "conv_perturbada": 1.0
+    },
+    "test": {
+      "conv_libre": 1.0,
+      "conv_perturbada": 1.0
+    }
+  }
+}

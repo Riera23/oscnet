@@ -1,0 +1,250 @@
+{"epoca": 1, "costo": 0.9048804306710353, "acc_train": 0.5666666666666667, "paso": 0.15, "segundos": 0.0, "test": {"acc": 0.7, "frac_conv": 0.25, "cos_media": -0.41004799566789274, "b_o": -0.7255995678308725, "W_ih_abs": 0.9593445844933522, "W_ho_abs": 1.1013460930608412}}
+{"epoca": 2, "costo": 0.717828677772017, "acc_train": 0.7166666666666667, "paso": 0.15, "segundos": 0.1}
+{"epoca": 3, "costo": 0.5357248540358703, "acc_train": 0.75, "paso": 0.15, "segundos": 0.1}
+{"epoca": 4, "costo": 0.5362010849374735, "acc_train": 0.75, "paso": 0.15, "segundos": 0.2}
+{"epoca": 5, "costo": 0.5376398622132635, "acc_train": 0.75, "paso": 0.15, "segundos": 0.2, "test": {"acc": 0.75, "frac_conv": 0.5, "cos_media": -0.48680509467205246, "b_o": -0.6455475896649737, "W_ih_abs": 0.9824658062213099, "W_ho_abs": 1.178977302414212}}
+{"epoca": 6, "costo": 0.5408117837531549, "acc_train": 0.75, "paso": 0.15, "segundos": 0.3}
+{"epoca": 7, "costo": 0.5470528239435194, "acc_train": 0.7333333333333333, "paso": 0.15, "segundos": 0.3}
+{"epoca": 8, "costo": 0.5552228625397071, "acc_train": 0.7333333333333333, "paso": 0.15, "segundos": 0.4}
+{"epoca": 9, "costo": 0.5559873192282606, "acc_train": 0.7333333333333333, "paso": 0.15, "segundos": 0.4}
+{"epoca": 10, "costo": 0.557071293401759, "acc_train": 0.7333333333333333, "paso": 0.15, "segundos": 0.5, "test": {"acc": 0.75, "frac_conv": 0.5, "cos_media": -0.4871542763935426, "b_o": -0.637694324265508, "W_ih_abs": 0.9759504488772998, "W_ho_abs": 1.1909449745123697}}
+{"epoca": 11, "costo": 0.555054446359456, "acc_train": 0.7333333333333333, "paso": 0.15, "segundos": 0.5}
+{"epoca": 12, "costo": 0.5537173263863434, "acc_train": 0.7333333333333333, "paso": 0.15, "segundos": 0.5}
+{"epoca": 13, "costo": 0.5413966638322344, "acc_train": 0.7333333333333333, "paso": 0.15, "segundos": 0.6}
+{"epoca": 14, "costo": 0.531950544270726, "acc_train": 0.75, "paso": 0.15, "segundos": 0.6}
+{"epoca": 15, "costo": 0.5278169056055232, "acc_train": 0.75, "paso": 0.15, "segundos": 0.7}
+{"epoca": 16, "costo": 0.5255561130066322, "acc_train": 0.75, "paso": 0.15, "segundos": 0.7}
+{"epoca": 17, "costo": 0.5240711852601581, "acc_train": 0.75, "paso": 0.15, "segundos": 0.8}
+{"epoca": 18, "costo": 0.5229821523136556, "acc_train": 0.75, "paso": 0.15, "segundos": 0.8}
+{"epoca": 19, "costo": 0.5221273648502357, "acc_train": 0.75, "paso": 0.15, "segundos": 0.9}
+{"epoca": 20, "costo": 0.521426139365422, "acc_train": 0.75, "paso": 0.15, "segundos": 0.9, "test": {"acc": 0.75, "frac_conv": 0.5, "cos_media": -0.48973742528506914, "b_o": -0.6179829455515203, "W_ih_abs": 0.9627593765514083, "W_ho_abs": 1.2059546575712219}}
+{"epoca": 21, "costo": 0.5208331411333899, "acc_train": 0.75, "paso": 0.15, "segundos": 1.0}
+{"epoca": 22, "costo": 0.520320535272832, "acc_train": 0.75, "paso": 0.15, "segundos": 1.0}
+{"epoca": 23, "costo": 0.5198700384372547, "acc_train": 0.75, "paso": 0.15, "segundos": 1.1}
+{"epoca": 24, "costo": 0.5194689970168034, "acc_train": 0.75, "paso": 0.15, "segundos": 1.1}
+{"epoca": 25, "costo": 0.519108285428187, "acc_train": 0.75, "paso": 0.15, "segundos": 1.1}
+{"epoca": 26, "costo": 0.518781101236873, "acc_train": 0.75, "paso": 0.15, "segundos": 1.2}
+{"epoca": 27, "costo": 0.5184822349156072, "acc_train": 0.75, "paso": 0.15, "segundos": 1.2}
+{"epoca": 28, "costo": 0.5182076063012879, "acc_train": 0.75, "paso": 0.15, "segundos": 1.3}
+{"epoca": 29, "costo": 0.5179539586941347, "acc_train": 0.75, "paso": 0.15, "segundos": 1.3}
+{"epoca": 30, "costo": 0.5177186502433835, "acc_train": 0.75, "paso": 0.15, "segundos": 1.4, "test": {"acc": 0.75, "frac_conv": 0.5, "cos_media": -0.491301055415201, "b_o": -0.60533083783422, "W_ih_abs": 0.9500076386775456, "W_ho_abs": 1.2153295557230095}}
+{"epoca": 31, "costo": 0.5174995076316342, "acc_train": 0.75, "paso": 0.15, "segundos": 1.4}
+{"epoca": 32, "costo": 0.5172947209439176, "acc_train": 0.75, "paso": 0.15, "segundos": 1.5}
+{"epoca": 33, "costo": 0.5171027665259417, "acc_train": 0.75, "paso": 0.15, "segundos": 1.5}
+{"epoca": 34, "costo": 0.5169223493280912, "acc_train": 0.75, "paso": 0.15, "segundos": 1.5}
+{"epoca": 35, "costo": 0.5167523591057639, "acc_train": 0.75, "paso": 0.15, "segundos": 1.6}
+{"epoca": 36, "costo": 0.5165918366595118, "acc_train": 0.75, "paso": 0.15, "segundos": 1.6}
+{"epoca": 37, "costo": 0.5164399474722505, "acc_train": 0.75, "paso": 0.15, "segundos": 1.7}
+{"epoca": 38, "costo": 0.5162959608787522, "acc_train": 0.75, "paso": 0.15, "segundos": 1.7}
+{"epoca": 39, "costo": 0.5161592334291192, "acc_train": 0.75, "paso": 0.15, "segundos": 1.8}
+{"epoca": 40, "costo": 0.5160291954710025, "acc_train": 0.75, "paso": 0.15, "segundos": 1.8, "test": {"acc": 0.75, "frac_conv": 0.5, "cos_media": -0.4922189371200517, "b_o": -0.5951253623531445, "W_ih_abs": 0.9384565691400836, "W_ho_abs": 1.2221666134080822}}
+{"epoca": 41, "costo": 0.5159053402299881, "acc_train": 0.75, "paso": 0.15, "segundos": 1.9}
+{"epoca": 42, "costo": 0.5157872148489739, "acc_train": 0.75, "paso": 0.15, "segundos": 1.9}
+{"epoca": 43, "costo": 0.515674412978392, "acc_train": 0.75, "paso": 0.15, "segundos": 1.9}
+{"epoca": 44, "costo": 0.5155665686050214, "acc_train": 0.75, "paso": 0.15, "segundos": 2.0}
+{"epoca": 45, "costo": 0.5154633508781249, "acc_train": 0.75, "paso": 0.15, "segundos": 2.0}
+{"epoca": 46, "costo": 0.515364459744787, "acc_train": 0.75, "paso": 0.15, "segundos": 2.1}
+{"epoca": 47, "costo": 0.5152696222465093, "acc_train": 0.75, "paso": 0.15, "segundos": 2.1}
+{"epoca": 48, "costo": 0.5151785893597939, "acc_train": 0.75, "paso": 0.15, "segundos": 2.2}
+{"epoca": 49, "costo": 0.5150911332870522, "acc_train": 0.75, "paso": 0.15, "segundos": 2.2}
+{"epoca": 50, "costo": 0.5150070451225194, "acc_train": 0.75, "paso": 0.15, "segundos": 2.3, "test": {"acc": 0.75, "frac_conv": 0.5, "cos_media": -0.49282188159418405, "b_o": -0.5860742167751793, "W_ih_abs": 0.9280479299694016, "W_ho_abs": 1.2274489240433735}}
+{"epoca": 51, "costo": 0.5149261328321872, "acc_train": 0.75, "paso": 0.15, "segundos": 2.3}
+{"epoca": 52, "costo": 0.514848219498081, "acc_train": 0.75, "paso": 0.15, "segundos": 2.4}
+{"epoca": 53, "costo": 0.5147731417861656, "acc_train": 0.75, "paso": 0.15, "segundos": 2.4}
+{"epoca": 54, "costo": 0.5147007486043323, "acc_train": 0.75, "paso": 0.15, "segundos": 2.4}
+{"epoca": 55, "costo": 0.514630899922675, "acc_train": 0.75, "paso": 0.15, "segundos": 2.5}
+{"epoca": 56, "costo": 0.5145634657329095, "acc_train": 0.75, "paso": 0.15, "segundos": 2.5}
+{"epoca": 57, "costo": 0.5144983251275774, "acc_train": 0.75, "paso": 0.15, "segundos": 2.6}
+{"epoca": 58, "costo": 0.5144353654827591, "acc_train": 0.75, "paso": 0.15, "segundos": 2.6}
+{"epoca": 59, "costo": 0.5143744817305608, "acc_train": 0.75, "paso": 0.15, "segundos": 2.7}
+{"epoca": 60, "costo": 0.5143155757097286, "acc_train": 0.75, "paso": 0.15, "segundos": 2.7, "test": {"acc": 0.75, "frac_conv": 0.5, "cos_media": -0.49324632879273195, "b_o": -0.5778314462582083, "W_ih_abs": 0.9186378339218606, "W_ho_abs": 1.2316623286945976}}
+{"epoca": 61, "costo": 0.5142585555844861, "acc_train": 0.75, "paso": 0.15, "segundos": 2.8}
+{"epoca": 62, "costo": 0.5142033353231245, "acc_train": 0.75, "paso": 0.15, "segundos": 2.8}
+{"epoca": 63, "costo": 0.514149834229092, "acc_train": 0.75, "paso": 0.15, "segundos": 2.8}
+{"epoca": 64, "costo": 0.5140979765183384, "acc_train": 0.75, "paso": 0.15, "segundos": 2.9}
+{"epoca": 65, "costo": 0.5140476909375252, "acc_train": 0.75, "paso": 0.15, "segundos": 2.9}
+{"epoca": 66, "costo": 0.5139989104184358, "acc_train": 0.75, "paso": 0.15, "segundos": 3.0}
+{"epoca": 67, "costo": 0.513951571764531, "acc_train": 0.75, "paso": 0.15, "segundos": 3.0}
+{"epoca": 68, "costo": 0.513905615366122, "acc_train": 0.75, "paso": 0.15, "segundos": 3.1}
+{"epoca": 69, "costo": 0.5138609849410748, "acc_train": 0.75, "paso": 0.15, "segundos": 3.1}
+{"epoca": 70, "costo": 0.5138176272983451, "acc_train": 0.75, "paso": 0.15, "segundos": 3.1, "test": {"acc": 0.75, "frac_conv": 0.5, "cos_media": -0.4935592393317364, "b_o": -0.5702576814614225, "W_ih_abs": 0.9100972169014686, "W_ho_abs": 1.2350952416803573}}
+{"epoca": 71, "costo": 0.5137754921219732, "acc_train": 0.75, "paso": 0.15, "segundos": 3.2}
+{"epoca": 72, "costo": 0.5137345317734469, "acc_train": 0.75, "paso": 0.15, "segundos": 3.2}
+{"epoca": 73, "costo": 0.5136947011105963, "acc_train": 0.75, "paso": 0.15, "segundos": 3.3}
+{"epoca": 74, "costo": 0.5136559573213825, "acc_train": 0.75, "paso": 0.15, "segundos": 3.3}
+{"epoca": 75, "costo": 0.5136182597711418, "acc_train": 0.75, "paso": 0.15, "segundos": 3.4}
+{"epoca": 76, "costo": 0.5135815698620004, "acc_train": 0.75, "paso": 0.15, "segundos": 3.4}
+{"epoca": 77, "costo": 0.5135458509033151, "acc_train": 0.75, "paso": 0.15, "segundos": 3.5}
+{"epoca": 78, "costo": 0.5135110679921231, "acc_train": 0.75, "paso": 0.15, "segundos": 3.5}
+{"epoca": 79, "costo": 0.5134771879026907, "acc_train": 0.75, "paso": 0.15, "segundos": 3.5}
+{"epoca": 80, "costo": 0.513444178984344, "acc_train": 0.75, "paso": 0.15, "segundos": 3.6, "test": {"acc": 0.75, "frac_conv": 0.5, "cos_media": -0.49379760245524834, "b_o": -0.5632740137443304, "W_ih_abs": 0.9023206956692189, "W_ho_abs": 1.2379364644694382}}
+{"epoca": 81, "costo": 0.5134120110668519, "acc_train": 0.75, "paso": 0.15, "segundos": 3.6}
+{"epoca": 82, "costo": 0.513380655372704, "acc_train": 0.75, "paso": 0.15, "segundos": 3.7}
+{"epoca": 83, "costo": 0.5133500844356927, "acc_train": 0.75, "paso": 0.15, "segundos": 3.7}
+{"epoca": 84, "costo": 0.5133202720252652, "acc_train": 0.75, "paso": 0.15, "segundos": 3.8}
+{"epoca": 85, "costo": 0.5132911930761673, "acc_train": 0.75, "paso": 0.15, "segundos": 3.8}
+{"epoca": 86, "costo": 0.513262823622941, "acc_train": 0.75, "paso": 0.15, "segundos": 3.9}
+{"epoca": 87, "costo": 0.5132351407388843, "acc_train": 0.75, "paso": 0.15, "segundos": 3.9}
+{"epoca": 88, "costo": 0.5132081224791146, "acc_train": 0.75, "paso": 0.15, "segundos": 4.0}
+{"epoca": 89, "costo": 0.5131817478274133, "acc_train": 0.75, "paso": 0.15, "segundos": 4.0}
+{"epoca": 90, "costo": 0.513155996646554, "acc_train": 0.75, "paso": 0.15, "segundos": 4.0, "test": {"acc": 0.75, "frac_conv": 0.5, "cos_media": -0.49398362981385213, "b_o": -0.5568249026818451, "W_ih_abs": 0.8952224995932518, "W_ho_abs": 1.240317320794353}}
+{"epoca": 91, "costo": 0.51313084963185, "acc_train": 0.75, "paso": 0.15, "segundos": 4.1}
+{"epoca": 92, "costo": 0.5131062882676718, "acc_train": 0.75, "paso": 0.15, "segundos": 4.1}
+{"epoca": 93, "costo": 0.513082294786715, "acc_train": 0.75, "paso": 0.15, "segundos": 4.2}
+{"epoca": 94, "costo": 0.5130588521318136, "acc_train": 0.75, "paso": 0.15, "segundos": 4.2}
+{"epoca": 95, "costo": 0.5130359439201102, "acc_train": 0.75, "paso": 0.15, "segundos": 4.3}
+{"epoca": 96, "costo": 0.5130135544094159, "acc_train": 0.75, "paso": 0.15, "segundos": 4.3}
+{"epoca": 97, "costo": 0.5129916684665985, "acc_train": 0.75, "paso": 0.15, "segundos": 4.4}
+{"epoca": 98, "costo": 0.5129702715378601, "acc_train": 0.75, "paso": 0.15, "segundos": 4.4}
+{"epoca": 99, "costo": 0.5129493496207694, "acc_train": 0.75, "paso": 0.15, "segundos": 4.5}
+{"epoca": 100, "costo": 0.5129288892379249, "acc_train": 0.75, "paso": 0.15, "segundos": 4.5, "test": {"acc": 0.75, "frac_conv": 0.5, "cos_media": -0.4941315201190347, "b_o": -0.5508663809814797, "W_ih_abs": 0.8887317277459763, "W_ho_abs": 1.242333065298966}}
+{"epoca": 101, "costo": 0.5129088774121431, "acc_train": 0.75, "paso": 0.15, "segundos": 4.6}
+{"epoca": 102, "costo": 0.5128893016430631, "acc_train": 0.75, "paso": 0.15, "segundos": 4.6}
+{"epoca": 103, "costo": 0.5128701498850753, "acc_train": 0.75, "paso": 0.15, "segundos": 4.6}
+{"epoca": 104, "costo": 0.512851410526486, "acc_train": 0.75, "paso": 0.15, "segundos": 4.7}
+{"epoca": 105, "costo": 0.5128330723698356, "acc_train": 0.75, "paso": 0.15, "segundos": 4.7}
+{"epoca": 106, "costo": 0.512815124613298, "acc_train": 0.75, "paso": 0.15, "segundos": 4.8}
+{"epoca": 107, "costo": 0.512797556833089, "acc_train": 0.75, "paso": 0.15, "segundos": 4.8}
+{"epoca": 108, "costo": 0.5127803589668212, "acc_train": 0.75, "paso": 0.15, "segundos": 4.9}
+{"epoca": 109, "costo": 0.5127635212977447, "acc_train": 0.75, "paso": 0.15, "segundos": 4.9}
+{"epoca": 110, "costo": 0.5127470344398198, "acc_train": 0.75, "paso": 0.15, "segundos": 5.0, "test": {"acc": 0.75, "frac_conv": 0.5, "cos_media": -0.49425080358466983, "b_o": -0.5453613868329291, "W_ih_abs": 0.8827886783846708, "W_ho_abs": 1.2440549678761292}}
+{"epoca": 111, "costo": 0.5127308893235684, "acc_train": 0.75, "paso": 0.15, "segundos": 5.0}
+{"epoca": 112, "costo": 0.5127150771826577, "acc_train": 0.75, "paso": 0.15, "segundos": 5.1}
+{"epoca": 113, "costo": 0.5126995895411725, "acc_train": 0.75, "paso": 0.15, "segundos": 5.1}
+{"epoca": 114, "costo": 0.5126844182015317, "acc_train": 0.75, "paso": 0.15, "segundos": 5.1}
+{"epoca": 115, "costo": 0.5126695552330146, "acc_train": 0.75, "paso": 0.15, "segundos": 5.2}
+{"epoca": 116, "costo": 0.5126549929608594, "acc_train": 0.75, "paso": 0.15, "segundos": 5.2}
+{"epoca": 117, "costo": 0.5126407239558974, "acc_train": 0.75, "paso": 0.15, "segundos": 5.3}
+{"epoca": 118, "costo": 0.5126267410246999, "acc_train": 0.75, "paso": 0.15, "segundos": 5.3}
+{"epoca": 119, "costo": 0.5126130372001969, "acc_train": 0.75, "paso": 0.15, "segundos": 5.4}
+{"epoca": 120, "costo": 0.5125996057327541, "acc_train": 0.75, "paso": 0.15, "segundos": 5.4, "test": {"acc": 0.75, "frac_conv": 0.5, "cos_media": -0.49434813186835314, "b_o": -0.5402775171430461, "W_ih_abs": 0.8773422092373023, "W_ho_abs": 1.2455376468192532}}
+{"epoca": 121, "costo": 0.5125864400816691, "acc_train": 0.75, "paso": 0.15, "segundos": 5.5}
+{"epoca": 122, "costo": 0.5125735339070742, "acc_train": 0.75, "paso": 0.15, "segundos": 5.5}
+{"epoca": 123, "costo": 0.5125608810622162, "acc_train": 0.75, "paso": 0.15, "segundos": 5.5}
+{"epoca": 124, "costo": 0.5125484755860973, "acc_train": 0.75, "paso": 0.15, "segundos": 5.6}
+{"epoca": 125, "costo": 0.5125363116964521, "acc_train": 0.75, "paso": 0.15, "segundos": 5.6}
+{"epoca": 126, "costo": 0.5125243837830493, "acc_train": 0.75, "paso": 0.15, "segundos": 5.7}
+{"epoca": 127, "costo": 0.5125126864012948, "acc_train": 0.75, "paso": 0.15, "segundos": 5.7}
+{"epoca": 128, "costo": 0.5125012142661217, "acc_train": 0.75, "paso": 0.15, "segundos": 5.8}
+{"epoca": 129, "costo": 0.5124899622461564, "acc_train": 0.75, "paso": 0.15, "segundos": 5.8}
+{"epoca": 130, "costo": 0.5124789253581387, "acc_train": 0.75, "paso": 0.15, "segundos": 5.9, "test": {"acc": 0.75, "frac_conv": 0.5, "cos_media": -0.4944282980513301, "b_o": -0.5355857700839177, "W_ih_abs": 0.872347856239308, "W_ho_abs": 1.2468237631746841}}
+{"epoca": 131, "costo": 0.5124680987615898, "acc_train": 0.75, "paso": 0.15, "segundos": 5.9}
+{"epoca": 132, "costo": 0.5124574777537105, "acc_train": 0.75, "paso": 0.15, "segundos": 6.0}
+{"epoca": 133, "costo": 0.5124470577645016, "acc_train": 0.75, "paso": 0.15, "segundos": 6.0}
+{"epoca": 134, "costo": 0.512436834352092, "acc_train": 0.75, "paso": 0.15, "segundos": 6.0}
+{"epoca": 135, "costo": 0.5124268031982661, "acc_train": 0.75, "paso": 0.15, "segundos": 6.1}
+{"epoca": 136, "costo": 0.5124169601041805, "acc_train": 0.75, "paso": 0.15, "segundos": 6.1}
+{"epoca": 137, "costo": 0.51240730098626, "acc_train": 0.75, "paso": 0.15, "segundos": 6.2}
+{"epoca": 138, "costo": 0.5123978218722628, "acc_train": 0.75, "paso": 0.15, "segundos": 6.2}
+{"epoca": 139, "costo": 0.5123885188975099, "acc_train": 0.75, "paso": 0.15, "segundos": 6.3}
+{"epoca": 140, "costo": 0.5123793883012685, "acc_train": 0.75, "paso": 0.15, "segundos": 6.3, "test": {"acc": 0.75, "frac_conv": 0.5, "cos_media": -0.4944948483708891, "b_o": -0.5312597662037618, "W_ih_abs": 0.867766479492048, "W_ho_abs": 1.2479471540579967}}
+{"epoca": 141, "costo": 0.5123704264232817, "acc_train": 0.75, "paso": 0.15, "segundos": 6.4}
+{"epoca": 142, "costo": 0.5123616297004391, "acc_train": 0.75, "paso": 0.15, "segundos": 6.4}
+{"epoca": 143, "costo": 0.5123529946635795, "acc_train": 0.75, "paso": 0.15, "segundos": 6.5}
+{"epoca": 144, "costo": 0.5123445179344233, "acc_train": 0.75, "paso": 0.15, "segundos": 6.5}
+{"epoca": 145, "costo": 0.5123361962226224, "acc_train": 0.75, "paso": 0.15, "segundos": 6.5}
+{"epoca": 146, "costo": 0.5123280263229301, "acc_train": 0.75, "paso": 0.15, "segundos": 6.6}
+{"epoca": 147, "costo": 0.5123200051124766, "acc_train": 0.75, "paso": 0.15, "segundos": 6.6}
+{"epoca": 148, "costo": 0.512312129548153, "acc_train": 0.75, "paso": 0.15, "segundos": 6.7}
+{"epoca": 149, "costo": 0.5123043966640953, "acc_train": 0.75, "paso": 0.15, "segundos": 6.7}
+{"epoca": 150, "costo": 0.512296803569263, "acc_train": 0.75, "paso": 0.15, "segundos": 6.8, "test": {"acc": 0.75, "frac_conv": 0.5, "cos_media": -0.49455046510837075, "b_o": -0.5272752343412755, "W_ih_abs": 0.8635632729373328, "W_ho_abs": 1.2489349964175394}}
+{"epoca": 151, "costo": 0.5122893474451097, "acc_train": 0.75, "paso": 0.15, "segundos": 6.8}
+{"epoca": 152, "costo": 0.5122820255433428, "acc_train": 0.75, "paso": 0.15, "segundos": 6.9}
+{"epoca": 153, "costo": 0.512274835183765, "acc_train": 0.75, "paso": 0.15, "segundos": 6.9}
+{"epoca": 154, "costo": 0.5122677737521966, "acc_train": 0.75, "paso": 0.15, "segundos": 6.9}
+{"epoca": 155, "costo": 0.5122608386984744, "acc_train": 0.75, "paso": 0.15, "segundos": 7.0}
+{"epoca": 156, "costo": 0.5122540275345233, "acc_train": 0.75, "paso": 0.15, "segundos": 7.0}
+{"epoca": 157, "costo": 0.512247337832499, "acc_train": 0.75, "paso": 0.15, "segundos": 7.1}
+{"epoca": 158, "costo": 0.5122407672229966, "acc_train": 0.75, "paso": 0.15, "segundos": 7.1}
+{"epoca": 159, "costo": 0.5122343133933243, "acc_train": 0.75, "paso": 0.15, "segundos": 7.2}
+{"epoca": 160, "costo": 0.5122279740858374, "acc_train": 0.75, "paso": 0.15, "segundos": 7.2, "test": {"acc": 0.75, "frac_conv": 0.5, "cos_media": -0.4945972150950772, "b_o": -0.5236096585330633, "W_ih_abs": 0.8597070269620706, "W_ho_abs": 1.2498093444945975}}
+{"epoca": 161, "costo": 0.5122217470963337, "acc_train": 0.75, "paso": 0.15, "segundos": 7.3}
+{"epoca": 162, "costo": 0.5122156302725022, "acc_train": 0.75, "paso": 0.15, "segundos": 7.3}
+{"epoca": 163, "costo": 0.5122096215124282, "acc_train": 0.75, "paso": 0.15, "segundos": 7.3}
+{"epoca": 164, "costo": 0.5122037187631499, "acc_train": 0.75, "paso": 0.15, "segundos": 7.4}
+{"epoca": 165, "costo": 0.5121979200192642, "acc_train": 0.75, "paso": 0.15, "segundos": 7.4}
+{"epoca": 166, "costo": 0.5121922233215805, "acc_train": 0.75, "paso": 0.15, "segundos": 7.5}
+{"epoca": 167, "costo": 0.512186626755821, "acc_train": 0.75, "paso": 0.15, "segundos": 7.5}
+{"epoca": 168, "costo": 0.5121811284513647, "acc_train": 0.75, "paso": 0.15, "segundos": 7.6}
+{"epoca": 169, "costo": 0.5121757265800319, "acc_train": 0.75, "paso": 0.15, "segundos": 7.6}
+{"epoca": 170, "costo": 0.512170419354913, "acc_train": 0.75, "paso": 0.15, "segundos": 7.7, "test": {"acc": 0.75, "frac_conv": 0.5, "cos_media": -0.49463671612656884, "b_o": -0.5202420288463482, "W_ih_abs": 0.8561695691949938, "W_ho_abs": 1.250588249231851}}
+{"epoca": 171, "costo": 0.5121652050292326, "acc_train": 0.75, "paso": 0.15, "segundos": 7.7}
+{"epoca": 172, "costo": 0.5121600818952533, "acc_train": 0.75, "paso": 0.15, "segundos": 7.8}
+{"epoca": 173, "costo": 0.5121550482832148, "acc_train": 0.75, "paso": 0.15, "segundos": 7.8}
+{"epoca": 174, "costo": 0.5121501025603072, "acc_train": 0.75, "paso": 0.15, "segundos": 7.8}
+{"epoca": 175, "costo": 0.5121452431296787, "acc_train": 0.75, "paso": 0.15, "segundos": 7.9}
+{"epoca": 176, "costo": 0.5121404684294739, "acc_train": 0.75, "paso": 0.15, "segundos": 7.9}
+{"epoca": 177, "costo": 0.512135776931904, "acc_train": 0.75, "paso": 0.15, "segundos": 8.0}
+{"epoca": 178, "costo": 0.5121311671423466, "acc_train": 0.75, "paso": 0.15, "segundos": 8.0}
+{"epoca": 179, "costo": 0.5121266375984728, "acc_train": 0.75, "paso": 0.15, "segundos": 8.1}
+{"epoca": 180, "costo": 0.5121221868694035, "acc_train": 0.75, "paso": 0.15, "segundos": 8.1, "test": {"acc": 0.75, "frac_conv": 0.5, "cos_media": -0.49467025149108934, "b_o": -0.5171526617213071, "W_ih_abs": 0.8529253326380565, "W_ho_abs": 1.2512865906895263}}
+{"epoca": 181, "costo": 0.5121178135548906, "acc_train": 0.75, "paso": 0.15, "segundos": 8.2}
+{"epoca": 182, "costo": 0.5121135162845253, "acc_train": 0.75, "paso": 0.15, "segundos": 8.2}
+{"epoca": 183, "costo": 0.5121092937169685, "acc_train": 0.75, "paso": 0.15, "segundos": 8.2}
+{"epoca": 184, "costo": 0.5121051445392076, "acc_train": 0.75, "paso": 0.15, "segundos": 8.3}
+{"epoca": 185, "costo": 0.5121010674658342, "acc_train": 0.75, "paso": 0.15, "segundos": 8.3}
+{"epoca": 186, "costo": 0.5120970612383446, "acc_train": 0.75, "paso": 0.15, "segundos": 8.4}
+{"epoca": 187, "costo": 0.5120931246244608, "acc_train": 0.75, "paso": 0.15, "segundos": 8.4}
+{"epoca": 188, "costo": 0.5120892564174725, "acc_train": 0.75, "paso": 0.15, "segundos": 8.5}
+{"epoca": 189, "costo": 0.5120854554355988, "acc_train": 0.75, "paso": 0.15, "segundos": 8.5}
+{"epoca": 190, "costo": 0.5120817205213687, "acc_train": 0.75, "paso": 0.15, "segundos": 8.6, "test": {"acc": 0.75, "frac_conv": 0.5, "cos_media": -0.49469885071361597, "b_o": -0.5143230677047671, "W_ih_abs": 0.8499510160758929, "W_ho_abs": 1.2519167085452112}}
+{"epoca": 191, "costo": 0.5120780505410194, "acc_train": 0.75, "paso": 0.15, "segundos": 8.6}
+{"epoca": 192, "costo": 0.5120744443839135, "acc_train": 0.75, "paso": 0.15, "segundos": 8.7}
+{"epoca": 193, "costo": 0.5120709009619719, "acc_train": 0.75, "paso": 0.15, "segundos": 8.7}
+{"epoca": 194, "costo": 0.5120674192091247, "acc_train": 0.75, "paso": 0.15, "segundos": 8.7}
+{"epoca": 195, "costo": 0.5120639980807768, "acc_train": 0.75, "paso": 0.15, "segundos": 8.8}
+{"epoca": 196, "costo": 0.5120606365532887, "acc_train": 0.75, "paso": 0.15, "segundos": 8.8}
+{"epoca": 197, "costo": 0.5120573336234737, "acc_train": 0.75, "paso": 0.15, "segundos": 8.9}
+{"epoca": 198, "costo": 0.5120540883081081, "acc_train": 0.75, "paso": 0.15, "segundos": 8.9}
+{"epoca": 199, "costo": 0.5120508996434553, "acc_train": 0.75, "paso": 0.15, "segundos": 9.0}
+{"epoca": 200, "costo": 0.5120477666848043, "acc_train": 0.75, "paso": 0.15, "segundos": 9.0, "test": {"acc": 0.75, "frac_conv": 0.5, "cos_media": -0.4947233477165686, "b_o": -0.5117358517633185, "W_ih_abs": 0.8472253122657845, "W_ho_abs": 1.252488887405971}}
+{"epoca": 201, "costo": 0.5120446885060203, "acc_train": 0.75, "paso": 0.15, "segundos": 9.1}
+{"epoca": 202, "costo": 0.5120416641991078, "acc_train": 0.75, "paso": 0.15, "segundos": 9.1}
+{"epoca": 203, "costo": 0.5120386928737863, "acc_train": 0.75, "paso": 0.15, "segundos": 9.1}
+{"epoca": 204, "costo": 0.5120357736570779, "acc_train": 0.75, "paso": 0.15, "segundos": 9.2}
+{"epoca": 205, "costo": 0.512032905692905, "acc_train": 0.75, "paso": 0.15, "segundos": 9.2}
+{"epoca": 206, "costo": 0.5120300881417007, "acc_train": 0.75, "paso": 0.15, "segundos": 9.3}
+{"epoca": 207, "costo": 0.5120273201800287, "acc_train": 0.75, "paso": 0.15, "segundos": 9.3}
+{"epoca": 208, "costo": 0.5120246010002134, "acc_train": 0.75, "paso": 0.15, "segundos": 9.4}
+{"epoca": 209, "costo": 0.5120219298099807, "acc_train": 0.75, "paso": 0.15, "segundos": 9.4}
+{"epoca": 210, "costo": 0.5120193058321084, "acc_train": 0.75, "paso": 0.15, "segundos": 9.5, "test": {"acc": 0.75, "frac_conv": 0.5, "cos_media": -0.4947444235266931, "b_o": -0.5093746360057224, "W_ih_abs": 0.8447286865651406, "W_ho_abs": 1.2530117356666468}}
+{"epoca": 211, "costo": 0.5120167283040846, "acc_train": 0.75, "paso": 0.15, "segundos": 9.5}
+{"epoca": 212, "costo": 0.5120141964777768, "acc_train": 0.75, "paso": 0.15, "segundos": 9.6}
+{"epoca": 213, "costo": 0.5120117096191094, "acc_train": 0.75, "paso": 0.15, "segundos": 9.6}
+{"epoca": 214, "costo": 0.5120092670077486, "acc_train": 0.75, "paso": 0.15, "segundos": 9.7}
+{"epoca": 215, "costo": 0.5120068679367972, "acc_train": 0.75, "paso": 0.15, "segundos": 9.7}
+{"epoca": 216, "costo": 0.5120045117124953, "acc_train": 0.75, "paso": 0.15, "segundos": 9.8}
+{"epoca": 217, "costo": 0.5120021976539316, "acc_train": 0.75, "paso": 0.15, "segundos": 9.8}
+{"epoca": 218, "costo": 0.5119999250927587, "acc_train": 0.75, "paso": 0.15, "segundos": 9.8}
+{"epoca": 219, "costo": 0.5119976933729191, "acc_train": 0.75, "paso": 0.15, "segundos": 9.9}
+{"epoca": 220, "costo": 0.5119955018503756, "acc_train": 0.75, "paso": 0.15, "segundos": 9.9, "test": {"acc": 0.75, "frac_conv": 0.5, "cos_media": -0.4947626381813904, "b_o": -0.5072239977373132, "W_ih_abs": 0.8424431935726753, "W_ho_abs": 1.2534924849300813}}
+{"epoca": 221, "costo": 0.51199334989285, "acc_train": 0.75, "paso": 0.15, "segundos": 10.0}
+{"epoca": 222, "costo": 0.5119912368795678, "acc_train": 0.75, "paso": 0.15, "segundos": 10.0}
+{"epoca": 223, "costo": 0.5119891622010099, "acc_train": 0.75, "paso": 0.15, "segundos": 10.1}
+{"epoca": 224, "costo": 0.5119871252586701, "acc_train": 0.75, "paso": 0.15, "segundos": 10.1}
+{"epoca": 225, "costo": 0.5119851254648181, "acc_train": 0.75, "paso": 0.15, "segundos": 10.2}
+{"epoca": 226, "costo": 0.5119831622422705, "acc_train": 0.75, "paso": 0.15, "segundos": 10.2}
+{"epoca": 227, "costo": 0.5119812350241645, "acc_train": 0.75, "paso": 0.15, "segundos": 10.3}
+{"epoca": 228, "costo": 0.5119793432537396, "acc_train": 0.75, "paso": 0.15, "segundos": 10.3}
+{"epoca": 229, "costo": 0.5119774863841239, "acc_train": 0.75, "paso": 0.15, "segundos": 10.3}
+{"epoca": 230, "costo": 0.5119756638781249, "acc_train": 0.75, "paso": 0.15, "segundos": 10.4, "test": {"acc": 0.75, "frac_conv": 0.5, "cos_media": -0.49477845494068057, "b_o": -0.5052694178983308, "W_ih_abs": 0.8403523227892675, "W_ho_abs": 1.2539372291999875}}
+{"epoca": 231, "costo": 0.5119738752080264, "acc_train": 0.75, "paso": 0.15, "segundos": 10.4}
+{"epoca": 232, "costo": 0.5119721198553902, "acc_train": 0.75, "paso": 0.15, "segundos": 10.5}
+{"epoca": 233, "costo": 0.511970397310862, "acc_train": 0.75, "paso": 0.15, "segundos": 10.5}
+{"epoca": 234, "costo": 0.5119687070739826, "acc_train": 0.75, "paso": 0.15, "segundos": 10.6}
+{"epoca": 235, "costo": 0.5119670486530031, "acc_train": 0.75, "paso": 0.15, "segundos": 10.6}
+{"epoca": 236, "costo": 0.5119654215647047, "acc_train": 0.75, "paso": 0.15, "segundos": 10.7}
+{"epoca": 237, "costo": 0.5119638253342237, "acc_train": 0.75, "paso": 0.15, "segundos": 10.7}
+{"epoca": 238, "costo": 0.5119622594948785, "acc_train": 0.75, "paso": 0.15, "segundos": 10.7}
+{"epoca": 239, "costo": 0.5119607235880032, "acc_train": 0.75, "paso": 0.15, "segundos": 10.8}
+{"epoca": 240, "costo": 0.5119592171627828, "acc_train": 0.75, "paso": 0.15, "segundos": 10.8, "test": {"acc": 0.75, "frac_conv": 0.5, "cos_media": -0.4947922589208923, "b_o": -0.5034972364358999, "W_ih_abs": 0.8384408667263143, "W_ho_abs": 1.254351117751923}}
+{"epoca": 241, "costo": 0.5119577397760948, "acc_train": 0.75, "paso": 0.15, "segundos": 10.9}
+{"epoca": 242, "costo": 0.511956290992352, "acc_train": 0.75, "paso": 0.15, "segundos": 10.9}
+{"epoca": 243, "costo": 0.5119548703833493, "acc_train": 0.75, "paso": 0.15, "segundos": 11.0}
+{"epoca": 244, "costo": 0.5119534775281173, "acc_train": 0.75, "paso": 0.15, "segundos": 11.0}
+{"epoca": 245, "costo": 0.5119521120127739, "acc_train": 0.75, "paso": 0.15, "segundos": 11.1}
+{"epoca": 246, "costo": 0.5119507734303845, "acc_train": 0.75, "paso": 0.15, "segundos": 11.1}
+{"epoca": 247, "costo": 0.5119494613808211, "acc_train": 0.75, "paso": 0.15, "segundos": 11.2}
+{"epoca": 248, "costo": 0.511948175470628, "acc_train": 0.75, "paso": 0.15, "segundos": 11.2}
+{"epoca": 249, "costo": 0.5119469153128885, "acc_train": 0.75, "paso": 0.15, "segundos": 11.2}
+{"epoca": 250, "costo": 0.5119456805270957, "acc_train": 0.75, "paso": 0.15, "segundos": 11.3, "test": {"acc": 0.75, "frac_conv": 0.5, "cos_media": -0.4948043716186592, "b_o": -0.5018946122267902, "W_ih_abs": 0.8366948066185391, "W_ho_abs": 1.2547385119144387}}
