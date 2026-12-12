@@ -93,6 +93,7 @@ from oscnet.core.integrators import (
     rk4_step,
 )
 from oscnet.core.models import KuramotoModel, OscillatorModel
+from oscnet.experiments.costs import DEFAULT_COST, DEFAULT_EPS, check_cost, cost_value, force_profile
 
 DEFAULT_MODEL: OscillatorModel = KuramotoModel(alpha=0.0)
 
@@ -326,6 +327,8 @@ def relax(
     model: OscillatorModel = DEFAULT_MODEL,
     omega_h=None,
     omega_o=None,
+    cost: str = DEFAULT_COST,
+    eps: float = DEFAULT_EPS,
 ):
     """Fixed-step RK4 relaxation of the free (``beta=0``) or nudged
     (``beta!=0``) dynamics, batched over samples: a clamped relaxation of
@@ -336,7 +339,10 @@ def relax(
     substep (unlike calling ``rhs`` in a loop, which would rebuild them
     redundantly). With ``record=True`` also returns the full
     ``(n_steps+1, B, n_h/n_out)`` phase trajectories. ``omega_h``/
-    ``omega_o`` -- see ``rhs``/``_build_omega``."""
+    ``omega_o`` -- see ``rhs``/``_build_omega``. ``cost`` (``"cosine"`` or ``"log"``) and ``eps``
+    select the output cost of a nudged relaxation (see ``oscnet.experiments.costs``); the cosine cost
+    is the coupling to the clamped target, and the log cost adds the difference of the two forces."""
+    check_cost(cost, eps)
     B = theta_in.shape[0]
     t0, tf = t_span
     h = (tf - t0) / n_steps
@@ -354,6 +360,14 @@ def relax(
     # get_rhs_numpy_batched_clamped_sparse's docstring and
     # tests/test_clamped_units.py for its equivalence to the dense path.
     f, _, _ = get_rhs_numpy_batched_clamped_sparse(model, N, K, omega, mask, x_clamped)
+    if beta != 0.0 and cost != "cosine":
+        f_cos = f
+
+        def f(x):
+            dx = np.array(f_cos(x), copy=True)
+            d = x[:, n_h:] - y
+            dx[:, n_h:] -= beta * (force_profile(d, cost, eps) - np.sin(d))
+            return dx
 
     traj_h = [theta_h.copy()] if record else None
     traj_o = [theta_o.copy()] if record else None
@@ -607,6 +621,8 @@ def train_epoch(
     model: OscillatorModel = DEFAULT_MODEL,
     omega_h=None,
     omega_o=None,
+    cost: str = DEFAULT_COST,
+    eps: float = DEFAULT_EPS,
 ) -> tuple[float, float]:
     """One epoch of full-batch Equilibrium Propagation: free phase, two
     nudged phases (+-beta), EP update. Returns (train accuracy, mean cost)
@@ -617,19 +633,20 @@ def train_epoch(
     ``model`` is forwarded to every ``relax`` call -- this is what lets
     training actually run against a different ``OscillatorModel`` (e.g.
     ``KuramotoModel(alpha!=0)``) end to end, not just the single-relaxation
-    ``rhs``/``relax`` primitives. ``omega_h``/``omega_o`` -- see ``rhs``."""
+    ``rhs``/``relax`` primitives. ``omega_h``/``omega_o`` -- see ``rhs``. ``cost``/``eps`` select the
+    output cost of the nudged phases and of the returned mean cost (see ``relax``)."""
     Y = target_phase(y, n_out)
     theta_h0, theta_o0 = relax(theta_in, P, n_h, n_out, t_span=t_free, n_steps=steps_free, model=model,
                                 omega_h=omega_h, omega_o=omega_o)
     theta_h_p, theta_o_p = relax(
         theta_in, P, n_h, n_out, t_span=t_nudge, n_steps=steps_nudge,
         beta=beta, y=Y, theta_h0=theta_h0, theta_o0=theta_o0, model=model,
-        omega_h=omega_h, omega_o=omega_o,
+        omega_h=omega_h, omega_o=omega_o, cost=cost, eps=eps,
     )
     theta_h_m, theta_o_m = relax(
         theta_in, P, n_h, n_out, t_span=t_nudge, n_steps=steps_nudge,
         beta=-beta, y=Y, theta_h0=theta_h0, theta_o0=theta_o0, model=model,
-        omega_h=omega_h, omega_o=omega_o,
+        omega_h=omega_h, omega_o=omega_o, cost=cost, eps=eps,
     )
     ep_update(
         theta_in, theta_h_p, theta_o_p, theta_h_m, theta_o_m, P, eta, beta,
@@ -639,8 +656,7 @@ def train_epoch(
 
     pred = decode(theta_o0)
     acc = float((pred == y).mean())
-    cost = float(np.mean(np.sum(1 - np.cos(theta_o0 - Y), axis=1)))
-    return acc, cost
+    return acc, cost_value(theta_o0, Y, cost=cost, eps=eps)
 
 
 def evaluate(theta_in, y, P: dict, n_h: int, n_out: int, t_span=(0.0, 8.0), n_steps: int = 60,

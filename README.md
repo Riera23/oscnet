@@ -17,6 +17,8 @@ pip install -e .            # core: numpy, scipy (CasADi is a cross-check extra,
 pip install -e .[viz]        # + networkx, matplotlib (topologies, plots)
 pip install -e .[sweep]      # + joblib (parallel sweeps)
 pip install -e .[bench]      # + jax, diffrax, matplotlib, pandas (benchmark-only third backend)
+pip install -e .[torch]      # + PyTorch (batched relaxation on CPU/GPU, experiments/ep_torch.py)
+pip install -e .[examples]   # + scikit-learn (examples/iris_ep.py)
 pip install -e .[dev]        # + pytest
 ```
 
@@ -112,6 +114,21 @@ Because the dynamics are parameterized by a `model=` argument (default
 (Sakaguchi-Kuramoto, Stuart-Landau) is a matter of passing a different
 `OscillatorModel`, not rewriting the training loop.
 
+The output cost of the nudged phases is selected with `cost=` in
+`relax`, `train_epoch` and the PyTorch `ep_torch.relax_nudge_t`/`epoca_t`
+(`oscnet.experiments.costs`):
+
+```python
+acc, cost = ep.train_epoch(X, y, P, n_h=4, n_out=1, cost="cosine")          # 1 - cos d (default)
+acc, cost = ep.train_epoch(X, y, P, n_h=4, n_out=1, cost="log", eps=0.1)    # -ln(1 + eps + cos d)
+```
+
+The cosine cost is the coupling of each output to a clamped target
+oscillator, so it can be built into a physical network; its force vanishes
+when an output is opposite its target. The logarithmic cost (Wang et al.,
+2024, with `eps` added to keep it finite at `d = pi`) keeps a large force
+there, which helps training escape that configuration.
+
 ### Architecture + weight search
 
 `oscnet.optimization` searches both the discrete topology and the
@@ -153,6 +170,9 @@ src/oscnet/
     jax_models.py          # benchmark-only -- independent JAX/diffrax reimplementation
     general_ep.py         # generic tripartite EP, built on core's clamped units;
                         #   relax() (discrete) and relax_continuous() (continuous nudge)
+    ep_torch.py           # batched PyTorch RK4 relaxation (CPU/GPU) with the same EP rule;
+                        #   the relaxation used to train the networks of the thesis
+    costs.py              # output costs: cosine (1 - cos d) and logarithmic (-ln(1 + eps + cos d))
   optimization/
     topology.py           # flat tripartite E_max, binary encoding, feasibility/repair,
                         #   add/remove/rewire-edge operators
@@ -161,10 +181,14 @@ src/oscnet/
     genetic.py / trajectory.py   # GA / SA over the discrete architecture
     aco.py / abc.py              # alternative topology metaheuristics (ant colony / bee colony)
     hybrid.py              # GA+SA combinations over the architecture
+    moead.py               # MOEA/D (Tchebycheff decomposition) for multiobjective search
+    moead_layers.py        # three-objective MOEA/D over layered architectures (accuracy, couplings,
+                        #   hidden oscillators); the architecture search of the thesis
     memetic.py             # population of continuous weight sets + EP local search
     unified.py             # the consolidated architecture+weight search pipeline
 tests/         # pytest -- see "Tests" below
 benchmarks/    # solver/integrator benchmarks
+examples/      # iris_ep.py: train and evaluate a 4/1/3 network on Iris with EP
 ```
 
 ## Design decisions
@@ -218,7 +242,7 @@ benchmarks/    # solver/integrator benchmarks
 pytest tests/ -v
 ```
 
-38 test files cover, among other things: the model-interface contract,
+43 test files cover, among other things: the model-interface contract,
 Stuart-Landau's real 2N state, closed-form analytical solutions (isolated
 oscillator, fully decoupled network, Stuart-Landau limit cycle), the
 2-oscillator analytical sync threshold (`K_c = |omega1-omega2| / 2`,
@@ -233,7 +257,14 @@ convergence order, synchrony detection, parameter sweeps,
 `OscillatorNetwork` input validation, and the formal equivalence between
 tripartite EP (`experiments/general_ep.py`) and the `KuramotoModel`
 convention over an augmented network (clamped inputs + ground oscillator +
-virtual nudge target) -- see `tests/test_general_ep_core_equivalence.py`.
+virtual nudge target) -- see `tests/test_general_ep_core_equivalence.py`
+-- and the agreement of the PyTorch relaxation (`experiments/ep_torch.py`)
+with `general_ep.relax` and with `scipy.integrate.solve_ivp`, for the free
+and both nudged phases (`tests/test_torch_relaxation.py`), and the two output
+costs, their forces and the NumPy/PyTorch agreement of the logarithmic one
+(`tests/test_costs.py`), and the layered MOEA/D: decoding and repair,
+archive, hypervolume and a short search (`tests/test_moead_layers.py`). The
+PyTorch tests are skipped when PyTorch is not installed.
 
 ## Benchmarks
 
